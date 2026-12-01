@@ -999,7 +999,9 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     { id: "anger", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "メモリー・ヤン（チョウ・ヤン）", art: "img/f_chou_memory.webp", bg: "img/bb_4.webp", bgm: "奈落の徘徊者",
       rules: ["3人 vs メモリー・ヤン1人", "メモリー・ヤンのHPは3倍（36）・アタッカー", "メモリー・ヤンの攻撃（攻撃・skill・ability・カード）は全部、全体攻撃"] },
     { id: "love", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "メモリー大橋（大橋 央玲）・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_5.webp", bgm: "月影の囁き",
-      rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳。そのキャラのターンは相手が動かす（そのターンだけ敵になる）"] }
+      rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳。そのキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
+    { id: "pride", name: "プライドネオ", sub: "経済と傲慢の城", boss: "メモリー平林・メモリー大橋・メモリーヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_8.webp", bgm: "サウンドトラックから選択", hard: true,
+      rules: ["3人 vs 3人（左：メモリー大橋・中央：メモリー平林・右：メモリーヤン）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "平林：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "ヤン：HP3倍・skillが全体攻撃・受けたダメージ分だけ龍炎が強化", "プライドネオ：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] }
   ];
   let memSel = "anger", memTeam = [];
   document.querySelector(".holos").classList.add("three");
@@ -1007,7 +1009,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   function paintMemory() {
     const M = MEMS.find(m => m.id === memSel);
     $("memBg").style.backgroundImage = `url(${A(M.bg)})`;
-    $("memList").innerHTML = MEMS.map((m, i) => `<button type="button" class="memc" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）</div></div></button>`).join("");
+    $("memList").innerHTML = MEMS.map((m, i) => `<button type="button" class="memc" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}${m.hard ? "" : "（固定）"}${m.hard ? " ・ ⚠ 難易度：高" : ""}</div></div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem; se("tap"); paintMemory(); });
     $("memSlots").innerHTML = [0, 1, 2].map(i => { const r = ROSTER.find(x => x.id === memTeam[i]); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${TYPES[r.type].c}">${esc(r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
     $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });

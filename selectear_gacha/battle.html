@@ -321,7 +321,9 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 #board .f.ally .art { border-color: #3fb6ff; box-shadow: 0 0 0 2px rgba(63, 182, 255, .35), 0 0 14px rgba(63, 182, 255, .45); }
 #board .f .attr { box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
 #board .f.mt .art { outline: 3px dashed var(--yellow); outline-offset: 3px; }
+.top .round .rule { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(242, 193, 78, .2); border: 1px solid #f2c14e; color: #ffe08a; font-size: 11px; letter-spacing: .05em; }
 /* MEMORY boss */
+#board .f .mem { z-index: 4; top: calc(var(--cw) * .2) !important; font-size: clamp(8px, calc(var(--cw) * .07), 10px) !important; letter-spacing: .2em !important; }
 #board .f.bw .art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(circle at 50% 45%, rgba(255, 110, 200, .28) 0 6px, transparent 6px 14px); mix-blend-mode: screen; animation: bwSpin 3s linear infinite; }
 @keyframes bwSpin { to { filter: hue-rotate(60deg); background-position: 0 14px; } }
 #board .f.boss .art { border-width: 3px; border-color: #ff2f5b; box-shadow: 0 0 0 3px rgba(255, 47, 91, .35), 0 0 26px rgba(255, 47, 91, .8), 0 0 60px rgba(160, 0, 30, .6); animation: bossPulse 2.4s ease-in-out infinite; }
@@ -491,10 +493,17 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
-  anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "メモリー・ヤン", art: "img/f_chou_memory.webp", hpMul: 3, aoe: true, bg: "bb_4", bgm: "naraku",
+  anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "メモリー・ヤン", art: "img/f_chou_memory.webp", hpMul: 3, aoe: true, bg: "bb_4", bgm: "naraku", tag: "HP×3 ・ 全体攻撃", col: "#ff2f5b",
     rules: ["3人 vs メモリー・ヤン1人", "メモリー・ヤンのHPは3倍", "メモリー・ヤンの攻撃（攻撃・skill・ability・カード）は全部、あなたのグループ全員に当たる"] },
-  love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: true, noHelp: true, loseAt: 2, bg: "bb_5", bgm: "tsukikage",
-    rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] }
+  love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_5", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
+    rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
+  pride: { name: "プライドネオ", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "メモリー平林", noHelp: true, loseAt: 2, bg: "bb_8", fieldRule: true, tag: "メモリー大橋・メモリー平林・メモリーヤン", col: "#c9c6d6",
+    units: [
+      { bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
+      { bossName: "メモリー平林", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
+      { bossName: "メモリーヤン", art: "img/f_chou_memory.webp", hpMul: 3, skillAoe: true, ryuenPlus: true }
+    ],
+    rules: ["3人 vs 3人（左：メモリー大橋・中央：メモリー平林・右：メモリーヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "平林：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "ヤン：HP3倍。skillが全体攻撃。受けたダメージの分だけ龍炎が強くなる", "プライドネオ：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
 };
 
 /* ---------- cards (deck of 50 per group) ---------- */
@@ -622,9 +631,14 @@ function newMatch(allyIds, enemyIds, opt = {}) {
   enemyIds.forEach((id, i) => newChar(id, 1, (opt.mods && opt.mods[1] && opt.mods[1][i]) || {}));
   S.sides[0].size = allyIds.length; S.sides[1].size = enemyIds.length;
   if (opt.memory && MEMORIES[opt.memory]) {
-    const M = MEMORIES[opt.memory], b = members(1)[0];
+    const M = MEMORIES[opt.memory];
     S.memory = opt.memory; S.bgmLock = M.bgm;
-    b.boss = true; b.aoe = !!M.aoe; b.brainwash = !!M.brainwash; b.art = M.art; b.bossName = M.bossName; b.max = b.maxBase = b.hp = CH[b.id].hp * M.hpMul;
+    const units = M.units || [{ bossName: M.bossName, art: M.art, hpMul: M.hpMul, aoe: M.aoe, brainwash: M.brainwash }];
+    units.forEach((u, i) => {
+      const b = members(1)[i]; if (!b) return;
+      Object.assign(b, { boss: true, aoe: !!u.aoe, skillAoe: !!u.skillAoe, ryuenPlus: !!u.ryuenPlus, brainwash: u.brainwash || false, renko2: !!u.renko2, allSkills: !!u.allSkills, freeAbility: !!u.freeAbility, art: u.art, bossName: u.bossName });
+      b.max = b.maxBase = b.hp = CH[b.id].hp * (u.hpMul || 1);
+    });
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
     if (M.loseAt) S.sides.forEach(sd => sd.loseAt = M.loseAt);
   }
@@ -658,8 +672,10 @@ function upcoming() {   // for the order strip: rest of this round, then the nex
 
 /* ---------- money ---------- */
 function moneyOf(s) { const sd = sideOf(s); return sd.money + sd.temp; }
+const RULES = { noheal: ["回復禁止", "このラウンドは回復できない"], nodraw: ["ドロー禁止", "このラウンドはカードを引けない"], free: ["コスト0", "このラウンドは◆0で使える"] };
 function costOf(s, base, freeKey) {
   const sd = sideOf(s);
+  if (S.rule === "free") return 0;
   if (freeKey && sd.free === freeKey) return 0;
   let c = base;
   if (sideOf(foe(s)).zankure > 0) c *= 2;
@@ -744,6 +760,7 @@ function collect(c, forced = false) {
 /* ---------- damage / heal ---------- */
 function heal(c, n, src) {
   if (!alive(c) || n <= 0) return 0;
+  if (S.rule === "noheal") { fx("word", { u: c.uid, t: "回復禁止", c: "#c9c6d6" }); return 0; }
   const before = c.hp; c.hp = Math.min(c.max, c.hp + n);
   if (c.abOff && c.hp >= c.max) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
   const got = c.hp - before;
@@ -752,7 +769,7 @@ function heal(c, n, src) {
 }
 function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt()
   if (!tgt || !alive(tgt)) return 0;
-  if (src && src.aoe && !opt.aoe && tgt.side !== src.side) {   // MEMORY boss: everything is a full-group attack
+  if (src && (src.aoe || (src.skillAoe && S.skillAoe)) && !opt.aoe && tgt.side !== src.side) {   // MEMORY boss: everything is a full-group attack
     let total = 0; for (const x of aliveOf(tgt.side).filter(targetable)) total += damage(src, x, amount, { ...opt, aoe: true, single: false });
     return total;
   }
@@ -826,7 +843,7 @@ function lethal(c, src) {
 function lose(c, opt = {}) {
   if (c.lost) return;
   c.hp = 0; c.lost = true; c.s.oshi = false; c.s.cover = null;
-  if (c.brainwash) for (const x of Object.values(S.c)) x.brainwashed = false;
+  if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
   // 我慢: a member of the group was lost
@@ -889,6 +906,7 @@ function checkWin() {
 function handLimit(s) { return 10 + (aliveOf(s).some(c => c.id === "kazano") ? 2 : 0); }
 function draw(s, n, filter) {
   const sd = sideOf(s); let got = 0;
+  if (S.rule === "nodraw") return 0;
   for (let i = 0; i < n; i++) {
     if (filter === "item") { sd.hand.push(card(pick(ITEMS))); got++; continue; }
     if (!sd.deck.length) break;
@@ -942,7 +960,9 @@ function runAuto(c, abId) {
     case "chou": {
       const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) break;
       const lo = Math.min(...es.map(x => x.hp)), t = pick(es.filter(x => x.hp === lo));
-      cut(t.uid); O({ type: "fx", fx: "ryuen", uid: c.uid, to: t.uid }); fx("snd", { s: "fire", so: true }); damage(c, t, 2);
+      cut(t.uid); O({ type: "fx", fx: "ryuen", uid: c.uid, to: t.uid }); fx("snd", { s: "fire", so: true });
+      const plus = c.ryuenPlus ? Math.max(0, c.max - c.hp) : 0; if (plus) fx("word", { u: c.uid, t: `龍炎 +${plus}`, c: "#ff2f5b" });
+      damage(c, t, 2 + plus);
       if (t.lost) { sideOf(c.side).temp += 3; fx("money", { side: c.side, n: 3, u: c.uid }); }
       break;
     }
@@ -1016,7 +1036,8 @@ function skillList(c) {
   const out = []; const add = (id, via) => CH[id].sk.forEach((d, i) => { if (d.c !== "auto" && !c.skOff.includes(id + ":" + i)) out.push({ id, i, d, via }); });
   add(c.id, "");
   for (const j of c.jobs) add(j, "ジョブ");
-  if (c.stolen) add(c.stolen, "盗んだ");
+  if (c.stolen) add(c.stolen, c.stolenVia || "盗んだ");
+  if (c.allSkills) for (const id of IDS) add(id, "メモリー");
   if (c.iro) add(c.iro, "色恋");
   if (c.id === "morooka" && !c.abOff) for (const x of Object.values(S.c)) if (x.lost && !x.returned && x.side === c.side && x.id !== "morooka") add(x.id, "降霊");
   const seen = new Set(); return out.filter(x => { const k = x.id + ":" + x.i; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1024,9 +1045,10 @@ function skillList(c) {
 const skKey = (id, i) => id + ":" + i;
 function usesLeft(c, key) { const max = c.speed === "skill" ? 2 : 1; return max - (c.used[key] || 0); }
 function canUseSkill(c, sk) {
+  if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // メモリー平林: 2 borrowed skills per turn
   const key = skKey(sk.id, sk.i);
   const used = c.used[key] || 0;
-  const speedOK = def(c).type === "spd" && c.speed !== "ability" && used === 1;
+  const speedOK = def(c).type === "spd" && c.speed !== "ability" && used === 1 && !["洗脳", "メモリー"].includes(sk.via);
   if (used >= 1 && !speedOK) return false;
   const cost = costOf(c.side, sk.d.c, "sk:" + c.uid + ":" + key);
   if (!canPay(c.side, cost)) return false;
@@ -1059,7 +1081,9 @@ function useSkill(c, sk, tgtUid) {
   O({ type: "fx", fx: "skill", uid: c.uid, to: t && t !== c ? t.uid : (t ? t.uid : undefined), text: sk.d.n });
   log(`${nm(c)}の[skill]${sk.d.n}${t && t !== c ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
   if (t && t.side !== c.side) fx("lunge", { u: c.uid });
-  SKILL[key](c, t);
+  if (sk.via === "メモリー") c.memUsed = (c.memUsed || 0) + 1;
+  S.skillAoe = !!c.skillAoe;
+  try { SKILL[key](c, t); } finally { S.skillAoe = false; }
   settle();
 }
 const SKILL = {
@@ -1107,7 +1131,11 @@ const SKILL = {
     O({ type: "fx", fx: "bunbun", uid: c.uid }); O({ type: "roulette", title: "ぶんぶんの横揺れ", choices: ["装甲+1", "ダメボ+1", "弱体+1"], result: rs[0] });
     al.forEach((x, i) => { const r = rs[i]; if (r === 0) addStatus(x, "armor", c, { n: 1 }); else if (r === 1) addStatus(x, "powR", c, { n: 1 }); else addStatus(x, "down", null, { n: 1 }); });
   },
-  "ohashi:0": (c, t) => { damage(c, t, 2, { single: true }); if (alive(t)) addStatus(t, "restrain", c, { n: 1 }); c.s.restrain = Math.max(c.s.restrain, 1); },
+  "ohashi:0": (c, t) => {
+    damage(c, t, 2, { single: true }); if (alive(t)) addStatus(t, "restrain", c, { n: 1 });
+    if (c.renko2) { const more = aliveOf(t.side).filter(x => x !== t && targetable(x) && !(x.s.restrain > 0)); if (more.length) { const t2 = pick(more); fx("word", { u: t2.uid, t: "2人目も連行", c: "#ff6ec8" }); addStatus(t2, "restrain", c, { n: 1 }); } return; }
+    c.s.restrain = Math.max(c.s.restrain, 1);
+  },
   "ohashi:1": (c, t) => { c.iro = t.id; fx("st", { u: c.uid, t: `${CH[t.id].short}のskill`, c: "#ff6ec8", snd: "cute" }); },
   "kobukuda:0": (c, t) => { fx("st", { u: t.uid, t: "ハッキング", c: "#5dff9a", snd: "ice" }); const a = CH[t.id].ab; if (a.k === "start") runAuto(c, t.id); else if (a.k === "choose") S.pendingStolen = t.id; }
 };
@@ -1263,7 +1291,7 @@ function attributeStart(c) {
 function endTurnState(c) {
   const sd = sideOf(c.side);
   sd.temp = 0; sd.credit = false; sd.free = null;
-  c.s.powT = 0; c.stolen = null; c.iro = null; c.used = {}; c.speed = null; c.abAgain = false; c.abFired = [];
+  c.s.powT = 0; c.stolen = null; c.iro = null; c.used = {}; c.speed = null; c.abAgain = false; c.memUsed = 0; c.abFired = [];
   if (c.lie) { c.lie = false; O({ type: "fx", fx: "lieEnd", uid: c.uid }); log("諸岡の大嘘吐が終わった"); }   // lasts until the end of his first turn
   tickEvents();
   settle();
@@ -1571,7 +1599,7 @@ async function playFx() {
     for (const e of list) {
       if (e.k === "o") continue;
       if (e.k === "dmg" || e.k === "heal") setHp(e.u, e.hp, e.max, e.lie);
-      if (e.k === "dmg") { retrig(elOf(e.u), "recoil"); sfx(e.src && ch(e.src) && ch(e.src).aoe ? "heavy" : e.n >= 4 ? "hitM" : "hitS"); await sleep(120); }
+      if (e.k === "dmg") { retrig(elOf(e.u), "recoil"); sfx(e.src && ch(e.src) && (ch(e.src).aoe || ch(e.src).skillAoe) ? "heavy" : e.n >= 4 ? "hitM" : "hitS"); await sleep(120); }
       if (e.k === "lost") { sfx("death"); renderBoard(); await sleep(200); }
     }
   } else if (!window.OLDFX) {
@@ -1584,7 +1612,7 @@ async function playFx() {
     let lastBossHit = false;
     for (const e of list) {
       if (e.so) continue;
-      const bossHit = e.k === "dmg" && e.src && ch(e.src) && ch(e.src).aoe;
+      const bossHit = e.k === "dmg" && e.src && ch(e.src) && (ch(e.src).aoe || ch(e.src).skillAoe);
       if (bossHit && !lastBossHit) { await flush(); await FX.heavy({ src: e.src, side: ch(e.u) ? ch(e.u).side : 0 }); }
       if (e.k === "dmg" || e.k === "o") lastBossHit = bossHit || (lastBossHit && e.k === "o");
       const ev = toOld(e);
@@ -1666,7 +1694,7 @@ const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turn
 
 function render() { if (!S) return; renderTop(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
-  $("round").textContent = `R${S.round}`;
+  $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
   const done = S.done;
   const face = (u, cls) => { const c = ch(u); if (!c) return ""; const sc = c.side === 0 ? "#3fb6ff" : "#ff2f5b"; return `<span class="o ${cls}" style="--c:${sc};background-image:url(${imgC(c)})" title="${esc(def(c).name)}"><i>${c.side === 0 ? "味" : "敵"}</i></span>`; };
@@ -1691,7 +1719,7 @@ function chipsOf(c) {
   if (s.cover) out.push(["good", "かばわれ"]); if (s.oshi) out.push(["good", "推し"]); if (s.mitsu) out.push(["good", "蜜"]); if (s.notbad) out.push(["good", "悪くない"]);
   if (downOf(c)) out.push(["bad", `ダウン${downOf(c)}`]); if (s.poison) out.push(["bad", "毒"]); if (s.panic) out.push(["bad", "パニック"]); if (s.restrain) out.push(["bad", s.sleep ? "眠り" : `拘束${s.restrain}`]);
   if (s.debt) out.push(["own", `借金${s.debt}`]); if (s.drunk) out.push(["own", `酔い${s.drunk}`]); if (s.patience) out.push(["own", `我慢${s.patience}`]); if (c.id === "kobukuda" || s.data) out.push(["own", `データ${s.data}`]);
-  if (c.brainwashed) out.push(["bad", c.flipped ? "洗脳：相手が操作中" : "洗脳"]);
+  if (c.brainwashed) out.push(["bad", c.flipped ? "洗脳：相手が操作中" : "洗脳中"]);
   if (s.home) out.push(["own", c.id === "ohashi" ? "夜逃中" : "帰宅中"]); if (c.abOff) out.push(["bad", "ability封印"]); if (c.lie) out.push(["own", "HP1京"]); if (c.jobs.length) out.push(["own", "ジョブ" + c.jobs.length]);
   return out;
 }
@@ -2075,7 +2103,9 @@ async function doTurn(uid, extra = false) {
   if (!extra) {
     for (const ab of abilityList(c)) if (CH[ab].ab.k === "start") { runAuto(c, ab); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c); }
     attributeStart(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c);
-    if (c.brainwash) { brainwash(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c); }
+    if (c.brainwash === "control") { brainwash(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c); }
+    if (c.brainwash === "use") { await brainwashUse(c); if (S.winner !== null || !alive(c)) return endTurn(c); }
+    if (c.freeAbility) { await freeAbility(c); if (S.winner !== null || !alive(c)) return endTurn(c); }
     // 7 choose-type ability
     for (const ab of abilityList(c)) if (CH[ab].ab.k === "choose") {
       if (mine && !S.auto) { UI.mode = "main"; await humanChoose(c, ab); } else await cpuChoose(c, ab);
@@ -2122,7 +2152,35 @@ function brainwash(c) {
   fx("line", { u: c.uid, t: "ねえ、こっちおいでよ。" });
   log(`${nm(c)}の[ability]洗脳 → ${nm(t)}`, "e");
 }
+// メモリー大橋（プライドネオ）：洗脳したキャラのabilityとskillをこのターン使う
+async function brainwashUse(c) {
+  const pool = aliveOf(1 - c.side).filter(x => targetable(x));
+  if (!pool.length) return;
+  const t = pick(pool); t.brainwashed = true; c.stolen = t.id; c.stolenVia = "洗脳";
+  fx("cut", { u: c.uid, t: "洗脳", s: `${def(t).name}のabilityとskillを使う`, c: "#ff6ec8", so: true }); O({ type: "fx", fx: "ability", uid: c.uid, pid: PID.ohashi, to: t.uid });
+  fx("st", { u: t.uid, t: "洗脳", c: "#ff6ec8", snd: "cute" }); O({ type: "fx", fx: "confuse", uid: t.uid });
+  log(`${nm(c)}の[ability]洗脳 → ${nm(t)}（abilityとskillを使う）`, "e");
+  await playFx();
+  const a = CH[t.id].ab;
+  if (a.k === "start") { runAuto(c, t.id); await playFx(); } else if (a.k === "choose") await cpuChoose(c, t.id);
+}
+// メモリー平林：毎ターン、好きなabilityを1つ追加で使う（いちばん効くものを選ぶ）
+async function freeAbility(c) {
+  let best = null, bv = -1e9;
+  for (const id of IDS) {
+    const a = CH[id].ab; if (a.k === "passive" || id === "morooka") continue;
+    let pickArgs = null;
+    if (a.k === "choose") { pickArgs = cpuChooseAbility(c, id); if (!pickArgs) continue; }
+    const v = simulate(() => { const me = S.c[c.uid]; if (a.k === "start") runAuto(me, id); else runChoose(me, id, pickArgs.t, pickArgs.opt); });
+    if (v > bv) { bv = v; best = { id, pickArgs }; }
+  }
+  if (!best) return;
+  fx("banner", { t: "メモリー：+ability", s: `${CH[best.id].ab.n}（${CH[best.id].short}）`, c: "#c9c6d6" }); await playFx();
+  if (CH[best.id].ab.k === "start") runAuto(c, best.id); else runChoose(c, best.id, best.pickArgs.t, best.pickArgs.opt);
+  await playFx();
+}
 async function endTurn(c) {
+  if (c.brainwash === "use") { for (const x of Object.values(S.c)) x.brainwashed = false; c.stolenVia = null; }
   if (c.flipped) { c.side = c.homeSide; c.flipped = false; c.brainwashed = false; fx("word", { u: c.uid, t: "洗脳が解けた", c: "#9fd8ff" }); }
   endTurnState(c); c.supUsed = false;
   await playFx();
@@ -2139,6 +2197,10 @@ async function runGame() {
       S.queue = buildOrder(); S.done = [];
       log(`── ラウンド${S.round} ──`, "r");
       if (!skipFx() && S.round > 1) fx("banner", { t: `ROUND ${S.round}`, s: "ラウンド", c: "#b05cff" });
+      if (S.memory && MEMORIES[S.memory].fieldRule) {
+        S.rule = pick(Object.keys(RULES).filter(k => S.round > 1 || k !== "free")); const R = RULES[S.rule];
+        fx("banner", { t: R[0], s: "PRIDE NEO ・ " + R[1], c: "#f2c14e" }); log(`プライドネオ：${R[0]}（${R[1]}）`, "r");
+      }
       await playFx();
     }
     let uid;
@@ -2176,7 +2238,7 @@ async function start(ally, enemy, opt = {}) {
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory) BGM.src = ""; bgmPlay();
   await FXREADY; $("app").hidden = false; render(); snapshot();
   render();
-  if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.brainwash ? "#ff6ec8" : "#ff2f5b" }); fx("banner", { t: M.bossName, s: M.brainwash ? "第二ability［洗脳］" : "HP×3 ・ 全体攻撃", c: M.brainwash ? "#ff6ec8" : "#ff2f5b" }); }
+  if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
   else fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" });
   matchStart(); settle();
   await runGame();
