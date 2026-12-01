@@ -321,6 +321,19 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 #board .f.ally .art { border-color: #3fb6ff; box-shadow: 0 0 0 2px rgba(63, 182, 255, .35), 0 0 14px rgba(63, 182, 255, .45); }
 #board .f .attr { box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
 #board .f.mt .art { outline: 3px dashed var(--yellow); outline-offset: 3px; }
+/* MEMORY boss */
+#board .f.boss .art { border-width: 3px; border-color: #ff2f5b; box-shadow: 0 0 0 3px rgba(255, 47, 91, .35), 0 0 26px rgba(255, 47, 91, .8), 0 0 60px rgba(160, 0, 30, .6); animation: bossPulse 2.4s ease-in-out infinite; }
+@keyframes bossPulse { 50% { box-shadow: 0 0 0 3px rgba(255, 47, 91, .55), 0 0 36px rgba(255, 47, 91, 1), 0 0 90px rgba(160, 0, 30, .8); } }
+#board .f .mem { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); z-index: 3; padding: 1px 10px; border-radius: 99px; background: linear-gradient(90deg, #6a0016, #ff2f5b, #6a0016); color: #fff; font: 700 10px/16px var(--font-num); letter-spacing: .3em; box-shadow: 0 0 12px #ff2f5b; white-space: nowrap; }
+#board .f.boss.turn::before { top: -28px; }
+.heavy-quake { animation: heavyQuake .75s cubic-bezier(.3, 0, .2, 1); }
+@keyframes heavyQuake { 0% { transform: none; } 8% { transform: translate(0, 14px) scale(1.02); } 16% { transform: translate(-12px, -8px); } 26% { transform: translate(10px, 6px); } 38% { transform: translate(-7px, -4px); } 52% { transform: translate(5px, 3px); } 70% { transform: translate(-2px, -1px); } 100% { transform: none; } }
+.n-heavy { position: absolute; inset: 0; background: radial-gradient(ellipse at var(--hx, 50%) var(--hy, 70%), rgba(255, 255, 255, .9) 0%, rgba(255, 47, 91, .7) 12%, rgba(120, 0, 24, .55) 40%, rgba(0, 0, 0, .75) 100%); animation: heavyFlash .9s ease-out forwards; }
+@keyframes heavyFlash { 0% { opacity: 0; } 6% { opacity: 1; } 30% { opacity: .65; } 100% { opacity: 0; } }
+.n-shock { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 8px solid #ff2f5b; box-shadow: 0 0 40px #ff2f5b, inset 0 0 30px #ff7a8a; animation: heavyShock .8s cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes heavyShock { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(18); opacity: 0; border-width: 1px; } }
+.n-zun { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-family: var(--font-display); font-size: clamp(64px, 20vw, 150px); color: #fff; letter-spacing: .1em; -webkit-text-stroke: 3px #ff2f5b; text-shadow: 0 0 20px #ff2f5b, 0 0 60px #a00018, 0 8px 0 #000; animation: zun .9s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+@keyframes zun { 0% { transform: translate(-50%, -50%) scale(3); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(.95); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -60%) scale(1.05); opacity: 0; } }
 /* battle backgrounds */
 #bgl { position: fixed; inset: -3%; z-index: -1; background: center / cover no-repeat; opacity: 0; transition: opacity .6s; animation: bgDrift 46s ease-in-out infinite alternate; }
 #bgl.on { opacity: 1; }
@@ -473,6 +486,12 @@ const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa"];
 const SIN = ["morooka", "yamanaka", "ushida", "fujikura", "ohashi", "kashima", "yanai"];
 const RANKDMG = { C: 5, B: 3, A: 2, S: 1 };
 const img = id => `img/f_${id}.webp`;
+const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
+/* MEMORY: story battles with special rules */
+const MEMORIES = {
+  anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "メモリー・ヤン", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_4", bgm: "naraku",
+    rules: ["3人 vs メモリー・ヤン1人", "メモリー・ヤンのHPは3倍", "メモリー・ヤンの攻撃（攻撃・skill・ability・カード）は全部、あなたのグループ全員に当たる"] }
+};
 
 /* ---------- cards (deck of 50 per group) ---------- */
 // tg: enemy / ally / allyLost / any / none / event / enemyDebt / enemyBuff / hand
@@ -567,7 +586,8 @@ const ch = uid => S.c[uid];
 const def = c => CH[c.id];
 const sideOf = s => S.sides[s];
 const foe = s => 1 - s;
-const nm = c => def(c).short;
+const nm = c => c.bossName || def(c).short;
+const fullName = c => c.bossName || def(c).name;
 const alive = c => c && !c.lost;
 const onField = c => alive(c) && !c.returned;
 const members = s => S.sides[s].uids.map(ch);
@@ -597,6 +617,11 @@ function newMatch(allyIds, enemyIds, opt = {}) {
   allyIds.forEach((id, i) => newChar(id, 0, (opt.mods && opt.mods[0] && opt.mods[0][i]) || {}));
   enemyIds.forEach((id, i) => newChar(id, 1, (opt.mods && opt.mods[1] && opt.mods[1][i]) || {}));
   S.sides[0].size = allyIds.length; S.sides[1].size = enemyIds.length;
+  if (opt.memory && MEMORIES[opt.memory]) {
+    const M = MEMORIES[opt.memory], b = members(1)[0];
+    S.memory = opt.memory; S.bgmLock = M.bgm;
+    b.boss = true; b.art = M.art; b.bossName = M.bossName; b.max = b.maxBase = b.hp = CH[b.id].hp * M.hpMul;
+  }
   if (opt.money) { S.sides[0].money = opt.money[0] || 0; S.sides[1].money = opt.money[1] || 0; }
   // first group: the one whose member has the lowest max HP (ties drawn)
   const order = buildOrder();
@@ -721,6 +746,10 @@ function heal(c, n, src) {
 }
 function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt()
   if (!tgt || !alive(tgt)) return 0;
+  if (src && src.boss && !opt.aoe && tgt.side !== src.side) {   // MEMORY boss: everything is a full-group attack
+    let total = 0; for (const x of aliveOf(tgt.side).filter(targetable)) total += damage(src, x, amount, { ...opt, aoe: true, single: false });
+    return total;
+  }
   let n = amount;
   if (src && !opt.raw) n += power(src);
   n += downOf(tgt);
@@ -1386,6 +1415,7 @@ const SFX = {
   siren() { for (let i = 0; i < 2; i++) { tone(700, .5, "square", .05, 1500, i * .62); tone(705, .5, "sawtooth", .04, 1510, i * .62); } },
   turn() { tone(660, .1, "triangle", .1); tone(990, .16, "triangle", .1, null, .09); },
   click() { tone(1400, .04, "square", .04); },
+  heavy() { tone(38, 1.4, "sine", .9, 22); tone(60, .9, "sine", .7, 30, .02); noise(.9, .9, "lowpass", 700, 0, 120); noise(.35, .5, "highpass", 2500, .02); tone(110, .5, "sawtooth", .12, 40); noise(1.4, .35, "lowpass", 260, .25); },
   win() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .5, "triangle", .1, null, i * .1)); tone(131, 1.6, "sine", .3, null, .5); },
   lose() { [392, 330, 262, 196, 131].forEach((f, i) => tone(f, .6, "sawtooth", .06, null, i * .2)); }
 };
@@ -1411,8 +1441,10 @@ const TRACKS = [
   { id: "relative", name: "Relative brilliance", src: "bgm_relative.mp3" },
   { id: "404", name: "404:フリーズコード", src: "bgm_404.mp3" },
   { id: "haguruma", name: "動き出す歯車", src: "bgm_haguruma.mp3" },
-  { id: "cyber", name: "cyber", src: "bgm_cyber.mp3" }
+  { id: "cyber", name: "cyber", src: "bgm_cyber.mp3" },
+  { id: "naraku", name: "奈落の徘徊者", src: "bgm_naraku.mp3" }
 ];
+const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS.some(t => t.id === PREF.track) ? PREF.track : TRACKS[0].id; PREF.bgmOn = PREF.bgmOn ?? true;
 const BGM = new Audio(); BGM.loop = true; BGM.preload = "auto";
 let bgmWanted = false;
@@ -1420,14 +1452,14 @@ const trackOf = id => TRACKS.find(t => t.id === id) || TRACKS[0];
 function bgmVolume() { BGM.volume = Math.max(0, Math.min(1, PREF.bgm / 100 * .6)); }
 function bgmPlay() {
   bgmWanted = true; if (!PREF.bgmOn) return renderST();
-  const t = trackOf(PREF.track);
+  const t = trackOf(curTrack());
   if (!BGM.src.endsWith(t.src)) BGM.src = t.src;
   bgmVolume(); const p = BGM.play(); if (p && p.then) p.then(() => { if (window.parent !== window) parent.postMessage({ selectear: "bgm" }, "*"); }).catch(() => {}); renderST();
 }
 function renderST() {
-  $("stName").textContent = trackOf(PREF.track).name;
+  $("stName").textContent = trackOf(curTrack()).name + (S && S.bgmLock ? "（固定）" : "");
   $("stBtn").classList.toggle("on", !BGM.paused);
-  $("stList").innerHTML = TRACKS.map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === PREF.track}">${t.id === PREF.track && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>BATTLE</small></button>`).join("");
+  $("stList").innerHTML = TRACKS.map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
   $("stList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { PREF.track = b.dataset.tr; PREF.bgmOn = true; savePref(); BGM.src = trackOf(PREF.track).src; bgmPlay(); });
   $("stPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める";
   $("bgmVol").value = PREF.bgm;
@@ -1482,7 +1514,8 @@ window.__fxStage = (L, fa) => {
   for (const c of Object.values(S.c)) {
     const el = elOf(c.uid); if (!el) continue;
     const sn = (SNAP && SNAP.c[c.uid]) || { hp: c.hp, max: c.max, lost: c.lost, debt: c.s.debt, lie: c.lie };
-    const u = { el, side: c.side === 0 ? "ally" : "enemy", name: def(c).name, short: def(c).short, img: PID[c.id], hp: sn.max, cur: sn.hp, lost: sn.lost, mark: false, debt: sn.debt, uid: c.uid,
+    if (c.art) OLDFX.Ho["mem_" + c.id] = c.art;
+    const u = { el, side: c.side === 0 ? "ally" : "enemy", name: fullName(c), short: nm(c), img: c.art ? "mem_" + c.id : PID[c.id], hp: sn.max, cur: sn.hp, lost: sn.lost, mark: false, debt: sn.debt, uid: c.uid,
       lostAfter: lostNeed(c.side) - lostCount(c.side) <= 1 ? 1 : 0, fake: sn.lie ? "10000000000000000 / 1京" : undefined, realHp: c.hp, realMax: c.max };
     fa.set(c.uid, u); units.push(u);
   }
@@ -1530,7 +1563,7 @@ async function playFx() {
     for (const e of list) {
       if (e.k === "o") continue;
       if (e.k === "dmg" || e.k === "heal") setHp(e.u, e.hp, e.max, e.lie);
-      if (e.k === "dmg") { retrig(elOf(e.u), "recoil"); sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(120); }
+      if (e.k === "dmg") { retrig(elOf(e.u), "recoil"); sfx(e.src && ch(e.src) && ch(e.src).boss ? "heavy" : e.n >= 4 ? "hitM" : "hitS"); await sleep(120); }
       if (e.k === "lost") { sfx("death"); renderBoard(); await sleep(200); }
     }
   } else if (!window.OLDFX) {
@@ -1540,8 +1573,12 @@ async function playFx() {
     STAGE.fresh = true; renderBoard(); window.__fxStage(OLDFX.L, OLDFX.fa || new Map());
     let batch = [];
     const flush = async () => { if (!batch.length) return; const b = batch; batch = []; try { await OLDFX.Ia(b); } catch (err) { console.error(err); } };
+    let lastBossHit = false;
     for (const e of list) {
       if (e.so) continue;
+      const bossHit = e.k === "dmg" && e.src && ch(e.src) && ch(e.src).boss;
+      if (bossHit && !lastBossHit) { await flush(); await FX.heavy({ src: e.src, side: ch(e.u) ? ch(e.u).side : 0 }); }
+      if (e.k === "dmg" || e.k === "o") lastBossHit = bossHit || (lastBossHit && e.k === "o");
       const ev = toOld(e);
       if (ev === "direct") { await flush(); try { await playDirect(e); } catch (err) { console.error(err); } }
       else if (ev) batch.push(ev);
@@ -1573,7 +1610,7 @@ const FX = {
   async shield(e) { const p = centerOf(e.u); const d = put("n-hexs", "", { left: (p.x - p.w / 2) + "px", top: (p.y - p.h / 2) + "px", width: p.w + "px", height: p.h + "px" }); d.style.setProperty("--c", e.c); sfx("barrier"); await sleep(320); },
   async cut(e) {
     const c = ch(e.u); if (!c) return;
-    const d = put("n-abcut", `<div class="face" style="background-image:url(${img(c.id)})"></div><div class="t"><small>${esc(e.s)}</small><b>${esc(e.t)}</b><span>${esc(def(c).name)}</span></div>`);
+    const d = put("n-abcut", `<div class="face" style="background-image:url(${imgC(c)})"></div><div class="t"><small>${esc(e.s)}</small><b>${esc(e.t)}</b><span>${esc(def(c).name)}</span></div>`);
     d.style.setProperty("--c", e.c); sfx("kyuin"); await sleep(900);
   },
   async cast(e) {
@@ -1600,7 +1637,17 @@ const FX = {
   async lunge(e) { const c = ch(e.u); if (c) retrig(elOf(e.u), c.side === 0 ? "lunge-up" : "lunge-down"); await sleep(160); },
   async snd(e) { sfx(e.s); },
   async siren() { sfx("siren"); await sleep(300); },
-  async redout() { put("n-redout"); await sleep(200); }
+  async redout() { put("n-redout"); await sleep(200); },
+  // MEMORY boss: one heavy blow (screen-wide flash, shockwave, deep boom, slow shake) before the hits land
+  async heavy(e) {
+    const row = $(e.side === 0 ? "rowA" : "rowE").getBoundingClientRect(), x = row.left + row.width / 2, y = row.top + row.height / 2;
+    const atk = elOf(e.src); if (atk) retrig(atk, ch(e.src) && ch(e.src).side === 1 ? "lunge-down" : "lunge-up");
+    await sleep(260);
+    const f = put("n-heavy"); f.style.setProperty("--hx", (x / innerWidth * 100) + "%"); f.style.setProperty("--hy", (y / innerHeight * 100) + "%");
+    put("n-shock", "", { left: x + "px", top: y + "px" }); put("n-zun", "ズン");
+    sfx("heavy"); retrig($("app"), "heavy-quake");
+    await sleep(520);
+  }
 };
 
 /* =====================================================================
@@ -1614,7 +1661,7 @@ function renderTop() {
   $("round").textContent = `R${S.round}`;
   const now = S.turnUid; const rest = upcoming();
   const done = S.done;
-  const face = (u, cls) => { const c = ch(u); if (!c) return ""; const sc = c.side === 0 ? "#3fb6ff" : "#ff2f5b"; return `<span class="o ${cls}" style="--c:${sc};background-image:url(${img(c.id)})" title="${esc(def(c).name)}"><i>${c.side === 0 ? "味" : "敵"}</i></span>`; };
+  const face = (u, cls) => { const c = ch(u); if (!c) return ""; const sc = c.side === 0 ? "#3fb6ff" : "#ff2f5b"; return `<span class="o ${cls}" style="--c:${sc};background-image:url(${imgC(c)})" title="${esc(def(c).name)}"><i>${c.side === 0 ? "味" : "敵"}</i></span>`; };
   $("order").innerHTML = done.slice(-3).map(u => face(u, "done")).join("") + (now ? face(now, "now") : "") + rest.map(u => face(u, "")).join("");
   const nowEl = $("order").querySelector(".now"); if (nowEl) nowEl.scrollIntoView({ inline: "center", block: "nearest" });
 }
@@ -1646,8 +1693,8 @@ function fighterEl(c) {
     el = document.createElement("article");
     el.className = "f xf " + (c.side === 0 ? "ally" : "enemy"); el.dataset.u = c.uid; el.tabIndex = 0; el.setAttribute("role", "button");
     el.style.setProperty("--tc", t.c); el.style.setProperty("--sc", c.side === 0 ? "#3fb6ff" : "#ff2f5b");
-    el.innerHTML = `<div class="art por photo" style="background-image:url(${img(c.id)})"><span class="attr">${t.en}</span><span class="sd">${c.side === 0 ? "味" : "敵"}</span>
-      <div class="info"><div class="nm">${esc(def(c).name)}</div><div class="hp"><div class="trail"></div><div class="bar"></div><span></span></div><div class="chips"></div></div></div>`;
+    el.innerHTML = `<div class="art por photo" style="background-image:url(${imgC(c)})"><span class="attr">${t.en}</span><span class="sd">${c.side === 0 ? "味" : "敵"}</span>${c.boss ? '<span class="mem">MEMORY</span>' : ""}
+      <div class="info"><div class="nm">${esc(fullName(c))}</div><div class="hp"><div class="trail"></div><div class="bar"></div><span></span></div><div class="chips"></div></div></div>`;
   }
   return el;
 }
@@ -1658,6 +1705,7 @@ function paintFighter(c, el) {
   k.toggle("tgt", tg); k.toggle("allyT", tg && c.side === 0); k.toggle("enemyT", tg && c.side === 1); k.toggle("dim", !!UI.targets && !tg);
   k.toggle("sel", UI.detail === c.uid && !UI.targets); k.toggle("mt", !!S.motion && UI.mtgt === c.uid);
   // lasting looks of the old effects follow the rules state
+  k.toggle("boss", !!c.boss);
   k.toggle("poisoned", c.s.poison > 0); k.toggle("restrained", c.s.restrain > 0); k.toggle("ghost", c.returned);
   if (!(c.s.restrain > 0)) el.querySelectorAll(".fx.chains").forEach(x => x.remove());
   if (!c.lost) k.remove("gone");
@@ -1665,7 +1713,7 @@ function paintFighter(c, el) {
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = c.lie ? "1京" : `${Math.max(0, c.hp)} / ${c.max}`;
   el.querySelector(".chips").innerHTML = chipsOf(c).map(([kk, v]) => `<span class="chip ${kk}">${v}</span>`).join("");
-  el.setAttribute("aria-label", `${def(c).name} HP${c.hp}`);
+  el.setAttribute("aria-label", `${fullName(c)} HP${c.hp}`);
 }
 function renderBoard() {
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
@@ -1702,8 +1750,8 @@ function renderDock() {
   const c = ch(S.turnUid), mine = !sideOf(c.side).cpu, t = TYPES[def(c).type];
   const canAct = mine && UI.mode === "main";
   act.className = "act " + (c.side === 0 ? "mine" : "theirs");
-  const head = `<div class="who" style="--tc:${t.c};background-image:url(${img(c.id)})"></div>`;
-  const ttl = `<div class="ttl"><span class="tag ${mine ? "me" : "cpu"}">${mine ? (S.auto ? "AUTO" : "あなた") : "CPU"}</span>${esc(def(c).name)}<small style="color:${t.c}">${t.jp}</small></div><div class="abls">${abilityStatus(c)}</div>`;
+  const head = `<div class="who" style="--tc:${t.c};background-image:url(${imgC(c)})"></div>`;
+  const ttl = `<div class="ttl"><span class="tag ${mine ? "me" : "cpu"}">${mine ? (S.auto ? "AUTO" : "あなた") : "CPU"}</span>${esc(fullName(c))}<small style="color:${t.c}">${t.jp}</small></div><div class="abls">${abilityStatus(c)}</div>`;
   if (UI.mode === "prompt" && UI.promptHTML) { act.innerHTML = head + `<div class="mid2">${ttl}<div class="prompt">${UI.promptHTML}</div></div>`; bindPrompt(); return; }
   // skills grouped by where they come from (own / each job / stolen / ...)
   const groups = new Map();
@@ -1797,7 +1845,7 @@ function renderDrawer() {
     const c = UI.detail ? ch(UI.detail) : (S.turnUid ? ch(S.turnUid) : null);
     if (!c) { body.innerHTML = `<p class="det sub">キャラをタップすると詳細が出ます。</p>`; return; }
     const d = def(c), t = TYPES[d.type];
-    body.innerHTML = `<div class="det"><img src="${img(c.id)}" alt=""><h3>${esc(d.name)}</h3><div class="sub">${c.side === 0 ? "あなたのグループ" : "相手のグループ"} ・ HP ${c.lie ? "1京" : c.hp}/${c.max} ・ <span style="color:${t.c}">${t.jp}</span></div>
+    body.innerHTML = `<div class="det"><img src="${imgC(c)}" alt=""><h3>${esc(fullName(c))}</h3><div class="sub">${c.side === 0 ? "あなたのグループ" : "相手のグループ"} ・ HP ${c.lie ? "1京" : c.hp}/${c.max} ・ <span style="color:${t.c}">${t.jp}</span></div>
       <div class="blk"><b style="color:${t.c}">属性：${t.jp}</b><br>${esc(t.bonus)}</div>
       <div class="blk"><span class="ab">[ability] ${esc(d.ab.n)}</span>${c.abOff ? "（封印中）" : ""}<br>${esc(d.ab.t)}</div>
       ${d.sk.map(s => `<div class="blk"><b>[skill] ${esc(s.n)}</b> ${s.c === "auto" ? "自動" : "◆" + s.c}<br>${esc(s.t)}</div>`).join("")}
@@ -2099,16 +2147,17 @@ async function start(ally, enemy, opt = {}) {
   $("devset") && $("devset").remove();
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
-  $("app").hidden = false; $("app").classList.remove("motion"); applyBg(); bgmPlay();
+  $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory) BGM.src = ""; bgmPlay();
   await FXREADY; $("app").hidden = false; render(); snapshot();
   render();
-  fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" });
+  if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: "#ff2f5b" }); fx("banner", { t: M.bossName, s: "HP×3 ・ 全体攻撃", c: "#ff2f5b" }); }
+  else fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" });
   matchStart(); settle();
   await runGame();
 }
 function again() {
   if (!LAST) return;
-  if (LAST.opt.dev) return start(LAST.ally, LAST.enemy, LAST.opt);
+  if (LAST.opt.dev || LAST.opt.memory) return start(LAST.ally, LAST.enemy, LAST.opt);
   const enemy = shuffle(IDS.filter(id => !LAST.ally.includes(id))).slice(0, 3);
   start(LAST.ally, enemy, LAST.opt);
 }
@@ -2386,6 +2435,11 @@ function motionTap(uid) {
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
   const h = decodeURIComponent(location.hash.slice(1));
+  const m = h.match(/^memory=(\w+)&team=([\w,]+)/);
+  if (m && MEMORIES[m[1]]) {
+    const team = m[2].split(",").filter(id => CH[id]).slice(0, 3);
+    if (team.length) { start(team, [MEMORIES[m[1]].boss], { memory: m[1], cpu: "normal" }); return; }
+  }
   const b = h.match(/^battle=([\w,]+)(?:&cpu=(\w+))?/);
   if (b) {
     const ally = b[1].split(",").filter(id => CH[id]).slice(0, 17);

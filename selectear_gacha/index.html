@@ -73,6 +73,23 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .holo:focus-visible { outline: none; }
 .holo.go .proj { animation: holoGo .7s ease-in forwards; }
 @keyframes holoGo { to { transform: scale(1.6) rotateY(0); opacity: 0; filter: brightness(3); } }
+.holos.three { gap: clamp(10px, 4vw, 70px); }
+.holos.three .holo { width: min(26vw, 28vh, 250px); }
+@media (max-width: 600px) { .holos.three .holo .lab small { font-size: 10px; } .holos.three .holo .lab b { font-size: 13px; letter-spacing: .12em; } }
+#memory { background: radial-gradient(ellipse at 50% 20%, #3a0612 0%, #07050c 70%); }
+#memory .mbg { position: absolute; inset: -30px; background: center / cover; filter: blur(10px) brightness(.32) saturate(1.3); }
+.memlist { width: min(960px, 100%); display: grid; gap: 12px; }
+.memc { position: relative; display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; border: 1.5px solid rgba(255, 47, 91, .55); background: linear-gradient(100deg, rgba(40, 4, 12, .92), rgba(12, 8, 26, .88)); text-align: left; cursor: pointer; overflow: hidden; }
+.memc::before { content: ""; position: absolute; inset: 0; background: var(--bgi) center / cover; opacity: .28; }
+.memc > * { position: relative; }
+.memc[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 26px rgba(255, 47, 91, .7); }
+.memc img { width: 120px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 10px; border: 2px solid #ff2f5b; box-shadow: 0 0 18px rgba(255, 47, 91, .7); }
+.memc .no { font: 700 11px var(--font-num); letter-spacing: .25em; color: #ff8aa0; }
+.memc h3 { margin: 2px 0; font: 900 clamp(18px, 4.6vw, 24px)/1.2 var(--font-body); }
+.memc .boss { font: 700 13px var(--font-body); color: #ffd0d8; }
+.memc ul { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--ice); }
+.memc .bgm { margin-top: 4px; font: 700 11px var(--font-body); color: var(--dim); }
+@media (max-width: 600px) { .memc { grid-template-columns: 84px 1fr; } .memc img { width: 84px; } }
 .holo-hint { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; font: 700 13px var(--font-body); color: var(--ice); animation: blink 2.4s ease-in-out infinite; }
 
 /* ---------- MENU ---------- */
@@ -424,8 +441,36 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
       <span class="pad" aria-hidden="true"></span>
       <span class="lab"><b>DEVELOPER</b><small>開発者</small></span>
     </button>
+    <button class="holo" type="button" data-holo="memory" style="--hc:#d07aff">
+      <span class="beam" aria-hidden="true"></span>
+      <span class="proj"><img src="img/back_memory.webp" alt=""><i class="scan"></i></span>
+      <span class="pad" aria-hidden="true"></span>
+      <span class="lab"><b>MEMORY</b><small>メモリー ・ ストーリーバトル</small></span>
+    </button>
   </div>
   <p class="holo-hint">投影したいホログラムをタップ</p>
+</section>
+
+<!-- MEMORY: story battles with special rules -->
+<section class="scene" id="memory" aria-label="メモリー">
+  <div class="bgimg mbg" id="memBg"></div>
+  <div class="topbar">
+    <button class="btn-s" type="button" id="memBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
+    <div class="place"><b>MEMORY</b><small>ストーリーの特殊バトル</small></div>
+    <span style="width:74px"></span>
+  </div>
+  <div class="wrap">
+    <div class="memlist" id="memList"></div>
+    <div class="opt on" id="memTeam">
+      <h4 id="memTeamTitle">挑むメンバーを3人選ぶ（全キャラから）</h4>
+      <div class="slots" id="memSlots"></div>
+      <div class="roster" id="memRoster"></div>
+    </div>
+  </div>
+  <div class="drawbar">
+    <button class="draw" type="button" id="memGo" style="--k:255, 47, 91"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span><span class="en">Challenge</span><br><span class="jp">このメンバーで挑む</span></span></button>
+    <span class="note" id="memNote"></span>
+  </div>
 </section>
 
 <!-- MENU -->
@@ -538,6 +583,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   <button type="button" class="gitem" data-g="home">🏠 セレクティア（ホーム）へ</button>
   <button type="button" class="gitem" data-g="holo">✦ ホログラム選択へ</button>
   <button type="button" class="gitem" data-g="menu">🎰 ガチャ選択へ</button>
+  <button type="button" class="gitem" data-g="memory">🕯 メモリー（ストーリーバトル）</button>
   <button type="button" class="gitem" data-g="dev">🛠 開発者モード</button>
 </div>
 <!-- battle / developer mode: the battle engine, effects and sounds from the old SELECTEAR build -->
@@ -610,7 +656,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : BACK[m.type]);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result"]) $(s).classList.toggle("on", s === id); if (id === "holo") se("open"); if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
+  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory"]) $(s).classList.toggle("on", s === id); if (id === "holo") se("open"); if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
 
   /* =========================================================
      MENU
@@ -881,7 +927,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     $("redraw").disabled = locked; $("lockMsg").hidden = !locked;
   }
   /* BGM for the hologram select and the gacha (Relative brilliance) */
-  const TRACKS = [["relative", "Relative brilliance", "bgm_relative.mp3"], ["37564", "37564", "bgm_37564.mp3"], ["404", "404:フリーズコード", "bgm_404.mp3"], ["haguruma", "動き出す歯車", "bgm_haguruma.mp3"], ["cyber", "cyber", "bgm_cyber.mp3"]];
+  const TRACKS = [["relative", "Relative brilliance", "bgm_relative.mp3"], ["37564", "37564", "bgm_37564.mp3"], ["404", "404:フリーズコード", "bgm_404.mp3"], ["haguruma", "動き出す歯車", "bgm_haguruma.mp3"], ["cyber", "cyber", "bgm_cyber.mp3"], ["naraku", "奈落の徘徊者", "bgm_naraku.mp3"]];
   const gb = Object.assign({ track: "relative", on: true, level: 60 }, store.get("selectear_gacha_bgm", {}));
   const trackOf = id => TRACKS.find(t => t[0] === id) || TRACKS[0];
   const BGM = new Audio(A(trackOf(gb.track)[2])); BGM.loop = true; BGM.preload = "auto"; window.__bgm = BGM;
@@ -905,6 +951,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 
   /* hologram select: SELECTEAR opens the gacha; the developer hologram comes later */
   for (const h of document.querySelectorAll("[data-holo]")) h.addEventListener("click", () => {
+    if (h.dataset.holo === "memory") { se("fly"); buzz([30, 30, 60]); h.classList.add("go"); setTimeout(() => { flash(); h.classList.remove("go"); openMemory(); }, reduce ? 0 : 600); return; }
     if (h.dataset.holo === "dev") { se("fly"); buzz([30, 30, 60]); h.classList.add("go"); setTimeout(() => { flash(); h.classList.remove("go"); openBattle("dev", "holo"); }, reduce ? 0 : 600); return; }
     se("fly"); buzz([30, 30, 60]); h.classList.add("go");
     setTimeout(() => { flash(); show("menu"); h.classList.remove("go"); }, reduce ? 0 : 600);
@@ -943,9 +990,33 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   $("gVib").onclick = () => { st.vib = !st.vib; saveSt2(); paintHud(); };
   for (const b of document.querySelectorAll("[data-g]")) b.onclick = () => {
     const g = b.dataset.g; closePops();
-    if (g === "home") goHome(); else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { se("fly"); openBattle("dev", "holo"); }
+    if (g === "home") goHome(); else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { se("fly"); openBattle("dev", "holo"); } else if (g === "memory") { se("fly"); openMemory(); }
   };
   paintHud();
+
+  /* ---------- MEMORY ---------- */
+  const MEMS = [
+    { id: "anger", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "メモリー・ヤン（チョウ・ヤン）", art: "img/f_chou_memory.webp", bg: "img/bb_4.webp", bgm: "奈落の徘徊者",
+      rules: ["3人 vs メモリー・ヤン1人", "メモリー・ヤンのHPは3倍（36）・アタッカー", "メモリー・ヤンの攻撃（攻撃・skill・ability・カード）は全部、全体攻撃"] }
+  ];
+  let memSel = "anger", memTeam = [];
+  document.querySelector(".holos").classList.add("three");
+  function openMemory() { closePops(); paintMemory(); show("memory"); }
+  function paintMemory() {
+    const M = MEMS.find(m => m.id === memSel);
+    $("memBg").style.backgroundImage = `url(${A(M.bg)})`;
+    $("memList").innerHTML = MEMS.map((m, i) => `<button type="button" class="memc" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）</div></div></button>`).join("");
+    $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem; se("tap"); paintMemory(); });
+    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r = ROSTER.find(x => x.id === memTeam[i]); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${TYPES[r.type].c}">${esc(r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
+    $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });
+    $("memRoster").innerHTML = ROSTER.map(r => `<button class="pick" type="button" data-mr="${r.id}" aria-pressed="${memTeam.includes(r.id)}" style="--tc:${TYPES[r.type].c}">${faceHTML(r)}<b>${esc(r.name)}</b><small>${TYPES[r.type].jp}</small></button>`).join("");
+    $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
+    $("memGo").disabled = memTeam.length !== 3;
+    $("memNote").textContent = memTeam.length === 3 ? `${M.name}：${M.boss}に挑む` : `あと${3 - memTeam.length}人選ぶ`;
+  }
+  $("memBack").addEventListener("click", () => { se("tap"); show("holo"); });
+  $("memGo").addEventListener("click", () => { if (memTeam.length !== 3) return; se("decide"); openBattle(`memory=${memSel}&team=${memTeam.join(",")}`, "memory"); });
+
   addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("menu").classList.contains("on")) show("holo"); else if (!$("holo").classList.contains("on")) toResult(); });
 })();
 </script>
