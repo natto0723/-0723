@@ -1473,7 +1473,7 @@ function renderST() {
   $("bgmVol").value = PREF.bgm;
 }
 BGM.addEventListener("play", renderST); BGM.addEventListener("pause", renderST); renderST();
-$("stBtn").onclick = () => { sfx("click"); if (S && S.memory) { $("stPop").hidden = true; const sp = $("stName"); sp.textContent = "MEMORY中は変更できません"; setTimeout(renderST, 1600); return; } $("stPop").hidden = !$("stPop").hidden; renderST(); };
+$("stBtn").onclick = () => { sfx("click"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
 $("stClose").onclick = () => { $("stPop").hidden = true; };
 $("stPlay").onclick = () => { if (BGM.paused) { PREF.bgmOn = true; bgmPlay(); } else { PREF.bgmOn = false; BGM.pause(); } savePref(); renderST(); };
 $("bgmVol").oninput = () => { PREF.bgm = +$("bgmVol").value; bgmVolume(); savePref(); };
