@@ -152,6 +152,10 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 @keyframes eq { 50% { height: 100%; } }
 .stpop { position: fixed; z-index: 75; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(var(--bot) + 16px); width: min(300px, calc(100vw - 20px)); padding: 12px; border-radius: 14px; background: rgba(14, 10, 24, .97); border: 1.5px solid var(--purple); box-shadow: 0 0 24px rgba(176, 92, 255, .35); display: grid; gap: 8px; }
 .stpop h3 { margin: 0; font: 700 12px var(--font-num); letter-spacing: .2em; color: var(--silver); display: flex; justify-content: space-between; align-items: center; }
+#stList { max-height: min(220px, 34vh); overflow-y: auto; gap: 4px !important; padding-right: 2px; overscroll-behavior: contain; }
+.stpop { width: min(260px, calc(100vw - 20px)) !important; padding: 10px !important; gap: 6px !important; }
+#stPlay { white-space: nowrap; padding: 6px 10px; font-size: 12px; }
+.stpop .tr { padding: 6px 9px !important; font-size: 12px !important; min-height: 0; }
 .stpop .tr { display: flex; align-items: center; gap: 8px; text-align: left; padding: 9px 10px; font-size: 13px; font-weight: 700; }
 .stpop .tr small { margin-left: auto; font: 600 10px var(--font-num); color: var(--muted); }
 .stpop .tr[aria-pressed="true"] { border-color: var(--purple); background: rgba(176, 92, 255, .18); }
@@ -497,7 +501,7 @@ const MEMORIES = {
     rules: ["3人 vs メモリー・ヤン1人", "メモリー・ヤンのHPは3倍", "メモリー・ヤンの攻撃（攻撃・skill・ability・カード）は全部、あなたのグループ全員に当たる"] },
   love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_5", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { name: "プライドネオ", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "メモリー平林", noHelp: true, loseAt: 2, bg: "bb_8", fieldRule: true, tag: "メモリー大橋・メモリー平林・メモリーヤン", col: "#c9c6d6",
+  pride: { name: "プライドネオ", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "メモリー平林", noHelp: true, loseAt: 2, bg: "bb_8", bgm: "404", fieldRule: true, tag: "メモリー大橋・メモリー平林・メモリーヤン", col: "#c9c6d6",
     units: [
       { bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
       { bossName: "メモリー平林", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
