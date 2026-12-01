@@ -497,8 +497,9 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
-  anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "メモリー・ヤン", art: "img/f_chou_memory.webp", hpMul: 3, aoe: true, bg: "bb_4", bgm: "naraku", tag: "HP×3 ・ 全体攻撃", col: "#ff2f5b",
-    rules: ["3人 vs メモリー・ヤン1人", "メモリー・ヤンのHPは3倍", "メモリー・ヤンの攻撃（攻撃・skill・ability・カード）は全部、あなたのグループ全員に当たる"] },
+  anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "メモリーヤン", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_4", bgm: "naraku", tag: "HP×3 ・ skill全体攻撃 ・ 龍炎強化",
+    units: [{ bossName: "メモリーヤン", art: "img/f_chou_memory.webp", hpMul: 3, skillAoe: true, ryuenPlus: true }], col: "#ff2f5b",
+    rules: ["3人 vs メモリーヤン1人", "メモリーヤンのHPは3倍", "skillは全体攻撃", "受けたダメージの分だけ龍炎が強くなる"] },
   love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_5", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
   pride: { name: "プライドネオ", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "メモリー平林", noHelp: true, loseAt: 2, bg: "bb_8", bgm: "404", fieldRule: true, tag: "メモリー大橋・メモリー平林・メモリーヤン", col: "#c9c6d6",
