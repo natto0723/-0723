@@ -82,6 +82,9 @@ one('const K=["poison","restrain","debt"].filter(M=>M!==o)', 'const K=["poison",
 # 泥酔: only the drinker's card wobbles (the whole field used to sway)
 one('P(l.el,"drunk"),P(lA("field"),"sway"),', 'P(l.el,"drunk"),')
 
+# the battle page shows its own full-screen ability cut-in; skip the old small one when it does
+one('case"ability":{if(!u.pid)break;await L.abilityCut(p,nl(p,u.pid));', 'case"ability":{if(!u.pid)break;window.__abFull||await L.abilityCut(p,nl(p,u.pid));')
+
 # new rules: 亀甲 has no ◆ cost
 one('L.bankFlash(p.side,"loss"),L.floatTxt(L.pt(j),"◆-4（万円）",L.C.red),', '')
 

@@ -295,7 +295,7 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .devset .motionsec { border-color: rgba(255, 228, 92, .45); }
 .mpanel { width: 100%; display: grid; gap: 8px; }
 .mpanel .mhead { display: flex; align-items: center; gap: 8px; } .mpanel .mhead b { flex: 1; font-size: 14px; }
-.mpanel .mtabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } .mpanel .mtabs::-webkit-scrollbar { display: none; }
+.mpanel .mtabs { display: flex; flex-wrap: wrap; gap: 4px; } .mpanel .mtabs::-webkit-scrollbar { display: none; }
 .mpanel .mtabs button { flex: none; padding: 6px 10px; font-size: 12px; } .mpanel .mtabs button[aria-pressed="true"] { border-color: var(--yellow); color: var(--yellow); }
 .mpanel .mbtns { display: flex; flex-wrap: wrap; gap: 5px; } .mpanel .mbtns button { padding: 6px 9px; font-size: 12px; } .mpanel .mbtns button small { color: var(--muted); margin-left: 4px; }
 .mpanel .mbtns button.run { border-color: var(--yellow); color: var(--yellow); }
@@ -326,6 +326,29 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 #board .f .attr { box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); }
 #board .f.mt .art { outline: 3px dashed var(--yellow); outline-offset: 3px; }
 .top .round .rule { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(242, 193, 78, .2); border: 1px solid #f2c14e; color: #ffe08a; font-size: 11px; letter-spacing: .05em; }
+/* full-screen ability cut-in */
+.abfull { position: fixed; inset: 0; z-index: 3050; pointer-events: none; overflow: hidden; --c: #ff4d5e; }
+.abfull .bd { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 50%, color-mix(in srgb, var(--c) 30%, transparent), rgba(5, 3, 10, .92) 70%); animation: abBd 1.5s ease-out forwards; }
+.abfull .lines { position: absolute; left: 50%; top: 50%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .55) 0 .6deg, transparent .6deg 5deg); -webkit-mask: radial-gradient(circle, transparent 0 16%, #000 34%); mask: radial-gradient(circle, transparent 0 16%, #000 34%); animation: abLinesSpin 1.5s linear forwards; opacity: .55; }
+.abfull .art { position: absolute; top: 0; bottom: 0; left: -4%; width: min(62vw, 70vh); background: center 20% / cover no-repeat; -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); filter: drop-shadow(0 0 30px var(--c)); animation: abArt 1.5s cubic-bezier(.15, .9, .2, 1) forwards; }
+.abfull .bar { position: absolute; left: 0; right: 0; top: 56%; height: 4px; background: linear-gradient(90deg, transparent, var(--c), #fff, var(--c), transparent); box-shadow: 0 0 20px var(--c); animation: abBar 1.5s ease-out forwards; }
+.abfull .tx { position: absolute; right: max(6vw, 20px); top: 50%; transform: translateY(-60%); text-align: right; display: grid; gap: 4px; animation: abTx 1.5s cubic-bezier(.2, 1.2, .3, 1) forwards; }
+.abfull .tx small { font: 700 clamp(12px, 2.2vw, 16px) var(--font-num); letter-spacing: .5em; color: var(--c); text-shadow: 0 0 10px var(--c); }
+.abfull .tx b { font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 11vw, 120px); line-height: 1; color: #fff; text-shadow: 0 0 14px var(--c), 0 0 40px var(--c), 4px 4px 0 rgba(0, 0, 0, .7); white-space: nowrap; }
+.abfull .tx span { font-weight: 900; font-size: clamp(13px, 2.4vw, 18px); color: #fff; text-shadow: 0 2px 6px #000; }
+.abfull .tx em { font-style: normal; font-size: clamp(11px, 1.8vw, 14px); color: var(--silver); max-width: 52vw; margin-left: auto; text-shadow: 0 2px 6px #000; }
+@keyframes abBd { 0% { opacity: 0; } 10% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes abLinesSpin { from { transform: rotate(0) scale(1.2); } to { transform: rotate(14deg) scale(1); opacity: 0; } }
+@keyframes abArt { 0% { transform: translateX(-60%) scale(1.15); opacity: 0; } 18% { transform: translateX(0) scale(1.05); opacity: 1; } 80% { transform: translateX(3%) scale(1.02); opacity: 1; } 100% { transform: translateX(10%); opacity: 0; } }
+@keyframes abBar { 0% { transform: scaleX(0); } 20% { transform: scaleX(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes abTx { 0% { transform: translate(40%, -60%) skewX(-12deg); opacity: 0; filter: blur(6px); } 20% { transform: translate(0, -60%); opacity: 1; filter: none; } 82% { opacity: 1; } 100% { transform: translate(-6%, -60%); opacity: 0; } }
+/* camera: push toward the hit */
+#board.cam { transition: transform .16s cubic-bezier(.2, .9, .3, 1); }
+#board.cam.on { transform: scale(var(--cs, 1.07)); }
+#board.cam.hitstop { filter: contrast(1.25) saturate(1.2); }
+.n-focus { position: absolute; inset: -20%; background: repeating-conic-gradient(from 0deg at var(--fx) var(--fy), rgba(255, 255, 255, .35) 0 .5deg, transparent .5deg 4deg); -webkit-mask: radial-gradient(circle at var(--fx) var(--fy), transparent 0 12%, #000 40%); mask: radial-gradient(circle at var(--fx) var(--fy), transparent 0 12%, #000 40%); animation: nFocus .5s ease-out forwards; }
+@keyframes nFocus { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+#board .f.lost:has(.lostmark)::after { display: none; }
 /* MEMORY boss */
 #board .f .mem { z-index: 4; top: calc(var(--cw) * .2) !important; font-size: clamp(8px, calc(var(--cw) * .07), 10px) !important; letter-spacing: .2em !important; }
 #board .f.bw .art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(circle at 50% 45%, rgba(255, 110, 200, .28) 0 6px, transparent 6px 14px); mix-blend-mode: screen; animation: bwSpin 3s linear infinite; }
@@ -1459,7 +1482,21 @@ const SFX = {
   win() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .5, "triangle", .1, null, i * .1)); tone(131, 1.6, "sine", .3, null, .5); },
   lose() { [392, 330, 262, 196, 131].forEach((f, i) => tone(f, .6, "sawtooth", .06, null, i * .2)); }
 };
-const sfx = (k, a) => { try { SFX[k] && SFX[k](a); } catch {} };
+/* sound files (効果音ラボ). Missing files fall back to the synthesised sounds. */
+const SEFILE = { hitS: "se_b_hit_s.mp3", hitM: "se_b_hit_m.mp3", hitL: "se_b_hit_l.mp3", crit: "se_b_crit.mp3", heavy: "se_b_heavy.mp3", swing: "se_b_swing.mp3",
+  fire: "se_b_fire.mp3", barrier: "se_b_guard.mp3", abil: "se_b_ability.mp3", kyuin: "se_b_skill.mp3", power: "se_b_power.mp3", buff: "se_b_power.mp3",
+  charge: "se_b_charge.mp3", shatter: "se_b_shatter.mp3", death: "se_b_lost.mp3", whoosh: "se_b_card.mp3", turn: "se_b_turn.mp3", evade: "se_b_speed.mp3" };
+const SEBUF = {};
+const SE_AVAILABLE = [];   // files added to the page (names from SEFILE); the rest use the synthesised sounds
+for (const [k, f] of Object.entries(SEFILE)) { if (!SE_AVAILABLE.includes(f)) continue; const a = new Audio(); a.preload = "auto"; a.addEventListener("canplaythrough", () => { SEBUF[k] = a; }, { once: true }); a.src = f; }
+function playFile(k) { const a = SEBUF[k]; if (!a || PREF.vol <= 0) return false; try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100); const p = x.play(); if (p && p.catch) p.catch(() => {}); return true; } catch { return false; } }
+SFX.swing = SFX.swing || (() => noise(.14, .18, "bandpass", 900, 0, 3000));
+SFX.crit = SFX.crit || (() => { SFX.hitL(); tone(1800, .2, "square", .05, 600); });
+SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
+SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
+const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
+// the old effect engine's own sounds use the files too when present
+const FXREADY_HOOK = () => { try { const S2 = OLDFX.L.S; for (const k of Object.keys(SEFILE)) if (typeof S2[k] === "function") { const orig = S2[k]; S2[k] = (...a) => { if (!playFile(k)) orig(...a); }; } } catch {} };
 
 /* ---------- battle backgrounds ---------- */
 const BGS = [["bb_1", "黒い月"], ["bb_2", "紫の聖都"], ["bb_3", "白の聖堂"], ["bb_4", "赤の監獄"], ["bb_5", "桃色の街"], ["bb_6", "翠の工場"], ["bb_7", "太陽の市場"], ["bb_8", "黄金の都"], ["bb_9", "月のアーケード"]];
@@ -1543,6 +1580,7 @@ function skipFx() { if (S && S.motion) return false; if (PREF.fx === "none") ret
 window.__kombuHuman = uid => { const c = S && S.c[uid]; return !!c && c.side === 0 && !S.auto && !S.motion; };
 window.__nameOf = uid => { const c = S && S.c[uid]; return c ? def(c).name : ""; };
 const FXREADY = new Promise(res => { if (window.OLDFX) res(); else addEventListener("oldfx", () => res(), { once: true }); setTimeout(res, 8000); });
+FXREADY.then(() => window.OLDFX && FXREADY_HOOK());
 let SNAP = null;                  // board as the player last saw it (before the next engine step)
 function snapshot() { if (!S) return; SNAP = { c: {}, money: [moneyOf(0), moneyOf(1)] }; for (const c of Object.values(S.c)) SNAP.c[c.uid] = { hp: c.hp, max: c.max, lost: c.lost, debt: c.s.debt, lie: c.lie }; }
 const STAGE = { fresh: true };
@@ -1600,9 +1638,14 @@ async function playDirect(e) {
 async function playFx() {
   const list = S.fx; S.fx = [];
   const quick = skipFx();
+  UI.playing = true; UI.disp = {};
+  for (const c of Object.values(S.c)) { const sn = SNAP && SNAP.c[c.uid]; if (sn) UI.disp[c.uid] = { ...sn }; }
+  const seen = e => { const d = UI.disp[e.u]; if (!d) return; if (e.k === "dmg" || e.k === "heal") { d.hp = e.hp; d.max = e.max; if (e.k === "heal" && e.hp > 0) d.lost = false; } if (e.k === "lost") d.lost = true; };
+  try {
   if (quick) {
     for (const e of list) {
       if (e.k === "o") continue;
+      seen(e);
       if (e.k === "dmg" || e.k === "heal") setHp(e.u, e.hp, e.max, e.lie);
       if (e.k === "dmg") { retrig(elOf(e.u), "recoil"); sfx(e.src && ch(e.src) && (ch(e.src).aoe || ch(e.src).skillAoe) ? "heavy" : e.n >= 4 ? "hitM" : "hitS"); await sleep(120); }
       if (e.k === "lost") { sfx("death"); renderBoard(); await sleep(200); }
@@ -1612,23 +1655,53 @@ async function playFx() {
   } else {
     OLDFX.Or.v = 1 / PREF.speed; if (OLDFX.mo) OLDFX.mo.speed = PREF.speed; OLDFX.snd(PREF.vol > 0);
     STAGE.fresh = true; renderBoard(); window.__fxStage(OLDFX.L, OLDFX.fa || new Map());
-    let batch = [];
-    const flush = async () => { if (!batch.length) return; const b = batch; batch = []; try { await OLDFX.Ia(b); } catch (err) { console.error(err); } };
+    let batch = [], pend = [];
+    const flush = async () => { if (!batch.length) return; const b = batch, pd = pend; batch = []; pend = []; try { await OLDFX.Ia(b); } catch (err) { console.error(err); } pd.forEach(seen); };
     let lastBossHit = false;
+    window.__abFull = true;
     for (const e of list) {
       if (e.so) continue;
+      // full-screen ability cut-in before the ability's own animation
+      if (e.k === "o" && e.ev.type === "fx" && e.ev.fx === "ability" && e.ev.pid && ch(e.ev.uid)) { await flush(); await FX.abFull(e.ev.uid, Object.keys(PID).find(k => PID[k] === e.ev.pid)); }
       const bossHit = e.k === "dmg" && e.src && ch(e.src) && (ch(e.src).aoe || ch(e.src).skillAoe);
       if (bossHit && !lastBossHit) { await flush(); await FX.heavy({ src: e.src, side: ch(e.u) ? ch(e.u).side : 0 }); }
       if (e.k === "dmg" || e.k === "o") lastBossHit = bossHit || (lastBossHit && e.k === "o");
       const ev = toOld(e);
-      if (ev === "direct") { await flush(); try { await playDirect(e); } catch (err) { console.error(err); } }
-      else if (ev) batch.push(ev);
+      if (ev === "direct") { await flush(); try { await playDirect(e); } catch (err) { console.error(err); } seen(e); }
+      else if (ev && e.k === "dmg") {   // every hit: the camera pushes toward the target, hit-stop, then the old hit animation
+        await flush(); batch.push(ev); pend.push(e);
+        await camIn(e); await flush(); camOut();
+      }
+      else if (ev) { batch.push(ev); pend.push(e); }
+      else seen(e);
     }
     await flush();
   }
+  } finally { UI.playing = false; }
   render(); snapshot();
 }
+// camera push + speed lines toward the hit, short hit-stop on big hits
+async function camIn(e) {
+  const b = $("board"), t = elOf(e.u); if (!b || !t) return;
+  const br = b.getBoundingClientRect(), r = t.getBoundingClientRect();
+  const ox = (r.left + r.width / 2 - br.left) / br.width * 100, oy = (r.top + r.height / 2 - br.top) / br.height * 100;
+  b.classList.add("cam"); b.style.transformOrigin = `${ox}% ${oy}%`; b.style.setProperty("--cs", e.n >= 5 ? 1.12 : e.n >= 3 ? 1.08 : 1.05);
+  const f = put("n-focus"); f.style.setProperty("--fx", (r.left + r.width / 2) / innerWidth * 100 + "%"); f.style.setProperty("--fy", (r.top + r.height / 2) / innerHeight * 100 + "%");
+  sfx("swing");
+  requestAnimationFrame(() => b.classList.add("on"));
+  await sleep(150);
+  if (e.n >= 4) { b.classList.add("hitstop"); sfx(e.n >= 6 ? "crit" : "hitL"); await sleep(90); b.classList.remove("hitstop"); }
+}
+function camOut() { const b = $("board"); if (b) b.classList.remove("on"); }
 const FX = {
+  async abFull(uid, abId) {
+    const c = ch(uid); if (!c || !abId) return;
+    const a = CH[abId].ab, col = c.side === 0 ? "#3fb6ff" : "#ff2f5b";
+    const d = document.createElement("div"); d.className = "abfull"; d.style.setProperty("--c", col);
+    d.innerHTML = `<div class="bd"></div><div class="lines"></div><div class="art" style="background-image:url(${imgC(c)})"></div><div class="bar"></div><div class="tx"><small>ABILITY${abId !== c.id ? " ・ " + esc(CH[abId].short) : ""}</small><b>${esc(a.n)}</b><span>${esc(fullName(c))}</span><em>${esc(a.t)}</em></div>`;
+    document.body.append(d); sfx("abil");
+    await sleep(1250); setTimeout(() => d.remove(), 400 / PREF.speed);
+  },
   async dmg(e) {
     const p = centerOf(e.u), el = elOf(e.u);
     const s = put("n-slash", "", { left: (p.x - p.w * .7) + "px", top: p.y + "px", width: p.w * 1.4 + "px", transform: `rotate(${-20 + rand(40)}deg)` });
@@ -1743,7 +1816,8 @@ function fighterEl(c) {
 function paintFighter(c, el) {
   const k = el.classList;
   k.toggle("ally", c.side === 0); k.toggle("enemy", c.side === 1); k.toggle("bw", !!c.brainwashed); el.querySelector(".sd").textContent = c.side === 0 ? "味" : "敵";
-  k.toggle("turn", c.uid === S.turnUid); k.toggle("lost", c.lost); k.toggle("away", c.s.home > 0 || c.returned);
+  const d = UI.playing && UI.disp && UI.disp[c.uid];   // during an animation: the board as already shown, not the rules' result
+  k.toggle("turn", c.uid === S.turnUid); k.toggle("lost", d ? (d.lost || k.contains("lost")) : c.lost); k.toggle("away", c.s.home > 0 || c.returned);
   const tg = !!(UI.targets && UI.targets.includes(c.uid));
   k.toggle("tgt", tg); k.toggle("allyT", tg && c.side === 0); k.toggle("enemyT", tg && c.side === 1); k.toggle("dim", !!UI.targets && !tg);
   k.toggle("sel", UI.detail === c.uid && !UI.targets); k.toggle("mt", !!S.motion && UI.mtgt === c.uid);
@@ -1752,9 +1826,10 @@ function paintFighter(c, el) {
   k.toggle("poisoned", c.s.poison > 0); k.toggle("restrained", c.s.restrain > 0); k.toggle("ghost", c.returned);
   if (!(c.s.restrain > 0)) el.querySelectorAll(".fx.chains").forEach(x => x.remove());
   if (!c.lost) k.remove("gone");
-  const pct = c.lie ? 100 : Math.max(0, c.hp / c.max * 100);
+  const hp = d ? d.hp : c.hp, mx = d ? d.max : c.max, lie = d ? d.lie : c.lie;
+  const pct = lie ? 100 : Math.max(0, hp / mx * 100);
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
-  el.querySelector(".hp span").textContent = c.lie ? "1京" : `${Math.max(0, c.hp)} / ${c.max}`;
+  el.querySelector(".hp span").textContent = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`;
   el.querySelector(".chips").innerHTML = chipsOf(c).map(([kk, v]) => `<span class="chip ${kk}">${v}</span>`).join("");
   el.setAttribute("aria-label", `${fullName(c)} HP${c.hp}`);
 }
