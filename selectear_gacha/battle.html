@@ -463,53 +463,47 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- attributes (the gacha's 5 types) ---------- */
-const TYPES = {
-  atk: { jp: "アタック", en: "ATK", c: "#ff4d5e", bonus: "パワー1（与えるダメージ+1）" },
-  def: { jp: "ディフェンス", en: "DEF", c: "#4f8cff", bonus: "分析1（自分のターン開始時、分析が1未満なら1に）" },
-  spd: { jp: "スピード", en: "SPD", c: "#3ddc84", bonus: "1ターンに、skillを2回ずつ使うか、abilityをもう1回使える（どちらか）" },
-  heal: { jp: "ヒール", en: "HEAL", c: "#ff6ec8", bonus: "自分のターン開始時、味方全員を1回復" },
-  sup: { jp: "サポート", en: "SUP", c: "#f2c14e", bonus: "手札のカード1枚か、選んだ味方のskill1つを、1回使うまで◆0にする（1ターン1回）" }
-};
+const SIDE_C = s => s === 0 ? "#3fb6ff" : "#ff2f5b";   // attributes were removed from the battle
 
 /* ---------- characters (17) ---------- */
 // ab.k: "start" automatic at own turn start / "choose" start + choose a target / "passive"
 const CH = {
-  morooka: { name: "諸岡 星南", short: "諸岡", type: "sup", rank: "S", hp: 10, ab: { n: "降霊", k: "start", t: "ロストした人のabilityとskillを全部もらう（デッキに戻った人は除く）" },
+  morooka: { name: "諸岡 星南", short: "諸岡", rank: "S", hp: 10, ab: { n: "降霊", k: "start", t: "ロストした人のabilityとskillを全部もらう（デッキに戻った人は除く）" },
     sk: [{ n: "偽造", c: 2, tg: "char", t: "誰か1人のskillをカードにして手札へ（自分はパニック）" }, { n: "悪霊退散", c: 2, tg: "none", t: "グループのデバフを解き、解いた数だけランダムな敵に1ダメージ。自分は1ラウンド帰る" }],
     sp: "大嘘吐（試合開始時）：次の自分のターンが終わるまでHP1京。鹿島のツッコミでバレるとロスト" },
-  sakayori: { name: "酒寄 将龍", short: "酒寄", type: "atk", rank: "S", hp: 9, ab: { n: "亀甲", k: "choose", tg: "field", t: "場の1人に、毒・拘束・パニック・装甲1・回避・パワー1のどれかをランダムで付ける" },
+  sakayori: { name: "酒寄 将龍", short: "酒寄", rank: "S", hp: 9, ab: { n: "亀甲", k: "choose", tg: "field", t: "場の1人に、毒・拘束・パニック・装甲1・回避・パワー1のどれかをランダムで付ける" },
     sk: [{ n: "奇行", c: 2, tg: "enemy", t: "1回復して敵1人を拘束（自分はダウン1）。パトカードで止められると1〜3ラウンド帰宅" }, { n: "聖剣エクスカリバー", c: 2, tg: "enemy", t: "敵1人に4ダメージ、自分も3ダメージ" }],
     sp: "最後の奇行（ロスト時）：奇行と聖剣をランダムな敵に。そのあとデッキに戻る" },
-  sato: { name: "佐藤 麗皇", short: "佐藤", type: "def", rank: "A", hp: 11, ab: { n: "聖力", k: "passive", t: "ロストしそうなとき、50%でHP1で耐える（1試合1回）" },
+  sato: { name: "佐藤 麗皇", short: "佐藤", rank: "A", hp: 11, ab: { n: "聖力", k: "passive", t: "ロストしそうなとき、50%でHP1で耐える（1試合1回）" },
     sk: [{ n: "報い", c: 2, tg: "enemy", t: "自分が受けているダメージの分、敵1人に攻撃" }, { n: "キャリー", c: 2, tg: "allyOther", t: "仲間1人を1ラウンドかばう（50%で反射）" }] },
-  nishida: { name: "西田 晃季", short: "西田", type: "def", rank: "A", hp: 13, ab: { n: "賭狂", k: "start", t: "1〜9のルーレット。7なら◆+7（このターンのみ）、外れたら借金+1" },
+  nishida: { name: "西田 晃季", short: "西田", rank: "A", hp: 13, ab: { n: "賭狂", k: "start", t: "1〜9のルーレット。7なら◆+7（このターンのみ）、外れたら借金+1" },
     sk: [{ n: "タイミー", c: 0, tg: "allyOther", t: "仲間1人をかばい、自分の借金を返す（次の自分のターンは動けない）" }, { n: "ルッキズムルーレット", c: 2, tg: "none", t: "ランダムな敵にランクで決まるダメージ（C5・B3・A2・S1）" }] },
-  utsugi: { name: "卯都木 海渡", short: "卯都木", type: "atk", rank: "A", hp: 10, ab: { n: "泥酔", k: "start", t: "酔い+1（与えるダメージ+1ずつ）。4で吐いて拘束、酔いは0" },
+  utsugi: { name: "卯都木 海渡", short: "卯都木", rank: "A", hp: 10, ab: { n: "泥酔", k: "start", t: "酔い+1（与えるダメージ+1ずつ）。4で吐いて拘束、酔いは0" },
     sk: [{ n: "酔拳", c: 1, tg: "enemy", t: "敵1人に2ダメージ（酔いの分だけ増える）" }, { n: "タイ古式マッサージ", c: 2, tg: "ally", t: "仲間1人の毒・拘束を解く" }] },
-  kashima: { name: "鹿島 咲恵", short: "鹿島", type: "def", rank: "A", hp: 10, ab: { n: "暴食", k: "start", t: "2回復。あふれた分だけ最大HPが増える（+3まで）" },
+  kashima: { name: "鹿島 咲恵", short: "鹿島", rank: "A", hp: 10, ab: { n: "暴食", k: "start", t: "2回復。あふれた分だけ最大HPが増える（+3まで）" },
     sk: [{ n: "のしかかり", c: 2, tg: "enemy", t: "敵1人に自分のHPの1/3（切り上げ）ダメージ" }, { n: "ブチ切れツッコミ", c: 1, tg: "any", t: "誰か1人に2ダメージ（仲間なら1で正気に戻す）" }] },
-  chou: { name: "チョウ・ヤン", short: "ヤン", type: "atk", rank: "A", hp: 12, ab: { n: "龍炎", k: "start", t: "HPがいちばん低い敵に2ダメージ。その敵がロストしたら◆+3" },
+  chou: { name: "チョウ・ヤン", short: "ヤン", rank: "A", hp: 12, ab: { n: "龍炎", k: "start", t: "HPがいちばん低い敵に2ダメージ。その敵がロストしたら◆+3" },
     sk: [{ n: "鉄拳制裁", c: 2, tg: "enemy", t: "敵1人に3ダメージ（拘束中なら5）" }, { n: "落とし前", c: 3, tg: "enemy", t: "借金+1と2ダメージ（借金があれば借金×2で清算）" }] },
-  kazano: { name: "風野 桐嗚", short: "風野", type: "sup", rank: "B", hp: 11, ab: { n: "乞食", k: "start", t: "アイテムを2枚引く（HP3以下なら3枚）。手札の上限+2" },
+  kazano: { name: "風野 桐嗚", short: "風野", rank: "B", hp: 11, ab: { n: "乞食", k: "start", t: "アイテムを2枚引く（HP3以下なら3枚）。手札の上限+2" },
     sk: [{ n: "イカサマルーレット", c: 2, tg: "none", t: "罪の重い敵に1〜3ダメージ。1/3で自分にも同じダメージ" }, { n: "無敵の人", c: 3, tg: "self", t: "1ラウンド、ダメージとデバフを70%で防ぐ" }],
     sp: "イカサマルーレット（ロスト時）：罪のいちばん重い敵のabilityを、HPが全回復するまで封じる" },
-  hirabayashi: { name: "平林 頼生", short: "平林", type: "sup", rank: "B", hp: 10, ab: { n: "計画", k: "choose", tg: "job", t: "3枚のジョブから1枚選び、グループの誰かに付ける（ジョブ＝そのキャラのskill）" },
+  hirabayashi: { name: "平林 頼生", short: "平林", rank: "B", hp: 10, ab: { n: "計画", k: "choose", tg: "job", t: "3枚のジョブから1枚選び、グループの誰かに付ける（ジョブ＝そのキャラのskill）" },
     sk: [{ n: "報復", c: "auto", tg: "none", t: "同じ敵の2回目の攻撃に2倍返し" }, { n: "段取り", c: 2, tg: "allyOther", t: "仲間1人を次のターンに動かす（その仲間はパワー+1、本来の番は飛ばす）" }] },
-  fujikura: { name: "藤倉 琉海", short: "藤倉", type: "atk", rank: "B", hp: 8, ab: { n: "我慢", k: "passive", t: "グループが3回ダメージを受けるか、誰かがロストすると、ランダムな敵に4ダメージ" },
+  fujikura: { name: "藤倉 琉海", short: "藤倉", rank: "B", hp: 8, ab: { n: "我慢", k: "passive", t: "グループが3回ダメージを受けるか、誰かがロストすると、ランダムな敵に4ダメージ" },
     sk: [{ n: "パキるみ", c: 1, tg: "self", t: "我慢+1。1/2で自分もパニック" }, { n: "動物園", c: 2, tg: "none", t: "自分以外の味方全員を1回復" }] },
-  ogawa: { name: "小川 結菜", short: "小川", type: "heal", rank: "B", hp: 9, ab: { n: "蝶の加護", k: "start", t: "HPが半分以下の仲間がいれば、いちばん低い人を2回復" },
+  ogawa: { name: "小川 結菜", short: "小川", rank: "B", hp: 9, ab: { n: "蝶の加護", k: "start", t: "HPが半分以下の仲間がいれば、いちばん低い人を2回復" },
     sk: [{ n: "小悪魔のきまぐれ", c: 1, tg: "allyAny", t: "ロストした仲間は1/3でHP1蘇生、状態異常があれば1つ消す、それ以外は2回復" }, { n: "推し活", c: 2, tg: "allyOther", t: "仲間を推しに。受けるダメージの半分を小川が肩代わり、推しはパワー+1" }] },
-  endo: { name: "遠藤 龍", short: "遠藤", type: "sup", rank: "B", hp: 10, ab: { n: "フルカスタム", k: "choose", tg: "endo", t: "破壊→台パン、改造→エナドリのカードを手札に" },
+  endo: { name: "遠藤 龍", short: "遠藤", rank: "B", hp: 10, ab: { n: "フルカスタム", k: "choose", tg: "endo", t: "破壊→台パン、改造→エナドリのカードを手札に" },
     sk: [{ n: "チューニング", c: 1, tg: "ally", t: "仲間1人のダウンを消してパワー+1" }, { n: "背後から", c: 2, tg: "enemy", t: "敵1人に4ダメージ" }] },
-  ushida: { name: "牛田 苺花", short: "牛田", type: "atk", rank: "C", hp: 9, ab: { n: "醒", k: "start", t: "自分以外の場の全員（味方も）に1ダメージ" },
+  ushida: { name: "牛田 苺花", short: "牛田", rank: "C", hp: 9, ab: { n: "醒", k: "start", t: "自分以外の場の全員（味方も）に1ダメージ" },
     sk: [{ n: "自分は悪くない", c: 1, tg: "self", t: "1ラウンド、受けるダメージを誰かに押し付ける" }, { n: "逆恨み", c: 2, tg: "enemy", t: "グループの受けたダメージ分のルーレットで攻撃" }] },
-  yanai: { name: "柳井 紗彩", short: "柳井", type: "spd", rank: "C", hp: 8, ab: { n: "横取", k: "choose", tg: "enemy", t: "敵1人のバフを全部奪う（自分がすでに持つバフは除く）" },
+  yanai: { name: "柳井 紗彩", short: "柳井", rank: "C", hp: 8, ab: { n: "横取", k: "choose", tg: "enemy", t: "敵1人のバフを全部奪う（自分がすでに持つバフは除く）" },
     sk: [{ n: "あれ？そうだっけ。忘れた。", c: 2, tg: "any", t: "誰か1人の効果を1つ消す（自分の状態異常なら◆0）" }, { n: "他人の不幸は蜜の味", c: 1, tg: "enemy", t: "敵1人に1ダメージ。1ラウンド、敵が傷つくたび自分が1回復" }] },
-  yamanaka: { name: "山中 雅文", short: "山中", type: "sup", rank: "C", hp: 11, ab: { n: "銀行", k: "choose", tg: "enemy", t: "敵1人に借金を1つ押し付ける。利息は山中のグループに入る" },
+  yamanaka: { name: "山中 雅文", short: "山中", rank: "C", hp: 11, ab: { n: "銀行", k: "choose", tg: "enemy", t: "敵1人に借金を1つ押し付ける。利息は山中のグループに入る" },
     sk: [{ n: "残クレ", c: 2, tg: "none", t: "1ラウンド、相手の使う◆が2倍。払えない分は使った人の借金" }, { n: "ぶんぶんの横揺れ", c: 2, tg: "none", t: "グループ全員に装甲1・パワー1・ダウン1のどれか（1人ずつランダム）" }] },
-  ohashi: { name: "大橋 央玲", short: "大橋", type: "spd", rank: "C", hp: 10, ab: { n: "夜逃", k: "start", t: "借金+1でこのターン◆+2。取り立ての直前に飛んで借金0、1ラウンド狙われない（1試合1回）" },
+  ohashi: { name: "大橋 央玲", short: "大橋", rank: "C", hp: 10, ab: { n: "夜逃", k: "start", t: "借金+1でこのターン◆+2。取り立ての直前に飛んで借金0、1ラウンド狙われない（1試合1回）" },
     sk: [{ n: "連行監禁", c: 1, tg: "enemy", t: "敵1人に2ダメージし、一緒に拘束される" }, { n: "色恋営業", c: 3, tg: "enemyDebt", t: "借金のある敵のskillを、このターン使える" }] },
-  kobukuda: { name: "小福田 彪流", short: "小福田", type: "spd", rank: "C", hp: 8, ab: { n: "脱獄", k: "choose", tg: "enemy", t: "敵1人のabilityとジョブをこのターンだけ盗む（abilityはその場で発動）。データ+1" },
+  kobukuda: { name: "小福田 彪流", short: "小福田", rank: "C", hp: 8, ab: { n: "脱獄", k: "choose", tg: "enemy", t: "敵1人のabilityとジョブをこのターンだけ盗む（abilityはその場で発動）。データ+1" },
     sk: [{ n: "ハッキング", c: 2, tg: "allyAbility", t: "仲間1人のabilityを使う" }, { n: "陰の実力者", c: "auto", tg: "none", t: "データ3で正体を現し、次の脱獄で盗んだabilityをずっと使える" }] }
 };
 const IDS = Object.keys(CH);
@@ -525,7 +519,7 @@ const MEMORIES = {
     rules: ["3人 vs メモリーヤン1人", "メモリーヤンのHPは3倍", "skillは全体攻撃", "受けたダメージの分だけ龍炎が強くなる"] },
   love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_5", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { name: "プライドネオ", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "メモリー平林", noHelp: true, loseAt: 2, bg: "bb_8", bgm: "404", fieldRule: true, tag: "メモリー大橋・メモリー平林・メモリーヤン", col: "#c9c6d6",
+  pride: { name: "プライドネオ", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "メモリー平林", noHelp: true, loseAt: 2, bg: "bb_3", bgm: "404", fieldRule: true, tag: "メモリー大橋・メモリー平林・メモリーヤン", col: "#c9c6d6",
     units: [
       { bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
       { bossName: "メモリー平林", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
@@ -726,7 +720,6 @@ const buffKeys = ["powR", "armor", "ana", "evade", "inv", "dash"];
 function power(c) {
   let p = c.s.pow + c.s.powT + c.s.drunk + c.s.powR.reduce((a, x) => a + x.n, 0) - c.s.down.reduce((a, x) => a + x.n, 0);
   if (c.s.oshi) p += 1;
-  if (def(c).type === "atk") p += 1;            // attribute: ATTACK = power 1
   return p;
 }
 function downOf(c) { return c.s.down.reduce((a, x) => a + x.n, 0); }
@@ -1071,12 +1064,12 @@ function skillList(c) {
   const seen = new Set(); return out.filter(x => { const k = x.id + ":" + x.i; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 const skKey = (id, i) => id + ":" + i;
-function usesLeft(c, key) { const max = c.speed === "skill" ? 2 : 1; return max - (c.used[key] || 0); }
+function usesLeft(c, key) { return 1 - (c.used[key] || 0); }
 function canUseSkill(c, sk) {
   if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // メモリー平林: 2 borrowed skills per turn
   const key = skKey(sk.id, sk.i);
   const used = c.used[key] || 0;
-  const speedOK = def(c).type === "spd" && c.speed !== "ability" && used === 1 && !["洗脳", "メモリー"].includes(sk.via);
+  const speedOK = false;
   if (used >= 1 && !speedOK) return false;
   const cost = costOf(c.side, sk.d.c, "sk:" + c.uid + ":" + key);
   if (!canPay(c.side, cost)) return false;
@@ -1101,7 +1094,6 @@ function useSkill(c, sk, tgtUid) {
   const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key;
   const cost = costOf(c.side, sk.d.c, freeKey);
   const used = c.used[key] || 0;
-  if (used === 1 && def(c).type === "spd") c.speed = "skill";
   pay(c.side, cost, c, freeKey);
   c.used[key] = used + 1;
   const t = tgtUid ? ch(tgtUid) : null;
@@ -1287,33 +1279,25 @@ function tickEvents() {
 }
 
 /* ---------- turn phases (engine side) ---------- */
-function phaseIncome(c) {
-  const sd = sideOf(c.side);
+function roundIncome(s) {
+  const sd = sideOf(s);
   sd.n++;
   const inc = sd.n + 2 + sd.interestIn; sd.interestIn = 0;
   sd.money += inc;
   // interest: sum of the living members' debt
-  const debt = aliveOf(c.side).reduce((a, x) => a + x.s.debt, 0);
+  const debt = aliveOf(s).reduce((a, x) => a + x.s.debt, 0);
   if (debt > 0) {
     const took = Math.min(sd.money, debt); sd.money -= took;
-    const bank = aliveOf(foe(c.side)).find(x => x.id === "yamanaka" && !x.abOff);
+    const bank = aliveOf(foe(s)).find(x => x.id === "yamanaka" && !x.abOff);
     if (bank && took) sideOf(bank.side).interestIn += took;
-    log(`利息 −${took}◆${bank && took ? "（山中のグループへ）" : ""}`);
+    log(`${sd.name}：利息 −${took}◆${bank && took ? "（山中のグループへ）" : ""}`);
   }
-  if (moneyOf(c.side) < 1) sd.money = 1 - sd.temp;   // minimum: ◆1 is always usable
-  fx("money", { side: c.side, n: inc, u: c.uid });
+  log(`${sd.name}：収入 ◆+${inc}`);
+  fx("money", { side: s, n: inc });
 }
 function phaseStatus(c) {
   if (c.s.poison > 0) { fx("snd", { s: "poison" }); log(`${nm(c)}は毒で1ダメージ`); hurt(c, 1, null, { pierce: true, via: "poison" }); }
   if (alive(c) && c.s.panic > 0) { const al = aliveOf(c.side); if (al.length) { const t = pick(al); fx("word", { u: c.uid, t: "パニック", c: "#b05cff" }); log(`${nm(c)}のパニック → ${nm(t)}に1ダメージ`); hurt(t, 1, null); } }
-  settle();
-}
-function attributeStart(c) {
-  const t = def(c).type;
-  if (t === "def" && c.s.ana < 1) { c.s.ana = 1; fx("shield", { u: c.uid, c: "#9fdcff" }); }
-  if (t === "heal") {   // attribute abilities don't stack: one group heal per turn of a HEAL member
-    fx("snd", { s: "heal" }); for (const x of aliveOf(c.side)) if (x.hp < x.max) heal(x, 1);
-  }
   settle();
 }
 function endTurnState(c) {
@@ -1499,7 +1483,7 @@ const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } ca
 const FXREADY_HOOK = () => { try { const S2 = OLDFX.L.S; for (const k of Object.keys(SEFILE)) if (typeof S2[k] === "function") { const orig = S2[k]; S2[k] = (...a) => { if (!playFile(k)) orig(...a); }; } } catch {} };
 
 /* ---------- battle backgrounds ---------- */
-const BGS = [["bb_1", "黒い月"], ["bb_2", "紫の聖都"], ["bb_3", "白の聖堂"], ["bb_4", "赤の監獄"], ["bb_5", "桃色の街"], ["bb_6", "翠の工場"], ["bb_7", "太陽の市場"], ["bb_8", "黄金の都"], ["bb_9", "月のアーケード"]];
+const BGS = [["bb_9", "スリープ・ベッド"], ["bb_7", "フレア・ファクトリー"], ["bb_8", "ゴールド・バンク"], ["bb_6", "エンヴィー・スクエア"], ["bb_5", "ラヴ・ネオン"], ["bb_4", "アンガー・ストリート"], ["bb_3", "プライド・ネオ"], ["bb_1", "グラウンド・ゼロ"], ["bb_2", "アジト"]];
 PREF.bg = PREF.bg || "random";
 function applyBg(force) {
   const key = force || (PREF.bg === "random" ? pick(BGS)[0] : PREF.bg);
@@ -1804,11 +1788,10 @@ function chipsOf(c) {
 function fighterEl(c) {
   let el = elOf(c.uid);
   if (!el) {
-    const t = TYPES[def(c).type];
     el = document.createElement("article");
     el.className = "f xf " + (c.side === 0 ? "ally" : "enemy"); el.dataset.u = c.uid; el.tabIndex = 0; el.setAttribute("role", "button");
-    el.style.setProperty("--tc", t.c); el.style.setProperty("--sc", c.side === 0 ? "#3fb6ff" : "#ff2f5b");
-    el.innerHTML = `<div class="art por photo" style="background-image:url(${imgC(c)})"><span class="attr">${t.en}</span><span class="sd">${c.side === 0 ? "味" : "敵"}</span>${c.boss ? '<span class="mem">MEMORY</span>' : ""}
+    el.style.setProperty("--tc", SIDE_C(c.side)); el.style.setProperty("--sc", c.side === 0 ? "#3fb6ff" : "#ff2f5b");
+    el.innerHTML = `<div class="art por photo" style="background-image:url(${imgC(c)})"><span class="sd">${c.side === 0 ? "味" : "敵"}</span>${c.boss ? '<span class="mem">MEMORY</span>' : ""}
       <div class="info"><div class="nm">${esc(fullName(c))}</div><div class="hp"><div class="trail"></div><div class="bar"></div><span></span></div><div class="chips"></div></div></div>`;
   }
   return el;
@@ -1865,11 +1848,11 @@ function renderDock() {
   const act = $("act");
   if (S.motion) { renderMotionPanel(act); return; }
   if (!S.turnUid) { act.className = "act"; act.innerHTML = `<div class="mid2"><div class="thinking">準備中…</div></div>`; return; }
-  const c = ch(S.turnUid), mine = !sideOf(c.side).cpu, t = TYPES[def(c).type];
+  const c = ch(S.turnUid), mine = !sideOf(c.side).cpu, t = { c: SIDE_C(c.side) };
   const canAct = mine && UI.mode === "main";
   act.className = "act " + (c.side === 0 ? "mine" : "theirs");
   const head = `<div class="who" style="--tc:${t.c};background-image:url(${imgC(c)})"></div>`;
-  const ttl = `<div class="ttl"><span class="tag ${mine ? "me" : "cpu"}">${mine ? (S.auto ? "AUTO" : "あなた") : "CPU"}</span>${esc(fullName(c))}<small style="color:${t.c}">${t.jp}</small></div><div class="abls">${abilityStatus(c)}</div>`;
+  const ttl = `<div class="ttl"><span class="tag ${mine ? "me" : "cpu"}">${mine ? (S.auto ? "AUTO" : "あなた") : "CPU"}</span>${esc(fullName(c))}</div><div class="abls">${abilityStatus(c)}</div>`;
   if (UI.mode === "prompt" && UI.promptHTML) { act.innerHTML = head + `<div class="mid2">${ttl}<div class="prompt">${UI.promptHTML}</div></div>`; bindPrompt(); return; }
   // skills grouped by where they come from (own / each job / stolen / ...)
   const groups = new Map();
@@ -1877,7 +1860,7 @@ function renderDock() {
     const label = sk.via ? `${sk.via}：${CH[sk.id].short}` : "自分のskill";
     if (!groups.has(label)) groups.set(label, []);
     const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
-    const ok = canAct && canUseSkill(c, sk), usedN = c.used[key] || 0, max = def(c).type === "spd" && c.speed !== "ability" ? 2 : 1;
+    const ok = canAct && canUseSkill(c, sk), usedN = c.used[key] || 0, max = 1;
     const state = usedN >= max ? "使用済み" : usedN ? `残り${max - usedN}回` : "";
     groups.get(label).push(`<button type="button" class="sk${usedN >= max ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"} title="${esc(sk.d.t)}"><span class="c${cost === 0 && sk.d.c > 0 ? " free" : ""}">◆${cost}</span>${esc(sk.d.n)}${state ? `<em>${state}</em>` : ""}</button>`);
   }
@@ -1887,8 +1870,6 @@ function renderDock() {
   if (autos.length) body += `<div class="grp"><span class="gl">自動のskill</span>${autos.map(n => `<span class="sk auto">${esc(n)}</span>`).join("")}</div>`;
   const sys = [];
   if (canAct) {
-    if (def(c).type === "spd" && !c.abAgain && c.speed !== "skill" && CH[c.id].ab.k !== "passive" && !c.abOff) sys.push(`<button type="button" class="sk ab" data-ab2="1" title="${esc(TYPES.spd.bonus)}">⚡ ability「${esc(CH[c.id].ab.n)}」をもう1回</button>`);
-    if (def(c).type === "sup" && !c.supUsed) sys.push(`<button type="button" class="sk ab" data-sup="1" title="${esc(TYPES.sup.bonus)}">★ サポート：◆0にする</button>`);
     if (aliveOf(c.side).some(x => x.s.debt > 0)) sys.push(`<button type="button" class="sk sys" data-repay="1">借金を返す</button>`);
     if (canHelp(c.side)) sys.push(`<button type="button" class="sk sys" data-help="1">ヘルプ！</button>`);
   }
@@ -1962,9 +1943,8 @@ function renderDrawer() {
   if (UI.tab === "det") {
     const c = UI.detail ? ch(UI.detail) : (S.turnUid ? ch(S.turnUid) : null);
     if (!c) { body.innerHTML = `<p class="det sub">キャラをタップすると詳細が出ます。</p>`; return; }
-    const d = def(c), t = TYPES[d.type];
-    body.innerHTML = `<div class="det"><img src="${imgC(c)}" alt=""><h3>${esc(fullName(c))}</h3><div class="sub">${c.side === 0 ? "あなたのグループ" : "相手のグループ"} ・ HP ${c.lie ? "1京" : c.hp}/${c.max} ・ <span style="color:${t.c}">${t.jp}</span></div>
-      <div class="blk"><b style="color:${t.c}">属性：${t.jp}</b><br>${esc(t.bonus)}</div>
+    const d = def(c);
+    body.innerHTML = `<div class="det"><img src="${imgC(c)}" alt=""><h3>${esc(fullName(c))}</h3><div class="sub">${c.side === 0 ? "あなたのグループ" : "相手のグループ"} ・ HP ${c.lie ? "1京" : c.hp}/${c.max}</div>
       <div class="blk"><span class="ab">[ability] ${esc(d.ab.n)}</span>${c.abOff ? "（封印中）" : ""}<br>${esc(d.ab.t)}</div>
       ${d.sk.map(s => `<div class="blk"><b>[skill] ${esc(s.n)}</b> ${s.c === "auto" ? "自動" : "◆" + s.c}<br>${esc(s.t)}</div>`).join("")}
       ${c.jobs.map(j => `<div class="blk"><b>[ジョブ] ${esc(CH[j].short)}</b><br>${CH[j].sk.map(s => esc(s.n)).join("・")}</div>`).join("")}
@@ -2167,7 +2147,7 @@ async function doTurn(uid, extra = false) {
   if (!skipFx()) { fx("banner", { t: mine ? (S.auto ? `${nm(c)}` : "あなたのターン") : "相手のターン", s: def(c).name, c: s === 0 ? "#3fb6ff" : "#ff2f5b", so: true }); O({ type: "turn", uid }); }
   await playFx();
   // 1 income
-  if (!extra) { phaseIncome(c); await playFx(); }
+  if (moneyOf(c.side) < 1) sd.money = 1 - sd.temp;   // minimum: ◆1 is always usable
   // 2 statuses
   phaseStatus(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c);
   // 3 skip
@@ -2182,7 +2162,6 @@ async function doTurn(uid, extra = false) {
   // 6 automatic ability + attribute
   if (!extra) {
     for (const ab of abilityList(c)) if (CH[ab].ab.k === "start") { runAuto(c, ab); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c); }
-    attributeStart(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c);
     if (c.brainwash === "control") { brainwash(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c); }
     if (c.brainwash === "use") { await brainwashUse(c); if (S.winner !== null || !alive(c)) return endTurn(c); }
     if (c.freeAbility) { await freeAbility(c); if (S.winner !== null || !alive(c)) return endTurn(c); }
@@ -2205,7 +2184,6 @@ async function cpuMain(c) {
   await sleep(S.auto ? 300 : 700);
   // speed attribute: ability once more (if it helps)
   for (let n = 0; n < 12 && S.winner === null && alive(c) && S.turnUid === c.uid; n++) {
-    if (def(c).type === "sup" && !c.supUsed) { c.supUsed = true; const pricey = sideOf(c.side).hand.filter(k => CARDS[k.cid].c >= 2 && canPlay(c.side, k, c)); if (pricey.length) sideOf(c.side).free = "card:" + pick(pricey).uid; }
     const o = cpuPick(c); if (!o) break;
     const kind = o.t === "sk" ? "skill" : CARDS[o.k.cid].k;
     const label = o.t === "sk" ? o.sk.d.n : CARDS[o.k.cid].n;
@@ -2216,10 +2194,7 @@ async function cpuMain(c) {
     if (S.pendingStolen) { const id = S.pendingStolen; S.pendingStolen = null; await cpuChoose(c, id); }
     await sleep(S.auto ? 200 : 450);
   }
-  if (def(c).type === "spd" && !c.abAgain && c.speed !== "skill" && !c.abOff && alive(c) && S.winner === null && CH[c.id].ab.k !== "passive") {
-    const a = CH[c.id].ab; const good = ["chou", "ogawa", "kazano", "kashima", "yanai", "yamanaka", "kobukuda", "sakayori"].includes(c.id);
-    if (good) { c.abAgain = true; c.speed = "ability"; if (a.k === "start") { runAuto(c, c.id); await playFx(); } else await cpuChoose(c, c.id); }
-  }
+
   // repay debt when rich
   for (const x of aliveOf(c.side)) while (x.s.debt > 0 && moneyOf(c.side) >= 4) { pay(c.side, 1, null); x.s.debt--; log(`${nm(x)}の借金を返した`); }
 }
@@ -2276,6 +2251,7 @@ async function runGame() {
       if (S.round > 50) { const a = lostCount(0), b = lostCount(1); S.winner = a < b ? 0 : b < a ? 1 : (() => { const h0 = aliveOf(0).reduce((x, y) => x + y.hp, 0), h1 = aliveOf(1).reduce((x, y) => x + y.hp, 0); return h0 > h1 ? 0 : h1 > h0 ? 1 : "draw"; })(); break; }
       S.queue = buildOrder(); S.done = [];
       log(`── ラウンド${S.round} ──`, "r");
+      roundIncome(0); roundIncome(1);   // ◆ income: once per round for each group
       if (!skipFx() && S.round > 1) fx("banner", { t: `ROUND ${S.round}`, s: "ラウンド", c: "#b05cff" });
       if (S.memory && MEMORIES[S.memory].fieldRule) {
         S.rule = pick(Object.keys(RULES).filter(k => S.round > 1 || k !== "free")); const R = RULES[S.rule];
@@ -2340,7 +2316,7 @@ const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringi
 function openDevSetup() {
   S = null; $("app").hidden = true; $("app").classList.remove("motion"); closeDrawer(); applyBg();
   let el = $("devset"); if (!el) { el = document.createElement("div"); el.id = "devset"; el.className = "devset"; document.body.append(el); }
-  const slot = (s, i) => { const id = DEV.side[s][i], t = TYPES[CH[id].type], m = DEV.mods[s][i] || {}; const mod = Object.keys(m).length; return `<button type="button" class="slot${DEV.sel[0] === s && DEV.sel[1] === i ? " sel" : ""}" data-slot="${s}:${i}" style="--tc:${t.c}"><img src="${img(id)}" alt="">${mod ? '<i class="mod">編集</i>' : ""}<span>${esc(CH[id].name)}</span></button>`; };
+  const slot = (s, i) => { const id = DEV.side[s][i], m = DEV.mods[s][i] || {}; const mod = Object.keys(m).length; return `<button type="button" class="slot${DEV.sel[0] === s && DEV.sel[1] === i ? " sel" : ""}" data-slot="${s}:${i}" style="--tc:${SIDE_C(s)}"><img src="${img(id)}" alt="">${mod ? '<i class="mod">編集</i>' : ""}<span>${esc(CH[id].name)}</span></button>`; };
   const sec = (s, label, cls) => `<section class="${cls}"><h2>${label}<span class="sp"></span><span class="cnt"><button type="button" data-cnt="${s}:-1">−</button><b>${DEV.side[s].length}</b><button type="button" data-cnt="${s}:1">＋</button></span></h2><div class="slots">${DEV.side[s].map((_, i) => slot(s, i)).join("")}</div></section>`;
   const [ss, si] = DEV.sel, selId = DEV.side[ss] && DEV.side[ss][si], m = (DEV.mods[ss] && DEV.mods[ss][si]) || {};
   const st = m.st || {};
@@ -2349,7 +2325,7 @@ function openDevSetup() {
     <div class="cols">${sec(1, "相手のグループ", "enemy")}${sec(0, "あなたのグループ", "ally")}</div>
     <section><h2>ステージ</h2><div class="row2"><button type="button" data-rnd="both">ランダム（両方）</button><button type="button" data-rnd="1">敵だけランダム</button><button type="button" data-rnd="0">味方だけランダム</button><button type="button" data-all>全キャラ vs 全キャラ</button><button type="button" data-swap>敵と味方を入れ替え</button><button type="button" data-reset>編集をリセット</button></div></section>
     ${selId ? `<section><h2>キャラ：${esc(CH[selId].name)}（${ss === 0 ? "味方" : "敵"}${si + 1}）</h2>
-      <select id="dvPick">${IDS.map(id => `<option value="${id}"${id === selId ? " selected" : ""}>${esc(CH[id].name)}（${TYPES[CH[id].type].jp}）</option>`).join("")}</select>
+      <select id="dvPick">${IDS.map(id => `<option value="${id}"${id === selId ? " selected" : ""}>${esc(CH[id].name)}</option>`).join("")}</select>
       <div class="ed" style="margin-top:10px">
         <label>HP（今）<input type="number" data-m="hp" value="${m.hp ?? ""}" placeholder="${CH[selId].hp}" min="1" max="99"></label>
         <label>最大HP<input type="number" data-m="max" value="${m.max ?? ""}" placeholder="${CH[selId].hp}" min="1" max="99"></label>
@@ -2517,7 +2493,7 @@ const MDEF = {
     ["パトカード（奇行を通報）", "酒寄", () => { const st = mStage("sakayori", { owner: true }); sideOf(1).hand.push(card("patocard")); return mPlay(() => useSkill(st.me, { id: "sakayori", i: 0, d: CH.sakayori.sk[0], via: "" }, st.tE.uid)); }]
   ],
   charge: () => [
-    ["ターン開始の収入", "◆チャージ", () => { const st = mStage("kazano"); sideOf(0).n = 3; return mPlay(() => phaseIncome(st.me)); }],
+    ["ターン開始の収入", "◆チャージ", () => { const st = mStage("kazano"); sideOf(0).n = 3; return mPlay(() => roundIncome(0)); }],
     ["賭狂 7！（◆+7）", "西田", () => { const st = mStage("nishida"); return mPlay(() => withRandom(6.5 / 9, () => runAuto(st.me, "nishida"))); }],
     ["給料日（◆+3）", "カード", () => { const st = mStage("endo"); sideOf(0).hand.push(card("payday")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, null, st.me)); }],
     ["詫び石（◆+1）", "カード", () => { const st = mStage("endo"); sideOf(0).hand.push(card("wabi")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, null, st.me)); }],
@@ -2533,7 +2509,6 @@ const MDEF = {
     ["かばう（キャリー）", "佐藤", () => { const st = mStage("sato"); return mPlay(() => useSkill(st.me, { id: "sato", i: 1, d: CH.sato.sk[1], via: "" }, st.tA.uid)); }],
     ["推し", "小川", () => { const st = mStage("ogawa"); return mPlay(() => useSkill(st.me, { id: "ogawa", i: 1, d: CH.ogawa.sk[1], via: "" }, st.tA.uid)); }],
     ["回復", "+2", () => { const st = mStage("ogawa"); st.tA.hp = 3; snapshot(); render(); return mPlay(() => heal(st.tA, 2)); }],
-    ["全体回復（ヒール属性）", "+1", () => { const st = mStage("ogawa"); st.al.forEach(x => x.hp = Math.max(1, x.hp - 3)); snapshot(); render(); return mPlay(() => attributeStart(st.me)); }],
     ["蘇生", "マジ蘇生します", () => { const st = mStage("endo"); st.tA.lost = true; st.tA.hp = 0; snapshot(); render(); sideOf(0).hand.push(card("revive")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, st.tA.uid, st.me)); }],
     ["解除", "デート", () => { const st = mStage("endo"); st.tA.s.poison = 2; st.tA.s.restrain = 1; snapshot(); render(); sideOf(0).hand.push(card("date")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, st.tA.uid, st.me)); }]
   ]),
