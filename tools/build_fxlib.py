@@ -85,6 +85,14 @@ one('P(l.el,"drunk"),P(lA("field"),"sway"),', 'P(l.el,"drunk"),')
 # the battle page shows its own full-screen ability cut-in; skip the old small one when it does
 one('case"ability":{if(!u.pid)break;await L.abilityCut(p,nl(p,u.pid));', 'case"ability":{if(!u.pid)break;window.__abFull||await L.abilityCut(p,nl(p,u.pid));')
 
+# skill cut-ins get their own sound (the battle page maps it to a file)
+one('tA().append(c),setTimeout(()=>c.remove(),1400),d.abil(),await a(1250)}', 'tA().append(c),setTimeout(()=>c.remove(),1400),q&&d.skillcut?d.skillcut():d.abil(),await a(1250)}')
+
+# buff sounds get their own names (the battle page maps them to files); armor shows the barrier animation
+one('case"barrier":await L.buff("装甲",p)', 'case"barrier":await L.buff("バリア 1",p)')
+one('if(l.startsWith("バリア")){d.ice();', 'if(l.startsWith("バリア")){d.barrierUp?d.barrierUp():d.ice();')
+one('l.startsWith("ダメ")?(d.fire(),', 'l.startsWith("ダメ")?(d.powerUp?d.powerUp():d.fire(),')
+
 # new rules: 亀甲 has no ◆ cost
 one('L.bankFlash(p.side,"loss"),L.floatTxt(L.pt(j),"◆-4（万円）",L.C.red),', '')
 

@@ -819,8 +819,8 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
     if (og) { const h = Math.floor(n / 2); if (h > 0) { n -= h; fx("word", { u: og.uid, t: "肩代わり", c: "#ff6ec8" }); hurt(og, h, null, { pierce: true }); } }
   }
   if (!opt.pierce) {
-    if (tgt.s.ana > 0) { const a = Math.min(tgt.s.ana, n); tgt.s.ana -= a; n -= a; if (a) fx("shield", { u: tgt.uid, c: "#9fdcff" }); }
-    if (tgt.s.armor > 0 && n > 0) { n = Math.max(0, n - tgt.s.armor); fx("shield", { u: tgt.uid, c: "#3fb6ff" }); }
+    if (tgt.s.ana > 0) { const a = Math.min(tgt.s.ana, n); tgt.s.ana -= a; n -= a; if (a) { fx("shield", { u: tgt.uid, c: "#9fdcff" }); fx("snd", { s: tgt.s.ana === 0 ? "shatter" : "guard" }); } }
+    if (tgt.s.armor > 0 && n > 0) { n = Math.max(0, n - tgt.s.armor); fx("shield", { u: tgt.uid, c: "#3fb6ff" }); fx("snd", { s: "guard" }); fx("word", { u: tgt.uid, t: `装甲 −${tgt.s.armor}`, c: "#3fb6ff" }); }
   }
   return hurt(tgt, n, src, opt);
 }
@@ -1467,12 +1467,32 @@ const SFX = {
   lose() { [392, 330, 262, 196, 131].forEach((f, i) => tone(f, .6, "sawtooth", .06, null, i * .2)); }
 };
 /* sound files (効果音ラボ). Missing files fall back to the synthesised sounds. */
-const SEFILE = { hitS: "se_b_hit_s.mp3", hitM: "se_b_hit_m.mp3", hitL: "se_b_hit_l.mp3", crit: "se_b_crit.mp3", heavy: "se_b_heavy.mp3", swing: "se_b_swing.mp3",
-  fire: "se_b_fire.mp3", barrier: "se_b_guard.mp3", abil: "se_b_ability.mp3", kyuin: "se_b_skill.mp3", power: "se_b_power.mp3", buff: "se_b_power.mp3",
-  charge: "se_b_charge.mp3", shatter: "se_b_shatter.mp3", death: "se_b_lost.mp3", whoosh: "se_b_card.mp3", turn: "se_b_turn.mp3", evade: "se_b_speed.mp3" };
+const SEFILE = {
+  hitS: "se_b_hit_s.mp3",        // 打撃2
+  hitM: "se_b_hit_m.mp3",        // 打撃3
+  hitL: "se_b_hit_l.mp3",        // 打撃4
+  crit: "se_b_crit.mp3",         // K.O.（会心の一撃）
+  heavy: "se_b_heavy.mp3",       // 爆発2（重い一撃）
+  swing: "se_b_swing.mp3",       // 剣の素振り2（振りかぶり）
+  whoosh: "se_b_swing.mp3",
+  fire: "se_b_fire.mp3",         // ドラゴンが火を吐く（龍炎）
+  clang: "se_b_guard.mp3",       // ロボットを強く殴る（装甲で防ぐ）
+  guard: "se_b_guard.mp3",
+  kyuin: "se_b_skill.mp3",       // 居合抜き1（skillカットイン）
+  skillcut: "se_b_skill.mp3",
+  shatter: "se_b_shatter.mp3",   // ガラスが割れる1（シールド割れ）
+  barrierBreak: "se_b_shatter.mp3",
+  abil: "se_b_ability.mp3",      // 敵ユニット出現（ability）
+  power: "se_b_power.mp3",       // 火炎魔法1（パワーアップ系）
+  powerUp: "se_b_power.mp3",
+  buff: "se_b_power.mp3",
+  barrier: "se_b_barrier.mp3",   // 氷魔法1（バリア系）
+  barrierUp: "se_b_barrier.mp3",
+  ice: "se_b_ice.mp3"            // 氷魔法で凍結
+};
 const SEBUF = {};
-const SE_AVAILABLE = [];   // files added to the page (names from SEFILE); the rest use the synthesised sounds
-for (const [k, f] of Object.entries(SEFILE)) { if (!SE_AVAILABLE.includes(f)) continue; const a = new Audio(); a.preload = "auto"; a.addEventListener("canplaythrough", () => { SEBUF[k] = a; }, { once: true }); a.src = f; }
+const SE_AVAILABLE = Object.values(SEFILE);   // files added to the page (names from SEFILE); the rest use the synthesised sounds
+for (const [k, f] of Object.entries(SEFILE)) { if (!SE_AVAILABLE.includes(f)) continue; const a = new Audio(); a.preload = "auto"; SEBUF[k] = a; a.addEventListener("error", () => { delete SEBUF[k]; }, { once: true }); a.src = f; }
 function playFile(k) { const a = SEBUF[k]; if (!a || PREF.vol <= 0) return false; try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100); const p = x.play(); if (p && p.catch) p.catch(() => {}); return true; } catch { return false; } }
 SFX.swing = SFX.swing || (() => noise(.14, .18, "bandpass", 900, 0, 3000));
 SFX.crit = SFX.crit || (() => { SFX.hitL(); tone(1800, .2, "square", .05, 600); });
@@ -1480,7 +1500,7 @@ SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
 SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
 const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
 // the old effect engine's own sounds use the files too when present
-const FXREADY_HOOK = () => { try { const S2 = OLDFX.L.S; for (const k of Object.keys(SEFILE)) if (typeof S2[k] === "function") { const orig = S2[k]; S2[k] = (...a) => { if (!playFile(k)) orig(...a); }; } } catch {} };
+const FXREADY_HOOK = () => { try { const S2 = OLDFX.L.S; S2.skillcut = S2.skillcut || (() => S2.kyuin && S2.kyuin()); S2.barrierUp = S2.barrierUp || (() => S2.ice()); S2.powerUp = S2.powerUp || (() => S2.fire()); for (const k of Object.keys(SEFILE)) if (typeof S2[k] === "function") { const orig = S2[k]; S2[k] = (...a) => { if (!playFile(k)) orig(...a); }; } } catch {} };
 
 /* ---------- battle backgrounds ---------- */
 const BGS = [["bb_9", "スリープ・ベッド"], ["bb_7", "フレア・ファクトリー"], ["bb_8", "ゴールド・バンク"], ["bb_6", "エンヴィー・スクエア"], ["bb_5", "ラヴ・ネオン"], ["bb_4", "アンガー・ストリート"], ["bb_3", "プライド・ネオ"], ["bb_1", "グラウンド・ゼロ"], ["bb_2", "アジト"]];
