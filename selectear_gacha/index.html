@@ -124,6 +124,8 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pick:hover .cimg { transform: translateY(-3px); box-shadow: 0 0 18px var(--tc); }
 .pick:focus-visible .cimg { outline: 2px solid #fff; outline-offset: 2px; }
 .pick[aria-pressed="true"] .cimg { border-color: #fff; transform: translateY(-3px) scale(1.03); box-shadow: 0 0 0 2px var(--tc), 0 0 26px var(--tc); }
+.pick.ura .cimg { border-color: #fff; box-shadow: 0 0 0 1px var(--tc), 0 0 22px var(--tc), 0 0 40px color-mix(in srgb, var(--tc) 50%, transparent); }
+.pick.ura b { color: #fff; text-shadow: 0 0 8px var(--tc); }
 .pick .pn { position: absolute; right: 5px; top: 5px; padding: 2px 7px; border-radius: 999px; background: #fff; color: #0b0716; font: 900 11px var(--font-body); font-style: normal; box-shadow: 0 0 10px var(--tc); }
 .roster:has(.pick[aria-pressed="true"]) .pick[aria-pressed="false"] .cimg { filter: brightness(.72) saturate(.85); }
 .drawbar { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: grid; justify-items: center; gap: 6px; background: linear-gradient(0deg, rgba(5, 3, 12, .95) 55%, transparent); }
@@ -637,7 +639,26 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     ["nishida", "西田 晃季", "にしだ こうき", "gold", "ギャンブラー（博打ち）", 13, "賭狂：1〜9のルーレット。7なら◆+7、外れたら借金+1", ""],
     ["ogawa", "小川 結菜", "おがわ ゆうな", "purple", "ヒーラー（推し活）", 9, "蝶の加護：いちばん弱った仲間を2回復", ""]
   ].map(([id, name, kana, tone, style, hp, abil, line]) => ({ id, name, kana, ...TONES[tone], style, role: style.split("（")[0], hp, abil, line, img: `img/f_${id}.webp` }));
-  const cardPick = (r, attr, on, n) => `<button class="pick" type="button" ${attr}="${r.id}" aria-pressed="${on}" style="--tc:${r.c}"><span class="cimg"><img src="${A(r.img)}" alt="" loading="lazy">${n ? `<i class="pn">${n}</i>` : ""}</span><b>${esc(r.name)}</b></button>`;
+  // 裏仕様: tap 大橋 / ヤン / 平林 5 times in a row → their memory form (5 more taps → back)
+  const URA = {
+    ohashi: { name: "キングホスト[大橋 央玲]", short: "キングホスト", img: "img/f_ohashi_memory.webp", style: "キングホスト（洗脳）", role: "キングホスト" },
+    chou: { name: "チャイナマフィア[超（スーパー）ヤン]", short: "超ヤン", img: "img/f_chou_memory.webp", style: "チャイナマフィア（スーパーアーマー）", role: "チャイナマフィア" },
+    hirabayashi: { name: "警察庁長官[平林 頼生]", short: "警察庁長官", img: "img/f_hirabayashi_memory.webp", style: "警察庁長官（全skill）", role: "警察庁長官" }
+  };
+  const ura = new Set();
+  const view = r => ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : r.hp } : r;
+  let tapRun = { id: null, n: 0, t: 0 };
+  function uraTap(id) {
+    const now = Date.now();
+    tapRun = tapRun.id === id && now - tapRun.t < 1200 ? { id, n: tapRun.n + 1, t: now } : { id, n: 1, t: now };
+    if (tapRun.n < 5 || !URA[id]) return false;
+    tapRun = { id: null, n: 0, t: 0 };
+    if (ura.has(id)) { ura.delete(id); toast(`元に戻した：${ROSTER.find(r => r.id === id).name}`); }
+    else { ura.add(id); toast(`裏仕様：${URA[id].name}`); }
+    se("reveal"); buzz([20, 40, 80]); flash();
+    return true;
+  }
+  const cardPick = (r0, attr, on, n) => { const r = view(r0); return `<button class="pick${r.ura ? " ura" : ""}" type="button" ${attr}="${r.id}" aria-pressed="${on}" style="--tc:${r.c}"><span class="cimg"><img src="${A(r.img)}" alt="" loading="lazy">${n ? `<i class="pn">${n}</i>` : ""}</span><b>${esc(r.name)}</b></button>`; };
   const SIL = '<svg viewBox="0 0 100 110" aria-hidden="true"><circle cx="50" cy="34" r="22"/><path d="M8 110c2-30 20-46 42-46s40 16 42 46z"/></svg>';
   const faceHTML = r => `<div class="face" style="--tc:${r.c}">${r.img ? `<img src="${A(r.img)}" alt="">` : SIL}</div>`;
 
@@ -674,12 +695,12 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   }
   function paintRoster() {
     $("roster").innerHTML = ROSTER.map(r => cardPick(r, "data-r", oshi === r.id, oshi === r.id ? "推し" : "")).join("");
-    for (const b of document.querySelectorAll("[data-r]")) b.addEventListener("click", () => { oshi = b.dataset.r; se("tap"); paintRoster(); paintDraw(); });
+    for (const b of document.querySelectorAll("[data-r]")) b.addEventListener("click", () => { const id = b.dataset.r; if (!uraTap(id)) se("tap"); oshi = id; paintRoster(); paintDraw(); });
   }
   function paintDraw() {
     let ok = true, note = "";
     if (mode === "oshi" && !oshi) { ok = false; note = "推しを1人選んでね"; }
-    if (mode === "oshi" && oshi) note = `${ROSTER.find(r => r.id === oshi).name} 確定！ ※引き直しはできません`;
+    if (mode === "oshi" && oshi) note = `${view(ROSTER.find(r => r.id === oshi)).name} 確定！ ※引き直しはできません`;
     if (mode === "normal") note = `全${ROSTER.length}人から3人。ダブりあり`;
     $("drawBtn").disabled = !ok; $("drawNote").textContent = note;
   }
@@ -692,7 +713,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   function roll() {
     if (mode === "normal") return [0, 1, 2].map(() => ({ ...pick(ROSTER) }));
     const o = ROSTER.find(r => r.id === oshi);
-    const t = [{ ...o, oshi: true }, { ...pick(ROSTER) }, { ...pick(ROSTER) }];
+    const t = [{ ...view(o), oshi: true }, { ...pick(ROSTER) }, { ...pick(ROSTER) }];
     return t;
   }
   $("drawBtn").addEventListener("click", () => {
@@ -935,7 +956,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   }
   function closeBattle() { const L = $("battleLayer"); L.hidden = true; $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
   addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } });
-  $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => m.id).join(","), "result"); });
+  $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => m.id + (m.ura ? "_m" : "")).join(","), "result"); });
   $("redraw").addEventListener("click", () => { if ($("redraw").disabled) return; mode = lastMode; paintMode(); $("drawBtn").click(); });
   $("toMenu").addEventListener("click", () => { se("tap"); show("menu"); });
 
@@ -988,10 +1009,10 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   const MEMS = [
     { id: "anger", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", bg: "img/bb_4.webp", bgm: "奈落の徘徊者",
       rules: ["3人 vs 超ヤン1人（HP3倍＝36）", "skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：拘束・毒・パニック・ダウンが効かない", "HPが13を切るとアーマーが溶け、ニュークリア（敵1人に20ダメージ・一撃でロスト）を使う"] },
-    { id: "love", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "メモリー大橋（大橋 央玲）・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_5.webp", bgm: "月影の囁き",
-      rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳。そのキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-    { id: "pride", name: "警察庁長官", sub: "経済と傲慢の城", boss: "警察庁長官[平林 頼生]・メモリー大橋・超ヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_3.webp", bgm: "404:フリーズコード", hard: true,
-      rules: ["3人 vs 3人（左：メモリー大橋・中央：警察庁長官[平林 頼生]・右：チャイナマフィア[超（スーパー）ヤン]）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "超ヤン：HP3倍・skillが全体攻撃・龍炎強化。反撃技とアーマー中の状態異常が効かない。HP13未満でニュークリア解禁", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] }
+    { id: "love", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "キングホスト[大橋 央玲]・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_5.webp", bgm: "月影の囁き",
+      rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホストの第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳。そのキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
+    { id: "pride", name: "警察庁長官", sub: "経済と傲慢の城", boss: "警察庁長官[平林 頼生]・キングホスト[大橋 央玲]・超ヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_3.webp", bgm: "404:フリーズコード", hard: true,
+      rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：チャイナマフィア[超（スーパー）ヤン]）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "超ヤン：HP3倍・skillが全体攻撃・龍炎強化。反撃技とアーマー中の状態異常が効かない。HP13未満でニュークリア解禁", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] }
   ];
   let memSel = "anger", memTeam = [];
   document.querySelector(".holos").classList.add("three");
@@ -1001,15 +1022,15 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     $("memBg").style.backgroundImage = `url(${A(M.bg)})`;
     $("memList").innerHTML = MEMS.map((m, i) => `<button type="button" class="memc" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${m.hard ? " ・ ⚠ 難易度：高" : ""}</div></div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem; se("tap"); paintMemory(); });
-    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r = ROSTER.find(x => x.id === memTeam[i]); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
+    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.short || r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
     $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });
     $("memRoster").innerHTML = ROSTER.map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
-    $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
+    $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id)) { if (i < 0) { if (memTeam.length >= 3) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
     $("memGo").disabled = memTeam.length !== 3;
     $("memNote").textContent = memTeam.length === 3 ? `${M.name}：${M.boss}に挑む` : `あと${3 - memTeam.length}人選ぶ`;
   }
   $("memBack").addEventListener("click", () => { se("tap"); show("holo"); });
-  $("memGo").addEventListener("click", () => { if (memTeam.length !== 3) return; se("decide"); openBattle(`memory=${memSel}&team=${memTeam.join(",")}`, "memory"); });
+  $("memGo").addEventListener("click", () => { if (memTeam.length !== 3) return; se("decide"); openBattle(`memory=${memSel}&team=${memTeam.map(id => ura.has(id) ? id + "_m" : id).join(",")}`, "memory"); });
 
   addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("menu").classList.contains("on")) show("holo"); else if (!$("holo").classList.contains("on")) toResult(); });
 })();
