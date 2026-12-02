@@ -522,13 +522,13 @@ const MEMORIES = {
     rules: ["3人 vs メモリーヤン1人", "メモリーヤンのHPは3倍", "skillは全体攻撃", "受けたダメージの分だけ龍炎が強くなる"] },
   love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_5", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { name: "プライドネオ", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "メモリー平林", noHelp: true, loseAt: 2, bg: "bb_3", bgm: "404", fieldRule: true, tag: "メモリー大橋・メモリー平林・メモリーヤン", col: "#c9c6d6",
+  pride: { name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_3", bgm: "404", fieldRule: true, tag: "メモリー大橋・警察庁長官[平林 頼生]・メモリーヤン", col: "#c9c6d6",
     units: [
       { bossName: "メモリー大橋", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
-      { bossName: "メモリー平林", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
+      { bossName: "警察庁長官[平林 頼生]", bossShort: "警察庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
       { bossName: "メモリーヤン", art: "img/f_chou_memory.webp", hpMul: 3, skillAoe: true, ryuenPlus: true }
     ],
-    rules: ["3人 vs 3人（左：メモリー大橋・中央：メモリー平林・右：メモリーヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "平林：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "ヤン：HP3倍。skillが全体攻撃。受けたダメージの分だけ龍炎が強くなる", "プライドネオ：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
+    rules: ["3人 vs 3人（左：メモリー大橋・中央：警察庁長官[平林 頼生]・右：メモリーヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "警察庁長官：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "ヤン：HP3倍。skillが全体攻撃。受けたダメージの分だけ龍炎が強くなる", "警察庁長官：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
 };
 
 /* ---------- cards (deck of 50 per group) ---------- */
@@ -624,7 +624,7 @@ const ch = uid => S.c[uid];
 const def = c => CH[c.id];
 const sideOf = s => S.sides[s];
 const foe = s => 1 - s;
-const nm = c => c.bossName || def(c).short;
+const nm = c => c.bossShort || c.bossName || def(c).short;
 const fullName = c => c.bossName || def(c).name;
 const alive = c => c && !c.lost;
 const onField = c => alive(c) && !c.returned;
@@ -639,7 +639,7 @@ function newChar(id, side, mods = {}) {
   const c = { uid, id, side, max, hp: Math.min(mods.hp ?? max, max), maxBase: max, lost: false, returned: false,
     s: { pow: mods.pow || 0, powT: 0, powR: [], down: [], armor: mods.armor || 0, ana: 0, evade: 0, inv: 0, cover: null, poison: 0, panic: 0, restrain: 0, sleep: false, dash: false, home: 0,
       patience: 0, data: 0, debt: 0, drunk: 0, oshi: false, mitsu: 0, notbad: 0, ...(mods.st || {}) },
-    jobs: [], used: {}, stolen: null, perm: null, revealed: false, seiryoku: true, yonige: true, lie: false, lieEnd: false, abOff: false, skOff: [], retal: {}, hitBy: {}, eaten: 0, skipOnce: false, iro: null, speed: null, abAgain: false };
+    jobs: [], used: {}, stolen: null, perm: null, revealed: false, seiryoku: true, yonige: true, lie: false, lieEnd: false, abOff: false, skOff: [], retal: {}, hitBy: {}, eaten: 0, skipOnce: false, iro: null };
   S.c[uid] = c; S.sides[side].uids.push(uid);
   return c;
 }
@@ -661,7 +661,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     const units = M.units || [{ bossName: M.bossName, art: M.art, hpMul: M.hpMul, aoe: M.aoe, brainwash: M.brainwash }];
     units.forEach((u, i) => {
       const b = members(1)[i]; if (!b) return;
-      Object.assign(b, { boss: true, aoe: !!u.aoe, skillAoe: !!u.skillAoe, ryuenPlus: !!u.ryuenPlus, brainwash: u.brainwash || false, renko2: !!u.renko2, allSkills: !!u.allSkills, freeAbility: !!u.freeAbility, art: u.art, bossName: u.bossName });
+      Object.assign(b, { boss: true, aoe: !!u.aoe, skillAoe: !!u.skillAoe, ryuenPlus: !!u.ryuenPlus, brainwash: u.brainwash || false, renko2: !!u.renko2, allSkills: !!u.allSkills, freeAbility: !!u.freeAbility, art: u.art, bossName: u.bossName, bossShort: u.bossShort });
       b.max = b.maxBase = b.hp = CH[b.id].hp * (u.hpMul || 1);
     });
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
@@ -1069,11 +1069,10 @@ function skillList(c) {
 const skKey = (id, i) => id + ":" + i;
 function usesLeft(c, key) { return 1 - (c.used[key] || 0); }
 function canUseSkill(c, sk) {
-  if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // メモリー平林: 2 borrowed skills per turn
+  if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // 警察庁長官[平林 頼生]: 2 borrowed skills per turn
   const key = skKey(sk.id, sk.i);
   const used = c.used[key] || 0;
-  const speedOK = false;
-  if (used >= 1 && !speedOK) return false;
+  if (used >= 1) return false;
   const cost = costOf(c.side, sk.d.c, "sk:" + c.uid + ":" + key);
   if (!canPay(c.side, cost)) return false;
   return skillTargets(c, sk.d.tg, sk).length > 0 || ["none", "self"].includes(sk.d.tg);
@@ -1306,7 +1305,7 @@ function phaseStatus(c) {
 function endTurnState(c) {
   const sd = sideOf(c.side);
   sd.temp = 0; sd.credit = false; sd.free = null;
-  c.s.powT = 0; c.stolen = null; c.iro = null; c.used = {}; c.speed = null; c.abAgain = false; c.memUsed = 0; c.abFired = [];
+  c.s.powT = 0; c.stolen = null; c.iro = null; c.used = {}; c.memUsed = 0; c.abFired = [];
   if (c.lie) { c.lie = false; O({ type: "fx", fx: "lieEnd", uid: c.uid }); log("諸岡の大嘘吐が終わった"); }   // lasts until the end of his first turn
   tickEvents();
   settle();
@@ -1902,8 +1901,6 @@ function renderDock() {
   act.innerHTML = head + `<div class="mid2">${ttl}<div class="grps">${body}</div>${foot}</div>${canAct ? '<button type="button" class="endbtn" id="endBtn">ターン<br>終了</button>' : ""}`;
   if (!canAct) return;
   act.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => onSkill(b.dataset.sk));
-  const a2 = act.querySelector("[data-ab2]"); if (a2) a2.onclick = () => onAbilityAgain();
-  const su = act.querySelector("[data-sup]"); if (su) su.onclick = () => onSupport();
   const rp = act.querySelector("[data-repay]"); if (rp) rp.onclick = () => onRepay();
   const hp = act.querySelector("[data-help]"); if (hp) hp.onclick = () => onHelp();
   $("endBtn").onclick = () => { sfx("click"); cancelTarget(); finishMain(); };
@@ -1913,7 +1910,7 @@ function cardHTML(k, s, i) {
   const sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null;
   const cost = cardCost(s, k), base = sk ? sk.c : d.c;
   const ok = humanTurn() && c && c.side === s && canPlay(s, k, c);
-  return `<button type="button" class="card${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}${UI.supPick ? " sup" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
+  return `<button type="button" class="card${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
     <span class="cost${cost === 0 && base > 0 ? " free" : ""}">◆${cost}</span><span class="kind">${d.k}</span>${d.quick ? '<span class="q">QUICK</span>' : ""}
     <b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p></button>`;
 }
@@ -1998,7 +1995,7 @@ function setTargets(list, prompt, onPick, cancelable = true) {
   UI.promptHTML = `<span>${esc(prompt)}</span>${cancelable ? '<button type="button" data-cancel>やめる</button>' : ""}`;
   render();
 }
-function cancelTarget() { UI.targets = null; UI.onPick = null; UI.pendingCard = null; UI.supPick = false; if (UI.mode === "prompt") UI.mode = "main"; UI.promptHTML = null; }
+function cancelTarget() { UI.targets = null; UI.onPick = null; UI.pendingCard = null; if (UI.mode === "prompt") UI.mode = "main"; UI.promptHTML = null; }
 function bindPrompt() {
   const c = $("act").querySelector("[data-cancel]"); if (c) c.onclick = () => { cancelTarget(); render(); };
   $("act").querySelectorAll("[data-opt]").forEach(b => b.onclick = () => { const f = UI.onOpt; UI.onOpt = null; f && f(b.dataset.opt); });
@@ -2034,7 +2031,6 @@ function onSkill(key) {
   setTargets(skillTargets(c, sk.d.tg, sk), `「${sk.d.n}」の対象を選ぶ`, uid => reactThen(c, "skill", uid, () => act(() => useSkill(c, sk, uid))));
 }
 function onCard(kuid, el) {
-  if (UI.supPick) { const c = ch(S.turnUid); sideOf(c.side).free = "card:" + kuid; c.supUsed = true; UI.supPick = false; UI.mode = "main"; UI.promptHTML = null; sfx("buff"); log(`サポート：カードを◆0に`); render(); return; }
   if (UI.dubPick) { const f = UI.dubPick; UI.dubPick = null; f(kuid); return; }
   const cards = [...$("hand").querySelectorAll(".card")]; const i = cards.indexOf(el);
   if (i !== UI.focus && !matchMedia("(hover: hover)").matches) { el.scrollIntoView({ inline: "center", behavior: "smooth", block: "nearest" }); return; }   // first tap brings it to the centre
@@ -2047,21 +2043,6 @@ function onCard(kuid, el) {
   if (d.tg === "none" || (k.cid === "skillcard" && !ts.length)) { UI.pendingCard = null; reactThen(c, d.k, null, () => act(() => playCard(s, kuid, null, c))); return; }
   setTargets(ts, `「${k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]].n : d.n}」の対象を選ぶ`, uid => { UI.pendingCard = null; reactThen(c, d.k, uid, () => act(() => playCard(s, kuid, uid, c))); });
   render();
-}
-async function onAbilityAgain() {
-  const c = ch(S.turnUid); c.abAgain = true; c.speed = "ability"; sfx("power");
-  const a = CH[c.id].ab;
-  if (a.k === "start") await act(() => runAuto(c, c.id)); else await humanChoose(c, c.id);
-}
-function onSupport() {
-  const c = ch(S.turnUid);
-  askOptions("◆0にするもの", [["card", "手札のカード"], ["skill", "味方のskill"]], true).then(async v => {
-    if (v === "card") { UI.supPick = true; UI.mode = "prompt"; UI.promptHTML = `<span>◆0にするカードをタップ</span><button type="button" data-cancel>やめる</button>`; render(); return; }
-    const t = await askTarget("skillを◆0にする味方を選ぶ", aliveOf(c.side), true); if (!t) return;
-    const x = ch(t); const list = skillList(x);
-    const key = await askOptions("どのskill？", list.map(sk => [skKey(sk.id, sk.i), sk.d.n]), true); if (!key) return;
-    sideOf(c.side).free = "sk:" + x.uid + ":" + key; c.supUsed = true; sfx("buff"); log(`サポート：${nm(x)}の${CH[key.split(":")[0]].sk[+key.split(":")[1]].n}を◆0に`); render();
-  });
 }
 async function onRepay() {
   const c = ch(S.turnUid), s = c.side;
@@ -2231,7 +2212,7 @@ function brainwash(c) {
   fx("line", { u: c.uid, t: "ねえ、こっちおいでよ。" });
   log(`${nm(c)}の[ability]洗脳 → ${nm(t)}`, "e");
 }
-// メモリー大橋（プライドネオ）：洗脳したキャラのabilityとskillをこのターン使う
+// メモリー大橋（警察庁長官）：洗脳したキャラのabilityとskillをこのターン使う
 async function brainwashUse(c) {
   const pool = aliveOf(1 - c.side).filter(x => targetable(x));
   if (!pool.length) return;
@@ -2243,7 +2224,7 @@ async function brainwashUse(c) {
   const a = CH[t.id].ab;
   if (a.k === "start") { runAuto(c, t.id); await playFx(); } else if (a.k === "choose") await cpuChoose(c, t.id);
 }
-// メモリー平林：毎ターン、好きなabilityを1つ追加で使う（いちばん効くものを選ぶ）
+// 警察庁長官[平林 頼生]：毎ターン、好きなabilityを1つ追加で使う（いちばん効くものを選ぶ）
 async function freeAbility(c) {
   let best = null, bv = -1e9;
   for (const id of IDS) {
@@ -2261,7 +2242,7 @@ async function freeAbility(c) {
 async function endTurn(c) {
   if (c.brainwash === "use") { for (const x of Object.values(S.c)) x.brainwashed = false; c.stolenVia = null; }
   if (c.flipped) { c.side = c.homeSide; c.flipped = false; c.brainwashed = false; fx("word", { u: c.uid, t: "洗脳が解けた", c: "#9fd8ff" }); }
-  endTurnState(c); c.supUsed = false;
+  endTurnState(c);
   await playFx();
   S.done.push(c.uid);
   if (alive(c) && c.s.dash && S.winner === null) { c.s.dash = false; fx("word", { u: c.uid, t: "疾走", c: "#ffe45c" }); await playFx(); return doTurn(c.uid, true); }
@@ -2279,7 +2260,7 @@ async function runGame() {
       if (!skipFx() && S.round > 1) fx("banner", { t: `ROUND ${S.round}`, s: "ラウンド", c: "#b05cff" });
       if (S.memory && MEMORIES[S.memory].fieldRule) {
         S.rule = pick(Object.keys(RULES).filter(k => S.round > 1 || k !== "free")); const R = RULES[S.rule];
-        fx("banner", { t: R[0], s: "PRIDE NEO ・ " + R[1], c: "#f2c14e" }); log(`プライドネオ：${R[0]}（${R[1]}）`, "r");
+        fx("banner", { t: R[0], s: "警察庁長官 ・ " + R[1], c: "#f2c14e" }); log(`警察庁長官：${R[0]}（${R[1]}）`, "r");
       }
       await playFx();
     }

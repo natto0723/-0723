@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Orbitron:wght@700;900&family=Shippori+Mincho+B1:wght@500;700&family=Cormorant+Garamond:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Chakra+Petch:wght@600;700&family=DotGothic16&display=swap">
 <style>
-/* Gacha: pick a mode (normal / balance / oshi), draw 3, watch them arrive in one of two styles
+/* Gacha: pick a mode (normal / oshi), draw 3, watch them arrive in one of two styles
    (intercom gag or SELECTEAR card summon), then see the team of three. Single dark neon look. */
 :root {
   --bg: #07050c;
@@ -115,16 +115,17 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .slots { display: flex; gap: 8px; flex-wrap: wrap; }
 .slot { width: 92px; height: 44px; border-radius: 10px; border: 1.5px dashed rgba(201, 198, 214, .4); display: grid; place-items: center; font: 800 13px var(--font-body); background: rgba(255, 255, 255, .03); cursor: pointer; }
 .slot.f { border-style: solid; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 25%, #0c081a); color: #fff; }
-.types { display: flex; gap: 8px; flex-wrap: wrap; }
-.type { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent); font: 700 13px var(--font-body); cursor: pointer; }
-.type i { width: 10px; height: 10px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 8px var(--tc); }
-.type:hover { background: color-mix(in srgb, var(--tc) 30%, transparent); }
-.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.pick { padding: 6px; border-radius: 12px; border: 1px solid rgba(201, 198, 214, .25); background: rgba(255, 255, 255, .03); cursor: pointer; display: grid; gap: 4px; justify-items: center; }
-.pick .face { width: 64px; height: 64px; border-radius: 50%; }
-.pick b { font: 700 12px var(--font-body); }
-.pick small { font: 700 10px var(--font-body); color: var(--tc); }
-.pick[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 18px rgba(255, 255, 255, .5); background: rgba(155, 92, 255, .25); }
+/* character select: every card design laid out side by side, like a fighting-game roster */
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(104px, 28vw), 1fr)); gap: 10px 8px; }
+.pick { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: grid; gap: 5px; justify-items: center; align-content: start; min-width: 0; }
+.pick .cimg { position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 9px; overflow: hidden; border: 2px solid color-mix(in srgb, var(--tc) 70%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--tc) 35%, transparent); transition: transform .15s, box-shadow .15s, filter .15s; }
+.pick .cimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pick b { font: 700 11.5px/1.3 var(--font-body); text-align: center; overflow-wrap: anywhere; }
+.pick:hover .cimg { transform: translateY(-3px); box-shadow: 0 0 18px var(--tc); }
+.pick:focus-visible .cimg { outline: 2px solid #fff; outline-offset: 2px; }
+.pick[aria-pressed="true"] .cimg { border-color: #fff; transform: translateY(-3px) scale(1.03); box-shadow: 0 0 0 2px var(--tc), 0 0 26px var(--tc); }
+.pick .pn { position: absolute; right: 5px; top: 5px; padding: 2px 7px; border-radius: 999px; background: #fff; color: #0b0716; font: 900 11px var(--font-body); font-style: normal; box-shadow: 0 0 10px var(--tc); }
+.roster:has(.pick[aria-pressed="true"]) .pick[aria-pressed="false"] .cimg { filter: brightness(.72) saturate(.85); }
 .drawbar { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: grid; justify-items: center; gap: 6px; background: linear-gradient(0deg, rgba(5, 3, 12, .95) 55%, transparent); }
 .draw { --k: 165, 110, 255; position: relative; height: 60px; width: min(360px, 86vw); border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; }
 .draw::before { content: ""; position: absolute; inset: 0; transform: skewX(-18deg); border: 1.5px solid #fff; border-radius: 4px; background: linear-gradient(90deg, rgba(var(--k), .7), rgba(var(--k), .3) 60%, rgba(20, 8, 36, .85)); box-shadow: 0 0 24px rgba(var(--k), .9), inset 0 0 18px rgba(255, 255, 255, .2); animation: pulse 2s ease-in-out infinite; }
@@ -492,13 +493,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     <p class="hint" id="styleHint"></p>
     <div class="modes">
       <button class="mode" type="button" data-mode="normal" aria-pressed="true" style="--mc:#c9b8ff"><span class="no">01 NORMAL</span><h3>ノーマルガチャ</h3><p>全員の排出率は同じ。誰が出るかはお楽しみ。</p><span class="rule">引き直し：できる</span></button>
-      <button class="mode" type="button" data-mode="balance" aria-pressed="false" style="--mc:#3ddc84"><span class="no">02 BALANCE</span><h3>バランスガチャ</h3><p>5つのタイプから3つを選ぶと、そのタイプのキャラが1人ずつ出る。</p><span class="rule">引き直し：できる</span></button>
-      <button class="mode" type="button" data-mode="oshi" aria-pressed="false" style="--mc:#ff6ec8"><span class="no">03 OSHI</span><h3>推しガチャ</h3><p>好きな1人を確定で選べる。残り2人は誰が出るか分からない！</p><span class="rule warn">引き直し：できない！！</span></button>
-    </div>
-    <div class="opt" id="optBalance">
-      <h4>出したいタイプを3つ選ぶ（同じタイプを重ねてもOK）</h4>
-      <div class="slots" id="slots"></div>
-      <div class="types" id="types"></div>
+      <button class="mode" type="button" data-mode="oshi" aria-pressed="false" style="--mc:#ff6ec8"><span class="no">02 OSHI</span><h3>推しガチャ</h3><p>好きな1人を確定で選べる。残り2人は誰が出るか分からない！</p><span class="rule warn">引き直し：できない！！</span></button>
     </div>
     <div class="opt" id="optOshi">
       <h4>推しを1人選ぶ</h4>
@@ -611,37 +606,40 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   /* =========================================================
      DATA (provisional — names from the talk spec; types are a first guess)
      ========================================================= */
-  const TYPES = {
-    atk: { en: "ATTACK", jp: "アタック", c: "#ff4d5e", bg: "img/st_atk.webp" },
-    def: { en: "DEFENSE", jp: "ディフェンス", c: "#4f8cff", bg: "img/st_def.webp" },
-    sup: { en: "SUPPORT", jp: "サポート", c: "#f2c14e", bg: "img/st_sup.webp" },
-    heal: { en: "HEAL", jp: "ヒール", c: "#ff6ec8", bg: "img/st_heal.webp" },
-    spd: { en: "SPEED", jp: "スピード", c: "#3ddc84", bg: "img/st_spd.webp" }
+  // each character's own colour (from the card frame): glow, card back and summon background follow it
+  const TONES = {
+    red: { c: "#ff4d5e", back: "img/back_atk.webp", bg: "img/st_atk.webp" },
+    purple: { c: "#b07cff", back: "img/back_charge.webp", bg: "img/st_charge.webp" },
+    blue: { c: "#4f8cff", back: "img/back_def.webp", bg: "img/st_def.webp" },
+    gold: { c: "#f2b33a", back: "img/back_gold.webp", bg: "img/st_gold.webp" },
+    pink: { c: "#ff6ec8", back: "img/back_heal.webp", bg: "img/st_heal.webp" },
+    green: { c: "#3ddc84", back: "img/back_spd.webp", bg: "img/st_spd.webp" },
+    yellow: { c: "#f2d43a", back: "img/back_sup.webp", bg: "img/st_sup.webp" }
   };
   // the 16 SELECTEAR members (full names, HP from the character sheet; type and battle style from the type table; all 17 members)
-  // [id, full name, reading, type, battle style, HP, ability, intercom line（セリフは仕様書で管理。今は空）]
+  // [id, full name, reading, colour (card frame), battle style, HP, ability, intercom line（セリフは仕様書で管理。今は空）]
   const ROSTER = [
-    ["kazano", "風野 桐嗚", "かざの きりお", "sup", "プラスドロー（手札使い）", 11, "乞食：アイテムを2枚引く（HP3以下なら3枚）", ""],
-    ["hirabayashi", "平林 頼生", "ひらばやし らお", "sup", "マネジメント（策士）", 10, "計画：ジョブを選んで仲間に付ける", ""],
-    ["utsugi", "卯都木 海渡", "うつぎ かいと", "atk", "ドランクファイター（酔拳士）", 10, "泥酔：酔うほど強い。4杯目で潰れる", ""],
-    ["kobukuda", "小福田 彪流", "こふくだ たける", "spd", "ハッカー（コピー使い）", 8, "脱獄：敵のabilityをそのターンだけ盗む", ""],
-    ["sakayori", "酒寄 将龍", "さかより きりゅう", "atk", "トリックスター（奇人）", 9, "亀甲：場の1人にランダムで状態を付ける", ""],
-    ["endo", "遠藤 龍", "えんどう りゅう", "sup", "メカニック（改造屋）", 10, "フルカスタム：台パンかエナドリを手札に", ""],
-    ["kashima", "鹿島 咲恵", "かしま さえ", "def", "ヘビータンク（大食い）", 10, "暴食：3回復。あふれた分は最大HPに", ""],
-    ["fujikura", "藤倉 琉海", "ふじくら るみ", "atk", "バーサーカー（覚醒）", 8, "我慢：3回やられたら敵に4ダメージ", ""],
-    ["yamanaka", "山中 雅文", "やまなか まさふみ", "sup", "バンカー（銀行家）", 11, "銀行：敵1人に借金を押し付ける", ""],
-    ["yanai", "柳井 紗彩", "やない さあや", "spd", "シーフ（横取り屋）", 8, "横取：敵のバフを全部奪う", ""],
-    ["sato", "佐藤 麗皇", "さとう れの", "def", "パラディン（聖騎士）", 11, "聖力：50%でHP1で耐える", ""],
-    ["morooka", "諸岡 星南", "もろおか せな", "sup", "ネクロマンサー（死者使い）", 10, "降霊：ロストした仲間の力をもらう", ""],
-    ["ohashi", "大橋 央玲", "おおはし ひろあ", "spd", "エスケープ（夜逃げ屋）", 10, "夜逃：借金して◆+2。取り立て前に飛ぶ", ""],
-    ["ushida", "牛田 苺花", "うしだ いちか", "atk", "スケープゴート（巻き込み屋）", 9, "醒：自分以外の全員に1ダメージ", ""],
-    ["chou", "チョウ・ヤン", "チョウ・ヤン", "atk", "ドン（マフィアのボス）", 12, "龍炎：HPがいちばん低い敵に2ダメージ", ""],
-    ["nishida", "西田 晃季", "にしだ こうき", "def", "ギャンブラー（博打ち）", 13, "賭狂：1〜9のルーレット。7なら◆+7、外れたら借金+1", ""],
-    ["ogawa", "小川 結菜", "おがわ ゆうな", "heal", "ヒーラー（推し活）", 9, "蝶の加護：いちばん弱った仲間を2回復", ""]
-  ].map(([id, name, kana, type, style, hp, abil, line]) => ({ id, name, kana, type, style, hp, abil, line, img: `img/f_${id}.webp` }));
-  const byType = t => ROSTER.filter(r => r.type === t);
+    ["kazano", "風野 桐嗚", "かざの きりお", "purple", "プラスドロー（手札使い）", 11, "乞食：アイテムを2枚引く（HP3以下なら3枚）", ""],
+    ["hirabayashi", "平林 頼生", "ひらばやし らお", "purple", "マネジメント（策士）", 10, "計画：ジョブを選んで仲間に付ける", ""],
+    ["utsugi", "卯都木 海渡", "うつぎ かいと", "yellow", "ドランクファイター（酔拳士）", 10, "泥酔：酔うほど強い。4杯目で潰れる", ""],
+    ["kobukuda", "小福田 彪流", "こふくだ たける", "green", "ハッカー（コピー使い）", 8, "脱獄：敵のabilityをそのターンだけ盗む", ""],
+    ["sakayori", "酒寄 将龍", "さかより きりゅう", "blue", "トリックスター（奇人）", 9, "亀甲：場の1人にランダムで状態を付ける", ""],
+    ["endo", "遠藤 龍", "えんどう りゅう", "green", "メカニック（改造屋）", 10, "フルカスタム：台パンかエナドリを手札に", ""],
+    ["kashima", "鹿島 咲恵", "かしま さえ", "pink", "ヘビータンク（大食い）", 10, "暴食：3回復。あふれた分は最大HPに", ""],
+    ["fujikura", "藤倉 琉海", "ふじくら るみ", "red", "バーサーカー（覚醒）", 8, "我慢：3回やられたら敵に4ダメージ", ""],
+    ["yamanaka", "山中 雅文", "やまなか まさふみ", "red", "バンカー（銀行家）", 11, "銀行：敵1人に借金を押し付ける", ""],
+    ["yanai", "柳井 紗彩", "やない さあや", "gold", "シーフ（横取り屋）", 8, "横取：敵のバフを全部奪う", ""],
+    ["sato", "佐藤 麗皇", "さとう れの", "gold", "パラディン（聖騎士）", 11, "聖力：50%でHP1で耐える", ""],
+    ["morooka", "諸岡 星南", "もろおか せな", "blue", "ネクロマンサー（死者使い）", 10, "降霊：ロストした仲間の力をもらう", ""],
+    ["ohashi", "大橋 央玲", "おおはし ひろあ", "pink", "エスケープ（夜逃げ屋）", 10, "夜逃：借金して◆+2。取り立て前に飛ぶ", ""],
+    ["ushida", "牛田 苺花", "うしだ いちか", "purple", "スケープゴート（巻き込み屋）", 9, "醒：自分以外の全員に1ダメージ", ""],
+    ["chou", "チョウ・ヤン", "チョウ・ヤン", "red", "ドン（マフィアのボス）", 12, "龍炎：HPがいちばん低い敵に2ダメージ", ""],
+    ["nishida", "西田 晃季", "にしだ こうき", "gold", "ギャンブラー（博打ち）", 13, "賭狂：1〜9のルーレット。7なら◆+7、外れたら借金+1", ""],
+    ["ogawa", "小川 結菜", "おがわ ゆうな", "purple", "ヒーラー（推し活）", 9, "蝶の加護：いちばん弱った仲間を2回復", ""]
+  ].map(([id, name, kana, tone, style, hp, abil, line]) => ({ id, name, kana, ...TONES[tone], style, role: style.split("（")[0], hp, abil, line, img: `img/f_${id}.webp` }));
+  const cardPick = (r, attr, on, n) => `<button class="pick" type="button" ${attr}="${r.id}" aria-pressed="${on}" style="--tc:${r.c}"><span class="cimg"><img src="${A(r.img)}" alt="" loading="lazy">${n ? `<i class="pn">${n}</i>` : ""}</span><b>${esc(r.name)}</b></button>`;
   const SIL = '<svg viewBox="0 0 100 110" aria-hidden="true"><circle cx="50" cy="34" r="22"/><path d="M8 110c2-30 20-46 42-46s40 16 42 46z"/></svg>';
-  const faceHTML = r => `<div class="face" style="--tc:${TYPES[r.type].c}">${r.img ? `<img src="${A(r.img)}" alt="">` : SIL}</div>`;
+  const faceHTML = r => `<div class="face" style="--tc:${r.c}">${r.img ? `<img src="${A(r.img)}" alt="">` : SIL}</div>`;
 
   /* =========================================================
      SOUND
@@ -655,39 +653,31 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   function toast(t) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2200); }
   function flash() { const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
   // card backs by type (rainbow for the oshi)
-  const BACK = { atk: "img/back_atk.webp", def: "img/back_def.webp", sup: "img/back_sup.webp", heal: "img/back_heal.webp", spd: "img/back_spd.webp" };
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
-  const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : BACK[m.type]);
+  const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
   function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory"; if (id === "memory") closePops(); } catch {} if (id === "holo") se("open"); if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
 
   /* =========================================================
      MENU
      ========================================================= */
   let style = store.get("selectear_gacha_style", "summon") === "door" ? "door" : "summon";
-  let mode = "normal", slots = [], oshi = null;
-  const HINT = { door: "ネタ枠：インターホンを押して、モニター越しに誰が来たか確認！", summon: "SELECTEAR専用：カードがタイプの色に光って召喚される！" };
+  let mode = "normal", oshi = null;
+  const HINT = { door: "ネタ枠：インターホンを押して、モニター越しに誰が来たか確認！", summon: "SELECTEAR専用：カードがキャラの色に光って召喚される！" };
   function paintStyle() { for (const b of document.querySelectorAll("[data-style]")) b.setAttribute("aria-pressed", String(b.dataset.style === style)); $("styleHint").textContent = HINT[style]; }
   for (const b of document.querySelectorAll("[data-style]")) b.addEventListener("click", () => { style = b.dataset.style; store.set("selectear_gacha_style", style); se("switch"); paintStyle(); });
   for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => { mode = b.dataset.mode; se("switch"); paintMode(); });
   function paintMode() {
     for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
-    $("optBalance").classList.toggle("on", mode === "balance"); $("optOshi").classList.toggle("on", mode === "oshi");
-    paintSlots(); paintRoster(); paintDraw();
-  }
-  $("types").innerHTML = Object.entries(TYPES).map(([k, t]) => `<button class="type" type="button" data-t="${k}" style="--tc:${t.c}"><i></i>${t.jp}</button>`).join("");
-  for (const b of document.querySelectorAll("[data-t]")) b.addEventListener("click", () => { if (slots.length >= 3) { toast("もう3つ選んでいます。枠をタップで外せます"); return; } slots.push(b.dataset.t); se("tap"); paintSlots(); paintDraw(); });
-  function paintSlots() {
-    $("slots").innerHTML = [0, 1, 2].map(i => { const t = slots[i]; return t ? `<button class="slot f" type="button" data-s="${i}" style="--tc:${TYPES[t].c}">${TYPES[t].jp} ✕</button>` : `<span class="slot">${i + 1}</span>`; }).join("");
-    for (const b of document.querySelectorAll("[data-s]")) b.addEventListener("click", () => { slots.splice(+b.dataset.s, 1); se("tap"); paintSlots(); paintDraw(); });
+    $("optOshi").classList.toggle("on", mode === "oshi");
+    paintRoster(); paintDraw();
   }
   function paintRoster() {
-    $("roster").innerHTML = ROSTER.map(r => `<button class="pick" type="button" data-r="${r.id}" aria-pressed="${oshi === r.id}" style="--tc:${TYPES[r.type].c}">${faceHTML(r)}<b>${esc(r.name)}</b><small>${TYPES[r.type].jp}</small></button>`).join("");
+    $("roster").innerHTML = ROSTER.map(r => cardPick(r, "data-r", oshi === r.id, oshi === r.id ? "推し" : "")).join("");
     for (const b of document.querySelectorAll("[data-r]")) b.addEventListener("click", () => { oshi = b.dataset.r; se("tap"); paintRoster(); paintDraw(); });
   }
   function paintDraw() {
     let ok = true, note = "";
-    if (mode === "balance" && slots.length < 3) { ok = false; note = `タイプをあと${3 - slots.length}つ選んでね`; }
     if (mode === "oshi" && !oshi) { ok = false; note = "推しを1人選んでね"; }
     if (mode === "oshi" && oshi) note = `${ROSTER.find(r => r.id === oshi).name} 確定！ ※引き直しはできません`;
     if (mode === "normal") note = `全${ROSTER.length}人から3人。ダブりあり`;
@@ -701,7 +691,6 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   let team = [], lastMode = "normal";
   function roll() {
     if (mode === "normal") return [0, 1, 2].map(() => ({ ...pick(ROSTER) }));
-    if (mode === "balance") return slots.map(t => ({ ...pick(byType(t)) }));
     const o = ROSTER.find(r => r.id === oshi);
     const t = [{ ...o, oshi: true }, { ...pick(ROSTER) }, { ...pick(ROSTER) }];
     return t;
@@ -742,12 +731,12 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   vDoor.addEventListener("ended", onDoorEnd); vMon.addEventListener("ended", onMonEnd);
   $("skipDoor").addEventListener("click", () => { se("tap"); vDoor.pause(); vMon.pause(); if (doorStage === 3) { toResult(); return; } doorStage = 2; onMonEnd(); });
   function showVisitor(i) {
-    vi = i; const m = team[i], t = TYPES[m.type];
+    vi = i; const m = team[i], t = m;
     const now = new Date(); $("clock").textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
     $("monCount").textContent = `VISITOR ${i + 1} / 3`;
     const n = $("noise"); n.classList.remove("go"); void n.offsetWidth; n.classList.add("go");
     $("vis").innerHTML = `<div class="face" style="--tc:${t.c}"><img src="${A(m.img)}" alt="" style="object-position:50% 12%;transform:scale(1.6);transform-origin:50% 18%"></div>`;
-    $("visTag").textContent = "玄関カメラ ・ " + t.en;
+    $("visTag").textContent = "玄関カメラ ・ " + m.role;
     $("speech").style.setProperty("--tc", t.c);
     $("speech").innerHTML = `<b>${esc(m.name)}</b>${m.oshi ? "（推し確定！）" : ""}${m.dup ? "（ダブり）" : ""}${m.line ? `：「${esc(m.line)}」` : ""}`;
     $("talkBtn").textContent = i < 2 ? "通話 ／ 次の人へ" : "通話 ／ チーム確認";
@@ -815,8 +804,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 60) : ms));
   let si = 0, sumStage = "charge", runId = 0, ang = 0, spinRAF = 0;
   function quake() { const s0 = $("summon"); s0.classList.remove("quake"); void s0.offsetWidth; s0.classList.add("quake"); }
-  const bgOf = m => A(TYPES[m.type].bg);
-  const attrOf = m => TYPES[m.type].en;
+  const bgOf = m => A(m.bg);
   const inn = () => $("cardIn");
   const setAng = a => { ang = a; inn().style.transform = `rotateY(${a}deg)`; };
   const retrig = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
@@ -837,15 +825,15 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 
   // tap 1 → プツン: the hologram switches to the attribute's colour (still a hologram). ③
   async function cutTo() {
-    const my = ++runId, m = team[si], t = TYPES[m.type], live = () => my === runId;
+    const my = ++runId, m = team[si], t = m, live = () => my === runId;
     sumStage = "anim"; $("sumCue").textContent = ""; $("sumTitle").textContent = "";
     const c = $("card3d"), sm = $("summon");
     se("attr"); buzz(25);
     retrig(c, "cut");
     c.style.setProperty("--tc", t.c); sm.style.setProperty("--tc", t.c);
-    rewindBg(bgOf(m)); $("cardBack").style.backgroundImage = `url(${A(BACK[m.type])})`;
+    rewindBg(bgOf(m)); $("cardBack").style.backgroundImage = `url(${A(m.back)})`;
     $("cardFront").innerHTML = `<img class="art" src="${A(m.img)}" alt="${esc(m.name)}のカード">${m.oshi ? '<span class="dup">推し確定</span>' : m.dup ? '<span class="dup">ダブり</span>' : ""}`;
-    const tag = document.createElement("div"); tag.className = "attrtag"; tag.id = "attrTag"; tag.textContent = attrOf(m); sm.append(tag);
+    const tag = document.createElement("div"); tag.className = "attrtag"; tag.id = "attrTag"; tag.textContent = m.role; sm.append(tag);
     await wait(450); if (!live()) return;
     c.classList.remove("cut");
     sumStage = "holo2"; $("sumCue").textContent = "もう一度タップでカード確定";
@@ -883,7 +871,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   }
   // tap 3 → the card turns face up ④, then the cut-in ⑥ with the name and the attribute
   async function turnOver() {
-    const my = ++runId, m = team[si], t = TYPES[m.type], live = () => my === runId, rb = isRainbow(m);
+    const my = ++runId, m = team[si], t = m, live = () => my === runId, rb = isRainbow(m);
     sumStage = "anim"; $("sumCue").textContent = ""; const tag = $("attrTag"); const c = $("card3d"), sm = $("summon");
     sm.classList.remove("sway"); if (tag) tag.remove();
     inn().classList.add("flip"); setAng(180); se("reveal");
@@ -893,7 +881,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     const cols = rb ? ["#ff4d5e", "#f2c14e", "#3ddc84", "#4f8cff", "#c25cff", "#fff"] : [t.c, "#fff", t.c, "#ffe9a8"];
     burstAt(cx, cy, cols, 200, 18);
     await wait(500); if (!live()) return;
-    $("ciImg").src = A(m.img); $("ciAttr").textContent = `${attrOf(m)} ・ ${t.jp}${m.oshi ? " ・ 推し確定" : ""}`;
+    $("ciImg").src = A(m.img); $("ciAttr").textContent = `${m.style}${m.oshi ? " ・ 推し確定" : ""}`;
     $("ciName").textContent = m.name;
     const ci = $("cutin"); ci.classList.toggle("rb", rb); ci.style.setProperty("--tc", rb ? "#ff9be0" : t.c); retrig(ci, "on"); se("cutin");
     await wait(1100); if (!live()) return;
@@ -917,15 +905,14 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   /* =========================================================
      RESULT
      ========================================================= */
-  const MODE_JP = { normal: "ノーマルガチャ", balance: "バランスガチャ", oshi: "推しガチャ" };
+  const MODE_JP = { normal: "ノーマルガチャ", oshi: "推しガチャ" };
   function toResult() {
     vDoor.pause(); vMon.pause(); doorStage = 0;
     show("result"); se("decide");
     $("resMode").textContent = MODE_JP[lastMode] + " の結果";
-    $("team").innerHTML = team.map(m => { const t = TYPES[m.type]; return `<div class="tcw" role="button" tabindex="0" aria-label="${esc(m.name)}のカード（タップで裏表）" style="--tc:${t.c}"><div class="in"><div class="tc"><img class="art" src="${A(m.img)}" alt=""><span class="badge">${t.en}</span>${m.oshi ? '<span class="oshi">推し</span>' : ""}</div><div class="tb" style="background-image:url(${backOf(m)})"></div></div><div class="nm"><b>${esc(m.name)}${m.dup ? " ×2" : ""}</b><small>${t.jp} ・ HP ${m.hp}</small></div></div>`; }).join("");
+    $("team").innerHTML = team.map(m => { const t = m; return `<div class="tcw" role="button" tabindex="0" aria-label="${esc(m.name)}のカード（タップで裏表）" style="--tc:${t.c}"><div class="in"><div class="tc"><img class="art" src="${A(m.img)}" alt=""><span class="badge">HP ${m.hp}</span>${m.oshi ? '<span class="oshi">推し</span>' : ""}</div><div class="tb" style="background-image:url(${backOf(m)})"></div></div><div class="nm"><b>${esc(m.name)}${m.dup ? " ×2" : ""}</b><small>${esc(m.style)}</small></div></div>`; }).join("");
     for (const w of $("team").querySelectorAll(".tcw")) { const f = () => { w.classList.toggle("flip"); se("switch"); }; w.addEventListener("click", f); w.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }); }
-    const counts = {}; for (const m of team) counts[m.type] = (counts[m.type] || 0) + 1;
-    $("mix").innerHTML = Object.entries(counts).map(([k, n]) => `<span style="--tc:${TYPES[k].c}">${TYPES[k].jp} ×${n}</span>`).join("");
+    $("mix").innerHTML = `<span style="--tc:#c9b8ff">チームHP 合計 ${team.reduce((a, m) => a + m.hp, 0)}</span>`;
     const locked = lastMode === "oshi";
     $("redraw").disabled = locked; $("lockMsg").hidden = !locked;
   }
@@ -1003,8 +990,8 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
       rules: ["3人 vs メモリーヤン1人", "メモリーヤンのHPは3倍（36）・アタッカー", "skillは全体攻撃", "受けたダメージの分だけ龍炎が強くなる"] },
     { id: "love", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "メモリー大橋（大橋 央玲）・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_5.webp", bgm: "月影の囁き",
       rules: ["3人 vs 3人（メモリー大橋・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "メモリー大橋の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳。そのキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-    { id: "pride", name: "プライドネオ", sub: "経済と傲慢の城", boss: "メモリー平林・メモリー大橋・メモリーヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_3.webp", bgm: "404:フリーズコード", hard: true,
-      rules: ["3人 vs 3人（左：メモリー大橋・中央：メモリー平林・右：メモリーヤン）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "平林：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "ヤン：HP3倍・skillが全体攻撃・受けたダメージ分だけ龍炎が強化", "プライドネオ：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] }
+    { id: "pride", name: "警察庁長官", sub: "経済と傲慢の城", boss: "警察庁長官[平林 頼生]・メモリー大橋・メモリーヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_3.webp", bgm: "404:フリーズコード", hard: true,
+      rules: ["3人 vs 3人（左：メモリー大橋・中央：警察庁長官[平林 頼生]・右：メモリーヤン）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "ヤン：HP3倍・skillが全体攻撃・受けたダメージ分だけ龍炎が強化", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] }
   ];
   let memSel = "anger", memTeam = [];
   document.querySelector(".holos").classList.add("three");
@@ -1014,9 +1001,9 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     $("memBg").style.backgroundImage = `url(${A(M.bg)})`;
     $("memList").innerHTML = MEMS.map((m, i) => `<button type="button" class="memc" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${m.hard ? " ・ ⚠ 難易度：高" : ""}</div></div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem; se("tap"); paintMemory(); });
-    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r = ROSTER.find(x => x.id === memTeam[i]); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${TYPES[r.type].c}">${esc(r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
+    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r = ROSTER.find(x => x.id === memTeam[i]); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
     $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });
-    $("memRoster").innerHTML = ROSTER.map(r => `<button class="pick" type="button" data-mr="${r.id}" aria-pressed="${memTeam.includes(r.id)}" style="--tc:${TYPES[r.type].c}">${faceHTML(r)}<b>${esc(r.name)}</b><small>${TYPES[r.type].jp}</small></button>`).join("");
+    $("memRoster").innerHTML = ROSTER.map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
     $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
     $("memGo").disabled = memTeam.length !== 3;
     $("memNote").textContent = memTeam.length === 3 ? `${M.name}：${M.boss}に挑む` : `あと${3 - memTeam.length}人選ぶ`;
