@@ -1473,8 +1473,6 @@ const SEFILE = {
   hitL: "se_b_hit_l.mp3",        // 打撃4
   crit: "se_b_crit.mp3",         // K.O.（会心の一撃）
   heavy: "se_b_heavy.mp3",       // 爆発2（重い一撃）
-  swing: "se_b_swing.mp3",       // 剣の素振り2（振りかぶり）
-  whoosh: "se_b_swing.mp3",
   fire: "se_b_fire.mp3",         // ドラゴンが火を吐く（龍炎）
   clang: "se_b_guard.mp3",       // ロボットを強く殴る（装甲で防ぐ）
   guard: "se_b_guard.mp3",
@@ -1494,7 +1492,6 @@ const SEBUF = {};
 const SE_AVAILABLE = Object.values(SEFILE);   // files added to the page (names from SEFILE); the rest use the synthesised sounds
 for (const [k, f] of Object.entries(SEFILE)) { if (!SE_AVAILABLE.includes(f)) continue; const a = new Audio(); a.preload = "auto"; SEBUF[k] = a; a.addEventListener("error", () => { delete SEBUF[k]; }, { once: true }); a.src = f; }
 function playFile(k) { const a = SEBUF[k]; if (!a || PREF.vol <= 0) return false; try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100); const p = x.play(); if (p && p.catch) p.catch(() => {}); return true; } catch { return false; } }
-SFX.swing = SFX.swing || (() => noise(.14, .18, "bandpass", 900, 0, 3000));
 SFX.crit = SFX.crit || (() => { SFX.hitL(); tone(1800, .2, "square", .05, 600); });
 SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
 SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
@@ -1518,8 +1515,8 @@ function bindBgPick(root, after) { root.querySelectorAll("[data-bg]").forEach(b 
 
 /* ---------- battle BGM (soundtrack) ---------- */
 const TRACKS = [
-  { id: "37564", name: "37564", src: "bgm_37564.mp3" },
   { id: "relative", name: "Relative brilliance", src: "bgm_relative.mp3" },
+  { id: "37564", name: "37564", src: "bgm_37564.mp3" },
   { id: "404", name: "404:フリーズコード", src: "bgm_404.mp3" },
   { id: "haguruma", name: "動き出す歯車", src: "bgm_haguruma.mp3" },
   { id: "cyber", name: "cyber", src: "bgm_cyber.mp3" },
@@ -1527,12 +1524,16 @@ const TRACKS = [
   { id: "tsukikage", name: "月影の囁き", src: "bgm_tsukikage.mp3" }
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
-PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS.some(t => t.id === PREF.track) ? PREF.track : TRACKS[0].id; PREF.bgmOn = PREF.bgmOn ?? true;
+PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
 const BGM = new Audio(); BGM.loop = true; BGM.preload = "auto";
 let bgmWanted = false;
 const trackOf = id => TRACKS.find(t => t.id === id) || TRACKS[0];
 function bgmVolume() { BGM.volume = Math.max(0, Math.min(1, PREF.bgm / 100 * .6)); }
+// inside 箱庭 the page's own music keeps playing into battle; the battle plays its own only in a MEMORY or after the soundtrack is touched
+const EMBED = window.parent !== window;
+let stTouched = false;
 function bgmPlay() {
+  if (EMBED && !(S && S.bgmLock) && !stTouched) { bgmWanted = false; BGM.pause(); renderST(); return; }
   bgmWanted = true; if (!PREF.bgmOn) return renderST();
   const t = trackOf(curTrack());
   if (!BGM.src.endsWith(t.src)) BGM.src = t.src;
@@ -1542,11 +1543,12 @@ function renderST() {
   $("stName").textContent = (S && S.bgmLock ? "🔒 " : "") + trackOf(curTrack()).name;
   $("stBtn").classList.toggle("on", !BGM.paused);
   $("stList").innerHTML = TRACKS.map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
-  $("stList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { PREF.track = b.dataset.tr; PREF.bgmOn = true; savePref(); BGM.src = trackOf(PREF.track).src; bgmPlay(); });
+  $("stList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { stTouched = true; PREF.track = b.dataset.tr; PREF.bgmOn = true; savePref(); BGM.src = trackOf(PREF.track).src; bgmPlay(); });
   $("stPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める";
   $("bgmVol").value = PREF.bgm;
 }
 BGM.addEventListener("play", renderST); BGM.addEventListener("pause", renderST); renderST();
+function paintStVis() { const hide = !!(S && !S.dev && !S.motion); $("stBtn").hidden = hide; if (hide) $("stPop").hidden = true; }   // ♪ only in developer mode / motion
 $("stBtn").onclick = () => { sfx("click"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
 $("stClose").onclick = () => { $("stPop").hidden = true; };
 $("stPlay").onclick = () => { if (BGM.paused) { PREF.bgmOn = true; bgmPlay(); } else { PREF.bgmOn = false; BGM.pause(); } savePref(); renderST(); };
@@ -1691,7 +1693,6 @@ async function camIn(e) {
   const ox = (r.left + r.width / 2 - br.left) / br.width * 100, oy = (r.top + r.height / 2 - br.top) / br.height * 100;
   b.classList.add("cam"); b.style.transformOrigin = `${ox}% ${oy}%`; b.style.setProperty("--cs", e.n >= 5 ? 1.12 : e.n >= 3 ? 1.08 : 1.05);
   const f = put("n-focus"); f.style.setProperty("--fx", (r.left + r.width / 2) / innerWidth * 100 + "%"); f.style.setProperty("--fy", (r.top + r.height / 2) / innerHeight * 100 + "%");
-  sfx("swing");
   requestAnimationFrame(() => b.classList.add("on"));
   await sleep(150);
   if (e.n >= 4) { b.classList.add("hitstop"); sfx(e.n >= 6 ? "crit" : "hitL"); await sleep(90); b.classList.remove("hitstop"); }
@@ -1774,7 +1775,7 @@ const FX = {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turnUid).side).cpu && UI.mode === "main";
 
-function render() { if (!S) return; renderTop(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { paintStVis(); if (!S) return; renderTop(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
