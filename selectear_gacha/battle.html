@@ -165,6 +165,9 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .hud .iconbtn { background: rgba(14, 10, 24, .88); box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
 .stfix { position: fixed; z-index: 92; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(var(--bot) + 10px); background: rgba(14, 10, 24, .9); padding: 7px 12px 7px 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 10px rgba(176, 92, 255, .3); }
 .top { padding-right: 100px; }
+/* #spec: the spec page embeds the motion stage only */
+html.specview .act, html.specview .hud, html.specview .stfix, html.specview .handwrap, html.specview .top { display: none !important; }
+html.specview #app.motion .act { max-height: 0; }
 .devset header { padding-right: 100px; }
 .drawer { z-index: 96 !important; } .scrim { z-index: 95 !important; } .modal { z-index: 97 !important; } .stpop { z-index: 97 !important; bottom: calc(var(--bot) + 56px) !important; }
 .peek { position: fixed; z-index: 3100; width: 180px; padding: 14px 12px 12px; border-radius: 14px; pointer-events: none; background: linear-gradient(165deg, color-mix(in srgb, var(--kc) 35%, #1a1426), #0f0b17 75%); border: 2px solid var(--kc); box-shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 20px color-mix(in srgb, var(--kc) 60%, transparent); }
@@ -2588,6 +2591,21 @@ function renderMotionPanel(act) {
   act.querySelector("#mMates").onclick = () => { sfx("click"); mShuffle(); again(); };
   act.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => { if (MOTION.busy) return; sfx("click"); list[+b.dataset.mi][2](); });
 }
+// the spec page (spec.html) plays a motion by tab + index
+window.__motionAPI = {
+  tabs: MTABS,
+  list: k => MDEF[k]().map(([n, sub]) => [n, sub]),
+  busy: () => MOTION.busy,
+  unlock() { try { const a = ac(); if (a && a.state === "suspended") a.resume(); } catch {} },
+  async play(k, i, side) {
+    await FXREADY; if (!S || !S.motion) await openMotion();
+    if (MOTION.busy) return false;
+    MOTION.tab = k; MOTION.side = side ? 1 : 0; MOTION.tgt = null;
+    const it = MDEF[k]()[i]; if (!it) return false;
+    window.OLDFX && OLDFX.snd(PREF.vol > 0);
+    await it[2](); return true;
+  }
+};
 // tapping a card in the motion view chooses the target
 function motionTap(uid) {
   const c = ch(uid), me = ch(S.turnUid); if (!c || !me) return;
@@ -2599,6 +2617,7 @@ function motionTap(uid) {
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "spec") { document.documentElement.classList.add("specview"); openMotion(); return; }
   const m = h.match(/^memory=(\w+)&team=([\w,]+)/);
   if (m && MEMORIES[m[1]]) {
     const team = m[2].split(",").filter(id => CH[id]).slice(0, 3);

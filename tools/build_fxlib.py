@@ -93,6 +93,12 @@ one('case"barrier":await L.buff("装甲",p)', 'case"barrier":await L.buff("バ�
 one('if(l.startsWith("バリア")){d.ice();', 'if(l.startsWith("バリア")){d.barrierUp?d.barrierUp():d.ice();')
 one('l.startsWith("ダメ")?(d.fire(),', 'l.startsWith("ダメ")?(d.powerUp?d.powerUp():d.fire(),')
 
+# no wind-up (swing) sound on lunges: the user removed the swing SE
+n_sw = len(re.findall(r'(lunge-down"\)),d\.whoosh\(\),', js))
+assert n_sw >= 6, n_sw
+js = re.sub(r'(lunge-down"\)),d\.whoosh\(\),', r'\1,', js)
+one('l.el.style.zIndex=10,d.whoosh();', 'l.el.style.zIndex=10;')   # のしかかり: the jump is a wind-up too
+
 # new rules: 亀甲 has no ◆ cost
 one('L.bankFlash(p.side,"loss"),L.floatTxt(L.pt(j),"◆-4（万円）",L.C.red),', '')
 

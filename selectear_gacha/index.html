@@ -587,6 +587,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   <button type="button" class="gitem" data-g="menu">🎰 ガチャ選択へ</button>
   <button type="button" class="gitem" data-g="memory">🕯 メモリー（ストーリーバトル）</button>
   <button type="button" class="gitem" data-g="dev">🛠 開発者モード</button>
+  <button type="button" class="gitem" data-g="spec">📘 バトル演出仕様書</button>
 </div>
 <!-- battle / developer mode: the battle engine, effects and sounds from the old SELECTEAR build -->
 <div class="battleLayer" id="battleLayer" hidden><iframe id="battleFrame" title="バトル" allow="autoplay"></iframe></div>
@@ -992,7 +993,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   $("gVib").onclick = () => { st.vib = !st.vib; saveSt2(); paintHud(); };
   for (const b of document.querySelectorAll("[data-g]")) b.onclick = () => {
     const g = b.dataset.g; closePops();
-    if (g === "home") goHome(); else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { se("fly"); openBattle("dev", "holo"); } else if (g === "memory") { se("fly"); openMemory(); }
+    if (g === "home") goHome(); else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { se("fly"); openBattle("dev", "holo"); } else if (g === "memory") { se("fly"); openMemory(); } else if (g === "spec") { se("tap"); location.href = "spec.html"; }
   };
   paintHud();
 
