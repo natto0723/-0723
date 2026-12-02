@@ -116,18 +116,21 @@ for r in recs:
     text = ""
     if r["tab"] in texts and r["i"] < len(texts[r["tab"]]):
         text = texts[r["tab"]][r["i"]]
-    frames = []
+    # the frames of one motion go into one strip image (fewer files to publish)
+    ims = []
     for j in range(r["frames"]):
         src = os.path.join(cap, "frames", f'{r["id"]}_{j}.jpg')
-        if not os.path.exists(src):
-            continue
-        im = Image.open(src).convert("RGB")
-        im.thumbnail((400, 400))
-        name = f'spec/{r["id"]}_{j}.webp'
-        im.save(os.path.join(out, name), "WEBP", quality=62, method=6)
-        frames.append(name)
+        if os.path.exists(src):
+            im = Image.open(src).convert("RGB"); im.thumbnail((400, 400)); ims.append(im)
+    strip, nfr = None, len(ims)
+    if ims:
+        w, h = ims[0].size
+        sheet = Image.new("RGB", (w * nfr, h))
+        for j, im in enumerate(ims): sheet.paste(im, (w * j, 0))
+        strip = f'spec/{r["id"]}.webp'
+        sheet.save(os.path.join(out, strip), "WEBP", quality=62, method=6)
     items.append({"id": r["id"], "tab": r["tab"], "tabName": r["tabName"], "i": r["i"], "name": r["name"], "sub": r["sub"], "text": text,
-                  "dur": r["dur"], "frames": frames, "steps": steps_of(r["ev"]), "se": se_of(r["ev"])})
+                  "dur": r["dur"], "strip": strip, "nfr": nfr, "steps": steps_of(r["ev"]), "se": se_of(r["ev"])})
 
 # per sound: which animations use it
 use = {}
@@ -148,4 +151,4 @@ for (kind, k), ids in sorted(use.items(), key=lambda x: -len(x[1])):
         sounds.append({"kind": "synth", "key": k, "title": SYNTH.get(k, k), "used": sorted(set(ids), key=lambda x: [it["id"] for it in items].index(x))})
 
 json.dump({"items": items, "sounds": sounds}, open(os.path.join(out, "spec", "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print(len(items), "motions,", sum(len(i["frames"]) for i in items), "frames,", len(sounds), "sounds")
+print(len(items), "motions,", sum(i["nfr"] for i in items), "frames,", len(sounds), "sounds")

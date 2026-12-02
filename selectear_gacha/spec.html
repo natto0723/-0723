@@ -63,10 +63,11 @@ header.top a.back { margin-left: auto; color: var(--ink); text-decoration: none;
 .it .tx { margin: 0; font-size: 12.5px; color: #cfc6e2; }
 .play { justify-self: start; display: inline-flex; align-items: center; gap: 6px; background: var(--purple); color: #fff; border: 0; border-radius: 8px; padding: 6px 14px; font-weight: 700; font-size: 13px; }
 .play:disabled { opacity: .45; cursor: default; }
-.frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.frames figure { margin: 0; position: relative; }
-.frames img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #000; }
-.frames figcaption { position: absolute; left: 5px; bottom: 4px; font: 600 10px var(--f-num); color: #fff; text-shadow: 0 1px 3px #000; }
+.frames { position: relative; max-width: 100%; }
+.frames img { width: 100%; aspect-ratio: calc(16 * var(--n)) / 9; border-radius: 6px; border: 1px solid var(--line); background: #000; }
+.frames .nums { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); pointer-events: none; }
+.frames .nums span { align-self: end; padding: 0 0 4px 6px; font: 600 10px var(--f-num); color: #fff; text-shadow: 0 1px 3px #000; border-left: 2px solid var(--bg); }
+.frames .nums span:first-child { border-left: 0; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
 .cols h4 { margin: 0 0 4px; font: 700 11px var(--f-num); letter-spacing: .14em; color: var(--muted); }
 ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 12.5px; }
@@ -154,7 +155,7 @@ function itemHtml(it) {
     <div class="hd"><h3>${esc(it.name)}</h3><span class="sub">${esc(it.tabName)}・${esc(it.sub)}</span><span class="dur">${ms(it.dur)}</span></div>
     ${it.text ? `<p class="tx">${esc(it.text)}</p>` : ""}
     <button type="button" class="play" data-p="${it.id}" ${BUSY ? "disabled" : ""}>▶ 再生</button>
-    ${it.frames.length ? `<div class="frames">${it.frames.map((f, j) => `<figure><img loading="lazy" src="${f}" alt="${esc(it.name)} ${j + 1}コマ目"><figcaption>${j + 1}</figcaption></figure>`).join("")}</div>` : ""}
+    ${it.strip ? `<div class="frames" style="--n:${it.nfr};width:${it.nfr * 25}%"><img loading="lazy" src="${it.strip}" alt="${esc(it.name)}の${it.nfr}コマ"><div class="nums">${Array.from({ length: it.nfr }, (_, j) => `<span>${j + 1}</span>`).join("")}</div></div>` : ""}
     <div class="cols">
       <div><h4>動きの流れ</h4>${it.steps.length ? `<ol class="steps">${it.steps.map(s => `<li><span class="t">${s[0]}</span><span>${esc(s[1])}</span></li>`).join("")}</ol>` : `<p class="none">記録なし</p>`}</div>
       <div><h4>SE</h4>${it.se.length ? `<ul class="se">${it.se.map(s => `<li><span class="t">${s[0]}</span><span>${seChip(s)}</span></li>`).join("")}</ul>` : `<p class="none">鳴らない</p>`}</div>
