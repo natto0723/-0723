@@ -1,0 +1,572 @@
+<title>SELECTEAR バトル練習場</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&family=Orbitron:wght@700;900&display=swap">
+<style>
+/* VOICE occasion: a game
+   IDEA an RPG battle on the user's star arena, drawn as a 2D stage with depth
+   PICTURE the stage itself: player seen from behind in front, enemy facing us in the back, on magic circles
+   COLOUR fixed night world: deep violet ground, ink white, ally blue, enemy red, gold for turn/crit
+   TYPE Dela Gothic One (names, big words) + M PLUS 1p (text) + Orbitron (numbers)
+   LAYOUT stage fills the screen; laptop: commands in a right column, plates on the stage corners;
+          phone: stage on top, message + 2x3 command grid at the bottom */
+:root { color-scheme: dark; --bg: #0b0716; --ink: #f4f0ff; --muted: #b3a7d6; --ally: #3fb6ff; --enemy: #ff3b62; --gold: #ffd95c; --mp: #9b6bff; --hp: #4dff9a;
+  --fd: "Dela Gothic One", "M PLUS 1p", sans-serif; --fb: "M PLUS 1p", system-ui, sans-serif; --fn: "Orbitron", "M PLUS 1p", sans-serif; }
+:root[data-theme=light], :root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--fb); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- stage ---------- */
+#scene { position: fixed; inset: 0; overflow: hidden; }
+#sky { position: absolute; inset: -40px; background: #0b0716 center / cover no-repeat; filter: blur(18px) brightness(.45) saturate(1.2); }
+#stage { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; transform-origin: 0 0; }
+#plane { position: absolute; left: 0; top: 0; width: 1672px; height: 941px; transform-origin: 50% 50%; }
+#plane img { display: block; width: 100%; height: 100%; }
+#stage.flat #plane img { -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 92%, transparent); mask-image: linear-gradient(transparent, #000 5%, #000 92%, transparent); }
+.mc { position: absolute; transform: translate(-50%, -50%); pointer-events: none; color: var(--ally); filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 14px currentColor); }
+.mc.e { color: var(--enemy); }
+.mc.flatten { transform: translate(-50%, -50%) scaleY(.3); }
+.mc .spin { width: 100%; height: 100%; animation: spin 26s linear infinite; }
+.mc.e .spin { animation-direction: reverse; }
+.mc.on { color: var(--gold); }
+.mc.on .spin { animation-duration: 6s; }
+.mc svg { width: 100%; height: 100%; display: block; }
+.glow { position: absolute; transform: translate(-50%, -50%) scaleY(.3); border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(closest-side, rgba(255, 217, 92, .55), transparent 70%, rgba(255, 217, 92, .8) 88%, transparent); }
+.glow.on { opacity: 1; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { filter: brightness(1.6); } }
+
+.unit { position: absolute; transform-origin: 50% 100%; }
+.unit .shadow { position: absolute; left: 50%; bottom: -14px; width: 62%; height: 34px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); }
+.spr { position: absolute; left: 0; bottom: 0; background-repeat: no-repeat; }
+#eImg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 10px rgba(255, 59, 98, .35)); transform-origin: 50% 100%; }
+#uE.idle #eImg { animation: breathe 3.2s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.012, .992); } }
+#uE.atk #eImg { animation: eAtk .62s ease-in-out; }
+@keyframes eAtk { 30% { transform: translate(-30px, 18px) scale(1.08); filter: brightness(1.3) drop-shadow(0 0 22px #ff3b62); } 100% { transform: none; } }
+#uE.hit #eImg { animation: eHit .5s ease-out; }
+@keyframes eHit { 0% { filter: brightness(3) saturate(0); } 15% { transform: translate(26px, 0) rotate(3deg); filter: brightness(1.4) sepia(1) hue-rotate(-50deg) saturate(4); } 35% { transform: translate(-14px, 0); } 60% { transform: translate(8px, 0); } 100% { transform: none; } }
+#uE.down #eImg { animation: eDown 1.3s ease-in forwards; }
+@keyframes eDown { 25% { transform: translate(10px, 0) rotate(4deg); filter: brightness(2); } 100% { transform: translate(60px, 40px) rotate(78deg) scale(.95); filter: grayscale(1) brightness(.35); opacity: .55; } }
+#uP.guard::after, #uE.guard::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 130%; height: 105%; transform: translateX(-50%); border-radius: 50% 50% 46% 46%; border: 4px solid rgba(63, 182, 255, .85); background: radial-gradient(ellipse at 50% 40%, rgba(63, 182, 255, .08), rgba(63, 182, 255, .3)); box-shadow: 0 0 30px rgba(63, 182, 255, .7), inset 0 0 30px rgba(63, 182, 255, .5); animation: pulse 1.4s ease-in-out infinite; }
+
+/* ---------- screen-space effects ---------- */
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.shake { animation: shake .42s linear; }
+.shake.big { animation: shakeB .6s linear; }
+@keyframes shake { 20% { transform: translate(-8px, 4px); } 40% { transform: translate(7px, -5px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } }
+@keyframes shakeB { 10% { transform: translate(-16px, 8px); } 25% { transform: translate(14px, -10px); } 40% { transform: translate(-12px, 6px); } 55% { transform: translate(9px, -6px); } 75% { transform: translate(-5px, 3px); } }
+.flash { position: absolute; inset: 0; animation: fade .45s ease-out forwards; }
+@keyframes fade { from { opacity: .85; } to { opacity: 0; } }
+.cardfx { position: absolute; width: 46px; height: 66px; margin: -33px 0 0 -23px; border-radius: 6px; border: 2px solid #f2d9ff; background: linear-gradient(140deg, #b45cff, #4a1490 60%, #2a0b55); box-shadow: 0 0 18px #c27bff, 0 0 40px #8a3dff; display: grid; place-items: center; color: #fff; font: 900 26px var(--fn); text-shadow: 0 0 8px #fff; }
+.orb { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #ff8ad8 30%, #b02bff 60%, transparent 72%); box-shadow: 0 0 30px #ff5fd0, 0 0 60px #a02bff; }
+.burst { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid var(--c, #e7c6ff); box-shadow: 0 0 20px var(--c, #c27bff); animation: burst .5s ease-out forwards; }
+@keyframes burst { to { transform: scale(9); opacity: 0; border-width: 1px; } }
+.spark { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--c, #fff); box-shadow: 0 0 10px var(--c, #fff); }
+.slash { position: absolute; width: 520px; height: 12px; margin: -6px 0 0 -260px; border-radius: 50%; background: linear-gradient(90deg, transparent, #ffd1f0 20%, #fff 50%, #ff5fd0 80%, transparent); box-shadow: 0 0 24px #ff5fd0, 0 0 50px #b02bff; animation: slash .45s ease-out forwards; }
+@keyframes slash { from { clip-path: inset(0 100% 0 0); } 40% { clip-path: inset(0 0 0 0); opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 0; } }
+.num { position: absolute; transform: translate(-50%, -50%); font: 900 clamp(34px, 6vw, 64px) var(--fn); color: #fff; -webkit-text-stroke: 2px #2a0b55; paint-order: stroke fill; text-shadow: 0 4px 0 #2a0b55, 0 0 22px var(--c, #c27bff); animation: num 1.1s ease-out forwards; white-space: nowrap; }
+.num.heal { --c: #4dff9a; color: #c9ffe0; }
+.num.crit { color: var(--gold); font-size: clamp(44px, 8vw, 84px); }
+.num small { display: block; font: 900 .3em var(--fd); text-align: center; color: var(--gold); -webkit-text-stroke: 0; }
+@keyframes num { 0% { transform: translate(-50%, -20%) scale(2.2); opacity: 0; } 14% { transform: translate(-50%, -50%) scale(.9); opacity: 1; } 24% { transform: translate(-50%, -50%) scale(1.06); } 75% { opacity: 1; } 100% { transform: translate(-50%, -110%) scale(1); opacity: 0; } }
+.cut { position: absolute; left: 0; right: 0; top: 34%; height: clamp(96px, 18vw, 150px); display: flex; align-items: center; gap: 2%; padding: 0 6%; background: url(a/bar.webp) center / 100% 100% no-repeat; animation: cut 1.25s cubic-bezier(.2, .8, .2, 1) forwards; }
+.cut img { height: 160%; align-self: flex-end; object-fit: cover; object-position: 50% 0; width: clamp(80px, 16vw, 140px); filter: drop-shadow(0 0 14px #c27bff); }
+.cut b { font: 400 clamp(26px, 5.4vw, 54px)/1.05 var(--fd); color: #fff; text-shadow: 0 0 18px #ff5fd0; }
+.cut b small { display: block; font: 800 clamp(11px, 1.7vw, 15px) var(--fb); color: var(--gold); letter-spacing: .2em; text-shadow: none; }
+@keyframes cut { 0% { transform: translateX(110%) skewX(-12deg); } 18% { transform: translateX(0) skewX(-6deg); } 80% { transform: translateX(-2%) skewX(-6deg); opacity: 1; } 100% { transform: translateX(-120%) skewX(-12deg); opacity: 0; } }
+.hand { position: absolute; left: 50%; top: 36%; display: flex; gap: 14px; transform: translateX(-50%); }
+.hand i { width: clamp(60px, 13vw, 92px); aspect-ratio: 5 / 7; border-radius: 10px; display: grid; place-items: center; font: 900 clamp(30px, 6vw, 46px) var(--fn); font-style: normal; color: #fff; border: 2px solid #f2d9ff; background: linear-gradient(140deg, #b45cff, #4a1490 60%, #2a0b55); box-shadow: 0 0 24px #c27bff; animation: flip .5s ease-out both; }
+.hand i.same { border-color: var(--gold); box-shadow: 0 0 30px var(--gold); }
+@keyframes flip { from { transform: rotateY(90deg) translateY(30px); opacity: 0; } }
+.yaku { position: absolute; left: 50%; top: calc(36% + clamp(100px, 20vw, 150px)); transform: translateX(-50%); font: 400 clamp(22px, 4.6vw, 40px) var(--fd); color: var(--gold); text-shadow: 0 0 18px #ff9f2b, 0 2px 0 #3a1a00; white-space: nowrap; animation: flip .4s ease-out both; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.plate { position: absolute; width: min(400px, 46vw); height: 76px; background: url(a/bar.webp) center / 100% 100% no-repeat; padding: 0 9% 0 10%; display: flex; flex-direction: column; justify-content: center; gap: 2px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); }
+.plate .nm { display: flex; align-items: baseline; gap: 8px; font: 400 clamp(12px, 2vw, 16px)/1.1 var(--fd); white-space: nowrap; overflow: hidden; }
+.plate .nm small { font: 800 10px var(--fb); color: var(--muted); }
+.bars { display: grid; gap: 3px; }
+.bar { position: relative; height: 9px; border-radius: 9px; background: #1d1430; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.bar i, .bar u { position: absolute; inset: 0 auto 0 0; }
+.bar u { background: #fff; transition: width .7s ease-in .3s; }
+.bar i { background: linear-gradient(90deg, #12a35a, var(--hp)); transition: width .25s; }
+.bar.mp i { background: linear-gradient(90deg, #5a2bd6, var(--mp)); }
+.bar.low i { background: linear-gradient(90deg, #b3122f, #ff5f6e); }
+.vals { display: flex; justify-content: space-between; font: 700 10px/1 var(--fn); color: var(--muted); }
+.vals b { color: var(--ink); }
+#plE { right: max(2vw, 10px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 10px); }
+#plP { left: max(2vw, 10px, env(safe-area-inset-left, 0px)); }
+.st { font: 800 10px var(--fb); color: var(--gold); white-space: nowrap; }
+#topbar { position: absolute; left: max(2vw, 10px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 10px); display: flex; gap: 8px; pointer-events: auto; }
+.ib { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(194, 123, 255, .5); background: rgba(16, 10, 30, .78); font: 800 12px var(--fb); display: flex; align-items: center; gap: 6px; }
+.ib[aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
+#turnTag { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14px); transform: translateX(-50%); font: 900 12px var(--fn); letter-spacing: .2em; padding: 6px 14px; border-radius: 99px; background: rgba(16, 10, 30, .8); border: 1px solid rgba(255, 255, 255, .18); white-space: nowrap; }
+#dock { position: absolute; pointer-events: auto; display: grid; gap: 8px; }
+#msg { aspect-ratio: 900 / 112; background: url(a/bar.webp) center / 100% 100% no-repeat; display: flex; align-items: center; padding: 0 8% 0 9%; font: 800 clamp(12px, 1.6vw, 15px)/1.35 var(--fb); min-height: 0; }
+#msg span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#cmds { display: grid; gap: 6px; }
+.cmd { position: relative; border: 0; padding: 0; background: center / 100% 100% no-repeat; aspect-ratio: 640 / 113; display: block; text-align: left; transition: transform .1s, filter .2s; }
+.cmd:hover:not(:disabled) { filter: brightness(1.25); transform: translateX(3px); }
+.cmd:active:not(:disabled) { transform: scale(.97); }
+.cmd:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cmd:disabled { filter: grayscale(.85) brightness(.55); cursor: default; }
+.cmd b { position: absolute; left: 33%; top: 50%; transform: translateY(-50%); font: 400 clamp(13px, 1.9vw, 19px)/1 var(--fd); white-space: nowrap; text-shadow: 0 0 10px rgba(0, 0, 0, .9); }
+.cmd small { position: absolute; right: 18%; top: 50%; transform: translateY(-50%); font: 700 clamp(9px, 1.2vw, 11px) var(--fn); color: var(--muted); white-space: nowrap; }
+.cmd kbd { position: absolute; left: 25%; top: 50%; transform: translateY(-50%); font: 700 9px var(--fn); color: var(--muted); }
+#dock.wait .cmd { pointer-events: none; }
+/* wide: commands in a column at the right */
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  #dock { right: max(2vw, 12px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); width: min(330px, 30vw); }
+  #cmds { grid-template-columns: 1fr; }
+  #plP { bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  #msg { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(560px, 38vw); }
+  .plate { width: min(400px, 32vw); height: 80px; }
+  #cmds kbd { display: block; }
+}
+/* narrow / portrait: stage above, message + 2x3 grid below */
+@media not ((min-width: 760px) and (min-aspect-ratio: 1/1)) {
+  #dock { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+  #cmds { grid-template-columns: 1fr 1fr; }
+  .cmd kbd { display: none; }
+  .cmd b { left: 31%; font-size: clamp(12px, 3.6vw, 16px); }
+  .cmd small { right: 14%; }
+  .plate { width: min(320px, 70vw); height: 64px; }
+  #plE { width: min(300px, 66vw); top: calc(env(safe-area-inset-top, 0px) + 56px); }
+  #turnTag { top: calc(env(safe-area-inset-top, 0px) + 18px); left: auto; right: max(10px, env(safe-area-inset-right, 0px)); transform: none; }
+}
+
+/* ---------- setup & result ---------- */
+.screen { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: radial-gradient(ellipse at 50% 0%, rgba(122, 44, 255, .35), transparent 60%), rgba(8, 5, 18, .9); padding: calc(env(safe-area-inset-top, 0px) + 22px) max(5vw, 16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 28px) max(5vw, 16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { margin: 0; font: 400 clamp(30px, 5vw, 48px)/1.05 var(--fd); letter-spacing: -.01em; }
+h1 small { display: block; font: 800 14px var(--fb); color: var(--muted); letter-spacing: 0; margin-top: 8px; }
+h2 { margin: 0 0 10px; font: 400 18px var(--fd); }
+.jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.job { position: relative; display: grid; grid-template-columns: minmax(70px, 34%) minmax(0, 1fr); gap: 14px; align-items: end; text-align: left; padding: 14px; border-radius: 16px; border: 2px solid rgba(194, 123, 255, .35); background: linear-gradient(160deg, rgba(60, 26, 110, .6), rgba(14, 9, 28, .9)); overflow: hidden; min-height: 230px; }
+.job img { width: 100%; height: 220px; object-fit: contain; object-position: 50% 100%; margin-bottom: -14px; }
+.job[aria-pressed=true] { border-color: var(--gold); box-shadow: 0 0 24px rgba(255, 217, 92, .35); }
+.job .t { font: 400 clamp(17px, 2.4vw, 22px)/1.15 var(--fd); }
+.job .j { font: 800 12px var(--fb); color: var(--gold); margin-bottom: 6px; }
+.job p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.stats { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; font: 700 12px var(--fn); }
+.stats dt { color: var(--muted); } .stats dd { margin: 0; }
+.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stg { padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: #140d24; text-align: left; }
+.stg img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.stg span { display: block; padding: 6px 9px 8px; font: 800 12px var(--fb); }
+.stg span small { display: block; color: var(--muted); font-weight: 500; font-size: 11px; }
+.stg[aria-pressed=true] { border-color: var(--gold); box-shadow: 0 0 18px rgba(255, 217, 92, .3); }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid rgba(194, 123, 255, .45); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 8px 12px; font-weight: 800; font-size: 13px; }
+.seg button[aria-pressed=true] { background: rgba(255, 217, 92, .16); color: var(--gold); }
+.go { justify-self: center; width: min(440px, 100%); }
+.go .cmd { width: 100%; }
+.go .cmd b { font-size: clamp(17px, 3vw, 24px); }
+@media (max-width: 640px) { .stats { grid-template-columns: auto 1fr auto 1fr; } .jobs { grid-template-columns: 1fr; } .job { min-height: 190px; } .job img { height: 180px; } .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#result { display: grid; place-items: center; text-align: center; background: rgba(8, 5, 18, .72); }
+#result .big { font: 900 clamp(56px, 14vw, 140px)/1 var(--fn); letter-spacing: .08em; background: linear-gradient(180deg, #fff, var(--gold) 55%, #ff9f2b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(255, 159, 43, .6)); animation: flip .6s ease-out both; }
+#result.lose .big { background: linear-gradient(180deg, #fff, #9aa3c7 55%, #4b4f6e); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 24px rgba(120, 120, 200, .5)); }
+#result p { margin: 8px 0 22px; color: var(--muted); font-weight: 800; }
+#result .row { display: grid; gap: 10px; width: min(380px, 86vw); margin: 0 auto; }
+@media (prefers-reduced-motion: reduce) { .mc .spin, #uE.idle #eImg, .glow.on { animation: none; } }
+</style>
+
+<div id="scene">
+  <div id="sky"></div>
+  <div id="stage">
+    <div id="plane"><img id="stImg" alt=""></div>
+    <div class="glow" id="glP"></div><div class="glow" id="glE"></div>
+    <div class="unit" id="uE"><div class="shadow"></div><img id="eImg" alt=""></div>
+    <div class="unit" id="uP"><div class="shadow"></div><div class="spr" id="pSpr"></div></div>
+  </div>
+</div>
+<div id="fx"></div>
+
+<div id="hud" hidden>
+  <div id="topbar"><button class="ib" id="bgmBtn" type="button" aria-pressed="false">♪ BGM</button><button class="ib" id="backBtn" type="button">設定へ</button></div>
+  <div id="turnTag">ROUND 1</div>
+  <div class="plate" id="plE"></div>
+  <div class="plate" id="plP"></div>
+  <div id="dock">
+    <div id="msg"><span id="msgT">バトル開始！</span></div>
+    <div id="cmds">
+      <button class="cmd" type="button" data-c="atk" style="background-image:url(a/btn_atk.webp)"><kbd>1</kbd><b>たたかう</b></button>
+      <button class="cmd" type="button" data-c="skill" style="background-image:url(a/btn_aim.webp)"><kbd>2</kbd><b>スキル</b><small id="skCost"></small></button>
+      <button class="cmd" type="button" data-c="def" style="background-image:url(a/btn_def.webp)"><kbd>3</kbd><b>ぼうぎょ</b><small>MP+6</small></button>
+      <button class="cmd" type="button" data-c="heal" style="background-image:url(a/btn_heal.webp)"><kbd>4</kbd><b>かいふく</b><small>MP 8</small></button>
+      <button class="cmd" type="button" data-c="auto" style="background-image:url(a/btn_gear.webp)"><kbd>5</kbd><b>オート</b><small id="autoT">OFF</small></button>
+      <button class="cmd" type="button" data-c="run" style="background-image:url(a/btn_run.webp)"><kbd>6</kbd><b>にげる</b></button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="setup">
+  <div class="wrap">
+    <h1>バトル練習場<small>1対1の練習モード。ジョブとステージを選んで「バトル開始」。相手は選ばなかったほうのジョブです。</small></h1>
+    <section><h2>ジョブ</h2><div class="jobs" id="jobs"></div></section>
+    <section><h2>ステージ</h2><div class="stages" id="stages"></div></section>
+    <section class="opts">
+      <span>相手の行動</span><span class="seg" id="aiSeg"><button type="button" data-v="cpu">ふつう</button><button type="button" data-v="bag">サンドバッグ（何もしない）</button></span>
+      <span>速さ</span><span class="seg" id="spdSeg"><button type="button" data-v="1">1倍</button><button type="button" data-v="1.6">1.6倍</button><button type="button" data-v="2.4">2.4倍</button></span>
+    </section>
+    <div class="go"><button class="cmd" type="button" id="startBtn" style="background-image:url(a/btn_atk.webp)"><b>バトル開始</b></button></div>
+  </div>
+</div>
+
+<div class="screen" id="result" hidden>
+  <div><div class="big" id="resBig">WIN</div><p id="resTxt"></p>
+    <div class="row"><button class="cmd" type="button" id="againBtn" style="background-image:url(a/btn_atk.webp)"><b>もう一度</b></button><button class="cmd" type="button" id="toSetupBtn" style="background-image:url(a/btn_gear.webp)"><b>ジョブ・ステージ選択</b></button></div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms / SPD()));
+const rnd = (a, b) => a + Math.random() * (b - a), ri = n => Math.floor(Math.random() * n);
+
+// ---------- data ----------
+const SHEET = { fw: 240, dfw: 304, h: 200, footX: 120, footY: 194 };   // frame size in the sprite strips (down frames are wider)
+const JOBS = {
+  kazano: { name: "風野 桐嗚", job: "カード使い（トリックスター）", hp: 120, mp: 40, atk: 17, def: 7, spd: 12, front: "a/kazano_front.webp",
+    skill: { n: "イカサマ・ドロー", mp: 10, d: "カードを3枚めくる。そろった数でダメージ倍率アップ（ブタ×1.0／ワンペア×1.7／スリーカード×2.8）" },
+    note: "手数と運で押すタイプ。スキルは当たれば大きい。" },
+  oni: { name: "鬼姫", job: "鬼（オーガ）", hp: 150, mp: 30, atk: 21, def: 9, spd: 9, front: "a/oni_front.webp",
+    skill: { n: "鬼哭・紅蓮", mp: 12, d: "鬼火をまとった一撃。攻撃の1.9倍＋40%で相手をひるませる（1回休み）" },
+    note: "体力と一撃が重いパワー型。素早さは低め。" },
+};
+const FR = { idle: 6, attack: 6, damage: 5, down: 6 };
+// stages: image, kind (persp = seen at an angle / top = top-down, tilted in 3D), where each side stands (picture px), painted circles?
+const STAGES = [
+  { id: "st1", name: "星詠みの闘技場", sub: "魔法陣つき", kind: "persp", P: [560, 588], E: [1235, 388], painted: true, ringP: [385, 562, 700], ringE: [1235, 386, 188] },
+  { id: "st2", name: "星詠みの闘技場・俯瞰", sub: "盤上を見下ろす", kind: "top", P: [565, 655], E: [1225, 415], painted: true },
+  { id: "st3", name: "月下の広場", sub: "魔法陣なし", kind: "persp", P: [560, 588], E: [1235, 388], painted: false },
+  { id: "st4", name: "天穹の盤上", sub: "俯瞰・魔法陣なし", kind: "top", P: [560, 640], E: [1110, 400], painted: false },
+];
+const TILT = { P: 1400, deg: 46, ty: 95 };
+const PH = 410, EH = 300;   // figure heights on the stage (picture px)
+
+let PREF = { job: "kazano", stage: "st1", ai: "cpu", spd: 1, bgm: false };
+try { Object.assign(PREF, JSON.parse(localStorage.getItem("rpgBattle1") || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem("rpgBattle1", JSON.stringify(PREF)); } catch (e) {} };
+const SPD = () => +PREF.spd || 1;
+
+// ---------- sound ----------
+const SE = {}; let actx = null;
+const seFile = { hitS: "se_b_hit_s", hitM: "se_b_hit_m", hitL: "se_b_hit_l", crit: "se_b_crit", skill: "se_b_skill", ability: "se_b_ability", guard: "se_b_barrier", power: "se_b_power", heavy: "se_b_heavy", fire: "se_b_fire", shatter: "se_b_shatter", decide: "se_decide", tap: "se_tap", cut: "se_cutin", fly: "se_fly", start: "se_gamestart" };
+function se(k, vol = .8) { const f = seFile[k]; if (!f) return; try { const a = (SE[k] ||= new Audio(`a/${f}.mp3`)).cloneNode(); a.volume = vol; a.play().catch(() => {}); } catch (e) {} }
+function tone(freqs, dur = .18, type = "sine", vol = .12) {
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); const t = actx.currentTime;
+    freqs.forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .07); g.gain.linearRampToValueAtTime(vol, t + i * .07 + .01); g.gain.exponentialRampToValueAtTime(.001, t + i * .07 + dur); o.connect(g).connect(actx.destination); o.start(t + i * .07); o.stop(t + i * .07 + dur + .05); });
+  } catch (e) {}
+}
+const BGM = new Audio("a/bgm_cyber.mp3"); BGM.loop = true; BGM.volume = .35;
+function setBgm(on) { PREF.bgm = on; save(); $("bgmBtn").setAttribute("aria-pressed", on); if (on) BGM.play().catch(() => {}); else BGM.pause(); }
+
+// ---------- magic circle svg ----------
+const MC = (() => { let p = ""; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 2 ? 22 : 44; p += (i ? "L" : "M") + (50 + Math.sin(a) * r).toFixed(1) + " " + (50 - Math.cos(a) * r).toFixed(1); }
+  let t = ""; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; t += `<line x1="${(50 + Math.sin(a) * 41).toFixed(1)}" y1="${(50 - Math.cos(a) * 41).toFixed(1)}" x2="${(50 + Math.sin(a) * 46).toFixed(1)}" y2="${(50 - Math.cos(a) * 46).toFixed(1)}"/>`; }
+  return `<div class="spin"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="48" stroke-width="2.2"/><circle cx="50" cy="50" r="39"/><circle cx="50" cy="50" r="30" stroke-width="1.4" stroke-dasharray="3 2"/><g stroke-width=".9">${t}</g><path d="${p}Z" stroke-width="1.2" fill="currentColor" fill-opacity=".14"/><circle cx="50" cy="50" r="5" fill="currentColor" stroke="none"/></svg></div>`; })();
+
+// ---------- stage layout ----------
+let ST = null;
+function proj(x, y) {   // picture point -> stage point (top-down stages are a tilted plane)
+  if (ST.kind !== "top") return [x, y, 1];
+  const a = TILT.deg * Math.PI / 180, dx = x - 836, dy = y - 470.5, yr = dy * Math.cos(a), z = dy * Math.sin(a), s = TILT.P / (TILT.P - z);
+  return [836 + dx * s, 470.5 + TILT.ty + yr * s, s];
+}
+function buildStage() {
+  ST = STAGES.find(s => s.id === PREF.stage) || STAGES[0];
+  $("stImg").src = `a/${ST.id}.webp`; $("sky").style.backgroundImage = `url(a/${ST.id}_s.webp)`;
+  const plane = $("plane"), stage = $("stage");
+  stage.classList.toggle("flat", ST.kind !== "top");
+  plane.style.transform = ST.kind === "top" ? `translateY(${TILT.ty}px) perspective(${TILT.P}px) rotateX(${TILT.deg}deg)` : "";
+  stage.querySelectorAll(".mc").forEach(m => m.remove());
+  const ring = (side, x, y, w, inPlane) => { const m = document.createElement("div"); m.className = "mc " + side + (inPlane ? "" : " flatten"); m.id = "mc" + side.toUpperCase(); m.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px`; m.innerHTML = MC; (inPlane ? plane : stage).insertBefore(m, inPlane ? null : $("glP")); };
+  if (!ST.painted) {
+    if (ST.kind === "top") { ring("p", ST.P[0], ST.P[1], 230, true); ring("e", ST.E[0], ST.E[1], 200, true); }
+    else { ring("p", ST.P[0], ST.P[1] + 6, 430, false); ring("e", ST.E[0], ST.E[1] + 4, 220, false); }
+  }
+  const [px, py, ps] = proj(...ST.P), [ex, ey, es] = proj(...ST.E);
+  const gl = (id, x, y, w) => { const g = $(id); g.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px`; };
+  gl("glP", px, py, ST.kind === "top" ? 300 * ps : 440); gl("glE", ex, ey, ST.kind === "top" ? 240 * es : 230);
+  // units
+  const k = PH * (ST.kind === "top" ? ps : 1) / 190;   // sprite scale (figure ~190px tall in the strip)
+  const uP = $("uP"); Object.assign(uP.style, { width: SHEET.fw * k + "px", height: SHEET.h * k + "px", left: px - SHEET.footX * k + "px", top: py - SHEET.footY * k + "px" });
+  uP.dataset.k = k; uP.style.zIndex = Math.round(py);
+  const eh = EH * (ST.kind === "top" ? es : 1), ew = eh * .42;
+  const uE = $("uE"); Object.assign(uE.style, { width: ew + "px", height: eh + "px", left: ex - ew / 2 + "px", top: ey - eh + "px", zIndex: Math.round(ey) });
+  layout();
+}
+function layout() {
+  if (!ST) return;
+  const W = innerWidth, H = innerHeight, wide = W >= 760 && W >= H;
+  const dock = $("dock").getBoundingClientRect();
+  const Hs = wide ? H : Math.max(260, dock.top - 6);   // the part of the screen the stage may use
+  const [px, py] = proj(...ST.P), [ex, ey] = proj(...ST.E);
+  const L = px - 150, R = ex + 110, T = ey - EH - 40, B = py + 60;   // what must stay in view
+  const Ws = wide ? W - dock.width - 30 : W;   // keep the fighters clear of the command column
+  let s = Math.max(W / 1672, Hs / 941);
+  s = Math.min(s, Ws / (R - L), Hs / (B - T) * 1.0);
+  const iw = 1672 * s, ih = 941 * s;
+  let ox = Ws / 2 - (L + R) / 2 * s; if (iw >= W) ox = Math.min(0, Math.max(W - iw, ox));
+  if (ox + R * s > Ws) ox = Ws - R * s;   // never under the command column (the blurred sky fills the edge)
+  let oy = Hs * (wide ? .5 : .52) - (T + B) / 2 * s; if (ih >= Hs) oy = Math.min(0, Math.max(Hs - ih, oy));
+  oy = Math.min(oy, Hs - B * s); oy = Math.max(oy, -T * s + (wide ? 60 : 96));
+  $("stage").style.transform = `translate(${ox}px, ${oy}px) scale(${s})`;
+  if (!wide) $("plP").style.bottom = (H - dock.top + 8) + "px"; else $("plP").style.bottom = "";
+}
+addEventListener("resize", layout);
+
+// ---------- sprites ----------
+const anim = { name: "", token: 0 };
+function setFrame(name, i) {
+  const s = $("pSpr"), k = +$("uP").dataset.k, fw = name === "down" ? SHEET.dfw : SHEET.fw;
+  const url = `a/${B.p.key}_${name}.webp`;
+  if (s.dataset.u !== url) { s.style.backgroundImage = `url(${url})`; s.dataset.u = url; s.style.backgroundSize = `${fw * FR[name] * k}px ${SHEET.h * k}px`; s.style.width = fw * k + "px"; s.style.height = SHEET.h * k + "px"; }
+  s.style.backgroundPosition = `${-i * fw * k}px 0`;
+}
+async function play(name, fps, opt = {}) {   // plays a strip once; opt.at = {frame: fn}
+  const tok = ++anim.token; anim.name = name;
+  for (let i = 0; i < FR[name]; i++) { if (tok !== anim.token) return; setFrame(name, i); if (opt.at && opt.at[i]) opt.at[i](); await sleep(1000 / fps); }
+  if (opt.hold) return;
+  if (tok === anim.token) idle();
+}
+function idle() {
+  const tok = ++anim.token; anim.name = "idle"; let i = 0, d = 1;
+  const step = () => { if (tok !== anim.token) return; setFrame("idle", i); i += d; if (i === FR.idle - 1 || i === 0) d = -d; setTimeout(step, 150); };
+  step();
+}
+// preload strips
+function preload(key) { for (const n of Object.keys(FR)) { const im = new Image(); im.src = `a/${key}_${n}.webp`; } }
+
+// ---------- effects ----------
+const fxL = () => $("fx");
+const center = (el, fy = .5) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * fy]; };
+function put(cls, x, y, html = "", ms = 1200) { const d = document.createElement("div"); d.className = cls; d.style.left = x + "px"; d.style.top = y + "px"; d.innerHTML = html; fxL().append(d); setTimeout(() => d.remove(), ms); return d; }
+function flash(c, ms = 450) { const d = document.createElement("div"); d.className = "flash"; d.style.background = c; fxL().append(d); setTimeout(() => d.remove(), ms); }
+function shake(big) { const s = $("scene"); s.classList.remove("shake", "big"); void s.offsetWidth; s.classList.add("shake"); if (big) s.classList.add("big"); }
+function sparks(x, y, c, n = 14) { for (let i = 0; i < n; i++) { const d = put("spark", x, y, "", 700); d.style.setProperty("--c", c); const a = rnd(0, Math.PI * 2), r = rnd(60, 170); d.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.2)`, opacity: 0 }], { duration: rnd(400, 650) / SPD(), easing: "cubic-bezier(.1,.7,.3,1)" }); } }
+function burst(x, y, c) { const d = put("burst", x, y, "", 600); d.style.setProperty("--c", c); }
+function fly(cls, from, to, html, ms = 380, arc = -90) {
+  const d = put(cls, from[0], from[1], html, ms / SPD() + 60);
+  const mx = (from[0] + to[0]) / 2, my = (from[1] + to[1]) / 2 + arc;
+  return d.animate([
+    { transform: "translate(0,0) rotate(0) scale(.6)" },
+    { transform: `translate(${mx - from[0]}px,${my - from[1]}px) rotate(260deg) scale(1)`, offset: .5 },
+    { transform: `translate(${to[0] - from[0]}px,${to[1] - from[1]}px) rotate(540deg) scale(1.15)` }], { duration: ms / SPD(), easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+}
+function number(x, y, n, kind = "") { x = Math.max(80, Math.min(innerWidth - 80, x)); y = Math.max(90, y); put("num " + kind, x, y, kind === "crit" ? `${n}<small>CRITICAL</small>` : (kind === "heal" ? "+" + n : String(n)), 1150); }
+function word(x, y, t, c) { x = Math.max(90, Math.min(innerWidth - 90, x)); const d = put("num", x, y, t, 1150); d.style.setProperty("--c", c); d.style.fontSize = "clamp(22px,4vw,36px)"; d.style.fontFamily = "var(--fd)"; }
+async function cutin(u, title) {
+  se("cut"); tone([660, 990], .25, "triangle", .08);
+  const d = put("cut", 0, 0, `<img src="${JOBS[u.key].front}" alt=""><b><small>SKILL</small>${title}</b>`, 1300);
+  d.style.left = ""; d.style.top = "";
+  await sleep(1100);
+}
+
+// ---------- battle state ----------
+let B = null;
+const mk = (key, isP) => { const j = JOBS[key]; return { key, isP, name: j.name, max: j.hp, hp: j.hp, mpMax: j.mp, mp: Math.round(j.mp * .5), atk: j.atk, def: j.def, spd: j.spd, guard: false, stun: 0 }; };
+function plate(u) {
+  const el = u.isP ? $("plP") : $("plE");
+  const hpP = Math.max(0, u.hp / u.max * 100), mpP = u.mp / u.mpMax * 100;
+  if (!el.dataset.b) { el.innerHTML = `<div class="nm"><span class="n"></span><small class="j"></small><span class="st"></span></div><div class="bars"><div class="bar hp"><u></u><i></i></div>${u.isP ? '<div class="bar mp"><i></i></div>' : ""}</div><div class="vals"><span class="hv"></span><span class="mv"></span></div>`; el.dataset.b = 1; }
+  el.querySelector(".n").textContent = u.name; el.querySelector(".j").textContent = JOBS[u.key].job.split("（")[0];
+  el.querySelector(".st").textContent = [u.guard ? "防御中" : "", u.stun ? "ひるみ" : ""].filter(Boolean).join(" ");
+  const hb = el.querySelector(".bar.hp"); hb.classList.toggle("low", hpP <= 30); hb.querySelector("i").style.width = hpP + "%"; hb.querySelector("u").style.width = hpP + "%";
+  if (u.isP) el.querySelector(".bar.mp i").style.width = mpP + "%";
+  el.querySelector(".hv").innerHTML = `HP <b>${Math.max(0, u.hp)}</b>/${u.max}`;
+  el.querySelector(".mv").innerHTML = u.isP ? `MP <b>${u.mp}</b>/${u.mpMax}` : `MP <b>${u.mp}</b>`;
+}
+const msg = t => { $("msgT").textContent = t; };
+function paintCmds(enabled) {
+  const p = B.p, sk = JOBS[p.key].skill;
+  $("skCost").textContent = `MP ${sk.mp}`;
+  document.querySelectorAll(".cmd[data-c]").forEach(b => {
+    const c = b.dataset.c; let ok = enabled;
+    if (c === "skill") ok = ok && p.mp >= sk.mp; if (c === "heal") ok = ok && p.mp >= 8 && p.hp < p.max;
+    if (c === "auto" || c === "run") ok = true;
+    b.disabled = !ok;
+  });
+  $("autoT").textContent = B.auto ? "ON" : "OFF";
+  $("dock").classList.toggle("wait", !enabled);
+}
+function turnLight(u) { $("glP").classList.toggle("on", !!u && u.isP); $("glE").classList.toggle("on", !!u && !u.isP); const m = $("mcP"), e = $("mcE"); m && m.classList.toggle("on", !!u && u.isP); e && e.classList.toggle("on", !!u && !u.isP); }
+
+function calc(a, d, mul = 1) {
+  let crit = Math.random() < .1, n = (a.atk * rnd(.9, 1.12) * mul) - d.def * .5;
+  if (crit) n *= 1.6; if (d.guard) n *= .5;
+  return { n: Math.max(1, Math.round(n)), crit };
+}
+async function hurt(t, r, opt = {}) {
+  t.hp = Math.max(0, t.hp - r.n);
+  const el = t.isP ? $("uP") : $("uE"), [x, y] = center(el, .35);
+  se(r.crit ? "crit" : (r.n >= 24 ? "hitL" : r.n >= 14 ? "hitM" : "hitS"));
+  burst(x, y, opt.c || (t.isP ? "#ff8aa8" : "#e7c6ff")); sparks(x, y, opt.c || "#f2d9ff", r.crit ? 22 : 14);
+  if (r.crit || r.n >= 26) { flash("rgba(255,255,255,.75)"); shake(true); } else shake(false);
+  number(x, y - 30, r.n, r.crit ? "crit" : "");
+  if (t.guard) word(x, y + 40, "ガード", "#3fb6ff");
+  plate(t);
+  if (t.isP) { if (t.hp > 0) play("damage", 12); }
+  else { const u = $("uE"); u.classList.remove("idle", "hit"); void u.offsetWidth; u.classList.add("hit"); setTimeout(() => { if (B && B.e.hp > 0) { u.classList.remove("hit"); u.classList.add("idle"); } }, 520 / SPD()); }
+  await sleep(420);
+}
+
+// ---------- actions ----------
+const handPos = () => { const [x, y] = center($("uP"), .32); return [x + $("uP").getBoundingClientRect().width * .22, y]; };
+async function pAttack(mul = 1, kind = "card") {
+  const a = B.p, t = B.e;
+  let thrown;
+  const done = new Promise(res => thrown = res);
+  play("attack", 11, { at: { 3: () => { se("fly", .5); tone([520, 880], .12, "square", .04); }, 4: () => thrown() } });
+  await done;
+  const to = center($("uE"), .4);
+  if (kind === "oni") { for (let i = 0; i < 3; i++) { fly("orb", handPos(), [to[0] + rnd(-30, 30), to[1] + rnd(-30, 30)], "", 420, -60 - i * 30); await sleep(90); } se("fire", .7); await sleep(330); }
+  else { await fly("cardfx", handPos(), to, "✦", 380); }
+  const r = calc(a, t, mul);
+  if (kind === "oni") { const s = put("slash", to[0], to[1], "", 500); s.style.transform = "rotate(-28deg)"; const s2 = put("slash", to[0], to[1], "", 500); s2.style.transform = "rotate(28deg)"; flash("rgba(255,60,160,.45)"); }
+  await hurt(t, r, kind === "oni" ? { c: "#ff5fd0" } : {});
+  return r;
+}
+async function eAttack(mul = 1, kind = "card") {
+  const a = B.e, t = B.p, u = $("uE");
+  u.classList.remove("idle", "atk"); void u.offsetWidth; u.classList.add("atk"); se("fly", .5);
+  await sleep(200);
+  const from = center(u, .38), to = center($("uP"), .35);
+  if (kind === "oni") { for (let i = 0; i < 3; i++) { fly("orb", from, [to[0] + rnd(-30, 30), to[1] + rnd(-30, 30)], "", 420, -50 - i * 30); await sleep(90); } se("fire", .7); await sleep(330); const s = put("slash", to[0], to[1], "", 500); s.style.transform = "rotate(-28deg)"; flash("rgba(255,60,160,.45)"); }
+  else await fly("cardfx", from, to, "✦", 380, -60);
+  setTimeout(() => { u.classList.remove("atk"); u.classList.add("idle"); }, 420 / SPD());
+  const r = calc(a, t, mul);
+  await hurt(t, r, kind === "oni" ? { c: "#ff5fd0" } : {});
+  return r;
+}
+const atkOf = u => u.isP ? pAttack : eAttack;
+async function act(u, cmd) {
+  const t = u.isP ? B.e : B.p, j = JOBS[u.key];
+  u.guard = false; plate(u);
+  if (cmd === "atk") { msg(`${u.name}の攻撃！`); const r = await atkOf(u)(1, "card"); msg(`${t.name}に ${r.n} のダメージ！${r.crit ? "（クリティカル）" : ""}`); }
+  else if (cmd === "skill") {
+    u.mp -= j.skill.mp; plate(u); msg(`${u.name}の ${j.skill.n}！`); await cutin(u, j.skill.n);
+    if (u.key === "kazano") {
+      const suits = ["♠", "♥", "♦", "★"], cards = [0, 1, 2].map(() => suits[ri(4)]);
+      const cnt = Math.max(...suits.map(s => cards.filter(c => c === s).length)), mul = [0, 1, 1.7, 2.8][cnt], yaku = ["", "ブタ ×1.0", "ワンペア ×1.7", "スリーカード ×2.8"][cnt];
+      const top = cards.find(c => cards.filter(x => x === c).length === cnt);
+      const hand = document.createElement("div"); hand.className = "hand"; fxL().append(hand);
+      for (let i = 0; i < 3; i++) { const c = document.createElement("i"); c.textContent = cards[i]; if (cnt > 1 && cards[i] === top) c.className = "same"; c.style.animationDelay = i * .18 / SPD() + "s"; hand.append(c); tone([700 + i * 120], .1, "triangle", .06); await sleep(180); }
+      await sleep(350); const y = document.createElement("div"); y.className = "yaku"; y.textContent = yaku; fxL().append(y); cnt > 1 ? se("power") : tone([300, 220], .2, "sawtooth", .05);
+      await sleep(800); hand.remove(); y.remove();
+      const r = await atkOf(u)(mul, "card"); msg(`${yaku}！ ${t.name}に ${r.n} のダメージ！`);
+    } else {
+      se("power"); flash("rgba(180,40,255,.35)");
+      const r = await atkOf(u)(1.9, "oni");
+      if (t.hp > 0 && Math.random() < .4) { t.stun = 1; plate(t); const [x, y] = center(t.isP ? $("uP") : $("uE"), .2); word(x, y, "ひるんだ！", "#ff5fd0"); msg(`${t.name}に ${r.n} のダメージ！ ${t.name}はひるんだ！`); }
+      else msg(`${t.name}に ${r.n} のダメージ！`);
+      await sleep(300);
+    }
+  }
+  else if (cmd === "def") { u.guard = true; u.mp = Math.min(u.mpMax, u.mp + 6); plate(u); se("guard"); const el = u.isP ? $("uP") : $("uE"); el.classList.add("guard"); msg(`${u.name}は身を守っている（MP+6）`); await sleep(700); }
+  else if (cmd === "heal") {
+    u.mp -= 8; const n = Math.min(u.max - u.hp, Math.round(u.max * .3)); u.hp += n; plate(u);
+    const [x, y] = center(u.isP ? $("uP") : $("uE"), .4); tone([660, 880, 1320], .3, "sine", .1); sparks(x, y, "#4dff9a", 18); burst(x, y, "#4dff9a"); number(x, y - 20, n, "heal");
+    msg(`${u.name}はHPを ${n} 回復した`); await sleep(800);
+  }
+}
+function aiPick(u) {
+  if (!u.isP && PREF.ai === "bag") return "wait";
+  const sk = JOBS[u.key].skill;
+  if (u.hp < u.max * .35 && u.mp >= 8 && Math.random() < .55) return "heal";
+  if (u.mp >= sk.mp && Math.random() < .35) return "skill";
+  if (Math.random() < .14) return "def";
+  return "atk";
+}
+
+// ---------- flow ----------
+let pick = null;
+function waitCmd() { paintCmds(true); msg(`${B.p.name}はどうする？`); return new Promise(r => pick = r); }
+async function loop() {
+  const my = B.id;
+  while (B && B.id === my) {
+    B.round++; $("turnTag").textContent = `ROUND ${B.round}`;
+    const order = B.p.spd >= B.e.spd ? [B.p, B.e] : [B.e, B.p];
+    for (const u of order) {
+      if (!B || B.id !== my || B.p.hp <= 0 || B.e.hp <= 0) break;
+      turnLight(u); (u.isP ? $("uP") : $("uE")).classList.remove("guard");
+      if (u.stun) { u.stun = 0; u.guard = false; plate(u); msg(`${u.name}はひるんで動けない！`); await sleep(900); continue; }
+      let cmd;
+      if (u.isP) cmd = B.auto ? (await sleep(350), aiPick(u)) : await waitCmd();
+      else { paintCmds(false); cmd = aiPick(u); await sleep(450); }
+      if (!B || B.id !== my) return;
+      if (cmd === "run") return toSetup();
+      paintCmds(false);
+      if (cmd === "wait") { u.guard = false; plate(u); msg(`${u.name}は様子を見ている…`); await sleep(700); continue; }
+      await act(u, cmd);
+      if (B.e.hp <= 0 || B.p.hp <= 0) return finish();
+    }
+    turnLight(null);
+  }
+}
+async function finish() {
+  paintCmds(false); turnLight(null);
+  const win = B.e.hp <= 0;
+  if (win) { const u = $("uE"); u.classList.remove("idle", "hit"); u.classList.add("down"); se("shatter"); msg(`${B.e.name}をたおした！`); }
+  else { play("down", 7, { hold: true }); tone([440, 330, 220, 160], .35, "sawtooth", .06); msg(`${B.p.name}はたおれてしまった…`); }
+  await sleep(1700);
+  $("result").className = "screen" + (win ? "" : " lose"); $("result").hidden = false;
+  $("resBig").textContent = win ? "WIN" : "LOSE";
+  $("resTxt").textContent = win ? `${B.round}ラウンドで勝利！ 残りHP ${B.p.hp}/${B.p.max}` : `${B.e.name}の残りHP ${B.e.hp}/${B.e.max}`;
+  se(win ? "start" : "tap");
+}
+function start() {
+  const pk = PREF.job, ek = pk === "kazano" ? "oni" : "kazano";
+  B = { id: Math.random(), p: mk(pk, true), e: mk(ek, false), round: 0, auto: false };
+  $("setup").hidden = true; $("result").hidden = true; $("hud").hidden = false;
+  $("plP").dataset.b = ""; $("plE").dataset.b = "";
+  $("eImg").src = JOBS[ek].front; $("uE").className = "unit idle"; $("uP").className = "unit";
+  $("pSpr").dataset.u = "";
+  preload(pk); buildStage(); idle(); plate(B.p); plate(B.e);
+  requestAnimationFrame(layout);
+  se("start"); msg("バトル開始！"); if (PREF.bgm) BGM.play().catch(() => {});
+  setTimeout(loop, 700);
+}
+function toSetup() { B = null; anim.token++; pick = null; $("hud").hidden = true; $("result").hidden = true; $("setup").hidden = false; renderSetup(); }
+
+// ---------- input ----------
+document.querySelectorAll(".cmd[data-c]").forEach(b => b.onclick = () => {
+  const c = b.dataset.c; if (!B) return;
+  if (c === "auto") { B.auto = !B.auto; se("tap"); paintCmds(!$("dock").classList.contains("wait")); if (B.auto && pick) { const r = pick; pick = null; r(aiPick(B.p)); } return; }
+  if (c === "run") { se("tap"); if (pick) { const r = pick; pick = null; r("run"); } else toSetup(); return; }
+  if (!pick || b.disabled) return; se("decide", .6); const r = pick; pick = null; r(c);
+});
+addEventListener("keydown", e => { const i = "123456".indexOf(e.key); if (i < 0 || !B) return; const b = document.querySelectorAll(".cmd[data-c]")[i]; if (b && !b.disabled) b.click(); });
+$("bgmBtn").onclick = () => setBgm(!PREF.bgm);
+$("backBtn").onclick = () => { se("tap"); toSetup(); };
+$("againBtn").onclick = () => { se("decide"); start(); };
+$("toSetupBtn").onclick = () => { se("tap"); toSetup(); };
+$("startBtn").onclick = () => { se("decide"); start(); };
+
+// ---------- setup screen ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function renderSetup() {
+  $("jobs").innerHTML = Object.entries(JOBS).map(([k, j]) => `<button class="job" type="button" data-k="${k}" aria-pressed="${PREF.job === k}"><img src="${j.front}" alt=""><div><div class="j">${esc(j.job)}</div><div class="t">${esc(j.name)}</div>
+    <dl class="stats"><dt>HP</dt><dd>${j.hp}</dd><dt>MP</dt><dd>${j.mp}</dd><dt>攻撃</dt><dd>${j.atk}</dd><dt>防御</dt><dd>${j.def}</dd><dt>素早さ</dt><dd>${j.spd}</dd></dl>
+    <p><b style="color:var(--ink)">${esc(j.skill.n)}</b>（MP${j.skill.mp}）${esc(j.skill.d)}</p></div></button>`).join("");
+  $("stages").innerHTML = STAGES.map(s => `<button class="stg" type="button" data-s="${s.id}" aria-pressed="${PREF.stage === s.id}"><img src="a/${s.id}_s.webp" alt=""><span>${esc(s.name)}<small>${esc(s.sub)}</small></span></button>`).join("");
+  $("jobs").querySelectorAll(".job").forEach(b => b.onclick = () => { PREF.job = b.dataset.k; save(); se("tap"); renderSetup(); });
+  $("stages").querySelectorAll(".stg").forEach(b => b.onclick = () => { PREF.stage = b.dataset.s; save(); se("tap"); renderSetup(); });
+  $("aiSeg").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", PREF.ai === b.dataset.v); b.onclick = () => { PREF.ai = b.dataset.v; save(); renderSetup(); }; });
+  $("spdSeg").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", String(+PREF.spd === +b.dataset.v)); b.onclick = () => { PREF.spd = +b.dataset.v; save(); renderSetup(); }; });
+  // the stage behind the menu shows the chosen stage
+  ST = null; PREF.stage && (() => { const s = STAGES.find(x => x.id === PREF.stage) || STAGES[0]; $("sky").style.backgroundImage = `url(a/${s.id}_s.webp)`; })();
+}
+$("bgmBtn").setAttribute("aria-pressed", !!PREF.bgm);
+renderSetup();
+// open straight into battle with #battle (for quick checks)
+if (location.hash === "#battle") start();
+}
+</script>
