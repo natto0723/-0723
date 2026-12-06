@@ -1,0 +1,284 @@
+{
+ "pc1280": {
+  "actors": [
+   {
+    "i": 0,
+    "selected": true,
+    "markOwner": 0,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     497,
+     327
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 369
+   },
+   {
+    "i": 1,
+    "selected": true,
+    "markOwner": 1,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     146,
+     325
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 369
+   },
+   {
+    "i": 2,
+    "selected": true,
+    "markOwner": 2,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     854,
+     337
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 360
+   },
+   {
+    "i": 3,
+    "selected": true,
+    "markOwner": 3,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     701,
+     158
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 280
+   },
+   {
+    "i": 4,
+    "selected": true,
+    "markOwner": 4,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     880,
+     159
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 283
+   },
+   {
+    "i": 5,
+    "selected": true,
+    "markOwner": 5,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     527,
+     156
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 271
+   }
+  ],
+  "deselect": {
+   "markVisible": false,
+   "marks": 0,
+   "markOwner": -1
+  },
+  "errors": []
+ },
+ "ph844": {
+  "actors": [
+   {
+    "i": 0,
+    "selected": true,
+    "markOwner": 0,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     345,
+     177
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 845
+   },
+   {
+    "i": 1,
+    "selected": true,
+    "markOwner": 1,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     154,
+     176
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 841
+   },
+   {
+    "i": 2,
+    "selected": true,
+    "markOwner": 2,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     538,
+     183
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 893
+   },
+   {
+    "i": 3,
+    "selected": true,
+    "markOwner": 3,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     455,
+     86
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 280
+   },
+   {
+    "i": 4,
+    "selected": true,
+    "markOwner": 4,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     552,
+     86
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 281
+   },
+   {
+    "i": 5,
+    "selected": true,
+    "markOwner": 5,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     361,
+     84
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 266
+   }
+  ],
+  "deselect": {
+   "markVisible": false,
+   "marks": 0,
+   "markOwner": -1
+  },
+  "errors": []
+ },
+ "ph667": {
+  "actors": [
+   {
+    "i": 0,
+    "selected": true,
+    "markOwner": 0,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     259,
+     170
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 782
+   },
+   {
+    "i": 1,
+    "selected": true,
+    "markOwner": 1,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     76,
+     169
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 388
+   },
+   {
+    "i": 2,
+    "selected": true,
+    "markOwner": 2,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     445,
+     176
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 830
+   },
+   {
+    "i": 3,
+    "selected": true,
+    "markOwner": 3,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     365,
+     82
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 262
+   },
+   {
+    "i": 4,
+    "selected": true,
+    "markOwner": 4,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     458,
+     83
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 264
+   },
+   {
+    "i": 5,
+    "selected": true,
+    "markOwner": 5,
+    "marks": 1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     274,
+     81
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 252
+   }
+  ],
+  "deselect": {
+   "markVisible": false,
+   "marks": 0,
+   "markOwner": -1
+  },
+  "errors": []
+ }
+}

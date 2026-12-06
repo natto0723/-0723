@@ -1,5 +1,5 @@
-# 06.5-A 作業版(pub8)置き場 — 未入手
+# 06.5-A 作業版(前セッションの pub8)
 
-前セッションの `/home/claude/m3/pub8/index.html` は、この環境からは見えない(存在しない)。Artifact にも保存されていない。
-ユーザーから受け取ったら、ここに `index.html` として置き、sha256 を `../06.5A-wip.sha256` に記録する。
-**`src/` へはユーザーの承認まで適用しない。** 差分は `docs/diff_c5d1_to_065A.diff` に出す。
+- 回収元: Artifact「SELECTEAR handover materials」(bb70a73f-…)。照合表は `../../handover_materials.sha256`。
+- 状態: 未公開・未承認・開発記録未追記。`src/` へは承認まで適用しない。
+- c5d1 との差分: `../../docs/diff_c5d1_to_065A.diff`(CSS `#hand-stow`、`#handBtn`、末尾スクリプト、`lock` 配列のみ)。素材12件は c5d1 と同一。

@@ -1,0 +1,281 @@
+{
+ "pc1280": {
+  "actors": [
+   {
+    "i": 0,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 7.7,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     500,
+     344
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 305
+   },
+   {
+    "i": 1,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 7.7,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     155,
+     342
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 311
+   },
+   {
+    "i": 2,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 7.9,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     850,
+     356
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 307
+   },
+   {
+    "i": 3,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.4,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     701,
+     164
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 146
+   },
+   {
+    "i": 4,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.5,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     878,
+     165
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 144
+   },
+   {
+    "i": 5,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.4,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     528,
+     162
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 148
+   }
+  ],
+  "deselect": {
+   "markVisible": false,
+   "marks": 0
+  },
+  "errors": []
+ },
+ "ph844": {
+  "actors": [
+   {
+    "i": 0,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.2,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     346,
+     184
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 538
+   },
+   {
+    "i": 1,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.2,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     159,
+     183
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 512
+   },
+   {
+    "i": 2,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.3,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     536,
+     190
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 9
+   },
+   {
+    "i": 3,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     455,
+     85
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 256
+   },
+   {
+    "i": 4,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     551,
+     86
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 264
+   },
+   {
+    "i": 5,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     361,
+     84
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 0
+   }
+  ],
+  "deselect": {
+   "markVisible": false,
+   "marks": 0
+  },
+  "errors": []
+ },
+ "ph667": {
+  "actors": [
+   {
+    "i": 0,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     260,
+     177
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 316
+   },
+   {
+    "i": 1,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     81,
+     176
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 819
+   },
+   {
+    "i": 2,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.1,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     443,
+     183
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 490
+   },
+   {
+    "i": 3,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     365,
+     82
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 43
+   },
+   {
+    "i": 4,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     457,
+     82
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 0
+   },
+   {
+    "i": 5,
+    "selected": true,
+    "marks": 1,
+    "marker_bottom_above_head": 4.0,
+    "rings": 1,
+    "markVisible": true,
+    "marker_xy": [
+     275,
+     80
+    ],
+    "on_screen": true,
+    "gold_px_near_marker": 0
+   }
+  ],
+  "deselect": {
+   "markVisible": false,
+   "marks": 0
+  },
+  "errors": []
+ }
+}

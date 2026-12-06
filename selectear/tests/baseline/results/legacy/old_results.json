@@ -1,0 +1,446 @@
+{
+ "pc1280": {
+  "errors": [
+   "[.WebGL-0x28340036b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x28340036b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x28340036b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x28340036b200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "failed": [],
+  "cards": 5,
+  "boxes": [
+   {
+    "x": 375,
+    "y": 589,
+    "width": 98,
+    "height": 118
+   },
+   {
+    "x": 483,
+    "y": 589,
+    "width": 98,
+    "height": 118
+   },
+   {
+    "x": 591,
+    "y": 589,
+    "width": 98,
+    "height": 118
+   },
+   {
+    "x": 699,
+    "y": 589,
+    "width": 98,
+    "height": 118
+   },
+   {
+    "x": 807,
+    "y": 589,
+    "width": 98,
+    "height": 118
+   }
+  ],
+  "hand": {
+   "x": 280,
+   "y": 574,
+   "width": 720,
+   "height": 142
+  },
+  "loading_hidden": true,
+  "sel_after_tap0": [
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap1": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap2": [
+   false,
+   false,
+   true,
+   false,
+   false
+  ],
+  "sel_after_retap2": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap_disabled": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_spell": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "scroll": {
+   "sw": 718,
+   "cw": 718,
+   "sl": 0
+  },
+  "swipe_scrollLeft_after": 0,
+  "sel_after_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_before_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "ph844": {
+  "errors": [
+   "[.WebGL-0x33b40034a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x33b40034a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x33b40034a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x33b40034a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "failed": [],
+  "cards": 5,
+  "boxes": [
+   {
+    "x": 213,
+    "y": 294,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 298,
+    "y": 294,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 383,
+    "y": 294,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 468,
+    "y": 294,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 553,
+    "y": 294,
+    "width": 78,
+    "height": 88
+   }
+  ],
+  "hand": {
+   "x": 108,
+   "y": 279,
+   "width": 628,
+   "height": 108
+  },
+  "loading_hidden": true,
+  "sel_after_tap0": [
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap1": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap2": [
+   false,
+   false,
+   true,
+   false,
+   false
+  ],
+  "sel_after_retap2": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap_disabled": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_spell": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "scroll": {
+   "sw": 626,
+   "cw": 626,
+   "sl": 0
+  },
+  "swipe_scrollLeft_after": 0,
+  "sel_after_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_before_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "ph667": {
+  "errors": [
+   "[.WebGL-0x2d540038a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x2d540038a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x2d540038a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0x2d540038a600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "failed": [],
+  "cards": 5,
+  "boxes": [
+   {
+    "x": 124,
+    "y": 279,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 210,
+    "y": 279,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 294,
+    "y": 279,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 380,
+    "y": 279,
+    "width": 78,
+    "height": 88
+   },
+   {
+    "x": 464,
+    "y": 279,
+    "width": 78,
+    "height": 88
+   }
+  ],
+  "hand": {
+   "x": 108,
+   "y": 264,
+   "width": 451,
+   "height": 108
+  },
+  "loading_hidden": true,
+  "sel_after_tap0": [
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap1": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap2": [
+   false,
+   false,
+   true,
+   false,
+   false
+  ],
+  "sel_after_retap2": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap_disabled": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_spell": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "scroll": {
+   "sw": 449,
+   "cw": 449,
+   "sl": 0
+  },
+  "swipe_scrollLeft_after": 0,
+  "sel_after_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_before_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "portrait390": {
+  "errors": [
+   "[.WebGL-0xc3c0038f200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0xc3c0038f200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0xc3c0038f200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0xc3c0038f200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "failed": [],
+  "cards": 5,
+  "boxes": [
+   {
+    "x": 31,
+    "y": 703,
+    "width": 92,
+    "height": 128
+   },
+   {
+    "x": 133,
+    "y": 703,
+    "width": 92,
+    "height": 128
+   },
+   {
+    "x": 235,
+    "y": 703,
+    "width": 92,
+    "height": 128
+   },
+   {
+    "x": 337,
+    "y": 703,
+    "width": 92,
+    "height": 128
+   },
+   {
+    "x": 439,
+    "y": 703,
+    "width": 92,
+    "height": 128
+   }
+  ],
+  "hand": {
+   "x": 8,
+   "y": 688,
+   "width": 374,
+   "height": 152
+  },
+  "loading_hidden": true,
+  "sel_after_tap0": [
+   true,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap1": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap2": [
+   false,
+   false,
+   true,
+   false,
+   false
+  ],
+  "sel_after_retap2": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_after_tap_disabled": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_spell": [
+   false,
+   true,
+   false,
+   false,
+   false
+  ],
+  "scroll": {
+   "sw": 544,
+   "cw": 372,
+   "sl": 0
+  },
+  "swipe_scrollLeft_after": 86,
+  "sel_after_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "sel_before_swipe": [
+   false,
+   false,
+   false,
+   false,
+   false
+  ]
+ }
+}

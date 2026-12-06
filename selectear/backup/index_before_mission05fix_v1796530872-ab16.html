@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SELECTEAR 3Dバトルスタジオ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&family=Orbitron:wght@700;900&display=swap">
+<style>
+/* 3Dバトルスタジオ(第1段階: 3Dの土台 + 仮UIの骨組み)
+   参考: バトル練習場の配色・フォント・HUDの置き方(数値・ゲージ・操作は持たない)
+   UIの見た目は :root の --skin-* だけで差し替えられる(JS側の UI_SKIN 参照) */
+:root { color-scheme: dark; --bg: #0b0716; --ink: #f4f0ff; --muted: #b9addb; --ally: #3fb6ff; --enemy: #ff3b62;
+  --fd: "Dela Gothic One", "M PLUS 1p", sans-serif; --fb: "M PLUS 1p", system-ui, sans-serif; --fn: "Orbitron", "M PLUS 1p", sans-serif;
+  /* 差し替え口: 画像素材が届いたら url(...) を入れる。none の間はCSSの仮の枠を表示 */
+  --skin-frame: none; --skin-title: none; --skin-tag: none; --skin-slot: none; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--fb); overflow: hidden; -webkit-user-select: none; user-select: none; }
+#view { position: fixed; inset: 0; }
+#view canvas { display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<style>
+#hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+/* 仮UI共通: 枠の線だけ。画像が入れば background-image で置き換わる */
+[data-ui] { background-repeat: no-repeat; background-position: center; background-size: 100% 100%; }
+#ttl { position: absolute; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 8px); max-width: calc(100vw - 24px);
+  padding: 6px 22px; border: 1px solid rgba(255,255,255,.28); border-radius: 10px; background: rgba(16,10,30,.72);
+  background-image: var(--skin-title); font: 400 clamp(14px, 2.6vw, 22px)/1.2 var(--fd); letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 幅360px以下(縦画面の小型端末)では、題名の文字と余白を詰めて、枠に余裕を持たせる */
+@media (max-width: 360px) { #ttl { padding: 5px 12px; font-size: 12px; letter-spacing: .02em; max-width: calc(100vw - 32px); } }
+.grp { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px; max-width: calc(100vw - 16px); }
+#gE { top: calc(env(safe-area-inset-top, 0px) + 54px); }
+#gA { bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.tag { padding: 2px 16px; border-radius: 99px; font: 800 12px/1.5 var(--fb); letter-spacing: .3em; text-indent: .3em; color: #fff; background-color: var(--c); background-image: var(--skin-tag); }
+.row { display: flex; gap: clamp(6px, 1.6vw, 14px); }
+.frame { width: clamp(84px, 20vw, 168px); height: clamp(40px, 6.4vw, 56px); display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 2px solid var(--c); border-radius: 10px; background-color: rgba(16,10,30,.72); background-image: var(--skin-frame);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); font: 400 clamp(12px, 2vw, 15px)/1.1 var(--fd); white-space: nowrap; overflow: hidden; }
+.frame .kari { font: 800 11px/1 var(--fb); padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,.14); color: var(--muted); }
+.side-a { --c: var(--ally); } .side-e { --c: var(--enemy); }
+/* 横向きで高さ640px以下(小型端末の横持ち)では、枠を左右の端に縦並びにして、場の中央を空ける */
+@media (orientation: landscape) and (max-height: 640px) {
+  #ttl { top: calc(env(safe-area-inset-top, 0px) + 4px); padding: 3px 14px; font-size: 13px; }
+  .grp { top: 50%; bottom: auto; transform: translateY(-46%); gap: 4px; }
+  #gA { left: max(8px, env(safe-area-inset-left, 0px)); }
+  #gE { left: auto; right: max(8px, env(safe-area-inset-right, 0px)); top: 50%; }
+  .row { flex-direction: column; gap: 5px; }
+  .frame { width: 88px; height: 30px; font-size: 12px; border-width: 1.5px; }
+  .tag { font-size: 11px; padding: 1px 12px; }
+}
+/* 横向きで高さ641px以上: 下段(味方)の枠だけを小さくして、味方の足元との重なりを減らす(上段・配置は変えない) */
+@media (orientation: landscape) and (min-height: 641px) {
+  #gA { bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); gap: 4px; }
+  #gA .row { gap: 6px; }
+  #gA .frame { width: min(112px, 10vw); height: 28px; font-size: 12px; border-width: 1.5px; }
+  #gA .tag { font-size: 11px; padding: 1px 12px; }
+}
+#loading, #fail { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--bg); font: 800 14px var(--fb); color: var(--muted); text-align: center; padding: 20px; }
+#note { position: fixed; z-index: 55; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 110px); font: 700 12px var(--fb); color: #ffd95c; background: rgba(16,10,30,.85); padding: 4px 12px; border-radius: 8px; }
+</style>
+<div id="hud">
+  <div id="ttl" data-ui="title"></div>
+  <div class="grp" id="gE"><span class="tag side-e" data-ui="tag-enemy" id="tagE"></span><div class="row" id="rowE"></div></div>
+  <div class="grp" id="gA"><div class="row" id="rowA"></div><span class="tag side-a" data-ui="tag-ally" id="tagA"></span></div>
+</div>
+<style id="hand-ui">
+/* ===== 手札エリア(MISSION 01 骨組み + MISSION 03 カード意匠) =====
+   重なり順(下→上): #view(3D) < #hud(z20, 操作なし) < #hand(z30, 操作あり) < #loading/#fail(z60)・#note(z55)
+   手札の高さは --hand-h に集約。味方枠(#gA)と通知(#note)はこの値の分だけ上へ逃がす。
+   カード1枚のレイヤー(下→上): .c-clip>.c-art(イラスト。art_clipで窓の形に切り抜く) < .c-frame(枠) < .c-cost(コスト) / .c-name(名前)
+   素材: a/card/ (card_window.json の窓の外接矩形の割合を --wl/--wt/--wr/--wb に写してある)
+   差し替え口: --skin-frame-* / --skin-clip-* / --skin-card-art / --skin-hand */
+:root { --hand-h: 190px; --card-h: 138px; --hand-gap: 10px; --lift: 8px; --pad-top: 30px;
+  --skin-frame-item: url(a/card/frame_item.webp); --skin-frame-spell: url(a/card/frame_spell.webp); --skin-frame-quick: url(a/card/frame_quick.webp);
+  --skin-clip-item: url(a/card/art_clip_item.webp); --skin-clip-spell: url(a/card/art_clip_spell.webp); --skin-clip-quick: url(a/card/art_clip_quick.webp);
+  --skin-cost: url(a/card/cost_badge_blank.webp); --skin-card-art: none; --skin-hand: none;
+  --k-item: #ff4fb8; --k-spell: #b86bff; --k-quick: #3fe0ff; }   /* ITEM=ピンク / SPELL=紫 / QUICK=シアン */
+#hand { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+  width: min(720px, calc(100vw - 16px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); height: var(--hand-h);
+  border: 1px solid rgba(184,107,255,.45); border-radius: 14px; background-color: rgba(12,7,24,.78); background-image: var(--skin-hand); background-size: 100% 100%;
+  box-shadow: 0 0 18px rgba(184,107,255,.28), inset 0 0 18px rgba(63,224,255,.08); pointer-events: auto; }
+#handRow { height: 100%; display: flex; align-items: flex-end; gap: var(--hand-gap); padding: var(--pad-top) 14px 6px; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; touch-action: pan-x; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(184,107,255,.6) transparent; }
+/* 枚数が少ないときは中央、あふれたら左端から横スクロール(safe center) */
+#handRow::before, #handRow::after { content: ""; flex: 1 0 0; }
+.card { --k: var(--k-item); --ar: .738; --wl: 6.18%; --wt: 19.43%; --wr: 6.64%; --wb: 32.77%; --frame: var(--skin-frame-item); --clip: var(--skin-clip-item);
+  position: relative; flex: 0 0 auto; height: var(--card-h); width: calc(var(--card-h) * var(--ar)); margin: 0; padding: 0; border: 0; background: none; scroll-snap-align: center;
+  text-align: center; color: var(--ink); font-family: var(--fb); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--k) 45%, transparent));
+  transition: transform .14s ease, filter .14s ease; transform-origin: 50% 100%; }
+.card[data-kind="item"]  { --k: var(--k-item); }
+.card[data-kind="spell"] { --k: var(--k-spell); --ar: .663; --wl: 8.08%; --wt: 19.10%; --wr: 7.58%; --wb: 33.33%; --frame: var(--skin-frame-spell); --clip: var(--skin-clip-spell); }
+.card[data-kind="quick"] { --k: var(--k-quick); --ar: .634; --wl: 8.20%; --wt: 18.79%; --wr: 6.88%; --wb: 33.39%; --frame: var(--skin-frame-quick); --clip: var(--skin-clip-quick); }
+.card > span { position: absolute; display: block; pointer-events: none; }
+/* イラスト層: 全面のレイヤーを art_clip で窓の形に切り抜く。中のイラストは窓より1.5%大きく敷いて枠の下へ潜らせる(窓の外へは出ない) */
+.c-clip { inset: 0; z-index: 1; -webkit-mask: var(--clip) 0 0 / 100% 100% no-repeat; mask: var(--clip) 0 0 / 100% 100% no-repeat; }
+.c-art { position: absolute; left: calc(var(--wl) - 1.5%); top: calc(var(--wt) - 1.5%); right: calc(var(--wr) - 1.5%); bottom: calc(var(--wb) - 1.5%);
+  background-color: #0b0716; background-image: var(--skin-card-art), radial-gradient(120% 80% at 30% 20%, color-mix(in srgb, var(--k) 78%, #0b0716), transparent 72%), linear-gradient(160deg, color-mix(in srgb, var(--k) 42%, #1a0f30), #0a0614 85%);
+  background-size: cover; background-position: center; }
+.c-frame { inset: 0; z-index: 2; background: var(--frame) 0 0 / 100% 100% no-repeat; }
+.c-cost { z-index: 3; right: calc(var(--wr) + 1%); top: calc(var(--wt) + 1.5%); width: 18%; aspect-ratio: 62 / 68; background: var(--skin-cost) 0 0 / 100% 100% no-repeat;
+  display: grid; place-items: center; padding-top: 13%; box-sizing: border-box; font: 900 calc(var(--card-h) * .088)/1 var(--fn); color: #fff; text-shadow: 0 0 6px var(--k), 0 1px 0 #000; }
+.c-name { z-index: 3; left: 9%; right: 16%; top: 71.5%; height: 12%; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+  font: 400 calc(var(--card-h) * .085)/1 var(--fd); color: #fff; text-shadow: 0 0 5px color-mix(in srgb, var(--k) 70%, transparent), 0 1px 1px #000; }
+.card > .c-text { display: none; }    /* 効果テキストはこの大きさでは読めないため非表示(DOMとtitleには保持。カード詳細は別MISSION) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.card:focus-visible { outline: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--k)); }
+.card[aria-pressed="true"] { transform: translateY(calc(var(--lift) * -1)) scale(1.07); z-index: 3;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--k)) drop-shadow(0 0 18px var(--k)); }
+.card[aria-disabled="true"] { filter: brightness(.38) saturate(.35); cursor: not-allowed; }
+.card[aria-disabled="true"]::after { content: "使用不可"; position: absolute; z-index: 4; left: 50%; top: 40%; transform: translate(-50%,-50%); padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+  font: 800 calc(var(--card-h) * .075)/1.5 var(--fb); color: #fff; background: rgba(0,0,0,.72); }
+/* 味方枠(#gA)と通知を手札の上へ逃がす。既存の定義より後ろに置いて上書きする(既存の記述は変更しない) */
+#gA { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-h) + 10px); }
+#note { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-h) + 92px); }
+@media (orientation: landscape) and (min-height: 641px) { #gA { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-h) + 8px); } }
+/* PC・タブレットなど横向きで高さ641px以上: 手札を低めにして、3Dの足元をなるべく隠さない */
+@media (orientation: landscape) and (min-height: 641px) { :root { --card-h: 128px; --hand-h: 164px; --pad-top: 28px; } }
+/* 狭い縦画面 */
+@media (max-width: 420px) { :root { --card-h: 128px; --hand-h: 164px; } }
+/* 横向き・高さ640px以下(スマホ横持ち): 手札をコンパクトにし、左右の枠は既存のまま。手札は左右の枠の間に収める */
+@media (orientation: landscape) and (max-height: 640px) {
+  :root { --card-h: 104px; --hand-h: 126px; --hand-gap: 6px; --lift: 5px; --pad-top: 20px; }
+  #hand { width: min(640px, calc(100vw - 2 * (104px + env(safe-area-inset-left, 0px)) - 8px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 3px); border-radius: 10px; }
+  #handRow { padding: var(--pad-top) 10px 3px; }
+  .card[aria-pressed="true"] { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--k)) drop-shadow(0 0 11px var(--k)); }
+  #gA { bottom: auto; } #note { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-h) + 10px); }
+}
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+<div id="hand" role="region" aria-label="手札"><div id="handRow" role="group"></div></div>
+<style id="detail-ui">
+/* ===== MISSION 04: カード詳細・使用確認 =====
+   手札のカードをタップすると中央に詳細を出す。重なり順: #hand(30) < #cardDetail(40) < #note(55) < #loading/#fail(60)
+   開いている間は #hand と #hud を inert にして背後を操作させない。#cardDetail は #hand の外(兄弟)に置く
+   (#hand の transform と .card の filter が position: fixed の基準を変えてしまうため)。
+   カードの見た目は手札と同じ .card のレイヤー構造をそのまま大きくして再利用(枠・色・装飾は変更しない) */
+:root { --cd-h: min(340px, calc(100dvh - 150px)); }
+#cardDetail { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center;
+  padding: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+#cardDetail[hidden] { display: none; }
+#cardDetail[data-kind="item"] { --k: var(--k-item); } #cardDetail[data-kind="spell"] { --k: var(--k-spell); } #cardDetail[data-kind="quick"] { --k: var(--k-quick); }
+.cd-dim { position: absolute; inset: 0; background: rgba(5,2,12,.76); }
+.cd-panel { position: relative; width: min(760px, 100%); max-height: calc(100dvh - 20px); overflow: hidden; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "card info" "card actions"; grid-template-rows: minmax(0, 1fr) auto; gap: 14px 24px; padding: 22px 26px; border-radius: 16px; outline: none;
+  border: 1px solid color-mix(in srgb, var(--k) 65%, transparent); background: linear-gradient(160deg, rgba(28,15,50,.97), rgba(10,6,20,.98));
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 26px color-mix(in srgb, var(--k) 42%, transparent), 0 18px 48px rgba(0,0,0,.6); animation: cdIn .16s ease-out; }
+@keyframes cdIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.cd-card { --card-h: var(--cd-h); grid-area: card; align-self: center; pointer-events: none; cursor: default; transition: none; transform: none;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--k)) drop-shadow(0 0 18px color-mix(in srgb, var(--k) 70%, transparent)); }
+.cd-info { grid-area: info; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.cd-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cd-kind { padding: 0 12px; border-radius: 99px; font: 900 12px/22px var(--fn); letter-spacing: .1em; color: #0b0716; background: var(--k); }
+.cd-cost { font: 800 13px/22px var(--fb); color: var(--muted); } .cd-cost b { margin-left: 4px; font: 900 18px/1 var(--fn); color: #fff; text-shadow: 0 0 8px var(--k); }
+.cd-title { margin: 0; font: 400 clamp(20px, 3vw, 28px)/1.25 var(--fd); color: #fff; text-shadow: 0 0 10px color-mix(in srgb, var(--k) 60%, transparent); overflow-wrap: anywhere; }
+.cd-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 10px 14px; border-radius: 10px; font: 500 16px/1.75 var(--fb); color: #ece6ff; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: rgba(0,0,0,.36); border: 1px solid color-mix(in srgb, var(--k) 32%, transparent); overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--k) 70%, transparent) transparent; }
+.cd-actions { grid-area: actions; display: flex; gap: 12px; }
+.cd-btn { flex: 1 1 0; min-height: 48px; padding: 0 16px; border-radius: 12px; font: 800 16px/1 var(--fb); letter-spacing: .08em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .1s ease, filter .1s ease; }
+.cd-btn:active { transform: scale(.97); }
+.cd-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cd-back { color: var(--ink); background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.38); }
+.cd-use { flex-grow: 1.5; color: #0b0716; border: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--k) 100%, #fff 18%), color-mix(in srgb, var(--k) 78%, #000));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--k) 60%, transparent); }
+.cd-use:disabled { filter: grayscale(.9) brightness(.5); box-shadow: none; cursor: not-allowed; }
+/* 開いた直後の約250msはボタン・暗幕を押せない(開いたタップの「ゴースト」クリックで誤って押すのを防ぐ) */
+.cd-arming .cd-dim, .cd-arming .cd-btn { pointer-events: none; }
+/* スマホ横(高さ640px以下): パネルを低くして、場が見えるようにする */
+@media (orientation: landscape) and (max-height: 640px) {
+  :root { --cd-h: min(250px, calc(100dvh - 78px)); }
+  .cd-panel { padding: 12px 16px; gap: 8px 16px; border-radius: 12px; }
+  .cd-info { gap: 6px; } .cd-title { font-size: 20px; } .cd-text { font-size: 14px; line-height: 1.6; padding: 8px 10px; }
+  .cd-btn { min-height: 44px; font-size: 15px; }
+}
+/* 縦画面: カードを上、説明を中、ボタンを下に積む */
+@media (orientation: portrait) {
+  :root { --cd-h: min(230px, 30dvh); }
+  .cd-panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "card" "info" "actions"; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: 16px; justify-items: stretch; }
+  .cd-card { justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .cd-panel { animation: none; } .cd-btn { transition: none; } }
+</style>
+<div id="cardDetail" data-kind="item" hidden>
+  <div class="cd-dim"></div>
+  <div class="cd-panel" role="dialog" aria-modal="true" aria-labelledby="cdTitle" tabindex="-1">
+    <div class="card cd-card" id="cdCard" data-kind="item" aria-hidden="true"><span class="c-clip"><span class="c-art"></span></span><span class="c-frame"></span><span class="c-cost" id="cdCardCost"></span><span class="c-name"><span class="c-name-in" id="cdCardName"></span></span></div>
+    <div class="cd-info">
+      <div class="cd-head"><span class="cd-kind" id="cdKind"></span><span class="cd-cost">コスト<b id="cdCost"></b></span></div>
+      <h2 class="cd-title" id="cdTitle"></h2>
+      <div class="cd-text" id="cdText" tabindex="0" role="group" aria-label="効果説明"></div>
+    </div>
+    <div class="cd-actions"><button type="button" class="cd-btn cd-back" id="cdBack">戻る</button><button type="button" class="cd-btn cd-use" id="cdUse">使用する</button></div>
+  </div>
+</div>
+<div id="loading">読み込み中…</div>
+<div id="fail" hidden>3D表示のライブラリを読み込めませんでした。通信状態を確認して、ページを開き直してください。</div>
+<div id="note" hidden></div>
+
+<style id="select-ui">
+/* ===== MISSION 05: 選択中キャラのHUD枠の強調(枠の大きさ・配置は変えない) ===== */
+.frame.is-sel { border-color: #ffd95c; color: #fff; background-color: rgba(52,38,10,.82);
+  box-shadow: 0 0 0 1px #ffd95c, 0 0 18px rgba(255,217,92,.75), inset 0 0 12px rgba(255,217,92,.22); }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ============ 設定(ここだけ書き換えれば文言・サイズ・素材を変えられる) ============ */
+const UI_TEXT = { title: "SELECTEAR 3Dバトルスタジオ", ally: "味方", enemy: "敵", temp: "仮" };
+const UI_SKIN = { frame: null, title: null, tag: null };   // 例: { frame: "url(ui/frame.webp)" }  null = 仮のCSS枠
+const STAGE_KEY = "star";                                  // 練習場の初期設定
+const ACTOR_H = 3.4;                                       // 立ち絵の高さ(この1つの数値で全員の大きさを調整)
+const ASPECT_FALLBACK = .31;                               // 画像読み込み前・仮シルエットの縦横比(幅/高さ)
+// 6枠。art を画像パスにすれば正式素材へ差し替わる。null は仮シルエット
+const ROSTER = [
+  { side: 0, slot: 0, name: "風野", art: "a/kazano_front.webp" },
+  { side: 0, slot: 1, name: null,  art: null },
+  { side: 0, slot: 2, name: null,  art: null },
+  { side: 1, slot: 0, name: "鬼姫", art: "a/oni_front.webp" },
+  { side: 1, slot: 1, name: null,  art: null },
+  { side: 1, slot: 2, name: null,  art: null },
+];
+// 配置座標: バトル練習場の SLOT と同じ値(味方は左手前、敵は右奥)
+const SLOT = { 0: [[-4.6, 3.6], [-7.6, 1.2], [-1.8, 6.2]], 1: [[4.6, -3.6], [7.6, -1.2], [1.8, -6.2]] };
+// 横向きで縦横比が小さい(横幅が狭い)画面のとき、場を水平に平行移動して、左端のキャラの見切れを防ぐ(画角・向き・高さ・距離は変えない)
+// 移動量 = max(0, min(k*(ref-縦横比), ramp*(edge-縦横比)))。縦横比 edge(1.55)以上は0=変化なし。minAsp 未満は minAsp の値で止める
+// 将来、縦横比1.25未満も扱う場合は、minAsp を下げ、画角の併用(右端の見切れ対策)を足す
+const LAND_PAN = { edge: 1.55, ramp: 9, ref: 1.625, k: 3.6, minAsp: 1.25 };
+const STAGES = {
+  star: { fog: 0x0d0820, amb: 0x6b4bd6, key: 0xd9c6ff, rim: 0xb86bff, rim2: 0x3fb6ff, back: 0xffffff, floor: .62, sky: 0x0b0716 },
+};
+
+/* ============ 2D UI(ラベルと枠だけ) ============ */
+const $ = id => document.getElementById(id);
+function applySkin() {
+  const r = document.documentElement.style;
+  r.setProperty("--skin-frame", UI_SKIN.frame || "none"); r.setProperty("--skin-title", UI_SKIN.title || "none"); r.setProperty("--skin-tag", UI_SKIN.tag || "none");
+}
+function buildUI() {
+  document.title = UI_TEXT.title; $("ttl").textContent = UI_TEXT.title; $("tagA").textContent = UI_TEXT.ally; $("tagE").textContent = UI_TEXT.enemy;
+  for (const c of ROSTER) {
+    const f = document.createElement("div"); f.className = "frame " + (c.side ? "side-e" : "side-a"); f.dataset.ui = "frame-" + (c.side ? "enemy" : "ally") + "-" + c.slot;
+    if (c.name) f.textContent = c.name; else { const k = document.createElement("span"); k.className = "kari"; k.textContent = UI_TEXT.temp; f.append(k); }
+    $(c.side ? "rowE" : "rowA").append(f);
+  }
+  applySkin();
+}
+buildUI();
+
+/* ============ 3D ============ */
+if (typeof THREE === "undefined") { $("loading").hidden = true; $("fail").hidden = false; }
+else (function () {
+const st = STAGES[STAGE_KEY], V = (x, y, z) => new THREE.Vector3(x, y, z);
+const R = new THREE.WebGLRenderer({ antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio || 1, Math.min(innerWidth, innerHeight) < 700 ? 1.5 : 2));   R.outputEncoding = THREE.sRGBEncoding;   // (上の行: 小さい画面は描画解像度を抑える)
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;   // 影は静止物だけなので、必要なときだけ更新
+$("view").append(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 400);
+
+const manager = new THREE.LoadingManager(), loader = new THREE.TextureLoader(manager), failed = [];
+manager.onLoad = () => { $("loading").hidden = true; render(); };
+manager.onError = u => { failed.push(u); $("note").textContent = "素材の読み込みに失敗: " + failed.join(", "); $("note").hidden = false; render(); };
+setTimeout(() => { $("loading").hidden = true; }, 9000);
+const tex = (url, onload) => { const t = loader.load(url, onload); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
+function canvasTex(w, h, draw, srgb) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; if (srgb) t.encoding = THREE.sRGBEncoding; return t; }
+
+const T_GLOW = canvasTex(128, 128, (g, s) => { const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, s, s); });
+const T_CIRCLE = canvasTex(512, 512, (g, s) => {
+  const c = s / 2; g.strokeStyle = "#fff"; g.fillStyle = "#fff"; g.lineCap = "round";
+  const ring = (r, w, dash) => { g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); };
+  ring(246, 7); ring(228, 2); ring(196, 4); ring(150, 2, [10, 8]); ring(60, 3);
+  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; g.lineWidth = i % 4 ? 2 : 4; g.beginPath(); g.moveTo(c + Math.cos(a) * 200, c + Math.sin(a) * 200); g.lineTo(c + Math.cos(a) * (i % 4 ? 214 : 224), c + Math.sin(a) * (i % 4 ? 214 : 224)); g.stroke(); }
+  g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 70 : 190; g[i ? "lineTo" : "moveTo"](c + Math.cos(a) * r, c + Math.sin(a) * r); } g.stroke();
+  g.globalAlpha = .18; g.fill(); g.globalAlpha = 1;
+});
+const T_RUNE = canvasTex(256, 256, (g) => {
+  g.strokeStyle = "#fff"; g.lineWidth = 4; g.strokeRect(40, 20, 176, 216); g.lineWidth = 2; g.strokeRect(52, 32, 152, 192);
+  g.beginPath(); g.arc(128, 128, 58, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(128, 128, 30, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * 58, 128 + Math.sin(a) * 58); g.stroke(); }
+});
+
+/* ---- ステージ(練習場の star 設定を参考に新規記述。ルールとは無関係) ---- */
+const root = new THREE.Group(); scene.add(root);
+const DECO = { circles: [], glows: [], runes: [], centre: null };   // 背景・装飾の動き用(キャラは含めない)
+scene.background = new THREE.Color(st.sky); scene.fog = new THREE.FogExp2(st.fog, .016);
+root.add(new THREE.AmbientLight(st.amb, .55));
+root.add(new THREE.HemisphereLight(st.key, 0x1a0b33, .35));
+const key = new THREE.DirectionalLight(st.key, 1.05); key.position.set(-7, 15, 9); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 1, far: 50 }); key.shadow.bias = -.0015; key.shadow.radius = 3;
+root.add(key);
+const pl1 = new THREE.PointLight(st.rim, 1.4, 26); pl1.position.set(6, 5, -6); root.add(pl1);
+const pl2 = new THREE.PointLight(st.rim2, 1.1, 24); pl2.position.set(-8, 4, 5); root.add(pl2);
+
+const ft = tex("a/floor.webp");
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(32, 14.35), new THREE.MeshStandardMaterial({ map: ft, emissiveMap: ft, emissive: 0xffffff, emissiveIntensity: st.floor, roughness: .35, metalness: .25 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; root.add(floor);
+const outer = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x140b26, roughness: .6, metalness: .3 }));
+outer.rotation.x = -Math.PI / 2; outer.position.y = -.02; outer.receiveShadow = true; root.add(outer);
+const BACK_ARC = 3.4, BACK_ARC0 = 2.5;   // 弧を広げる。絵の拡大率は元(2.5)のまま、はみ出た分は鏡写しで継ぎ目なくつなぐ
+const bt = tex("a/back.webp"); bt.wrapS = THREE.MirroredRepeatWrapping; bt.repeat.x = -BACK_ARC / BACK_ARC0; bt.offset.x = .5 + BACK_ARC / BACK_ARC0 / 2;
+const arc = BACK_ARC, back = new THREE.Mesh(new THREE.CylinderGeometry(40, 40, 19.5, 64, 1, true, Math.PI - arc / 2, arc), new THREE.MeshBasicMaterial({ map: bt, side: THREE.DoubleSide, fog: false, color: st.back }));
+back.position.set(0, 8.2, 4); root.add(back);
+
+const pillarM = new THREE.MeshStandardMaterial({ color: 0x241a3a, roughness: .5, metalness: .4 }), glowM = new THREE.MeshBasicMaterial({ color: st.rim });
+function pillar(x, z, h) {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(.7, h, .7), pillarM); p.position.set(x, h / 2, z); p.castShadow = true; p.receiveShadow = true; root.add(p);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(.86, .22, .86), glowM); cap.position.set(x, h + .1, z); root.add(cap);
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(.08, h * .8, .74), glowM); strip.position.set(x, h * .45, z); root.add(strip);
+  const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_GLOW, color: st.rim, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .85 })); g.scale.set(2.2, 2.2, 1); g.position.set(x, h + .3, z); root.add(g); DECO.glows.push([g, .85]);
+}
+for (const x of [-16.6, -8.3, 0, 8.3, 16.6]) pillar(x, -7.9, 4.2);
+for (const z of [-3.5, 2.5]) { pillar(-16.9, z, 3.4); pillar(16.9, z, 3.4); }
+function wall(x, z, w, d) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, .45, d), pillarM); m.position.set(x, .22, z); m.receiveShadow = true; root.add(m); const e = new THREE.Mesh(new THREE.BoxGeometry(w, .05, d + .02), glowM); e.position.set(x, .47, z); root.add(e); }
+wall(0, -7.6, 33.6, .35); wall(-16.9, 0, .35, 15.5); wall(16.9, 0, .35, 15.5);
+const runeM = new THREE.MeshBasicMaterial({ map: T_RUNE, color: st.rim, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: .7 });
+[[-13, 5, -10], [-6, 6.5, -12], [6, 6.5, -12], [13, 5, -10], [-18, 4.5, -2], [18, 4.5, -2]].forEach(([x, y, z]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2.6), runeM); m.position.set(x, y, z); m.lookAt(0, y, 6); root.add(m); DECO.runes.push([m, y]); });
+{ // 星(乱数は固定の式で、毎回同じ配置)
+  const sp = []; for (let i = 0; i < 700; i++) { const a = (i * 2.399963) % (Math.PI * 2), e = .08 + ((i * 0.6180339) % 1) * 1.32, r = 120; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+  root.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .5, fog: false, transparent: true, opacity: .8 })));
+}
+for (const sd of [0, 1]) SLOT[sd].forEach(([x, z]) => {   // 6枠すべてに魔法陣(青=味方 / 赤=敵)
+  const col = sd ? 0xff3b62 : 0x3fb6ff;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: T_CIRCLE, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .8 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, .03, z); root.add(m); DECO.circles.push([m, sd ? -.25 : .25]);
+  const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_GLOW, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .25 }));
+  g.scale.set(4, 1.2, 1); g.position.set(x, .25, z); root.add(g); DECO.glows.push([g, .25]);
+});
+const centre = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), new THREE.MeshBasicMaterial({ map: T_CIRCLE, color: st.rim, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .28 }));
+centre.rotation.x = -Math.PI / 2; centre.position.y = .025; root.add(centre); DECO.centre = centre;
+
+/* ---- 立ち絵: 1枚の板に静止画を貼り、常にカメラ方向を向く(コマ送りなし) ---- */
+const actors = [];
+function kariTex(side) {   // 仮シルエット(コードで描く静止画。素材ファイルは使わない)
+  const W = 248, H = Math.round(W / ASPECT_FALLBACK), col = side ? "#ff3b62" : "#3fb6ff";
+  return canvasTex(W, H, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.fillStyle = col; g.globalAlpha = .92;
+    g.beginPath(); g.arc(w / 2, h * .13, w * .2, 0, Math.PI * 2); g.fill();                    // 頭
+    g.beginPath(); g.moveTo(w * .18, h * .98); g.lineTo(w * .26, h * .3); g.quadraticCurveTo(w / 2, h * .25, w * .74, h * .3); g.lineTo(w * .82, h * .98); g.closePath(); g.fill();   // 体
+    g.globalAlpha = 1; g.fillStyle = "#0b0716"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold " + Math.round(w * .5) + 'px "M PLUS 1p", "Hiragino Sans", "Noto Sans JP", sans-serif'; g.fillText(UI_TEXT.temp, w / 2, h * .55);
+  }, true);
+}
+function makeActor(c) {
+  const [x, z] = SLOT[c.side][c.slot], grp = new THREE.Group(); grp.position.set(x, 0, z);
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .35, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat), depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: .5 });
+  mesh.customDepthMaterial = depth; mesh.castShadow = true;
+  const setArt = (t, aspect) => { mat.map = t; mat.needsUpdate = true; depth.map = t; depth.needsUpdate = true;
+    mesh.geometry.dispose(); const g = new THREE.PlaneGeometry(ACTOR_H * aspect, ACTOR_H); g.translate(0, ACTOR_H / 2, 0); mesh.geometry = g; };   // 縦横比を維持、高さは ACTOR_H のみで決まる
+  if (c.art) { mesh.visible = false; const t = tex(c.art, tx => { setArt(t, tx.image.width / tx.image.height); mesh.visible = true; render(); }); }
+  else setArt(kariTex(c.side), ASPECT_FALLBACK);
+  grp.add(mesh);
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(.9, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .45, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = .04; blob.scale.set(1, .55, 1); grp.add(blob);
+  root.add(grp); actors.push(grp);
+}
+ROSTER.forEach(makeActor);
+
+/* ---- 固定の俯瞰カメラ(練習場の俯瞰の考え方を参考。切り替え・操作なし) ---- */
+function placeCamera() {
+  const w = innerWidth, h = innerHeight, asp = Math.max(.45, w / h), far = asp < 1 ? 1 + (1 - asp) * 1.25 : 1;
+  const look = V(.3, 1.3, -.2), pos = V(-9.6, 7.4, 12.6).sub(look).multiplyScalar(far).add(look);
+  if (asp < 1) look.y -= .3;
+  if (asp >= 1) {   // 横向きの平行移動(上の LAND_PAN)。縦画面は対象外
+    const a = Math.max(asp, LAND_PAN.minAsp), pan = Math.max(0, Math.min(LAND_PAN.k * (LAND_PAN.ref - a), LAND_PAN.ramp * (LAND_PAN.edge - a)));
+    if (pan > 0) { const rt = new THREE.Vector3().crossVectors(look.clone().sub(pos).normalize(), V(0, 1, 0)).normalize(); pos.addScaledVector(rt, -pan); look.addScaledVector(rt, -pan); }
+  }
+  cam.position.copy(pos); cam.lookAt(look);
+  R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 1 ? 62 : 40; cam.updateProjectionMatrix(); cam.lookAt(look);
+}
+function faceCamera() { for (const a of actors) a.rotation.y = Math.atan2(cam.position.x - a.position.x, cam.position.z - a.position.z); }
+
+/* ---- 描画 ----
+   背景・装飾だけが動く(魔法陣の回転、光の明滅、ルーン板の浮遊)。キャラ・カメラは動かない。
+   負荷対策: 30fpsに間引く / 影は必要時のみ更新 / 小さい画面は解像度を抑える / 「動きを減らす」設定では静止 */
+const MQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;   // 設定は開いたまま変えても反映する
+let ANIM = !(MQ && MQ.matches), running = false;
+let shadowDirty = true, T = 0, lastT = 0, drawPending = false;
+function animate(t) {
+  DECO.circles.forEach(([m, v], i) => { m.rotation.z = t * v; });
+  DECO.centre.rotation.z = t * .05;
+  DECO.glows.forEach(([g, base], i) => { g.material.opacity = base * (1 + Math.sin(t * 2 + i) * .22); });
+  DECO.runes.forEach(([m, y0], i) => { m.position.y = y0 + Math.sin(t * .8 + i) * .3; });
+}
+function draw() { if (shadowDirty) { R.shadowMap.needsUpdate = true; shadowDirty = false; } faceCamera(); R.render(scene, cam); }
+function render() {   // 読み込み完了・画面サイズ変更のとき
+  shadowDirty = true;
+  if (!ANIM && !drawPending) { drawPending = true; requestAnimationFrame(() => { drawPending = false; draw(); }); }
+}
+function tick(now) { if (!ANIM) { running = false; return; } requestAnimationFrame(tick); if (now - lastT < 33) return; T += Math.min(.1, (now - lastT) / 1000); lastT = now; animate(T); draw(); }
+addEventListener("resize", () => { placeCamera(); render(); });
+placeCamera(); render();
+function startLoop() { if (!ANIM || running) return; running = true; lastT = performance.now(); requestAnimationFrame(tick); }   // 二重起動しない
+function onMotionPref() { ANIM = !(MQ && MQ.matches); if (ANIM) startLoop(); else render(); }   // 「減らす」→ループ停止+その場で静止 / 解除→再開
+if (MQ) { if (MQ.addEventListener) MQ.addEventListener("change", onMotionPref); else if (MQ.addListener) MQ.addListener(onMotionPref); }
+startLoop();
+window.__studio = { failed, info: () => ({ calls: R.info.render.calls, tris: R.info.render.triangles, geoms: R.info.memory.geometries, tex: R.info.memory.textures, anim: ANIM }), time: n => { const t0 = performance.now(); for (let i = 0; i < n; i++) { animate(i * .033); draw(); } R.getContext().finish(); return (performance.now() - t0) / n; } };
+/* ---- キャラ選択(MISSION 05): タップ/クリックで1人だけ選択し、足元にリングを1つ出す。配置・カメラ・照明・見た目は変えない ---- */
+{
+  const SELC = 0xffd95c, rc = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPlane = new THREE.Plane(V(0, 1, 0), 0), hitP = V(0, 0, 0);
+  const ring = new THREE.Group(); let selIdx = -1;
+  const band = (a, b, o, add) => { const m = new THREE.Mesh(new THREE.RingGeometry(a, b, 64), new THREE.MeshBasicMaterial({ color: SELC, transparent: true, opacity: o, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; return m; };
+  ring.add(band(1.0, 1.18, .95), band(.82, .88, .7), band(1.18, 1.5, .22, true)); ring.position.y = .07; ring.visible = false;   // 控えめな金色の二重リング(味方・敵で差をつけない)
+  function setSel(i) {
+    selIdx = i; if (ring.parent) ring.parent.remove(ring);   // リングは常に1つ。前の選択のリングは外す
+    if (i >= 0) { actors[i].add(ring); ring.visible = true; } else ring.visible = false;
+    const c = i >= 0 ? ROSTER[i] : null;
+    document.dispatchEvent(new CustomEvent("actor:select", { detail: { index: i, side: c ? c.side : null, slot: c ? c.slot : null, name: c ? c.name : null } }));   // HUD側の強調用
+    render();
+  }
+  function pick(cx, cy) {   // 戻り値: 当たったキャラの番号 / なければ -1
+    const b = R.domElement.getBoundingClientRect();
+    ndc.set((cx - b.left) / b.width * 2 - 1, -((cy - b.top) / b.height) * 2 + 1);
+    scene.updateMatrixWorld(); rc.setFromCamera(ndc, cam);
+    let best = -1, bd = 1e9;
+    actors.forEach((g, i) => { const m = g.children[0]; if (!m.visible) return; const h = rc.intersectObject(m, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = i; } });
+    if (best >= 0) return best;
+    if (rc.ray.intersectPlane(floorPlane, hitP)) { let d2 = 1.3 * 1.3; actors.forEach((g, i) => { const dx = hitP.x - g.position.x, dz = hitP.z - g.position.z, dd = dx * dx + dz * dz; if (dd < d2) { d2 = dd; best = i; } }); }   // 足元の円の近くも当たりにする
+    return best;
+  }
+  R.domElement.addEventListener("click", e => {
+    const cd = document.getElementById("cardDetail"); if (cd && !cd.hidden) return;   // カード詳細が開いている間は選択しない
+    const i = pick(e.clientX, e.clientY); setSel(i < 0 || i === selIdx ? -1 : i);      // 別のキャラ=切替 / 同じキャラ・空白=解除
+  });
+  window.__studio.sel = () => ({ index: selIdx, ringOwner: ring.parent ? actors.indexOf(ring.parent) : -1, visible: ring.visible, ringsInScene: (() => { let n = 0; scene.traverse(o => { if (o === ring) n++; }); return n; })() });   // 確認用(読み取り専用)
+  window.__studio.screen = () => { const b = R.domElement.getBoundingClientRect(); return actors.map(g => { const v = V(g.position.x, 1.4, g.position.z).project(cam), f = V(g.position.x, 0, g.position.z).project(cam); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height, fx: b.left + (f.x + 1) / 2 * b.width, fy: b.top + (1 - f.y) / 2 * b.height }; }); };
+}
+})();
+</script>
+<script>
+"use strict";
+/* ============ 手札エリア(表示用ダミー。カードデータ・効果処理・ターゲット選択は持たない) ============ */
+const HAND_KIND = { item: "ITEM", spell: "SPELL", quick: "QUICK" };   // カード種類は3つだけ
+const HAND_DUMMY = [
+  { kind: "item",  name: "仮アイテム", cost: 1, text: "表示用の仮カード。" },
+  { kind: "spell", name: "仮スペル",   cost: 3, text: "表示用の仮カード。説明は短く。" },
+  { kind: "quick", name: "仮クイック", cost: 2, text: "表示用の仮カード。" },
+  { kind: "spell", name: "使用不可",   cost: 5, text: "コスト不足の見本。", disabled: true },
+  { kind: "item",  name: "仮アイテム2", cost: 0, text: "表示用の仮カード。" },
+];
+(function () {
+  const row = document.getElementById("handRow"); let sel = null;
+  function setSel(el) {
+    if (sel) sel.setAttribute("aria-pressed", "false");
+    sel = (el && el !== sel) ? el : null;   // 同じカードをもう一度タップで解除
+    if (sel) { sel.setAttribute("aria-pressed", "true"); sel.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
+  }
+  const mk = (c, t) => { const e = document.createElement("span"); e.className = c; if (t != null) e.textContent = t; return e; };
+  const cards = [];
+  document.addEventListener("hand:clear", () => { if (sel) { sel.setAttribute("aria-pressed", "false"); sel = null; } });   // 詳細を閉じたとき選択を解除(MISSION 04)
+  for (const d of HAND_DUMMY) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "card"; b.dataset.kind = d.kind; b.dataset.ui = "card";
+    b.setAttribute("aria-pressed", "false"); if (d.disabled) b.setAttribute("aria-disabled", "true");
+    b.setAttribute("aria-label", HAND_KIND[d.kind] + " " + d.name + " コスト" + d.cost + (d.disabled ? "(使用不可)" : "")); b.title = d.name + ":" + d.text;
+    const clip = mk("c-clip"); clip.append(mk("c-art"));
+    const nm = mk("c-name"); nm.append(mk("c-name-in", d.name));
+    b.append(clip, mk("c-frame"), mk("c-cost", d.cost), nm, mk("c-text", d.text), mk("sr", HAND_KIND[d.kind]));
+    b.addEventListener("click", () => { if (d.disabled) return; setSel(b); if (sel === b) document.dispatchEvent(new CustomEvent("hand:select", { detail: { d, el: b } })); });   // 詳細を開く(MISSION 04)
+    row.append(b); cards.push(nm);
+  }
+  /* カード名が枠に収まらないときだけ文字を縮める(最小7px。それでも入らなければ省略記号) */
+  function fit() {
+    for (const nm of cards) {
+      const t = nm.firstChild; t.style.fontSize = ""; t.style.display = "block"; t.style.whiteSpace = "nowrap";
+      const base = parseFloat(getComputedStyle(nm).fontSize); let s = base;
+      while (t.scrollWidth > nm.clientWidth + 0.5 && s > 7) { s -= 0.5; t.style.fontSize = s + "px"; }
+      if (t.scrollWidth > nm.clientWidth + 0.5) { t.style.overflow = "hidden"; t.style.textOverflow = "ellipsis"; t.style.maxWidth = "100%"; }
+    }
+  }
+  fit(); addEventListener("resize", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+<script>
+"use strict";
+/* ============ カード詳細・使用確認(表示とボタンだけ。使用処理・対象選択・効果は持たない) ============
+   手札スクリプトとは CustomEvent だけでつなぐ: hand:select(開く) / hand:clear(手札の選択を解除) / card:use-request(使用要求の通知。受け手は未実装) */
+(function () {
+  const root = document.getElementById("cardDetail"); if (!root) return;
+  const $q = id => document.getElementById(id);
+  const back = $q("cdBack"), use = $q("cdUse"), text = $q("cdText"), panel = root.querySelector(".cd-panel"), dim = root.querySelector(".cd-dim"), card = $q("cdCard");
+  const lock = [$q("hand"), $q("hud")].filter(Boolean);   // 開いている間、背後を操作させない
+  let opener = null, armT = 0, noteT = 0, noteSave = null, cur = null;
+  function fitName() {
+    const t = $q("cdCardName"), box = t.parentElement; t.style.fontSize = ""; t.style.overflow = ""; t.style.textOverflow = ""; t.style.display = "block";
+    let s = parseFloat(getComputedStyle(box).fontSize);
+    while (t.scrollWidth > box.clientWidth + 0.5 && s > 8) { s -= 0.5; t.style.fontSize = s + "px"; }
+    if (t.scrollWidth > box.clientWidth + 0.5) { t.style.overflow = "hidden"; t.style.textOverflow = "ellipsis"; t.style.maxWidth = "100%"; }
+  }
+  function release() { clearTimeout(armT); root.classList.remove("cd-arming"); for (const e of lock) e.inert = false; }
+  function open(ev) {
+    if (!root.hidden) return;
+    const x = ev.detail; if (!x || !x.d) return; const d = x.d;
+    try {
+      cur = d; opener = x.el || null;
+      root.dataset.kind = d.kind; card.dataset.kind = d.kind;
+      $q("cdKind").textContent = HAND_KIND[d.kind] || ""; $q("cdCost").textContent = d.cost; $q("cdCardCost").textContent = d.cost;
+      $q("cdTitle").textContent = d.name; $q("cdCardName").textContent = d.name; text.textContent = d.text || ""; text.scrollTop = 0;
+      use.disabled = !!d.disabled;
+      root.hidden = false; root.classList.add("cd-arming"); armT = setTimeout(() => root.classList.remove("cd-arming"), 250);
+      for (const e of lock) e.inert = true;
+      fitName(); back.focus({ preventScroll: true });   // 最初のフォーカスは「戻る」(Enterで誤って使用しない)
+    } catch (err) { root.hidden = true; release(); opener = null; document.dispatchEvent(new CustomEvent("hand:clear")); }
+  }
+  function close() {
+    if (root.hidden) return;
+    root.hidden = true; release();
+    document.dispatchEvent(new CustomEvent("hand:clear"));   // 選択状態を解除(手札側)
+    const o = opener; opener = null; cur = null;
+    if (o && o.isConnected) { try { o.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function notice(msg) {
+    const n = $q("note"); if (!n) return;
+    if (!noteSave) noteSave = { t: n.textContent, h: n.hidden };
+    n.textContent = msg; n.hidden = false; clearTimeout(noteT);
+    noteT = setTimeout(() => { if (n.textContent === msg && noteSave) { n.textContent = noteSave.t; n.hidden = noteSave.h; } noteSave = null; }, 2600);
+  }
+  document.addEventListener("hand:select", open);
+  back.addEventListener("click", close);
+  dim.addEventListener("click", close);
+  use.addEventListener("click", () => {
+    if (root.hidden || root.classList.contains("cd-arming") || use.disabled || !cur) return;
+    const info = { kind: cur.kind, name: cur.name, cost: cur.cost };
+    close();                                                   // 使用処理は未実装。手札・コスト・効果・3Dには何もしない
+    document.dispatchEvent(new CustomEvent("card:use-request", { detail: info }));
+    notice("カード使用処理は未実装です");
+  });
+  document.addEventListener("keydown", e => {
+    if (root.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); close(); return; }
+    if (e.key === "Tab") {   // フォーカスをパネル内に閉じ込める
+      const f = [text, back, use].filter(el => !el.disabled), i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    }
+  });
+  addEventListener("resize", () => { if (!root.hidden) fitName(); });
+})();
+</script>
+<script>
+"use strict";
+/* ===== MISSION 05: 3Dで選択されたキャラのHUD枠を強調(3D側の actor:select イベントを受けるだけ) ===== */
+(function () {
+  let cur = null;
+  const frame = (side, slot) => document.querySelector('[data-ui="frame-' + (side ? "enemy" : "ally") + "-" + slot + '"]');
+  document.addEventListener("actor:select", ev => {
+    if (cur) { cur.classList.remove("is-sel"); cur.removeAttribute("aria-current"); cur = null; }
+    const d = ev.detail; if (!d || d.index < 0) return;
+    cur = frame(d.side, d.slot); if (cur) { cur.classList.add("is-sel"); cur.setAttribute("aria-current", "true"); }
+  });
+})();
+</script>
+</body>
+</html>

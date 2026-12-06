@@ -1,0 +1,582 @@
+{
+ "pc1280": {
+  "initial": {
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "count": 5
+  },
+  "ally_select_stow": {
+   "selected": true,
+   "state": "stowed",
+   "btnVisible": true,
+   "handVis": "hidden",
+   "handTop": 740,
+   "viewH": 720,
+   "btn": [
+    1160,
+    672,
+    112,
+    44
+   ],
+   "label": "手札を開く(5枚)"
+  },
+  "btn_overlap_hud": [],
+  "btn_in_viewport": true,
+  "btn_h_ge_44": true,
+  "foot_tap_in_old_hand_area": {
+   "foot": [
+    203,
+    629
+   ],
+   "inside_old_hand_rect": false,
+   "top": "CANVAS#",
+   "sel_after": 1,
+   "state": "stowed"
+  },
+  "move_after_stow": {
+   "candidate_inside_old_hand_rect": true,
+   "from": [
+    -7.6,
+    1.2
+   ],
+   "to": [
+    -7.1,
+    2.7
+   ],
+   "target": [
+    -7.1,
+    2.7
+   ],
+   "moved": true,
+   "state": "stowed",
+   "sel": 1
+  },
+  "peek": {
+   "state": "peek",
+   "sel": 1,
+   "handVis": "visible",
+   "handBottomGap": 56,
+   "btn": [
+    1144,
+    672,
+    128,
+    44
+   ],
+   "btn_overlaps_hand": false,
+   "label": "手札を閉じる(5枚)",
+   "hand_overlaps_hud": [],
+   "btn_overlaps_hud": []
+  },
+  "detail_in_peek": {
+   "opened": {
+    "open": true,
+    "btnInert": true,
+    "handInert": true,
+    "sel": 1
+   },
+   "closed": {
+    "open": false,
+    "btnInert": false,
+    "handInert": false,
+    "sel": 1,
+    "pressed": 0
+   },
+   "state_after": "peek"
+  },
+  "rotate_resize": {
+   "state": "peek",
+   "btnInViewport": true,
+   "sel": 1,
+   "back_state": "stowed",
+   "rotated_stowed": {
+    "state": "stowed",
+    "handVis": "hidden",
+    "btnInViewport": true
+   }
+  },
+  "deselect_blank_tap": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "handBottomGap": 4
+  },
+  "retap_deselect": {
+   "stowed_before": "stowed",
+   "sel": -1,
+   "state": "shown"
+  },
+  "enemy_select": {
+   "selected": true,
+   "sel": 3,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "switch_ally_ally_enemy": {
+   "ok": [
+    true,
+    false,
+    true
+   ],
+   "after_ally0": "stowed",
+   "after_ally1": "shown",
+   "after_enemy": "shown"
+  },
+  "peek_keep_on_ally_switch": {
+   "before": "peek",
+   "after": "peek",
+   "sel": 2,
+   "switched": true
+  },
+  "peek_then_deselect": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false
+  },
+  "rapid": {
+   "state": "shown",
+   "sel": -1,
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "shown_rect_same_as_initial": true,
+  "errors": []
+ },
+ "ph844": {
+  "initial": {
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "count": 5
+  },
+  "ally_select_stow": {
+   "selected": true,
+   "state": "stowed",
+   "btnVisible": true,
+   "handVis": "hidden",
+   "handTop": 411,
+   "viewH": 390,
+   "btn": [
+    724,
+    343,
+    112,
+    44
+   ],
+   "label": "手札を開く(5枚)"
+  },
+  "btn_overlap_hud": [],
+  "btn_in_viewport": true,
+  "btn_h_ge_44": true,
+  "foot_tap_in_old_hand_area": {
+   "foot": [
+    185,
+    341
+   ],
+   "inside_old_hand_rect": true,
+   "top": "CANVAS#",
+   "sel_after": 0,
+   "state": "stowed"
+  },
+  "move_after_stow": {
+   "candidate_inside_old_hand_rect": true,
+   "from": [
+    -4.6,
+    3.6
+   ],
+   "to": [
+    -8.1,
+    2.61
+   ],
+   "target": [
+    -8.1,
+    2.6
+   ],
+   "moved": true,
+   "state": "stowed",
+   "sel": 0
+  },
+  "peek": {
+   "state": "peek",
+   "sel": 0,
+   "handVis": "visible",
+   "handBottomGap": 55,
+   "btn": [
+    708,
+    343,
+    128,
+    44
+   ],
+   "btn_overlaps_hand": false,
+   "label": "手札を閉じる(5枚)",
+   "hand_overlaps_hud": [],
+   "btn_overlaps_hud": []
+  },
+  "detail_in_peek": {
+   "opened": {
+    "open": true,
+    "btnInert": true,
+    "handInert": true,
+    "sel": 0
+   },
+   "closed": {
+    "open": false,
+    "btnInert": false,
+    "handInert": false,
+    "sel": 0,
+    "pressed": 0
+   },
+   "state_after": "peek"
+  },
+  "rotate_resize": {
+   "state": "peek",
+   "btnInViewport": true,
+   "sel": 0,
+   "back_state": "stowed",
+   "rotated_stowed": {
+    "state": "stowed",
+    "handVis": "hidden",
+    "btnInViewport": true
+   }
+  },
+  "deselect_blank_tap": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "handBottomGap": 3
+  },
+  "retap_deselect": {
+   "stowed_before": "shown",
+   "sel": 0,
+   "state": "stowed"
+  },
+  "enemy_select": {
+   "selected": true,
+   "sel": 3,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "switch_ally_ally_enemy": {
+   "ok": [
+    false,
+    false,
+    true
+   ],
+   "after_ally0": "shown",
+   "after_ally1": "shown",
+   "after_enemy": "shown"
+  },
+  "peek_keep_on_ally_switch": {
+   "before": "shown",
+   "after": "stowed",
+   "sel": 2,
+   "switched": true
+  },
+  "peek_then_deselect": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false
+  },
+  "rapid": {
+   "state": "shown",
+   "sel": -1,
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "shown_rect_same_as_initial": true,
+  "errors": []
+ },
+ "ph667": {
+  "initial": {
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "count": 5
+  },
+  "ally_select_stow": {
+   "selected": true,
+   "state": "stowed",
+   "btnVisible": true,
+   "handVis": "hidden",
+   "handTop": 396,
+   "viewH": 375,
+   "btn": [
+    547,
+    328,
+    112,
+    44
+   ],
+   "label": "手札を開く(5枚)"
+  },
+  "btn_overlap_hud": [],
+  "btn_in_viewport": true,
+  "btn_h_ge_44": true,
+  "foot_tap_in_old_hand_area": {
+   "foot": [
+    106,
+    327
+   ],
+   "inside_old_hand_rect": false,
+   "top": "CANVAS#",
+   "sel_after": 1,
+   "state": "stowed"
+  },
+  "move_after_stow": {
+   "candidate_inside_old_hand_rect": true,
+   "from": [
+    -7.6,
+    1.2
+   ],
+   "to": [
+    -7.6,
+    1.71
+   ],
+   "target": [
+    -7.6,
+    1.7
+   ],
+   "moved": true,
+   "state": "stowed",
+   "sel": 1
+  },
+  "peek": {
+   "state": "peek",
+   "sel": 1,
+   "handVis": "visible",
+   "handBottomGap": 55,
+   "btn": [
+    531,
+    328,
+    128,
+    44
+   ],
+   "btn_overlaps_hand": false,
+   "label": "手札を閉じる(5枚)",
+   "hand_overlaps_hud": [],
+   "btn_overlaps_hud": []
+  },
+  "detail_in_peek": {
+   "opened": {
+    "open": true,
+    "btnInert": true,
+    "handInert": true,
+    "sel": 1
+   },
+   "closed": {
+    "open": false,
+    "btnInert": false,
+    "handInert": false,
+    "sel": 1,
+    "pressed": 0
+   },
+   "state_after": "peek"
+  },
+  "rotate_resize": {
+   "state": "peek",
+   "btnInViewport": true,
+   "sel": 1,
+   "back_state": "stowed",
+   "rotated_stowed": {
+    "state": "stowed",
+    "handVis": "hidden",
+    "btnInViewport": true
+   }
+  },
+  "deselect_blank_tap": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "handBottomGap": 3
+  },
+  "retap_deselect": {
+   "stowed_before": "stowed",
+   "sel": -1,
+   "state": "shown"
+  },
+  "enemy_select": {
+   "selected": false,
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "switch_ally_ally_enemy": {
+   "ok": [
+    false,
+    false,
+    false
+   ],
+   "after_ally0": "shown",
+   "after_ally1": "shown",
+   "after_enemy": "shown"
+  },
+  "peek_keep_on_ally_switch": {
+   "before": "shown",
+   "after": "stowed",
+   "sel": 2,
+   "switched": true
+  },
+  "peek_then_deselect": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false
+  },
+  "rapid": {
+   "state": "shown",
+   "sel": -1,
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "shown_rect_same_as_initial": true,
+  "errors": []
+ },
+ "portrait390": {
+  "initial": {
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "count": 5
+  },
+  "ally_select_stow": {
+   "selected": true,
+   "state": "stowed",
+   "btnVisible": true,
+   "handVis": "hidden",
+   "handTop": 864,
+   "viewH": 844,
+   "btn": [
+    270,
+    796,
+    112,
+    44
+   ],
+   "label": "手札を開く(5枚)"
+  },
+  "btn_overlap_hud": [],
+  "btn_in_viewport": true,
+  "btn_h_ge_44": true,
+  "foot_tap_in_old_hand_area": {
+   "foot": [
+    36,
+    513
+   ],
+   "inside_old_hand_rect": false,
+   "top": "CANVAS#",
+   "sel_after": 0,
+   "state": "stowed"
+  },
+  "move_after_stow": {
+   "candidate_inside_old_hand_rect": false,
+   "from": [
+    -4.6,
+    3.6
+   ],
+   "to": [
+    -8.59,
+    3.59
+   ],
+   "target": [
+    -8.6,
+    3.6
+   ],
+   "moved": true,
+   "state": "stowed",
+   "sel": 0
+  },
+  "peek": {
+   "state": "peek",
+   "sel": 0,
+   "handVis": "visible",
+   "handBottomGap": 56,
+   "btn": [
+    254,
+    796,
+    128,
+    44
+   ],
+   "btn_overlaps_hand": false,
+   "label": "手札を閉じる(5枚)",
+   "hand_overlaps_hud": [],
+   "btn_overlaps_hud": []
+  },
+  "detail_in_peek": {
+   "opened": {
+    "open": true,
+    "btnInert": true,
+    "handInert": true,
+    "sel": 0
+   },
+   "closed": {
+    "open": false,
+    "btnInert": false,
+    "handInert": false,
+    "sel": 0,
+    "pressed": 0
+   },
+   "state_after": "peek"
+  },
+  "rotate_resize": {
+   "state": "peek",
+   "btnInViewport": true,
+   "sel": 0,
+   "back_state": "stowed",
+   "rotated_stowed": {
+    "state": "stowed",
+    "handVis": "hidden",
+    "btnInViewport": true
+   }
+  },
+  "deselect_blank_tap": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible",
+   "handBottomGap": 4
+  },
+  "retap_deselect": {
+   "stowed_before": "shown",
+   "sel": -1,
+   "state": "shown"
+  },
+  "enemy_select": {
+   "selected": true,
+   "sel": 3,
+   "state": "shown",
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "switch_ally_ally_enemy": {
+   "ok": [
+    false,
+    true,
+    true
+   ],
+   "after_ally0": "shown",
+   "after_ally1": "stowed",
+   "after_enemy": "shown"
+  },
+  "peek_keep_on_ally_switch": {
+   "before": "shown",
+   "after": "stowed",
+   "sel": 2,
+   "switched": true
+  },
+  "peek_then_deselect": {
+   "sel": -1,
+   "state": "shown",
+   "btnVisible": false
+  },
+  "rapid": {
+   "state": "shown",
+   "sel": -1,
+   "btnVisible": false,
+   "handVis": "visible"
+  },
+  "shown_rect_same_as_initial": true,
+  "errors": []
+ }
+}
