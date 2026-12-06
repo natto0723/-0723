@@ -1,0 +1,614 @@
+{
+ "pc1280": {
+  "checks": {
+   "open_item": {
+    "open": true,
+    "kind": "ITEM",
+    "title": "仮アイテム",
+    "cost": "1",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 48,
+    "panel": [
+     760,
+     386
+    ],
+    "card": [
+     251,
+     340
+    ],
+    "active": "cdBack"
+   },
+   "back_item": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_spell": {
+    "open": true,
+    "kind": "SPELL",
+    "title": "仮スペル",
+    "cost": "3",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 48,
+    "panel": [
+     760,
+     386
+    ],
+    "card": [
+     225,
+     340
+    ],
+    "active": "cdBack"
+   },
+   "back_spell": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_quick": {
+    "open": true,
+    "kind": "QUICK",
+    "title": "仮クイック",
+    "cost": "2",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 48,
+    "panel": [
+     760,
+     386
+    ],
+    "card": [
+     216,
+     340
+    ],
+    "active": "cdBack"
+   },
+   "back_quick": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "dim_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false
+   },
+   "esc_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "disabled_tap": {
+    "open": false,
+    "pressed": 0
+   },
+   "arming_ignore_use": {
+    "still_open_after_early_click": true,
+    "note_not_shown": true
+   },
+   "tab_trap": [
+    "cdUse",
+    "cdText",
+    "cdBack",
+    "cdUse"
+   ],
+   "use": {
+    "closed": true,
+    "cards_still": 5,
+    "pressed": 0,
+    "noteShown": true,
+    "noteText": "カード使用処理は未実装です",
+    "handInert": false,
+    "hudInert": false,
+    "note_restored_hidden": true
+   },
+   "double_tap": {
+    "open": true,
+    "pressed": 1,
+    "handInert": true
+   },
+   "long_text": {
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "text_scrolls": false,
+    "scroll": [
+     468,
+     468
+    ],
+    "text_in_panel": true
+   },
+   "rotate_while_open": {
+    "open": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true
+   },
+   "after_rotate_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "reopen_after_close": {
+    "open": true,
+    "title": "仮アイテム2"
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "ph844": {
+  "checks": {
+   "open_item": {
+    "open": true,
+    "kind": "ITEM",
+    "title": "仮アイテム",
+    "cost": "1",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 44,
+    "panel": [
+     760,
+     276
+    ],
+    "card": [
+     184,
+     250
+    ],
+    "active": "cdBack"
+   },
+   "back_item": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_spell": {
+    "open": true,
+    "kind": "SPELL",
+    "title": "仮スペル",
+    "cost": "3",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 44,
+    "panel": [
+     760,
+     276
+    ],
+    "card": [
+     166,
+     250
+    ],
+    "active": "cdBack"
+   },
+   "back_spell": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_quick": {
+    "open": true,
+    "kind": "QUICK",
+    "title": "仮クイック",
+    "cost": "2",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 44,
+    "panel": [
+     760,
+     276
+    ],
+    "card": [
+     158,
+     250
+    ],
+    "active": "cdBack"
+   },
+   "back_quick": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "dim_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false
+   },
+   "esc_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "disabled_tap": {
+    "open": false,
+    "pressed": 0
+   },
+   "arming_ignore_use": {
+    "still_open_after_early_click": true,
+    "note_not_shown": true
+   },
+   "tab_trap": [
+    "cdUse",
+    "cdText",
+    "cdBack",
+    "cdUse"
+   ],
+   "use": {
+    "closed": true,
+    "cards_still": 5,
+    "pressed": 0,
+    "noteShown": true,
+    "noteText": "カード使用処理は未実装です",
+    "handInert": false,
+    "hudInert": false,
+    "note_restored_hidden": true
+   },
+   "double_tap": {
+    "open": true,
+    "pressed": 1,
+    "handInert": true
+   },
+   "long_text": {
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "text_scrolls": true,
+    "scroll": [
+     307,
+     231
+    ],
+    "text_in_panel": true
+   },
+   "rotate_while_open": {
+    "open": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true
+   },
+   "after_rotate_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "reopen_after_close": {
+    "open": true,
+    "title": "仮アイテム2"
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "ph667": {
+  "checks": {
+   "open_item": {
+    "open": true,
+    "kind": "ITEM",
+    "title": "仮アイテム",
+    "cost": "1",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 44,
+    "panel": [
+     647,
+     276
+    ],
+    "card": [
+     184,
+     250
+    ],
+    "active": "cdBack"
+   },
+   "back_item": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_spell": {
+    "open": true,
+    "kind": "SPELL",
+    "title": "仮スペル",
+    "cost": "3",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 44,
+    "panel": [
+     647,
+     276
+    ],
+    "card": [
+     166,
+     250
+    ],
+    "active": "cdBack"
+   },
+   "back_spell": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_quick": {
+    "open": true,
+    "kind": "QUICK",
+    "title": "仮クイック",
+    "cost": "2",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 44,
+    "panel": [
+     647,
+     276
+    ],
+    "card": [
+     158,
+     250
+    ],
+    "active": "cdBack"
+   },
+   "back_quick": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "dim_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false
+   },
+   "esc_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "disabled_tap": {
+    "open": false,
+    "pressed": 0
+   },
+   "arming_ignore_use": {
+    "still_open_after_early_click": true,
+    "note_not_shown": true
+   },
+   "tab_trap": [
+    "cdUse",
+    "cdText",
+    "cdBack",
+    "cdUse"
+   ],
+   "use": {
+    "closed": true,
+    "cards_still": 5,
+    "pressed": 0,
+    "noteShown": true,
+    "noteText": "カード使用処理は未実装です",
+    "handInert": false,
+    "hudInert": false,
+    "note_restored_hidden": true
+   },
+   "double_tap": {
+    "open": true,
+    "pressed": 1,
+    "handInert": true
+   },
+   "long_text": {
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "text_scrolls": true,
+    "scroll": [
+     352,
+     216
+    ],
+    "text_in_panel": true
+   },
+   "rotate_while_open": {
+    "open": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true
+   },
+   "after_rotate_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "reopen_after_close": {
+    "open": true,
+    "title": "仮アイテム2"
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "portrait390": {
+  "checks": {
+   "open_item": {
+    "open": true,
+    "kind": "ITEM",
+    "title": "仮アイテム",
+    "cost": "1",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 48,
+    "panel": [
+     370,
+     449
+    ],
+    "card": [
+     170,
+     230
+    ],
+    "active": "cdBack"
+   },
+   "back_item": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_spell": {
+    "open": true,
+    "kind": "SPELL",
+    "title": "仮スペル",
+    "cost": "3",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 48,
+    "panel": [
+     370,
+     449
+    ],
+    "card": [
+     152,
+     230
+    ],
+    "active": "cdBack"
+   },
+   "back_spell": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "open_quick": {
+    "open": true,
+    "kind": "QUICK",
+    "title": "仮クイック",
+    "cost": "2",
+    "pressed": 1,
+    "handInert": true,
+    "hudInert": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "btn_h": 48,
+    "panel": [
+     370,
+     449
+    ],
+    "card": [
+     146,
+     230
+    ],
+    "active": "cdBack"
+   },
+   "back_quick": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "dim_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false
+   },
+   "esc_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "disabled_tap": {
+    "open": false,
+    "pressed": 0
+   },
+   "arming_ignore_use": {
+    "still_open_after_early_click": true,
+    "note_not_shown": true
+   },
+   "tab_trap": [
+    "cdUse",
+    "cdText",
+    "cdBack",
+    "cdUse"
+   ],
+   "use": {
+    "closed": true,
+    "cards_still": 5,
+    "pressed": 0,
+    "noteShown": true,
+    "noteText": "カード使用処理は未実装です",
+    "handInert": false,
+    "hudInert": false,
+    "note_restored_hidden": true
+   },
+   "double_tap": {
+    "open": true,
+    "pressed": 1,
+    "handInert": true
+   },
+   "long_text": {
+    "panel_in_viewport": true,
+    "btn_in_viewport": true,
+    "text_scrolls": true,
+    "scroll": [
+     552,
+     423
+    ],
+    "text_in_panel": true
+   },
+   "rotate_while_open": {
+    "open": true,
+    "panel_in_viewport": true,
+    "btn_in_viewport": true
+   },
+   "after_rotate_close": {
+    "closed": true,
+    "pressed": 0,
+    "handInert": false,
+    "hudInert": false
+   },
+   "reopen_after_close": {
+    "open": true,
+    "title": "仮アイテム2"
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+}
