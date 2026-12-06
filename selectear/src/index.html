@@ -161,6 +161,43 @@ body.hand-peek #note { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--han
 </style>
 <div id="hand" role="region" aria-label="手札"><div id="handRow" role="group"></div></div>
 <button id="handBtn" type="button" hidden aria-expanded="false" aria-controls="hand"><span class="hb-t">手札</span><span class="hb-n" aria-hidden="true">0</span><span class="hb-a" aria-hidden="true">▲</span></button>
+<style id="cmd-panel">
+/* ===== MISSION 07: コマンドパネル(基礎UIのみ。効果処理・コスト・使用回数・ターンは持たない) =====
+   選択中の味方(side 0)に対して右側に表示。名称はすべて仮。ABILITY は名前と状態の表示のみ(操作不可。発動方式は未確定のまま)。
+   重なり順: #cmdPanel(30) は #hand と同じ層。#cardDetail(40) の下で、詳細表示中は inert。
+   配置: 通常(PC・縦画面)は敵HUDの下の右端に縦1列。小型の横画面(高さ640px以下)は右端に敵HUDが縦に並ぶため、その上の右上隅に2列で置く。 */
+#cmdPanel { position: fixed; z-index: 30; right: max(8px, env(safe-area-inset-right, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 54px + 23px + clamp(40px, 6.4vw, 56px) + 10px);   /* 敵HUD(#gE: 上54px + 札 + 枠)の下 */
+  width: clamp(132px, 15vw, 200px); max-height: calc(100vh - 54px - 23px - clamp(40px, 6.4vw, 56px) - 10px - 16px); overflow: auto;
+  box-sizing: border-box; padding: 6px; border: 1px solid rgba(63,182,255,.6); border-radius: 12px; background: rgba(12,7,24,.86);
+  box-shadow: 0 0 14px rgba(63,182,255,.3); color: var(--ink); font: 700 13px/1.2 var(--fb); }
+#cmdPanel[hidden] { display: none; }
+#cmdPanel .cp-h { display: flex; align-items: center; gap: 4px; min-height: 30px; }
+#cmdPanel .cp-who { flex: 1; min-width: 0; padding: 0 4px; font: 400 13px/1.2 var(--fd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cmdPanel .cp-who .kari { font: 800 11px/1 var(--fb); padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,.14); color: var(--muted); }
+#cmdPanel button { -webkit-tap-highlight-color: transparent; cursor: pointer; color: var(--ink); font: inherit; }
+#cmdPanel .cp-hb { min-width: 30px; height: 30px; padding: 0 6px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; background: rgba(255,255,255,.06); font-size: 12px; }
+#cmdPanel .cp-hb[hidden] { display: none; }
+#cmdPanel .cp-body { display: grid; grid-template-columns: 1fr; gap: 5px; margin-top: 6px; }
+#cmdPanel .cp-body[hidden] { display: none; }
+#cmdPanel .cp-i { min-height: 40px; padding: 4px 8px; border: 1px solid rgba(184,107,255,.6); border-radius: 9px; background: rgba(40,22,70,.7); text-align: left; letter-spacing: .04em; }
+#cmdPanel .cp-i[aria-pressed="true"] { border-color: #ffd95c; background: rgba(90,70,20,.75); box-shadow: 0 0 10px rgba(255,217,92,.45); }
+#cmdPanel .cp-i:focus-visible, #cmdPanel .cp-hb:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#cmdPanel .cp-ab { min-height: 40px; box-sizing: border-box; padding: 4px 8px; border: 1px dashed rgba(255,255,255,.28); border-radius: 9px; color: var(--muted); display: flex; flex-direction: column; justify-content: center; }
+#cmdPanel .cp-ab b { color: var(--ink); font-size: 12px; letter-spacing: .06em; }
+#cmdPanel .cp-ab span { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cmdPanel .cp-sub { font-size: 10px; font-weight: 600; color: var(--muted); display: block; }
+@media (orientation: landscape) and (max-height: 640px) {
+  #cmdPanel { top: max(6px, env(safe-area-inset-top, 0px)); width: 200px; max-height: calc(50vh - 66px); padding: 4px; font-size: 12px; }
+  #cmdPanel .cp-h { min-height: 24px; }
+  #cmdPanel .cp-hb { height: 24px; min-width: 28px; }
+  #cmdPanel .cp-who { font-size: 12px; }
+  #cmdPanel .cp-body { grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+  #cmdPanel .cp-i, #cmdPanel .cp-ab { min-height: 32px; padding: 2px 6px; }
+  #cmdPanel .cp-sub { display: none; }
+}
+</style>
+<div id="cmdPanel" role="region" aria-label="コマンド" hidden><div class="cp-h"><span class="cp-who" id="cpWho"></span><button type="button" class="cp-hb" id="cpBack" hidden>戻る</button><button type="button" class="cp-hb" id="cpFold" aria-expanded="true" aria-controls="cpBody" aria-label="コマンドを閉じる">－</button></div><div class="cp-body" id="cpBody"></div></div>
 <style id="detail-ui">
 /* ===== MISSION 04: カード詳細・使用確認 =====
    手札のカードをタップすると中央に詳細を出す。重なり順: #hand(30) < #cardDetail(40) < #note(55) < #loading/#fail(60)
@@ -693,7 +730,7 @@ const HAND_DUMMY = [
   const root = document.getElementById("cardDetail"); if (!root) return;
   const $q = id => document.getElementById(id);
   const back = $q("cdBack"), use = $q("cdUse"), text = $q("cdText"), panel = root.querySelector(".cd-panel"), dim = root.querySelector(".cd-dim"), card = $q("cdCard");
-  const lock = [$q("hand"), $q("hud"), $q("tuneUI"), $q("handBtn")].filter(Boolean);   // 開いている間、背後を操作させない
+  const lock = [$q("hand"), $q("hud"), $q("tuneUI"), $q("handBtn"), $q("cmdPanel")].filter(Boolean);   // 開いている間、背後を操作させない
   let opener = null, armT = 0, noteT = 0, noteSave = null, cur = null;
   function fitName() {
     const t = $q("cdCardName"), box = t.parentElement; t.style.fontSize = ""; t.style.overflow = ""; t.style.textOverflow = ""; t.style.display = "block";
@@ -786,6 +823,85 @@ const HAND_DUMMY = [
   set("shown");
   if (window.__studio) window.__studio.handStow = () => { const r = e => { const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; };
     return { state, btnVisible: !btn.hidden, btnRect: r(btn), handRect: r(hand), handVisibility: getComputedStyle(hand).visibility, count: hand.querySelectorAll(".card").length, label: btn.getAttribute("aria-label") }; };   // 確認用(読み取り専用)
+})();
+</script>
+<script>
+"use strict";
+/* ===== MISSION 07: コマンドパネル(基礎UI。選択状態の表示・戻る/キャンセル・command:select の通知だけ) =====
+   - 対象: 選択中の味方(side 0)。ターン処理が無いあいだの暫定(バトル仕様書では「ターンのキャラ」の操作欄)。敵選択・選択解除で閉じる
+   - 項目(すべて仮名称・仮表示): ABILITY(名前と状態の表示のみ・操作不可) / SKILL(仮skill1・仮skill2 の一覧) / CARD(手札を開く) / ターン終了(未実装の通知)
+   - ABILITY の発動方式(自動/対象選択)はバトル仕様書 rev12 のまま未確定。ここでは決めない。◆コスト・使用回数・発動条件は持たない
+   - 段階: root → skill(→ 仮skillを選択) / card。「戻る」と Esc は1つ前の段階へ戻る
+   - command:select(detail: index, side, slot, name, command, item)を出すだけ。受け手は未実装(card:use-request と同じ扱い)
+   - 移動・選択・手札・カード詳細の処理には触れない(CARD は既存の「手札」ボタンを押すのと同じ操作で一時表示する) */
+const CMD_TEXT = {   // 仮の表示名(正式名称・データが決まったら差し替える)
+  ability: "ABILITY", abilityName: "仮ability", abilityState: "状態: 仮(操作不可)",
+  skill: "SKILL", skills: [{ id: "skill1", name: "仮skill1" }, { id: "skill2", name: "仮skill2" }],
+  card: "CARD", cardSub: "手札を開く", end: "ターン終了", endNote: "ターン処理は未実装です", temp: "仮", back: "戻る",
+};
+(function () {
+  const $q = id => document.getElementById(id);
+  const panel = $q("cmdPanel"), who = $q("cpWho"), back = $q("cpBack"), fold = $q("cpFold"), body = $q("cpBody"); if (!panel) return;
+  let actor = null, stage = "root", item = null, cardPeeked = false, noteT = 0, noteSave = null;
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  function btn(label, sub, pressed, onClick, key) {
+    const b = el("button", "cp-i"); b.type = "button"; b.dataset.cmd = key; b.setAttribute("aria-pressed", String(!!pressed));
+    b.append(document.createTextNode(label)); if (sub) b.append(el("span", "cp-sub", sub));
+    b.addEventListener("click", onClick); return b;
+  }
+  function emit(command, it) {
+    document.dispatchEvent(new CustomEvent("command:select", { detail: { index: actor.index, side: actor.side, slot: actor.slot, name: actor.name, command, item: it } }));
+  }
+  function notice(msg) {   // 既存の #note を短時間だけ借りる(MISSION 04 と同じ作法)
+    const n = $q("note"); if (!n) return;
+    if (!noteSave) noteSave = { t: n.textContent, h: n.hidden };
+    n.textContent = msg; n.hidden = false; clearTimeout(noteT);
+    noteT = setTimeout(() => { if (n.textContent === msg && noteSave) { n.textContent = noteSave.t; n.hidden = noteSave.h; } noteSave = null; }, 2600);
+  }
+  const handState = () => window.__studio && window.__studio.handStow ? window.__studio.handStow().state : null;
+  function render() {
+    who.textContent = ""; if (actor && actor.name) who.textContent = actor.name; else { who.append(el("span", "kari", CMD_TEXT.temp)); }
+    back.hidden = stage === "root"; body.textContent = "";
+    if (stage === "skill") {
+      for (const s of CMD_TEXT.skills) body.append(btn(s.name, null, item === s.id, () => { item = item === s.id ? null : s.id; if (item) emit("skill", item); render(); }, "skill:" + s.id));
+      return;
+    }
+    const ab = el("div", "cp-ab"); ab.dataset.cmd = "ability"; ab.setAttribute("aria-disabled", "true"); ab.setAttribute("role", "note");
+    ab.setAttribute("aria-label", CMD_TEXT.ability + " " + CMD_TEXT.abilityName + " " + CMD_TEXT.abilityState);
+    ab.append(el("b", null, CMD_TEXT.ability), el("span", null, CMD_TEXT.abilityName), el("span", null, CMD_TEXT.abilityState)); body.append(ab);
+    body.append(btn(CMD_TEXT.skill, null, false, () => { stage = "skill"; item = null; emit("skill", null); render(); }, "skill"));
+    body.append(btn(CMD_TEXT.card, CMD_TEXT.cardSub, stage === "card", () => {
+      if (stage === "card") { cancel(); return; }
+      stage = "card"; emit("card", null);
+      if (handState() === "stowed") { const hb = $q("handBtn"); if (hb) { hb.click(); cardPeeked = true; } }
+      render(); }, "card"));
+    body.append(btn(CMD_TEXT.end, null, false, () => { emit("end", null); notice(CMD_TEXT.endNote); }, "end"));
+  }
+  function cancel() {   // 1つ前の段階へ
+    if (stage === "skill" && item) item = null;
+    else if (stage === "skill") stage = "root";
+    else if (stage === "card") { stage = "root"; if (cardPeeked && handState() === "peek") { const hb = $q("handBtn"); if (hb) hb.click(); } cardPeeked = false; }
+    render();
+  }
+  function setFold(f) { body.hidden = f; fold.textContent = f ? "＋" : "－"; fold.setAttribute("aria-expanded", String(!f)); fold.setAttribute("aria-label", f ? "コマンドを開く" : "コマンドを閉じる"); }
+  back.addEventListener("click", cancel);
+  fold.addEventListener("click", () => setFold(!body.hidden));
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || e.defaultPrevented || panel.hidden || stage === "root") return;   // 詳細側が Esc で閉じた場合(defaultPrevented)は段階を戻さない
+    const cd = $q("cardDetail"); if (cd && !cd.hidden) return;
+    e.preventDefault(); cancel();
+  });
+  document.addEventListener("actor:select", ev => {
+    const d = ev.detail, ally = !!d && d.index >= 0 && d.side === 0;
+    stage = "root"; item = null; cardPeeked = false;   // 対象が変わったら段階を最初に戻す(手札の表示状態は 06.5-A の規則のまま)
+    if (!ally) { actor = null; panel.hidden = true; return; }
+    const wasOpen = !panel.hidden; actor = { index: d.index, side: d.side, slot: d.slot, name: d.name };
+    if (!wasOpen) setFold(false);
+    panel.hidden = false; render();
+  });
+  if (window.__studio) window.__studio.cmd = () => { const b = panel.getBoundingClientRect();
+    return { open: !panel.hidden, actor: actor ? actor.index : -1, stage, item, folded: body.hidden, inert: !!panel.inert, rect: [b.x, b.y, b.width, b.height].map(Math.round),
+      items: [...body.querySelectorAll("[data-cmd]")].map(e => ({ cmd: e.dataset.cmd, pressed: e.getAttribute("aria-pressed"), disabled: e.getAttribute("aria-disabled") })) }; };   // 確認用(読み取り専用)
 })();
 </script>
 </body>
