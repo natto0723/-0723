@@ -135,7 +135,32 @@ body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--fb); overf
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 </style>
+<style id="hand-stow">
+/* ===== MISSION 06.5-A: 味方を選択している間、手札を画面下へ収納する(手札のデザイン・並び・スクロールは変更しない) =====
+   状態は #hand[data-hand]: shown(通常) / stowed(収納) / peek(ボタンで一時表示)。重なり順: #handBtn(30) は #hand と同じ層で、同時には重ならない配置 */
+:root { --hand-strip: 52px; }   /* 一時表示中に、手札を持ち上げて「手札ボタン」の帯を空ける高さ */
+#hand { transition: transform .22s ease; }   /* 動かすのは transform だけ(レイアウトを再計算しない) */
+#hand[data-hand="stowed"] { transform: translate(-50%, calc(100% + 24px)); visibility: hidden; pointer-events: none; transition: transform .22s ease, visibility 0s linear .22s; }
+#hand[data-hand="peek"] { transform: translate(-50%, calc(var(--hand-strip) * -1)); }
+body.hand-peek #gA { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-h) + var(--hand-strip) + 10px); }
+body.hand-peek #note { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-h) + var(--hand-strip) + 92px); }
+#handBtn { position: fixed; z-index: 30; right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); min-width: 104px; min-height: 44px; padding: 0 14px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(184,107,255,.7); border-radius: 12px; background: rgba(12,7,24,.86); color: var(--ink);
+  font: 800 15px/1 var(--fb); letter-spacing: .06em; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 14px rgba(184,107,255,.35); }
+#handBtn[hidden] { display: none; }
+#handBtn .hb-n { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; display: inline-grid; place-items: center; border-radius: 11px; background: #ff4fb8; color: #fff; font: 900 13px/1 var(--fn); }
+#handBtn .hb-a { font-size: 11px; opacity: .85; }
+#handBtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#handBtn[aria-expanded="true"] { border-color: #ffd95c; box-shadow: 0 0 14px rgba(255,217,92,.45); }
+@media (orientation: landscape) and (max-height: 640px) {
+  body.hand-peek #gA { bottom: auto; }   /* スマホ横画面の味方枠は左端の縦並びで、手札とは重ならない */
+  body.hand-peek #note { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--hand-h) + var(--hand-strip) + 10px); }
+  #handBtn { bottom: calc(env(safe-area-inset-bottom, 0px) + 3px); min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { #hand, #hand[data-hand="stowed"] { transition: none; } }
+</style>
 <div id="hand" role="region" aria-label="手札"><div id="handRow" role="group"></div></div>
+<button id="handBtn" type="button" hidden aria-expanded="false" aria-controls="hand"><span class="hb-t">手札</span><span class="hb-n" aria-hidden="true">0</span><span class="hb-a" aria-hidden="true">▲</span></button>
 <style id="detail-ui">
 /* ===== MISSION 04: カード詳細・使用確認 =====
    手札のカードをタップすると中央に詳細を出す。重なり順: #hand(30) < #cardDetail(40) < #note(55) < #loading/#fail(60)
@@ -668,7 +693,7 @@ const HAND_DUMMY = [
   const root = document.getElementById("cardDetail"); if (!root) return;
   const $q = id => document.getElementById(id);
   const back = $q("cdBack"), use = $q("cdUse"), text = $q("cdText"), panel = root.querySelector(".cd-panel"), dim = root.querySelector(".cd-dim"), card = $q("cdCard");
-  const lock = [$q("hand"), $q("hud"), $q("tuneUI")].filter(Boolean);   // 開いている間、背後を操作させない
+  const lock = [$q("hand"), $q("hud"), $q("tuneUI"), $q("handBtn")].filter(Boolean);   // 開いている間、背後を操作させない
   let opener = null, armT = 0, noteT = 0, noteSave = null, cur = null;
   function fitName() {
     const t = $q("cdCardName"), box = t.parentElement; t.style.fontSize = ""; t.style.overflow = ""; t.style.textOverflow = ""; t.style.display = "block";
@@ -736,6 +761,31 @@ const HAND_DUMMY = [
     const d = ev.detail; if (!d || d.index < 0) return;
     cur = frame(d.side, d.slot); if (cur) { cur.classList.add("is-sel"); cur.setAttribute("aria-current", "true"); }
   });
+})();
+</script>
+<script>
+"use strict";
+/* ===== MISSION 06.5-A: 手札の収納・再表示(3D側の actor:select を受けて #hand[data-hand] を切り替えるだけ。カード・詳細・移動の処理には触れない) =====
+   味方(side 0)を選択 → 収納 / 選択解除・敵を選択 → 通常表示 / 収納中は「手札」ボタンで一時表示(peek)。一時表示中も選択は維持する */
+(function () {
+  const hand = document.getElementById("hand"), btn = document.getElementById("handBtn"); if (!hand || !btn) return;
+  const t = btn.querySelector(".hb-t"), n = btn.querySelector(".hb-n"), ar = btn.querySelector(".hb-a");
+  let state = "shown";
+  function set(s) {
+    state = s; hand.dataset.hand = s; document.body.classList.toggle("hand-peek", s === "peek");
+    const stowedLike = s !== "shown", count = hand.querySelectorAll(".card").length;
+    btn.hidden = !stowedLike; n.textContent = String(count);
+    btn.setAttribute("aria-expanded", String(s === "peek")); ar.textContent = s === "peek" ? "▼" : "▲";
+    btn.setAttribute("aria-label", (s === "peek" ? "手札を閉じる" : "手札を開く") + "(" + count + "枚)"); t.textContent = s === "peek" ? "閉じる" : "手札";
+  }
+  document.addEventListener("actor:select", ev => {
+    const d = ev.detail, ally = !!d && d.index >= 0 && d.side === 0;
+    if (!ally) set("shown"); else if (state === "shown") set("stowed");   // 味方→味方の切替では、一時表示中ならそのまま維持
+  });
+  btn.addEventListener("click", () => { if (state === "stowed") set("peek"); else if (state === "peek") set("stowed"); });
+  set("shown");
+  if (window.__studio) window.__studio.handStow = () => { const r = e => { const b = e.getBoundingClientRect(); return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; };
+    return { state, btnVisible: !btn.hidden, btnRect: r(btn), handRect: r(hand), handVisibility: getComputedStyle(hand).visibility, count: hand.querySelectorAll(".card").length, label: btn.getAttribute("aria-label") }; };   // 確認用(読み取り専用)
 })();
 </script>
 </body>
