@@ -2,8 +2,16 @@
 
 | 日付 | 用途 | タイトル | slug | 版 | URL | 元ソース |
 |---|---|---|---|---|---|---|
-| 2026-12-06 | 正式版(既存・変更なし) | SELECTEAR 3Dバトルスタジオ | 66ad1cf4-d847-4586-bcba-35ced3e04eb5 | 1796535446-c5d1 | https://claude.ai/artifact/DgNp6n9uu6phWuGkMuCW9S | snapshot/c5d1 |
+| (〜2026-12-06) | 正式版 旧版(c5d1) | SELECTEAR 3Dバトルスタジオ | 66ad1cf4-d847-4586-bcba-35ced3e04eb5 | 1796535446-c5d1 | https://claude.ai/artifact/DgNp6n9uu6phWuGkMuCW9S | snapshot/c5d1 |
 | 2026-12-06 | **実機確認用(非正式・06.5-A 未採用)** | SELECTEAR 06.5-A TEST | b5ea02d8-f360-4a8f-8f43-1d03c4f3968a | 1796577940-ff2d | https://claude.ai/artifact/PTtK8y7tbiwNj7r5evVPr9 | snapshot/06.5A-wip(無改変) |
+| 2026-12-06 | **正式版(現行)= MISSION 06.5-A 正式採用** | SELECTEAR 3Dバトルスタジオ | 66ad1cf4-d847-4586-bcba-35ced3e04eb5 | **1796598514-7c24** | https://claude.ai/artifact/DgNp6n9uu6phWuGkMuCW9S | src/(= snapshot/06.5A-wip) |
+
+## 正式版 1796598514-7c24(MISSION 06.5-A 正式採用)
+- 公開方法: base_version 1796535446-c5d1 の上に index.html の1ファイルだけ差し替え(素材12件は既存のまま)。
+- 公開後、サーバー13ファイルの SHA-256 が `src.sha256` と全件一致(index.html 06afce3a…)。
+- 公開前テスト: 初期表示 4サイズ画素一致 / m4・m5・m10・m10b 基準と一致 / m8 は時刻依存項目のみ差 / コンソールはフォント遮断のみ。
+- **復元方法**: `snapshot/c5d1/index.html`(= backup/index_before_mission065A_v1796535446-c5d1.html、SHA-256 d59bfaae…)を同じ Artifact へ index.html として再公開すれば c5d1 の内容に戻る(素材は共通)。Artifact の版履歴にも 1796535446-c5d1 が残っている。
+- テスト Artifact「SELECTEAR 06.5-A TEST」は残置(扱いはユーザー判断)。
 
 ## 06.5-A TEST(MISSION 06.5-A 実機確認用ビルド公開)
 - 公開ファイル13件(index.html + a/ 12件)。サーバー側 SHA-256 はローカルと全件一致(index.html `06afce3a…`)。`<title>` の書き換えも無し。

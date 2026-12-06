@@ -30,7 +30,7 @@
 - 作業ブランチへの git commit・push は記録とバックアップの一部として行ってよい(公開とは別)。
 
 ## 絶対ルール
-1. Artifact(slug `66ad1cf4-d847-4586-bcba-35ced3e04eb5`)は**読み取りのみ**。削除・上書き・公開変更をしない。公開はユーザーの明示承認があるときだけ。
+1. 正式版 Artifact(slug `66ad1cf4-d847-4586-bcba-35ced3e04eb5`)への公開・上書きは**ユーザーの明示承認があるときだけ**。削除・共有範囲の変更はしない。公開は `src/` から、公開後にサーバーの SHA-256 を `src.sha256` と照合し `docs/publish_log.md` に記録する。
 2. Three.js 3D戦闘画面(カメラ `placeCamera`/`LAND_PAN`・照明・背景・床・キャラ配置 `SLOT`・2Dスプライト方式)を変えない。変更が必要なら MAX モードで提案のみ。
 3. 仕様を推測で補わない。記録に無いものは「不明/未確認」と書いてユーザーに聞く。
 4. 未検証のものを「完成」「動作確認済み」と書かない。実機未検証は常に明記。
@@ -50,12 +50,13 @@
 5. 既存への影響 6. 未検証(実機など) 7. 次の提案・承認してほしいこと
 
 ## フォルダ
-- `snapshot/c5d1/` 公開版 c5d1 の不変原本(13ファイル)。`snapshot/c5d1.sha256` が照合表。**編集禁止**。
+- `snapshot/c5d1/` 旧正式版 c5d1 の不変原本(13ファイル。復元用)。`snapshot/c5d1.sha256` が照合表。**編集禁止**。
   - このコンテナは root 実行のため `chmod a-w` では書き込みを防げない。保護は SHA-256 照合と git で担保する。
-- `snapshot/06.5A-wip/` 06.5-A 作業版(前セッションの pub8)。未公開・未承認。c5d1 との差分は `docs/diff_c5d1_to_065A.diff`。
-- `src/` 作業用。初期値は c5d1 と同一。
+- `snapshot/06.5A-wip/` 06.5-A 作業版(前セッションの pub8)。2026-12-06 正式採用(現行正式版と同一バイト)。c5d1 との差分は `docs/diff_c5d1_to_065A.diff`。
+- `src/` 作業用 = 現行正式版のソース(現在 06.5-A、版 1796598514-7c24)。照合表は `src.sha256`(正式版を公開するたびに更新)。
 - `vendor/three/three.min.js` three@0.128.0(テスト専用。cdnjs r128 とバイト一致を確認済み)。本番の `index.html` は cdnjs を読むまま。
-- `docs/` 開発記録 `SELECTEAR_dev_record.md`(MISSION 06 まで。06.5/06.5-A は未追記)、引き継ぎ・既知の問題・仕様要約。
+- `docs/publish_log.md` Artifact 公開記録(版・URL・復元方法)。
+- `docs/` 開発記録 `SELECTEAR_dev_record.md`(MISSION 06.5-A まで)、引き継ぎ・既知の問題・仕様要約。
 - `handover_materials.sha256` 前セッションから回収した51件の照合表。
 - `tests/` テスト。`tests/legacy/` は前セッションのテスト10本(原本のまま。パス固定あり、未改修)。`tests/baseline/` は c5d1 の基準、`tests/baseline/results/legacy/` は前セッションの結果 JSON 21件。`tests/shots/` は作業出力(git 管理外)。
 - `backup/` 各 MISSION 開始前の `index_before_<mission>_<版>.html`。
@@ -63,7 +64,7 @@
 ## コマンド
 ```bash
 cd selectear
-bash tests/verify_hashes.sh                 # snapshot と src を c5d1 の SHA-256 と照合
+bash tests/verify_hashes.sh                 # snapshot/c5d1 を c5d1.sha256、src を src.sha256 と照合
 (cd src && python3 -m http.server 8765 --bind 127.0.0.1) &   # 配信(ビルド不要)
 node tests/baseline_shots.mjs http://127.0.0.1:8765 tests/shots/<名前>   # 4サイズ撮影+コンソール/フック確認
 node tests/compare_shots.mjs tests/baseline/initial tests/shots/<名前>    # 基準との画素一致判定
@@ -75,12 +76,12 @@ node tests/compare_shots.mjs tests/baseline/initial tests/shots/<名前>    # �
 2. MISSION 05 選択(`m5_test`)  3. MISSION 06 移動・調整UI(`m8_test`, `m8_unit`)
 4. 手札/詳細(`m4_test`)、06.5-A 以降は `m10_test`/`m10b_test`
 5. コンソールエラー(フォント取得失敗以外ゼロ)
-※ `tests/legacy/` の Python テストは未改修で、この環境ではまだ動かない(Python の playwright 1.63.0 未導入、パスが `/home/claude/m3` 固定)。最初に回帰が必要になった MISSION で整える。
+※ Python テストは `tests/compat/`(参照先を新環境向けに置換した版。`run_all.sh`)で実行する。`tests/legacy/` は原本のまま。全13本で30分超かかるので、背景実行は時間制限を長めにする。
 
 ## 守る契約
-- 確認用フック `window.__studio.{info,time,screen,sel,mv}`(06.5-A で `handStow` 追加)を消さない。
-- z-index(c5d1 実物で確認): `#hud 20 < #selMark 25 < #hand 30 < #tuneUI 35 < #cardDetail 40 < #note 55 < #loading/#fail 60`。
-  - 06.5-A で `#handBtn` 30 が加わる(`#hand` と同じ層)。`#tuneUI` は 06.5-A でも 35 のまま(引き継ぎ文の「28→35」は誤記と確認済み)。
+- 確認用フック `window.__studio.{info,time,screen,sel,mv,handStow}` を消さない。
+- z-index: `#hud 20 < #selMark 25 < #hand 30 = #handBtn 30 < #tuneUI 35 < #cardDetail 40 < #note 55 < #loading/#fail 60`。
+  - `#tuneUI` は 06.5-A でも 35 のまま(引き継ぎ文の「28→35」は誤記と確認済み)。
 - イベント: `hand:select` / `hand:clear` / `card:use-request`(受け手は未実装)/ `actor:select` / `actor:move`。
 
 ## MISSION 終了時
