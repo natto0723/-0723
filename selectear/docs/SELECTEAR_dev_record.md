@@ -66,3 +66,14 @@ Artifact: https://claude.ai/artifact/DgNp6n9uu6phWuGkMuCW9S
 8. 次ミッションへの引き継ぎ: window.__studio.mv(pos/cur/home/region等)と actor:move イベントを利用可。MOVE_BALANCE に正式値を入れれば調整値より優先順位が下で適用。TEST_TUNING=false で調整UI無効化
 9. 既存機能への影響: MISSION03〜05の見た目・操作に変更なし(カメラ/照明/ステージ/配置/手札UI/カード詳細/選択表示は不変)
 10. ユーザー承認状態: 実装許可済み／完成報告の承認は未
+
+---
+## MISSION 06.5-A：実機確認(記録のみ・LIGHT)
+※ MISSION 06.5 / 06.5-A 本体の実装記録(10項目)は未追記(保留中)。ここは実機確認の結果だけを記録する。
+- 確認日: 2026-12-06
+- 確認対象: Artifact「SELECTEAR 06.5-A TEST」(実機確認用・非正式) https://claude.ai/artifact/PTtK8y7tbiwNj7r5evVPr9
+  - slug b5ea02d8-f360-4a8f-8f43-1d03c4f3968a / 版 1796577940-ff2d / 元ソース snapshot/06.5A-wip(無改変、index.html SHA-256 06afce3a…)
+- 確認者・端末: ユーザー / iPhone 実機
+- 結果: **成功(ユーザー報告に基づく)**。手札収納・一時表示などの動作は正常。所感「一旦いい感じ」。追加修正の要望なし。
+- 備考: 項目ごとの合否の内訳は報告に無い。Windows 実機は未確認。
+- 承認状態: 06.5-A の正式採用は**未判断(保留)**。c5d1 は正式版のまま(1796535446-c5d1)。TEST_TUNING は変更なし(true)。
