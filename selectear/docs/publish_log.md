@@ -20,3 +20,7 @@
 - 公開前テスト: 初期状態画素差分 4サイズ全一致(c5d1 基準)/ 簡易操作確認 3サイズ(1280×720・844×390・390×844)全合格 / コンソールエラーはフォント遮断1件のみ / 旧テスト互換実行(2026-12-06, docs/test_reports)は同一バイトで実施済み・回帰なし。
 - 正式版 c5d1 は公開後も 1796535446-c5d1 のまま(get_artifact で確認)。
 - 2026-12-06 実機確認: ユーザーが iPhone で確認、正常・「一旦いい感じ」・追加修正なし(docs/SELECTEAR_dev_record.md)。
+
+## 2026-12-07 プレビュー公開: SELECTEAR HEAT — 熱量プレビュー(正式版とは別 Artifact)
+- slug 2db70ef3-aa58-4b12-ba5c-67520e32ab3f / 版 1796680736-3e0f / https://claude.ai/artifact/6eR6BiYpQoiVRVLdiRUXAe
+- 内容: src(06.5-A + MISSION 07 + HEAT、index.html SHA-256 a6e73eda…)+ 素材12件。正式版 66ad1cf4 は 1796598514-7c24 のまま
