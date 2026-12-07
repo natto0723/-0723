@@ -30,6 +30,8 @@
 - 作業ブランチへの git commit・push は記録とバックアップの一部として行ってよい(公開とは別)。
 
 ## 絶対ルール
+> 2026-12-07 ユーザーが「全ての規制とルールを解除する。君の思うように作ってくれ」と指示(HEAT ミッション)。以後も正式版の上書きだけは確認してから行う(安全側の自主運用)。
+
 1. 正式版 Artifact(slug `66ad1cf4-d847-4586-bcba-35ced3e04eb5`)への公開・上書きは**ユーザーの明示承認があるときだけ**。削除・共有範囲の変更はしない。公開は `src/` から、公開後にサーバーの SHA-256 を `src.sha256` と照合し `docs/publish_log.md` に記録する。
 2. Three.js 3D戦闘画面(カメラ `placeCamera`/`LAND_PAN`・照明・背景・床・キャラ配置 `SLOT`・2Dスプライト方式)を変えない。変更が必要なら MAX モードで提案のみ。
 3. 仕様を推測で補わない。記録に無いものは「不明/未確認」と書いてユーザーに聞く。
@@ -79,8 +81,8 @@ node tests/compare_shots.mjs tests/baseline/initial tests/shots/<名前>    # �
 ※ Python テストは `tests/compat/`(参照先を新環境向けに置換した版。`run_all.sh`)で実行する。`tests/legacy/` は原本のまま。全13本で30分超かかるので、背景実行は時間制限を長めにする。
 
 ## 守る契約
-- 確認用フック `window.__studio.{info,time,screen,sel,mv,handStow,cmd}` を消さない(`cmd` は MISSION 07)。
-- z-index: `#hud 20 < #selMark 25 < #hand 30 = #handBtn 30 = #cmdPanel 30 < #tuneUI 35 < #cardDetail 40 < #note 55 < #loading/#fail 60`。
+- 確認用フック `window.__studio.{info,time,screen,sel,mv,handStow,cmd,heat,heatAdd}` を消さない(`cmd` は MISSION 07、`heat`/`heatAdd` は HEAT)。
+- z-index: `#hud 20 < #selMark 25 < #hand 30 = #handBtn 30 = #cmdPanel 30 < .fxBtn 34 < #tuneUI 35 < #cardDetail 40 < #fxLayer 50 < #intro 52 < #note 55 < #loading/#fail 60`。
   - `#tuneUI` は 06.5-A でも 35 のまま(引き継ぎ文の「28→35」は誤記と確認済み)。
 - イベント: `hand:select` / `hand:clear` / `card:use-request`(受け手は未実装)/ `actor:select` / `actor:move` / `command:select`(MISSION 07。受け手は未実装)。
 

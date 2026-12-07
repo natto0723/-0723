@@ -197,6 +197,73 @@ body.hand-peek #note { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--han
   #cmdPanel .cp-sub { display: none; }
 }
 </style>
+<style id="heat-fx">
+/* ===== HEAT ── 熱量の演出(ゲージ・カットイン・覚醒・数字・幕開け・視点/音ボタン) ===== */
+:root { --heat: 0; }
+#ttl { box-shadow: 0 0 calc(var(--heat) * 28px) rgba(255, 110, 40, calc(var(--heat) * .8)); border-color: color-mix(in srgb, #ff8a2e calc(var(--heat) * 100%), rgba(255,255,255,.28)); transition: box-shadow .3s, border-color .3s; }
+#heatBar { position: absolute; left: 14px; right: 14px; bottom: 2px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+#heatBar i { display: block; height: 100%; width: calc(var(--heat) * 100%); border-radius: inherit; background: linear-gradient(90deg, #7a5cff, #ff4fb8 45%, #ff8a2e 80%, #fff1b0); box-shadow: 0 0 8px #ff8a2e; transition: width .25s ease-out; }
+body.overdrive #ttl { animation: ttlBurn .7s ease-in-out infinite alternate; }
+body.overdrive #heatBar i { background: linear-gradient(90deg, #ff4f2e, #ffb347, #fff7d6, #ffb347, #ff4f2e); background-size: 200% 100%; animation: barRun .6s linear infinite; }
+@keyframes ttlBurn { from { box-shadow: 0 0 18px rgba(255,110,40,.7); } to { box-shadow: 0 0 36px rgba(255,170,60,1), 0 0 4px #fff; } }
+@keyframes barRun { to { background-position: -200% 0; } }
+
+#fxLayer { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+#fxVig { position: absolute; inset: 0; opacity: calc(max(0, var(--heat) - .5) * 1.3); background: radial-gradient(ellipse at center, transparent 52%, rgba(255,80,30,.42) 100%); transition: opacity .4s; }
+body.overdrive #fxVig { opacity: 1; animation: vig 1.1s ease-in-out infinite alternate; }
+@keyframes vig { from { filter: brightness(.8); } to { filter: brightness(1.35); } }
+#fxFlash { position: absolute; inset: 0; opacity: 0; background: #fff; mix-blend-mode: screen; }
+#fxCut, #fxPops { position: absolute; inset: 0; }
+
+.cut { position: absolute; inset: 0; }
+.cut-lines { position: absolute; inset: -25%; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0) 0deg 3.1deg, rgba(255,255,255,.55) 3.1deg 3.7deg);
+  -webkit-mask-image: radial-gradient(circle at center, transparent 24%, #000 72%); mask-image: radial-gradient(circle at center, transparent 24%, #000 72%); animation: lines 1.25s ease-out forwards; }
+@keyframes lines { 0% { opacity: 0; transform: scale(1.35); } 10% { opacity: 1; } 55% { opacity: .8; transform: scale(1) rotate(2deg); } 100% { opacity: 0; transform: scale(.96) rotate(4deg); } }
+.cut-band { --bh: clamp(96px, 26vh, 196px); position: absolute; left: -8%; right: -8%; top: 50%; height: var(--bh); margin-top: calc(var(--bh) / -2); overflow: hidden;
+  background: linear-gradient(100deg, var(--c1) 0%, rgba(14,6,28,.94) 34%, rgba(14,6,28,.94) 66%, var(--c2) 100%);
+  box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 46px var(--c2); animation: band 1.25s cubic-bezier(.2,.9,.2,1) forwards; }
+@keyframes band { 0% { transform: skewY(-7deg) translateX(-108%); } 15% { transform: skewY(-7deg) translateX(0); } 80% { transform: skewY(-7deg) translateX(1.5%); opacity: 1; } 100% { transform: skewY(-7deg) translateX(108%); opacity: 0; } }
+.cut-art { position: absolute; right: 8%; top: -60%; width: 36%; height: 300%; background: no-repeat center 14% / auto 100%; transform: skewY(7deg); filter: drop-shadow(0 0 14px var(--c2)); animation: art 1.25s ease-out forwards; }
+@keyframes art { 0% { translate: 50% 0; } 18% { translate: 0 0; } 100% { translate: -8% 0; } }
+.cut-txt { position: absolute; left: 11%; top: 50%; transform: translateY(-50%) skewY(7deg); display: flex; flex-direction: column; gap: 2px; color: #fff; white-space: nowrap; }
+.cut-txt i { font: 900 clamp(13px, 2.4vw, 22px)/1 var(--fn); font-style: normal; letter-spacing: .42em; color: var(--c1); text-shadow: 0 0 10px var(--c1); }
+.cut-txt b { font: 400 clamp(34px, 8vw, 88px)/1.08 var(--fd); letter-spacing: .04em; background: linear-gradient(180deg, #fff 30%, #ffe08a 62%, var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px var(--c2)); }
+.cut-txt span { font: 800 clamp(12px, 2vw, 16px)/1.2 var(--fb); letter-spacing: .24em; color: var(--ink); opacity: .9; }
+.cut-end .cut-band { --bh: clamp(70px, 18vh, 132px); animation-name: bandEnd; }
+@keyframes bandEnd { 0% { clip-path: inset(0 100% 0 0); } 18% { clip-path: inset(0 0 0 0); } 82% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 100%); opacity: .6; } }
+.cut-end .cut-txt { left: 50%; transform: translate(-50%, -50%); flex-direction: row; align-items: baseline; gap: 18px; }
+
+.ign { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; animation: ign 2.3s ease-out forwards; }
+.ign b { display: block; font: 400 clamp(46px, 11vw, 138px)/1 var(--fd); letter-spacing: .06em; background: linear-gradient(180deg, #fff7d6 10%, #ffb347 45%, #ff4f2e 75%, #a3002a);
+  -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 20px rgba(255,120,40,.95)) drop-shadow(0 4px 0 rgba(0,0,0,.55)); }
+.ign span { display: block; margin-top: 10px; font: 800 clamp(12px, 2.2vw, 18px)/1.3 var(--fb); letter-spacing: .3em; color: #ffe7b8; text-shadow: 0 0 10px #ff6a2e, 0 2px 0 #000; }
+@keyframes ign { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2.3); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(.94); } 20% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.07); } }
+
+.hpop { position: absolute; transform: translate(-50%, -100%); font: 900 16px/1 var(--fn); color: #ffb347; white-space: nowrap; text-shadow: 0 0 8px #ff5a1f, 0 2px 0 #000; animation: hpop 1s ease-out forwards; }
+.hpop::before { content: "HEAT "; font-size: 10px; letter-spacing: .16em; color: #ffd9a8; }
+.hpop.od { color: #fff3c4; text-shadow: 0 0 12px #ff8a2e, 0 2px 0 #000; }
+@keyframes hpop { 0% { opacity: 0; translate: 0 10px; scale: .7; } 15% { opacity: 1; scale: 1.18; } 30% { scale: 1; } 100% { opacity: 0; translate: 0 -48px; } }
+
+#intro { position: fixed; inset: 0; z-index: 52; display: grid; place-items: center; pointer-events: none; text-align: center; animation: intro 2.8s ease-in-out forwards; }
+#intro b { display: block; font: 400 clamp(26px, 6vw, 62px)/1.2 var(--fd); color: #fff; letter-spacing: .14em; text-shadow: 0 0 26px #b86bff, 0 0 4px #fff, 0 3px 0 #000; }
+#intro span { display: block; margin-top: 12px; font: 900 clamp(11px, 1.8vw, 15px)/1 var(--fn); letter-spacing: .5em; text-indent: .5em; color: #ffb347; text-shadow: 0 0 10px #ff6a2e; }
+@keyframes intro { 0% { opacity: 0; transform: scale(.96); filter: blur(6px); } 18% { opacity: 1; transform: scale(1); filter: blur(0); } 72% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05); filter: blur(4px); } }
+
+.fxBtn { position: fixed; z-index: 34; left: max(8px, env(safe-area-inset-left, 0px)); width: 40px; height: 40px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.3); border-radius: 10px; background: rgba(16,10,30,.78); color: var(--ink); font: 800 20px/1 var(--fb); -webkit-tap-highlight-color: transparent; }
+.fxBtn[hidden] { display: none; }
+.fxBtn svg { width: 22px; height: 22px; }
+.fxBtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#sndBtn { top: calc(max(8px, env(safe-area-inset-top, 0px)) + 48px); }
+#sndBtn[aria-pressed="false"] { color: var(--muted); }
+#viewReset { top: calc(max(8px, env(safe-area-inset-top, 0px)) + 96px); }
+@media (orientation: landscape) and (max-height: 640px) { #viewReset { top: calc(max(8px, env(safe-area-inset-top, 0px)) + 48px); left: calc(max(8px, env(safe-area-inset-left, 0px)) + 48px); } }
+
+body.overdrive #cmdPanel { border-color: #ff8a2e; box-shadow: 0 0 20px rgba(255,120,40,.6); }
+body.overdrive #handBtn { border-color: #ff8a2e; box-shadow: 0 0 16px rgba(255,120,40,.6); }
+@media (prefers-reduced-motion: reduce) { #fxVig, body.overdrive #ttl, body.overdrive #heatBar i { animation: none; } }
+</style>
 <div id="cmdPanel" role="region" aria-label="コマンド" hidden><div class="cp-h"><span class="cp-who" id="cpWho"></span><button type="button" class="cp-hb" id="cpBack" hidden>戻る</button><button type="button" class="cp-hb" id="cpFold" aria-expanded="true" aria-controls="cpBody" aria-label="コマンドを閉じる">－</button></div><div class="cp-body" id="cpBody"></div></div>
 <style id="detail-ui">
 /* ===== MISSION 04: カード詳細・使用確認 =====
@@ -459,6 +526,8 @@ function makeActor(c) {
 ROSTER.forEach(makeActor);
 
 /* ---- 固定の俯瞰カメラ(練習場の俯瞰の考え方を参考。切り替え・操作なし) ---- */
+const CAM_BASE = { pos: V(0, 0, 0), look: V(0, 0, 0), fov: 40 };   // HEAT: 視点操作(自由視点)の基準。placeCamera が毎回ここへ書く
+let fxUpdate = null, preDraw = null;                                     // HEAT: 毎フレームの演出更新 / 描画直前のカメラ適用
 function placeCamera() {
   const w = innerWidth, h = innerHeight, asp = Math.max(.45, w / h), far = asp < 1 ? 1 + (1 - asp) * 1.25 : 1;
   const look = V(.3, 1.3, -.2), pos = V(-9.6, 7.4, 12.6).sub(look).multiplyScalar(far).add(look);
@@ -469,6 +538,7 @@ function placeCamera() {
   }
   cam.position.copy(pos); cam.lookAt(look);
   R.setSize(w, h, false); cam.aspect = w / h; cam.fov = w / h < 1 ? 62 : 40; cam.updateProjectionMatrix(); cam.lookAt(look);
+  CAM_BASE.pos.copy(pos); CAM_BASE.look.copy(look); CAM_BASE.fov = cam.fov;
 }
 function faceCamera() { for (const a of actors) a.rotation.y = Math.atan2(cam.position.x - a.position.x, cam.position.z - a.position.z); }
 
@@ -483,8 +553,9 @@ function animate(t) {
   DECO.centre.rotation.z = t * .05;
   DECO.glows.forEach(([g, base], i) => { g.material.opacity = base * (1 + Math.sin(t * 2 + i) * .22); });
   DECO.runes.forEach(([m, y0], i) => { m.position.y = y0 + Math.sin(t * .8 + i) * .3; });
+  if (fxUpdate) fxUpdate(t);
 }
-function draw() { if (shadowDirty) { R.shadowMap.needsUpdate = true; shadowDirty = false; } faceCamera(); R.render(scene, cam); }
+function draw() { if (preDraw) preDraw(); if (shadowDirty) { R.shadowMap.needsUpdate = true; shadowDirty = false; } faceCamera(); R.render(scene, cam); }
 function render() {   // 読み込み完了・画面サイズ変更のとき
   shadowDirty = true;
   if (!ANIM && !drawPending) { drawPending = true; requestAnimationFrame(() => { drawPending = false; draw(); }); }
@@ -676,6 +747,303 @@ window.__studio = { failed, info: () => ({ calls: R.info.render.calls, tris: R.i
   window.__studio.mv = { pos: () => dest.map(d => ({ x: d.x, z: d.z })), cur: () => actors.map(g => ({ x: g.position.x, z: g.position.z })), home: () => home.map(h => ({ ...h })), moveOf, busy: () => slide.some(Boolean),
     region: i => regionPoly(i), rangeVisible: () => rangeVis.map(v => v ? v.g.visible : null), spriteAt: (x, y) => pick(x, y, true), inRange: (i, x, z) => inRange(i, { x, z }), tooClose: (i, x, z) => tooClose(i, { x, z }),
     toScreen: (x, z) => { const b = R.domElement.getBoundingClientRect(), p = V(x, 0, z).project(cam); return { x: b.left + (p.x + 1) / 2 * b.width, y: b.top + (1 - p.y) / 2 * b.height }; } };   // 確認用(読み取り専用)
+  /* ================= HEAT ── 熱量システム(テーマ: 自由とイメージ) =================
+     プレイヤーの一手ごとに画面が応え、熱が溜まる。溜まるほど場が熱を帯び、100% で IGNITION(覚醒)。
+     - 手応え: 選択=衝撃波と火花 / 移動=残像・着地の土煙・揺れ / 技・ターン終了・カード使用=カットイン+集中線 / 熱の数字が飛ぶ
+     - 熱: HEAT ゲージ(題名の下)。熱いほど火の粉が増え、光が紫→橙へ、魔法陣が速く回る。何もしないと少しずつ冷める
+     - IGNITION: 閃光・衝撃波・火花の嵐。数秒間「覚醒」状態。動き続ける限り覚醒は延びる
+     - 自由: 3D をドラッグで視点を回す / ホイール・ピンチで寄る / ⟲ で戻す
+     - 音: Web Audio の合成音(素材ファイルなし)。左上の音ボタンで ON/OFF
+     「動きを減らす」設定では、粒子・揺れ・カットインを出さない(熱と色の変化だけ) */
+  {
+  const $e = id => document.getElementById(id);
+  const HEAT_GAIN = { select: 5, move: 8, skill: 6, skillItem: 12, card: 6, detail: 4, use: 14, end: 10 };
+  const OVERDRIVE_MS = 9000, COOL_DELAY = 3000, COOL_RATE = 2.5;   // 覚醒の長さ / 冷め始めるまで / 1秒あたりの冷め方
+  const C = h => new THREE.Color(h), rnd = Math.random, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const COL = { ally: C(0x3fb6ff), enemy: C(0xff3b62), fire: C(0xff8a2e), hot: C(0xfff1b0), ember: C(0xb86bff),
+    rim: C(st.rim), rim2: C(st.rim2), fog: C(st.fog), sky: C(st.sky), fogHot: C(0x2a0a14), skyHot: C(0x1c0712), rim2Hot: C(0xff3b9a) };
+  const tc = new THREE.Color(), Y_AXIS = V(0, 1, 0);
+  let heat = 0, od = 0, lastAct = 0, spin = 0, lastNow = performance.now(), shown = -1;
+
+  /* ---- 音(合成) ---- */
+  const sfx = (() => {
+    const KEY = "selectear.sfx.v1"; let on = true; try { on = localStorage.getItem(KEY) !== "0"; } catch (e) {}
+    let ac = null, master = null, nbuf = null, drone = null;
+    function ctx() {
+      if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); }
+      if (ac.state === "suspended") ac.resume(); return ac;
+    }
+    addEventListener("pointerdown", () => { if (on) ctx(); }, { capture: true, passive: true });   // 最初の操作で音を有効化(ブラウザの決まり)
+    function tone(f, dur, type, vol, f2, delay) {
+      const a = on && ctx(); if (!a) return; const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+    }
+    function noise(dur, f0, f1, vol, q, delay) {
+      const a = on && ctx(); if (!a) return;
+      if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1; }
+      const t = a.currentTime + (delay || 0), s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+      s.buffer = nbuf; s.loop = true; bp.type = "bandpass"; bp.Q.value = q || 1; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      s.connect(bp); bp.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .05);
+    }
+    function droneSet(v) {
+      const a = ac; if (!a) return;
+      if (v && on && !drone) {
+        const o1 = a.createOscillator(), o2 = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+        o1.type = "sawtooth"; o1.frequency.value = 55; o2.type = "sawtooth"; o2.frequency.value = 82.6; lp.type = "lowpass"; lp.frequency.value = 380;
+        lfo.frequency.value = 3.2; lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency);
+        g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.07, a.currentTime + .8);
+        o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(master); o1.start(); o2.start(); lfo.start(); drone = { o: [o1, o2, lfo], g };
+      } else if (!v && drone) {
+        const d = drone; drone = null; d.g.gain.setValueAtTime(d.g.gain.value, a.currentTime); d.g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + 1.2);
+        d.o.forEach(o => o.stop(a.currentTime + 1.3));
+      }
+    }
+    return {
+      get on() { return on; },
+      set(v) { on = v; try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} if (v) { ctx(); if (od > 0) droneSet(true); tone(880, .1, "triangle", .15); } else droneSet(false); },
+      select(side) { tone(side ? 392 : 880, .13, "triangle", .2); tone(side ? 294 : 1318, .18, "sine", .12, null, .06); },
+      deselect() { tone(330, .07, "sine", .07); },
+      blip(f) { tone(f, .08, "square", .06); tone(f * 1.5, .1, "sine", .05, null, .04); },
+      dash() { noise(.3, 500, 3600, .2, .9); },
+      land() { tone(150, .24, "sine", .32, 42); noise(.14, 1800, 300, .12, 1); },
+      cutin() { noise(.4, 300, 5200, .22, .8); tone(110, .4, "sawtooth", .1, 55, .12); [523, 659, 784, 1046].forEach((f, i) => tone(f, .55, "triangle", .07, null, .14 + i * .018)); },
+      ignite() { tone(65, 1.1, "sawtooth", .2, 520); noise(1.3, 180, 6500, .3, .6); tone(55, 1, "sine", .45, 28, .95); [392, 523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 1.4, "triangle", .07, null, .95 + i * .05)); },
+      drone: droneSet,
+    };
+  })();
+
+  /* ---- 火の粉(常時。熱で数・速さ・色が変わる) ---- */
+  const EN = 340, eP = new Float32Array(EN * 3), eC = new Float32Array(EN * 3), eV = new Float32Array(EN * 3), eS = new Float32Array(EN);
+  const eGeo = new THREE.BufferGeometry(); eGeo.setAttribute("position", new THREE.BufferAttribute(eP, 3)); eGeo.setAttribute("color", new THREE.BufferAttribute(eC, 3));
+  const embers = new THREE.Points(eGeo, new THREE.PointsMaterial({ size: .34, map: T_GLOW, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  embers.frustumCulled = false; root.add(embers);
+  function seedEmber(i, anyY) { eP[i * 3] = (rnd() * 2 - 1) * 15.5; eP[i * 3 + 1] = anyY ? rnd() * 8 : -.2; eP[i * 3 + 2] = (rnd() * 2 - 1) * 7.5;
+    eV[i * 3] = (rnd() - .5) * .5; eV[i * 3 + 1] = .45 + rnd() * 1.1; eV[i * 3 + 2] = (rnd() - .5) * .5; eS[i] = rnd(); }
+  for (let i = 0; i < EN; i++) seedEmber(i, true);
+
+  /* ---- 火花(一瞬のはじけ) ---- */
+  const BN = 300, bP = new Float32Array(BN * 3), bC = new Float32Array(BN * 3), bV = new Float32Array(BN * 3), bL = new Float32Array(BN), bM = new Float32Array(BN), bB = new Float32Array(BN * 3);
+  const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute("position", new THREE.BufferAttribute(bP, 3)); bGeo.setAttribute("color", new THREE.BufferAttribute(bC, 3));
+  const sparks = new THREE.Points(bGeo, new THREE.PointsMaterial({ size: .3, map: T_GLOW, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sparks.frustumCulled = false; root.add(sparks); let bNext = 0;
+  function burst(x, y, z, n, col, spd, up) {
+    if (!ANIM) return;
+    for (let k = 0; k < n; k++) {
+      const i = bNext++ % BN, a = rnd() * Math.PI * 2, e = rnd() * Math.PI / 2, s = spd * (.35 + rnd() * .8);
+      bP[i * 3] = x; bP[i * 3 + 1] = y; bP[i * 3 + 2] = z;
+      bV[i * 3] = Math.cos(a) * Math.cos(e) * s; bV[i * 3 + 1] = Math.sin(e) * s + up * rnd(); bV[i * 3 + 2] = Math.sin(a) * Math.cos(e) * s;
+      bM[i] = bL[i] = .45 + rnd() * .65; tc.copy(col).lerp(COL.hot, rnd() * .45); bB[i * 3] = tc.r; bB[i * 3 + 1] = tc.g; bB[i * 3 + 2] = tc.b;
+    }
+  }
+
+  /* ---- 衝撃波の輪 ---- */
+  const rings = [];
+  for (let k = 0; k < 10; k++) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 72), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.visible = false; root.add(m); rings.push({ m, t: 1, dur: 1, r: 1 });
+  }
+  function shock(x, z, col, r, dur) {
+    if (!ANIM) return;
+    const s = rings.reduce((a, b) => (b.t / b.dur > a.t / a.dur ? b : a));
+    s.m.position.set(x, .07, z); s.m.material.color.copy(col); s.r = r; s.dur = dur || .55; s.t = 0; s.m.visible = true;
+  }
+
+  /* ---- 残像(移動の軌跡) ---- */
+  const ghosts = [];
+  function ghost(i, x, z, delay, col) {
+    if (!ANIM) return;
+    const src = actors[i].children[0]; if (!src.visible || !src.material.map) return;
+    let g = ghosts.find(o => o.t >= o.dur);
+    if (!g) { g = { m: new THREE.Mesh(src.geometry, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })), t: 1, dur: 1 }; root.add(g.m); ghosts.push(g); }
+    g.m.geometry = src.geometry; g.m.material.map = src.material.map; g.m.material.color.copy(col); g.m.material.needsUpdate = true;
+    g.m.position.set(x, 0, z); g.t = -delay; g.dur = .42; g.m.visible = false;
+  }
+
+  /* ---- 画面の演出レイヤー(カットイン・閃光・数字) ---- */
+  const fx = document.createElement("div"); fx.id = "fxLayer";
+  fx.innerHTML = '<div id="fxVig"></div><div id="fxFlash"></div><div id="fxCut"></div><div id="fxPops"></div>'; document.body.append(fx);
+  const ttl = $e("ttl"); if (ttl) { const hb = document.createElement("div"); hb.id = "heatBar"; hb.setAttribute("aria-hidden", "true"); hb.append(document.createElement("i")); ttl.append(hb); }
+  let cutT = 0;
+  function flash(a, col) { const f = $e("fxFlash"); if (!ANIM) return; f.style.background = col || "#fff"; f.style.transition = "none"; f.style.opacity = a; void f.offsetWidth; f.style.transition = "opacity .55s ease-out"; f.style.opacity = 0; }
+  function cutin(o) {
+    sfx.cutin(); if (!ANIM) return;
+    const box = $e("fxCut"), w = document.createElement("div"); box.querySelectorAll(".cut").forEach(n => n.remove());
+    w.className = "cut" + (o.mode === "end" ? " cut-end" : ""); w.style.setProperty("--c1", o.c1); w.style.setProperty("--c2", o.c2 || o.c1);
+    w.innerHTML = '<div class="cut-lines"></div><div class="cut-band"><div class="cut-art"></div><div class="cut-txt"><i></i><b></b><span></span></div></div>';
+    const art = w.querySelector(".cut-art"); if (o.art) art.style.backgroundImage = 'url("' + o.art + '")'; else art.remove();
+    w.querySelector("i").textContent = o.kicker; w.querySelector("b").textContent = o.title; w.querySelector("span").textContent = o.who || "";
+    box.append(w); orb.kick = Math.max(orb.kick, 3.2); orb.shake = Math.max(orb.shake, .12); flash(.3);
+    clearTimeout(cutT); cutT = setTimeout(() => w.remove(), 1300);
+  }
+  function headXY(i) {
+    const g = actors[i], b = R.domElement.getBoundingClientRect(), p = V(g.position.x, ACTOR_H * 1.04, g.position.z).project(cam);
+    return [clamp(b.left + (p.x + 1) / 2 * b.width, 40, innerWidth - 40), clamp(b.top + (1 - p.y) / 2 * b.height, 60, innerHeight - 20)];
+  }
+  function popup(at, n, hot) {
+    if (!ANIM) return;
+    const [x, y] = typeof at === "number" && actors[at] ? headXY(at) : [innerWidth / 2, innerHeight * .32];
+    const e = document.createElement("div"); e.className = "hpop" + (hot ? " od" : ""); e.textContent = "+" + n; e.style.left = x + "px"; e.style.top = y + "px";
+    $e("fxPops").append(e); setTimeout(() => e.remove(), 1000);
+  }
+
+  /* ---- 熱 ---- */
+  function addHeat(n, at) {
+    lastAct = performance.now();
+    if (od > 0) { od = Math.min(OVERDRIVE_MS, od + n * 70); popup(at, n, true); return; }   // 覚醒中は、動くほど覚醒が延びる
+    heat = Math.min(100, heat + n); popup(at, n, false);
+    if (heat >= 100) ignite(); applyHeat(); if (!ANIM) render();
+  }
+  function ignite() {
+    od = OVERDRIVE_MS; heat = 100; document.body.classList.add("overdrive"); sfx.ignite(); sfx.drone(true);
+    flash(.9, "#fff1d0"); orb.shake = .5; orb.kick = 5.5;
+    if (ANIM) {
+      shock(0, 0, COL.fire, 15, 1.2); shock(0, 0, COL.hot, 9, .85);
+      actors.forEach(g => { burst(g.position.x, .3, g.position.z, 26, COL.fire, 5, 5); shock(g.position.x, g.position.z, COL.fire, 3.4, .7); });
+      burst(0, .3, 0, 90, COL.hot, 9, 7);
+      const w = document.createElement("div"); w.className = "ign"; w.innerHTML = "<b>IGNITION</b><span>熱量MAX ─ 想像を、解き放て</span>"; $e("fxCut").append(w); setTimeout(() => w.remove(), 2300);
+    }
+  }
+  function endOverdrive() { od = 0; heat = 45; document.body.classList.remove("overdrive"); sfx.drone(false); applyHeat(); if (!ANIM) render(); }
+  function applyHeat() {
+    const h = od > 0 ? 1 : heat / 100;
+    if (Math.abs(h - shown) > .002) { shown = h; document.documentElement.style.setProperty("--heat", h.toFixed(3)); }
+    pl1.color.copy(COL.rim).lerp(COL.fire, h); pl1.intensity = 1.4 + h * 1.4;
+    pl2.color.copy(COL.rim2).lerp(COL.rim2Hot, h * .85); pl2.intensity = 1.1 + h * .8;
+    floor.material.emissiveIntensity = st.floor + h * .3;
+    scene.fog.color.copy(COL.fog).lerp(COL.fogHot, h); scene.background.copy(COL.sky).lerp(COL.skyHot, h);
+    glowM.color.copy(COL.rim).lerp(COL.fire, h); runeM.color.copy(COL.rim).lerp(COL.fire, h * .9);
+    DECO.centre.material.color.copy(COL.rim).lerp(COL.fire, h); DECO.centre.material.opacity = .28 + h * .4;
+  }
+
+  /* ---- 自由視点: ドラッグで回す / ホイール・ピンチで寄る / ⟲ で戻す ---- */
+  const orb = { yaw: 0, pitch: 0, dist: 1, ty: 0, tp: 0, td: 1, kick: 0, shake: 0 };
+  const YAW = [-.4, .85], PITCH = [-.12, .34], DIST = [.72, 1.32];   // 背景の端が見えない範囲
+  const off = V(0, 0, 0), ax = V(0, 0, 0); let lastCam = performance.now();
+  preDraw = () => {
+    const now = performance.now(), dt = Math.min(.1, (now - lastCam) / 1000); lastCam = now;
+    const a = ANIM ? 1 - Math.pow(.0004, dt) : 1;
+    orb.yaw += (orb.ty - orb.yaw) * a; orb.pitch += (orb.tp - orb.pitch) * a; orb.dist += (orb.td - orb.dist) * a;
+    orb.kick = ANIM ? orb.kick * Math.pow(.015, dt) : 0; orb.shake = ANIM ? orb.shake * Math.pow(.003, dt) : 0;
+    off.copy(CAM_BASE.pos).sub(CAM_BASE.look).applyAxisAngle(Y_AXIS, orb.yaw);
+    ax.crossVectors(off, Y_AXIS).normalize(); off.applyAxisAngle(ax, orb.pitch).multiplyScalar(orb.dist);
+    cam.position.copy(CAM_BASE.look).add(off);
+    if (orb.shake > .003) cam.position.x += (rnd() - .5) * orb.shake, cam.position.y += (rnd() - .5) * orb.shake, cam.position.z += (rnd() - .5) * orb.shake;
+    cam.lookAt(CAM_BASE.look);
+    const fov = CAM_BASE.fov - orb.kick; if (Math.abs(cam.fov - fov) > 1e-4) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    if (selIdx >= 0) placeMark();
+  };
+  const cv = R.domElement; cv.style.touchAction = "none";
+  const ptrs = new Map(); let drag = null, pinch = null, noClickUntil = 0;
+  const pd = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  function moved() { $e("viewReset").hidden = Math.abs(orb.ty) < .01 && Math.abs(orb.tp) < .01 && Math.abs(orb.td - 1) < .01; render(); }
+  cv.addEventListener("pointerdown", e => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, on: false, yaw: orb.ty, pitch: orb.tp };
+    else if (ptrs.size === 2) { pinch = { d: pd(), td: orb.td }; if (drag) drag.on = true; }
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && ptrs.size >= 2) { orb.td = clamp(pinch.td * pinch.d / pd(), DIST[0], DIST[1]); moved(); return; }
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.on && Math.hypot(dx, dy) > 9) { drag.on = true; try { cv.setPointerCapture(e.pointerId); } catch (er) {} }
+    if (drag.on) { orb.ty = clamp(drag.yaw - dx * .005, YAW[0], YAW[1]); orb.tp = clamp(drag.pitch + dy * .004, PITCH[0], PITCH[1]); moved(); }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (drag && drag.on) noClickUntil = performance.now() + 350; if (!ptrs.size) drag = null; if (ptrs.size < 2) pinch = null; };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  addEventListener("click", e => { if (e.target === cv && performance.now() < noClickUntil) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // 視点を動かした指でキャラ選択・移動が起きないように
+  cv.addEventListener("wheel", e => { e.preventDefault(); orb.td = clamp(orb.td * (1 + Math.sign(e.deltaY) * .07), DIST[0], DIST[1]); moved(); }, { passive: false });
+  cv.addEventListener("dblclick", () => { orb.ty = 0; orb.tp = 0; orb.td = 1; moved(); });
+
+  /* ---- ボタン(音・視点リセット) ---- */
+  const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/>';
+  const sb = document.createElement("button"); sb.type = "button"; sb.id = "sndBtn"; sb.className = "fxBtn";
+  const paintSnd = () => { sb.innerHTML = SPK + (sfx.on ? '<path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>' : '<path d="M16 9l5 6M21 9l-5 6"/></svg>'); sb.setAttribute("aria-label", sfx.on ? "音を消す" : "音を出す"); sb.setAttribute("aria-pressed", String(sfx.on)); };
+  paintSnd(); sb.addEventListener("click", () => { sfx.set(!sfx.on); paintSnd(); });
+  const vr = document.createElement("button"); vr.type = "button"; vr.id = "viewReset"; vr.className = "fxBtn"; vr.hidden = true; vr.textContent = "⟲"; vr.setAttribute("aria-label", "視点を戻す");
+  vr.addEventListener("click", () => { orb.ty = 0; orb.tp = 0; orb.td = 1; moved(); });
+  document.body.append(sb, vr);
+
+  /* ---- 出来事に応える ---- */
+  const sideCol = i => ROSTER[i].side ? COL.enemy : COL.ally;
+  document.addEventListener("actor:select", e => {
+    const d = e.detail; if (!d || d.index < 0) { sfx.deselect(); return; }
+    const g = actors[d.index], col = sideCol(d.index);
+    shock(g.position.x, g.position.z, col, 2.7, .55); burst(g.position.x, .3, g.position.z, 24, col, 3, 3.2);
+    orb.kick = Math.max(orb.kick, 1.6); sfx.select(d.side); addHeat(HEAT_GAIN.select, d.index);
+  });
+  document.addEventListener("actor:move", e => {
+    const { index: i, x, z } = e.detail, g = actors[i], x0 = g.position.x, z0 = g.position.z, dist = Math.hypot(x - x0, z - z0), col = sideCol(i);
+    sfx.dash();
+    if (ANIM) {
+      for (let k = 1; k <= 5; k++) { const f = k / 6; ghost(i, x0 + (x - x0) * f, z0 + (z - z0) * f, k * .04, col); }
+      burst(x0, .15, z0, 12, col, 2.4, 1.2);
+      setTimeout(() => { shock(x, z, COL.fire, 2.3, .45); burst(x, .12, z, 22, COL.fire, 3.4, 2); orb.shake = Math.max(orb.shake, .2); sfx.land(); }, MOVE_RULE.slideMs);
+    }
+    addHeat(HEAT_GAIN.move + Math.round(dist * 1.5), i);
+  });
+  document.addEventListener("command:select", e => {
+    const d = e.detail, who = d.name || UI_TEXT.temp, art = ROSTER[d.index] && ROSTER[d.index].art;
+    if (d.command === "skill" && d.item) {
+      const s = typeof CMD_TEXT !== "undefined" ? CMD_TEXT.skills.find(k => k.id === d.item) : null;
+      cutin({ kicker: "SKILL", title: s ? s.name : d.item, who, art, c1: "#3fb6ff", c2: "#ff4fb8" }); addHeat(HEAT_GAIN.skillItem, d.index);
+    } else if (d.command === "end") { cutin({ kicker: "TURN", title: "END", who, mode: "end", c1: "#ffd95c", c2: "#ff7a2e" }); addHeat(HEAT_GAIN.end, d.index); }
+    else if (d.command === "skill") { sfx.blip(660); addHeat(HEAT_GAIN.skill, d.index); }
+    else if (d.command === "card") { sfx.blip(520); addHeat(HEAT_GAIN.card, d.index); }
+  });
+  document.addEventListener("hand:select", () => { sfx.blip(990); addHeat(HEAT_GAIN.detail, selIdx >= 0 ? selIdx : null); });
+  document.addEventListener("card:use-request", e => {
+    const d = e.detail || {}, KC = { item: ["#ff4fb8", "#ffd95c"], spell: ["#b86bff", "#ff4fb8"], quick: ["#2ee6d6", "#3fb6ff"] }[d.kind] || ["#ff8a2e", "#fff1b0"];
+    cutin({ kicker: "CARD", title: d.name || "CARD", who: (typeof HAND_KIND !== "undefined" && HAND_KIND[d.kind]) || "", c1: KC[0], c2: KC[1] }); addHeat(HEAT_GAIN.use, selIdx >= 0 ? selIdx : null);
+  });
+
+  /* ---- 毎フレーム ---- */
+  fxUpdate = t => {
+    const now = performance.now(), dt = Math.min(.1, (now - lastNow) / 1000); lastNow = now;
+    if (od > 0) { od -= dt * 1000; if (od <= 0) endOverdrive(); }
+    else if (heat > 0 && now - lastAct > COOL_DELAY) heat = Math.max(0, heat - COOL_RATE * dt);
+    applyHeat();
+    const h = od > 0 ? 1 : heat / 100, hot = od > 0;
+    spin += dt * (h * 1.4 + (hot ? 2.2 : 0));
+    DECO.centre.rotation.z = t * .05 + spin * .6; DECO.circles.forEach(([m, v]) => { m.rotation.z = t * v + spin * Math.sign(v); });
+    // 火の粉
+    embers.visible = ANIM; const active = hot ? EN : Math.floor(28 + h * 230), sp = 1 + h * 1.6 + (hot ? 1.4 : 0);
+    tc.copy(COL.ember).lerp(COL.fire, Math.min(1, h * 1.3));
+    for (let i = 0; i < EN; i++) {
+      if (i >= active) { eC[i * 3] = eC[i * 3 + 1] = eC[i * 3 + 2] = 0; continue; }
+      eP[i * 3] += (eV[i * 3] + Math.sin(t * 1.3 + i) * .25) * dt * sp; eP[i * 3 + 1] += eV[i * 3 + 1] * dt * sp; eP[i * 3 + 2] += eV[i * 3 + 2] * dt * sp;
+      if (eP[i * 3 + 1] > 8.5) seedEmber(i, false);
+      const life = 1 - eP[i * 3 + 1] / 8.5, tw = .55 + .45 * Math.sin(t * 6 + eS[i] * 40), k = Math.max(0, life) * tw * (hot ? 1 : .55 + h * .45);
+      const mix = hot && eS[i] > .6 ? 1 : 0;
+      eC[i * 3] = (tc.r + (COL.hot.r - tc.r) * mix) * k; eC[i * 3 + 1] = (tc.g + (COL.hot.g - tc.g) * mix) * k; eC[i * 3 + 2] = (tc.b + (COL.hot.b - tc.b) * mix) * k;
+    }
+    eGeo.attributes.position.needsUpdate = true; eGeo.attributes.color.needsUpdate = true;
+    // 火花
+    for (let i = 0; i < BN; i++) {
+      if (bL[i] <= 0) { bC[i * 3] = bC[i * 3 + 1] = bC[i * 3 + 2] = 0; continue; }
+      bL[i] -= dt; bV[i * 3 + 1] -= 7 * dt;
+      bP[i * 3] += bV[i * 3] * dt; bP[i * 3 + 1] = Math.max(.05, bP[i * 3 + 1] + bV[i * 3 + 1] * dt); bP[i * 3 + 2] += bV[i * 3 + 2] * dt;
+      const k = Math.max(0, bL[i] / bM[i]); bC[i * 3] = bB[i * 3] * k; bC[i * 3 + 1] = bB[i * 3 + 1] * k; bC[i * 3 + 2] = bB[i * 3 + 2] * k;
+    }
+    bGeo.attributes.position.needsUpdate = true; bGeo.attributes.color.needsUpdate = true;
+    // 輪・残像
+    rings.forEach(s => { if (!s.m.visible) return; s.t += dt; const k = s.t / s.dur; if (k >= 1) { s.m.visible = false; return; }
+      const e = 1 - Math.pow(1 - k, 3), sc = .3 + s.r * e; s.m.scale.set(sc, sc, sc); s.m.material.opacity = Math.pow(1 - k, 1.5) * .95; });
+    ghosts.forEach(g => { if (g.t >= g.dur) { g.m.visible = false; return; } g.t += dt; if (g.t < 0) { g.m.visible = false; return; }
+      g.m.visible = true; g.m.material.opacity = .6 * Math.max(0, 1 - g.t / g.dur); g.m.rotation.y = Math.atan2(cam.position.x - g.m.position.x, cam.position.z - g.m.position.z); });
+  };
+  applyHeat();
+
+  /* ---- 幕開け: 想像は、自由だ。 ---- */
+  if (ANIM) { const iv = setInterval(() => { if (!$e("loading").hidden) return; clearInterval(iv);
+    const w = document.createElement("div"); w.id = "intro"; w.innerHTML = "<div><b>想像は、自由だ。</b><span>IMAGINE · MOVE · IGNITE</span></div>"; document.body.append(w); setTimeout(() => w.remove(), 2800); }, 150); }
+
+  window.__studio.heat = () => ({ heat: Math.round(heat * 10) / 10, overdrive: od > 0, odMs: Math.round(od), sound: sfx.on, view: { yaw: +orb.ty.toFixed(3), pitch: +orb.tp.toFixed(3), dist: +orb.td.toFixed(3) } });   // 確認用
+  window.__studio.heatAdd = n => addHeat(n, null);   // 確認用(デバッグで熱を足す)
+  }
+
 }
 })();
 </script>
