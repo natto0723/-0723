@@ -53,10 +53,10 @@
 - `snapshot/c5d1/` 旧正式版 c5d1 の不変原本(13ファイル。復元用)。`snapshot/c5d1.sha256` が照合表。**編集禁止**。
   - このコンテナは root 実行のため `chmod a-w` では書き込みを防げない。保護は SHA-256 照合と git で担保する。
 - `snapshot/06.5A-wip/` 06.5-A 作業版(前セッションの pub8)。2026-12-06 正式採用(現行正式版と同一バイト)。c5d1 との差分は `docs/diff_c5d1_to_065A.diff`。
-- `src/` 作業用 = 現行正式版のソース(現在 06.5-A、版 1796598514-7c24)。照合表は `src.sha256`(正式版を公開するたびに更新)。
+- `src/` 作業用。公開中の正式版は 06.5-A(版 1796598514-7c24、照合表 `src.sha256`)。src には未公開の MISSION 07 が入っている(公開時に `src.sha256` を更新)。
 - `vendor/three/three.min.js` three@0.128.0(テスト専用。cdnjs r128 とバイト一致を確認済み)。本番の `index.html` は cdnjs を読むまま。
 - `docs/publish_log.md` Artifact 公開記録(版・URL・復元方法)。
-- `docs/` 開発記録 `SELECTEAR_dev_record.md`(MISSION 06.5-A まで)、引き継ぎ・既知の問題・仕様要約。
+- `docs/` 開発記録 `SELECTEAR_dev_record.md`(MISSION 07 まで)、引き継ぎ・既知の問題・仕様要約。
 - `handover_materials.sha256` 前セッションから回収した51件の照合表。
 - `tests/` テスト。`tests/legacy/` は前セッションのテスト10本(原本のまま。パス固定あり、未改修)。`tests/baseline/` は c5d1 の基準、`tests/baseline/results/legacy/` は前セッションの結果 JSON 21件。`tests/shots/` は作業出力(git 管理外)。
 - `backup/` 各 MISSION 開始前の `index_before_<mission>_<版>.html`。
@@ -74,15 +74,15 @@ node tests/compare_shots.mjs tests/baseline/initial tests/shots/<名前>    # �
 ## 回帰の最小セット(全モード共通の下限)
 1. 初期状態の画素差分(4サイズ: 1280×720 / 844×390 / 667×375 / 390×844)
 2. MISSION 05 選択(`m5_test`)  3. MISSION 06 移動・調整UI(`m8_test`, `m8_unit`)
-4. 手札/詳細(`m4_test`)、06.5-A 以降は `m10_test`/`m10b_test`
+4. 手札/詳細(`m4_test`)、06.5-A 以降は `m10_test`/`m10b_test`、MISSION 07 以降は `node tests/m07_cmd_panel.cjs <URL> vendor/three/three.min.js <出力先>`
 5. コンソールエラー(フォント取得失敗以外ゼロ)
 ※ Python テストは `tests/compat/`(参照先を新環境向けに置換した版。`run_all.sh`)で実行する。`tests/legacy/` は原本のまま。全13本で30分超かかるので、背景実行は時間制限を長めにする。
 
 ## 守る契約
-- 確認用フック `window.__studio.{info,time,screen,sel,mv,handStow}` を消さない。
-- z-index: `#hud 20 < #selMark 25 < #hand 30 = #handBtn 30 < #tuneUI 35 < #cardDetail 40 < #note 55 < #loading/#fail 60`。
+- 確認用フック `window.__studio.{info,time,screen,sel,mv,handStow,cmd}` を消さない(`cmd` は MISSION 07)。
+- z-index: `#hud 20 < #selMark 25 < #hand 30 = #handBtn 30 = #cmdPanel 30 < #tuneUI 35 < #cardDetail 40 < #note 55 < #loading/#fail 60`。
   - `#tuneUI` は 06.5-A でも 35 のまま(引き継ぎ文の「28→35」は誤記と確認済み)。
-- イベント: `hand:select` / `hand:clear` / `card:use-request`(受け手は未実装)/ `actor:select` / `actor:move`。
+- イベント: `hand:select` / `hand:clear` / `card:use-request`(受け手は未実装)/ `actor:select` / `actor:move` / `command:select`(MISSION 07。受け手は未実装)。
 
 ## MISSION 終了時
 開発記録へ10項目(番号/状態/版/変更ファイル/機能/検証済み/未検証・未解決/次への引き継ぎ/既存への影響/承認状態)を追記。提案と確定仕様は分けて書く。
