@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SELECTEAR 2.5D バトル試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800;900&family=Shippori+Mincho:wght@800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   SELECTEAR 2.5D バトル試作(PROTOTYPE)
+   - 2.5D: 3D の舞台(床・背景・魔法陣・光・カメラ)に、2D の立ち絵を立てる方式。キャラの 3D モデル化はしない
+   - UI はユーザー提供イメージ(docs/vision/)を再現: TURN ORDER / ALLY STATUS / コマンド / 手札 / COST / EXECUTE /
+     TARGET SELECT(単体・複数・全体)/ EXECUTE カットイン / WEAK・RESIST・CHAIN / BOSS PHASE 02「世界侵食」
+   - 数値・カード名・アビリティ名・敵の名前などは**すべて仮**(遊べる形を確かめるための仮置き。正式仕様ではない)
+   - 立ち絵があるのは 風野・鬼姫 のみ。他は顔画像(イメージから切り出し)を入れたカード型の仮立ち絵
+   ===================================================================== */
+:root { --ink: #f4ecff; --muted: #b9a6d8; --pink: #ff2f9a; --mag: #d64fff; --cyan: #2ee6ff; --gold: #ffd95c; --red: #ff3b5c; --green: #5dff8f;
+  --fb: "M PLUS 1p", system-ui, sans-serif; --fm: "Shippori Mincho", serif; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+  --crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18 2 7l5 4 5-8 5 8 5-4-1 11z M4 20h16v2H4z' fill='%23000'/%3E%3C/svg%3E"); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07030f; color: var(--ink); font: 700 14px/1.3 var(--fb); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas#cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.crown-i { display: inline-block; width: 1em; height: 1em; background: currentColor; -webkit-mask: var(--crown) center/contain no-repeat; mask: var(--crown) center/contain no-repeat; }
+#ui { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#ui > * { pointer-events: auto; }
+#ui .pe-none, #tags, #fx { pointer-events: none; }
+.slant { clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+h4.sec { margin: 0 0 6px; font: italic 900 15px/1 var(--fb); letter-spacing: .06em; color: #e9d6ff; text-shadow: 0 0 8px var(--mag); }
+
+/* ---- 左上: ロゴ・TURN ORDER・ALLY STATUS ---- */
+#brand { position: absolute; left: calc(var(--sal) + 14px); top: calc(var(--sat) + 8px); line-height: 1; pointer-events: none; }
+#brand b { display: block; font: italic 900 30px/1 var(--fm); letter-spacing: .02em; background: linear-gradient(180deg, #fff, #e3b8ff 60%, #b86bff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(214,79,255,.8)); }
+#brand small { display: block; margin-top: 2px; font: 800 9px/1 var(--fb); letter-spacing: .5em; color: #cdb6f0; }
+#order { position: absolute; left: calc(var(--sal) + 12px); top: calc(var(--sat) + 58px); width: 150px; pointer-events: none; }
+#orderList { display: flex; flex-direction: column; gap: 5px; }
+.oc { position: relative; height: 36px; width: 128px; margin-left: 16px; background: center 30%/cover no-repeat; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); opacity: .62; transition: .3s; box-shadow: inset 0 0 0 2px var(--c); filter: saturate(.8); }
+.oc::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--c); clip-path: inherit; }
+.oc.now { opacity: 1; transform: translateX(8px) scale(1.06); filter: none; }
+.oc.now::before { content: "▶"; position: absolute; left: -2px; top: 50%; transform: translate(-100%, -50%); color: var(--pink); font-size: 14px; text-shadow: 0 0 8px var(--pink); }
+.oc.done { opacity: .28; }
+.oc.dead { opacity: .15; filter: grayscale(1); }
+#ally { position: absolute; left: calc(var(--sal) + 10px); bottom: calc(var(--sab) + 150px); width: 290px; }
+.ar { position: relative; display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center; margin-bottom: 6px; padding: 4px 10px 4px 4px; background: linear-gradient(100deg, rgba(40,14,70,.9), rgba(12,6,26,.75)); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: inset 0 0 0 1.5px rgba(214,120,255,.45); transition: .25s; }
+.ar.now { box-shadow: inset 0 0 0 2px var(--pink), 0 0 16px var(--pink); background: linear-gradient(100deg, rgba(110,20,90,.92), rgba(30,8,40,.8)); transform: translateX(10px); }
+.ar.dead { filter: grayscale(1) brightness(.6); }
+.ar.hurt { animation: hurt .45s; }
+@keyframes hurt { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); background: rgba(160,0,40,.9); } 60% { transform: translateX(5px); } }
+.ar.cand { cursor: pointer; box-shadow: inset 0 0 0 2px var(--green), 0 0 12px var(--green); }
+.ar.locked { box-shadow: inset 0 0 0 3px #fff, 0 0 20px var(--green); }
+.ar .pf { height: 46px; background: center 30%/cover no-repeat; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.ar .nm { display: flex; justify-content: space-between; font: 800 12px/1 var(--fb); margin-bottom: 3px; }
+.ar .nm em { font-style: normal; color: var(--gold); font-size: 10px; letter-spacing: .1em; }
+.bar { position: relative; height: 7px; margin: 2px 0; background: rgba(255,255,255,.1); clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+.bar i { position: absolute; inset: 0 auto 0 0; width: 100%; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+.bar.hp i { background: linear-gradient(90deg, #2bd88a, #9dffb8); }
+.bar.hp.low i { background: linear-gradient(90deg, #ff2f5a, #ff9a6a); }
+.bar.sp i { background: linear-gradient(90deg, #2e9dff, #7ce6ff); }
+.ar .num { display: flex; justify-content: space-between; font: italic 900 11px/1 var(--fb); color: #d8cbee; }
+.ar .num b { font-size: 15px; color: #fff; }
+.ar .st { position: absolute; right: 8px; top: 3px; display: flex; gap: 3px; }
+.ar .st span { padding: 1px 5px; font: 900 9px/1.3 var(--fb); border-radius: 3px; background: #2e9dff; color: #fff; }
+
+/* ---- 右上: TURN・BOSS ---- */
+#turnBox { position: absolute; right: calc(var(--sar) + 14px); top: calc(var(--sat) + 6px); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+#turnBox .crown-i { width: 38px; height: 30px; color: #fff; filter: drop-shadow(0 0 6px var(--pink)); }
+#turnBox small { display: block; font: italic 900 13px/1 var(--fb); letter-spacing: .1em; }
+#turnBox b { display: block; font: italic 900 40px/.9 var(--fb); letter-spacing: .02em; text-shadow: 0 0 12px var(--mag); }
+#sndBtn { position: absolute; right: calc(var(--sar) + 150px); top: calc(var(--sat) + 14px); width: 40px; height: 34px; border: 0; background: rgba(20,8,36,.8); box-shadow: inset 0 0 0 1.5px rgba(214,120,255,.6); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); font-size: 16px; }
+#bossBar { position: absolute; left: 50%; top: calc(var(--sat) + 10px); width: min(46vw, 560px); transform: translateX(-50%); pointer-events: none; }
+#bossBar .row { display: flex; align-items: baseline; gap: 10px; }
+#bossBar .lb { font: italic 900 22px/1 var(--fb); letter-spacing: .04em; text-shadow: 0 0 10px var(--pink); }
+#bossBar .nm { font: 800 13px/1 var(--fb); color: #ffd2ec; }
+#bossBar .ph { margin-left: auto; font: italic 900 14px/1 var(--fb); color: #ff8ad8; letter-spacing: .1em; }
+#bossBar .track { position: relative; height: 12px; margin-top: 4px; background: rgba(255,255,255,.08); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); box-shadow: inset 0 0 0 1px rgba(255,79,180,.5); }
+#bossBar .track i { position: absolute; inset: 0 auto 0 0; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+#bossGhost { background: #fff; opacity: .7; transition-delay: .35s !important; }
+#bossFill { background: linear-gradient(90deg, #ff2f9a, #ff8ad8); box-shadow: 0 0 10px #ff2f9a; }
+#bossBar .track b { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #fff; opacity: .6; }
+
+/* ---- 右: コマンド ---- */
+#cmds { position: absolute; right: calc(var(--sar) + 10px); top: calc(var(--sat) + 82px); display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.cmd { --c: #d64fff; position: relative; width: 210px; height: 50px; padding: 0 18px 0 56px; border: 0; text-align: left; background: linear-gradient(100deg, rgba(14,6,28,.92) 40%, color-mix(in srgb, var(--c) 22%, rgba(14,6,28,.92)));
+  clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); box-shadow: inset 0 0 0 2px var(--c); transition: transform .2s, width .2s, filter .2s; }
+.cmd svg { position: absolute; left: 20px; top: 50%; width: 26px; height: 26px; transform: translateY(-50%); color: #fff; filter: drop-shadow(0 0 4px var(--c)); }
+.cmd b { display: block; font: italic 900 21px/1 var(--fb); letter-spacing: .04em; text-shadow: 0 0 8px var(--c); }
+.cmd small { display: block; margin-top: 2px; font: 800 10px/1 var(--fb); color: #d8c6f0; letter-spacing: .2em; }
+.cmd:hover:not(:disabled) { filter: brightness(1.25); transform: translateX(-6px); }
+.cmd.on { width: 236px; background: linear-gradient(100deg, var(--c), color-mix(in srgb, var(--c) 40%, #12061f) 75%); box-shadow: inset 0 0 0 2.5px #fff, 0 0 22px var(--c); transform: translateX(-10px); }
+.cmd.on::after { content: ""; position: absolute; right: 22px; top: 4px; width: 22px; height: 18px; background: #fff; -webkit-mask: var(--crown) center/contain no-repeat; mask: var(--crown) center/contain no-repeat; }
+.cmd:disabled { filter: grayscale(.9) brightness(.45); cursor: default; }
+.cmd .cnt { position: absolute; right: 22px; bottom: 6px; font: 900 11px/1 var(--fb); color: var(--gold); }
+
+/* ---- 下: 手札・COST・EXECUTE ---- */
+#hand { position: absolute; left: 50%; bottom: calc(var(--sab) + 10px); transform: translateX(-50%); display: flex; gap: 10px; align-items: flex-end; }
+.card { --c: #c04bff; position: relative; width: 92px; height: 128px; padding: 0; border: 0; background: transparent; transition: transform .22s cubic-bezier(.2,1.4,.4,1), filter .2s; }
+.card .fr { position: absolute; inset: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, #0b0418), #08030f 55%, color-mix(in srgb, var(--c) 25%, #0b0418));
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); box-shadow: inset 0 0 0 2.5px var(--c), inset 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
+.card .fr::before { content: ""; position: absolute; inset: 7px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); clip-path: inherit; background: repeating-linear-gradient(115deg, transparent 0 9px, rgba(255,255,255,.035) 9px 10px); }
+.card svg { position: absolute; left: 50%; top: 48%; width: 54px; height: 54px; transform: translate(-50%, -50%); color: var(--c); filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 2px #fff); }
+.card .cs { position: absolute; left: -4px; top: -6px; width: 30px; height: 30px; display: grid; place-items: center; font: italic 900 17px/1 var(--fb); color: #fff; background: #12061f; transform: rotate(45deg); box-shadow: inset 0 0 0 2px var(--c), 0 0 8px var(--c); }
+.card .cs span { transform: rotate(-45deg); }
+.card .nm { position: absolute; left: 6px; right: 6px; bottom: 8px; font: 800 10px/1.15 var(--fb); text-align: center; color: #fff; text-shadow: 0 0 4px #000, 0 0 6px var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .kd { position: absolute; right: 8px; top: 8px; font: italic 900 8px/1 var(--fb); letter-spacing: .1em; color: var(--c); }
+.card::before { content: ""; position: absolute; left: 50%; top: -22px; width: 30px; height: 22px; transform: translateX(-50%) translateY(6px); opacity: 0; background: var(--c); -webkit-mask: var(--crown) center/contain no-repeat; mask: var(--crown) center/contain no-repeat; filter: drop-shadow(0 0 6px var(--c)); transition: .2s; }
+#hand.live .card:not(.lock):hover { transform: translateY(-10px); }
+.card.on { transform: translateY(-22px) scale(1.12) !important; z-index: 2; }
+.card.on::before { opacity: 1; transform: translateX(-50%); }
+.card.on .fr { box-shadow: inset 0 0 0 3px #fff, inset 0 0 26px var(--c), 0 0 26px var(--c); }
+.card.lock { filter: grayscale(.85) brightness(.5); }
+.card.lock::after { content: "使用不可"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); padding: 3px 7px; font: 900 11px/1 var(--fb); color: #fff; background: rgba(0,0,0,.7); box-shadow: 0 0 0 1px #fff; }
+#hand:not(.live) .card { filter: brightness(.7); }
+#hand:not(.live) .card.on { filter: none; }
+.card.used { animation: used .5s ease-in forwards; }
+@keyframes used { to { transform: translateY(-160px) scale(.6) rotate(-8deg); opacity: 0; } }
+.card.nope { animation: nope .35s; }
+@keyframes nope { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.card.drawn { animation: drawn .45s cubic-bezier(.2,1.4,.4,1) backwards; }
+@keyframes drawn { from { transform: translateY(80px) scale(.7); opacity: 0; } }
+#cost { position: absolute; left: calc(var(--sal) + 12px); bottom: calc(var(--sab) + 18px); display: flex; align-items: center; gap: 10px; pointer-events: none; }
+#cost .box { position: relative; width: 76px; height: 86px; display: grid; place-items: center; background: rgba(18,6,34,.9); clip-path: polygon(50% 0, 100% 18%, 100% 82%, 50% 100%, 0 82%, 0 18%); box-shadow: inset 0 0 0 2.5px var(--mag); }
+#cost .box small { position: absolute; top: 12px; font: italic 900 11px/1 var(--fb); letter-spacing: .12em; }
+#cost .box b { font: italic 900 42px/1 var(--fb); margin-top: 10px; text-shadow: 0 0 12px var(--mag); }
+#gems { display: flex; gap: 5px; }
+#gems i { width: 18px; height: 26px; background: linear-gradient(180deg, #ffd2ff, #d64fff); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); filter: drop-shadow(0 0 4px #d64fff); transition: .3s; }
+#gems i.off { background: rgba(255,255,255,.12); filter: none; }
+#gems i.use { background: linear-gradient(180deg, #fff, #ff2f9a); animation: gemBlink .6s infinite; }
+@keyframes gemBlink { 50% { opacity: .35; } }
+#exec { position: absolute; right: calc(var(--sar) + 12px); bottom: calc(var(--sab) + 14px); width: 236px; height: 86px; border: 0; background: linear-gradient(100deg, rgba(40,8,60,.95), rgba(90,12,90,.95));
+  clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%); box-shadow: inset 0 0 0 3px var(--mag); transition: .2s; }
+#exec .crown-i { position: absolute; left: 50%; top: 4px; width: 26px; height: 18px; transform: translateX(-50%); color: #fff; }
+#exec b { display: block; margin-top: 12px; font: italic 900 32px/1 var(--fb); letter-spacing: .03em; text-shadow: 0 0 12px var(--pink); }
+#exec small { display: block; font: 800 11px/1.2 var(--fb); letter-spacing: .3em; color: #ffc6ec; }
+#exec:not(:disabled) { background: linear-gradient(100deg, #ff2f9a, #8a2bff); box-shadow: inset 0 0 0 3px #fff; animation: execGlow 1s ease-in-out infinite; }
+@keyframes execGlow { 50% { filter: brightness(1.3) drop-shadow(0 0 12px #ff2f9a); } }
+#exec:disabled { filter: grayscale(.6) brightness(.55); cursor: default; }
+#cancel { position: absolute; right: calc(var(--sar) + 40px); bottom: calc(var(--sab) + 108px); width: 170px; height: 40px; border: 0; background: rgba(20,6,34,.92); color: #ffc2dc; box-shadow: inset 0 0 0 2px #ff4f8b; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); font: italic 900 15px/1 var(--fb); letter-spacing: .1em; }
+#cancel[hidden] { display: none; }
+
+/* ---- 中央左: SKILL SELECT(選んだ行動の説明)・TARGET SELECT ---- */
+#info { position: absolute; left: calc(var(--sal) + 312px); bottom: calc(var(--sab) + 160px); width: 280px; padding: 10px 12px; background: rgba(16,6,30,.88); box-shadow: inset 0 0 0 1.5px rgba(214,120,255,.6); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); pointer-events: none; animation: slideL .3s cubic-bezier(.2,1.4,.4,1); }
+#info[hidden], #prompt[hidden] { display: none; }
+@keyframes slideL { from { transform: translateX(-30px); opacity: 0; } }
+#info h5 { margin: 0 0 6px; font: italic 900 11px/1 var(--fb); letter-spacing: .14em; color: #e3c8ff; }
+#info .row { display: flex; gap: 10px; align-items: center; }
+#info .mini { --c: #c04bff; position: relative; flex: none; width: 46px; height: 64px; background: #0b0418; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); box-shadow: inset 0 0 0 2px var(--c); }
+#info .mini svg { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); color: var(--c); }
+#info b { display: block; font: 900 17px/1.15 var(--fb); }
+#info .gm { color: var(--mag); letter-spacing: .1em; font-size: 12px; }
+#info p { margin: 4px 0 0; font: 700 12px/1.4 var(--fb); color: #e4d6f6; }
+#prompt { position: absolute; left: calc(var(--sal) + 312px); bottom: calc(var(--sab) + 268px); pointer-events: none; animation: slideL .35s cubic-bezier(.2,1.4,.4,1); }
+#prompt h2 { margin: 0; font: italic 900 46px/.95 var(--fb); letter-spacing: .01em; color: #fff; text-shadow: 0 0 16px #d64fff, 3px 3px 0 #5a1a8a; }
+#prompt h2 span { color: #ff8ad8; }
+#prompt p { margin: 6px 0 0; font: 800 14px/1.2 var(--fb); letter-spacing: .16em; color: #ffd2f2; text-shadow: 0 0 8px var(--pink); }
+#phaseTag { position: absolute; left: 50%; top: calc(var(--sat) + 58px); transform: translateX(-50%); padding: 4px 22px; font: italic 900 14px/1.2 var(--fb); letter-spacing: .3em; background: rgba(16,6,30,.85); box-shadow: inset 0 0 0 1.5px var(--cyan); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); pointer-events: none; color: #bff6ff; }
+#phaseTag.enemy { box-shadow: inset 0 0 0 1.5px var(--red); color: #ffc2cc; }
+#proto { position: absolute; left: 50%; bottom: calc(var(--sab) + 146px); transform: translateX(-50%); font: 800 10px/1 var(--fb); letter-spacing: .2em; color: rgba(255,255,255,.45); pointer-events: none; white-space: nowrap; }
+
+/* ---- 3D に追従するタグ(敵HP・照準・数字) ---- */
+#tags { position: fixed; inset: 0; z-index: 4; }
+.et { position: absolute; left: 0; top: 0; width: 120px; margin-left: -60px; text-align: center; }
+.et .cr { display: block; width: 24px; height: 18px; margin: 0 auto 2px; background: #ff4f8b; -webkit-mask: var(--crown) center/contain no-repeat; mask: var(--crown) center/contain no-repeat; filter: drop-shadow(0 0 4px #ff2f7a); }
+.et .ln { display: flex; align-items: center; gap: 4px; font: italic 900 11px/1 var(--fb); }
+.et .ln .bar { flex: 1; height: 8px; }
+.et .ln .bar i { background: linear-gradient(90deg, #ff2f7a, #ff9ad0); }
+.et .tn { font: 800 10px/1.2 var(--fb); color: #ffd2ec; text-shadow: 0 0 4px #000; }
+.et .sd { display: inline-block; margin-top: 2px; padding: 0 5px; font: 900 9px/1.4 var(--fb); background: #8a8aa0; color: #fff; border-radius: 3px; }
+.et.dead { opacity: 0; transition: opacity .6s; }
+.ret { position: absolute; left: 0; top: 0; width: var(--s, 120px); height: var(--s, 120px); margin: calc(var(--s, 120px) / -2) 0 0 calc(var(--s, 120px) / -2); color: var(--rc, #ff4f8b); opacity: .55; filter: drop-shadow(0 0 6px currentColor); pointer-events: none; transition: opacity .2s; }
+.ret svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ret .spin { transform-origin: 0 0; animation: spin 6s linear infinite; }
+.ret .arw { transform-origin: 0 0; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { transform: scale(1.1); } }
+.ret .cw { opacity: 0; transition: .25s; }
+.ret b { position: absolute; left: 50%; top: -36%; transform: translateX(-50%); font: italic 900 14px/1 var(--fb); letter-spacing: .18em; color: #fff; text-shadow: 0 0 8px currentColor; opacity: 0; white-space: nowrap; }
+.ret.lock { opacity: 1; }
+.ret.lock .cw { opacity: 1; }
+.ret.lock b { opacity: 1; }
+.ret.lock .spin { animation-duration: 2s; }
+.ret.lock .arw { animation: lockIn .35s ease-out; }
+@keyframes lockIn { from { transform: scale(1.9); opacity: 0; } }
+.link { position: absolute; height: 3px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, #ff2f7a 15%, #ffd2ec 50%, #ff2f7a 85%, transparent); box-shadow: 0 0 10px #ff2f7a; }
+.allLbl { position: absolute; transform: translate(-50%, -100%); font: italic 900 34px/1 var(--fb); letter-spacing: .12em; color: #fff; text-shadow: 0 0 14px var(--rc, #ff2f7a), 0 0 4px var(--rc, #ff2f7a); white-space: nowrap; animation: pulse2 1s ease-in-out infinite; }
+@keyframes pulse2 { 50% { opacity: .6; } }
+.dmg { position: absolute; transform: translate(-50%, -50%); font: italic 900 46px/1 var(--fb); color: #fff; white-space: nowrap; text-shadow: 0 0 12px var(--dc, #ff2f7a), 3px 3px 0 rgba(60,0,40,.9); animation: dmg 1.25s cubic-bezier(.1,1.5,.3,1) forwards; }
+.dmg.heal { --dc: #2bd88a; color: #d9ffe8; }
+.dmg.ally { --dc: #ff3b5c; font-size: 36px; }
+.dmg small { display: block; font-size: .42em; letter-spacing: .14em; text-align: center; }
+.dmg .wk { color: #ff7ad0; } .dmg .rs { color: #7ab8ff; } .dmg .ch { color: var(--cyan); }
+@keyframes dmg { 0% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -120%); opacity: 0; } }
+
+/* ---- 演出(カットイン・バナー) ---- */
+#fx { position: fixed; inset: 0; z-index: 20; overflow: hidden; }
+#flash { position: absolute; inset: 0; opacity: 0; }
+#tone { position: fixed; inset: 0; z-index: 3; pointer-events: none; transition: background .8s, box-shadow .8s; }
+body.danger #tone { box-shadow: inset 0 0 160px rgba(255,30,60,.55); }
+body.high #tone { box-shadow: inset 0 0 160px rgba(255,200,60,.45); }
+body.phase2 #tone { background: radial-gradient(ellipse at 60% 30%, rgba(255,40,180,.12), rgba(120,0,90,.25)); }
+.exe { position: absolute; inset: 0; animation: fadeOut 1.3s forwards; }
+@keyframes fadeOut { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.exe::before { content: ""; position: absolute; inset: 0; background: rgba(30,0,30,.5); }
+.exe .band { position: absolute; left: -10%; right: -10%; top: 50%; height: clamp(150px, 34vh, 300px); transform: translateY(-50%) skewY(-7deg); overflow: hidden; background: linear-gradient(90deg, var(--c1), var(--c2)); box-shadow: 0 0 0 3px #fff, 0 0 40px var(--c1); animation: bandIn .3s cubic-bezier(.1,1.3,.3,1); }
+@keyframes bandIn { from { transform: translateY(-50%) skewY(-7deg) scaleY(0); } }
+.exe .art { position: absolute; left: 6%; top: -12%; bottom: -12%; width: min(62%, 760px); background: center 35%/cover no-repeat; transform: skewY(7deg); animation: artMove 1.3s linear forwards; -webkit-mask: linear-gradient(90deg, #000 70%, transparent); mask: linear-gradient(90deg, #000 70%, transparent); }
+.exe .art.spr { background-size: 64% auto; background-position: 50% 4%; }
+@keyframes artMove { from { transform: skewY(7deg) translateX(-8%); } to { transform: skewY(7deg) translateX(2%) scale(1.08); } }
+.exe .band::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 18px, rgba(255,255,255,.08) 18px 20px); }
+.exe .tx { position: absolute; right: 6%; top: 50%; transform: translateY(-10%) rotate(-7deg); text-align: right; }
+.exe .tx b { display: block; font: italic 900 clamp(48px, 10vw, 140px)/.9 var(--fb); color: #fff; text-shadow: 0 0 20px var(--c1), 5px 5px 0 #3a0a5a; animation: txIn .45s .1s cubic-bezier(.1,1.5,.3,1) both; }
+@keyframes txIn { from { transform: translateX(60%) skewX(-20deg); opacity: 0; } }
+.exe .tx i { display: block; height: clamp(24px, 4vw, 44px); margin-bottom: -4px; background: #fff; -webkit-mask: var(--crown) right center/contain no-repeat; mask: var(--crown) right center/contain no-repeat; }
+.exe .tx span { display: inline-block; margin-top: 6px; padding: 4px 14px; font: 800 clamp(12px, 1.8vw, 18px)/1.2 var(--fb); letter-spacing: .14em; color: #fff; background: rgba(20,6,34,.85); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.ban { position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%); text-align: center; animation: ban 1.5s forwards; }
+.ban::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 84px; transform: translateY(-50%) skewY(-3deg); background: linear-gradient(90deg, transparent, var(--bc, rgba(140,30,200,.75)) 20%, var(--bc, rgba(140,30,200,.75)) 80%, transparent); }
+.ban b { position: relative; display: block; font: italic 900 clamp(40px, 7vw, 84px)/1 var(--fb); letter-spacing: .06em; text-shadow: 0 0 18px var(--mag), 4px 4px 0 #2a0640; }
+.ban small { position: relative; display: block; margin-top: 4px; font: 800 14px/1 var(--fb); letter-spacing: .5em; }
+@keyframes ban { 0% { opacity: 0; transform: translateY(-50%) scaleX(1.6); } 15% { opacity: 1; transform: translateY(-50%); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%) translateX(-6%); } }
+.wo { position: absolute; inset: 0; display: grid; place-items: center; animation: fadeOut 3.4s forwards; background: radial-gradient(ellipse at center, rgba(255,40,180,.35), rgba(40,0,40,.8)); }
+.wo .bg { position: absolute; inset: -10%; background: url(a/oni_front.webp) 50% 8%/auto 210% no-repeat; opacity: .35; filter: saturate(1.4) hue-rotate(-20deg); animation: woZoom 3.4s linear forwards; }
+@keyframes woZoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+.wo .chain { position: absolute; left: -20%; right: -20%; height: 18px; background: repeating-linear-gradient(90deg, transparent 0 6px, #ffd2ec 6px 30px, transparent 30px 36px); opacity: .5; filter: drop-shadow(0 0 6px #ff2f9a); }
+.wo .c1 { top: 22%; transform: rotate(-12deg); } .wo .c2 { bottom: 20%; transform: rotate(9deg); }
+.wo .txt { position: relative; text-align: center; }
+.wo small { display: block; font: italic 900 clamp(16px, 2.6vw, 28px)/1 var(--fm); letter-spacing: .2em; color: #ffd2f2; }
+.wo b { display: block; margin: 8px 0; font: 900 clamp(60px, 12vw, 150px)/1 var(--fm); letter-spacing: .08em; color: #fff; text-shadow: 0 0 24px #ff2f9a, 0 0 6px #ff2f9a; animation: glitch .25s steps(2) 6; }
+@keyframes glitch { 50% { transform: translateX(6px) skewX(-8deg); text-shadow: -6px 0 #2ee6ff, 6px 0 #ff2f9a; } }
+.wo span { display: block; font: 800 clamp(14px, 2vw, 20px)/1 var(--fm); letter-spacing: .4em; color: #ffc2e8; }
+.end { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8,2,16,.7); pointer-events: auto; animation: endIn .6s; }
+@keyframes endIn { from { opacity: 0; } }
+.end .in { text-align: center; }
+.end .crown-i { width: 90px; height: 70px; color: var(--gold); filter: drop-shadow(0 0 16px var(--gold)); }
+.end b { display: block; font: italic 900 clamp(56px, 11vw, 130px)/1 var(--fb); letter-spacing: .06em; text-shadow: 0 0 24px var(--c, var(--gold)); }
+.end p { margin: 8px 0 18px; font: 800 14px/1.4 var(--fb); letter-spacing: .2em; color: #e8dcff; }
+.end button { width: 220px; height: 56px; border: 0; background: linear-gradient(100deg, #ff2f9a, #8a2bff); clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); font: italic 900 22px/1 var(--fb); letter-spacing: .1em; }
+#toast { position: fixed; left: 50%; top: 30%; z-index: 30; transform: translate(-50%, -50%); padding: 10px 24px; background: rgba(20,4,30,.92); box-shadow: inset 0 0 0 2px var(--red); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); font: 900 16px/1.2 var(--fb); letter-spacing: .1em; opacity: 0; transition: opacity .25s; pointer-events: none; }
+#toast.on { opacity: 1; }
+#start { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(60,10,90,.55), rgba(6,2,12,.96)); cursor: pointer; }
+#start .in { text-align: center; }
+#start b { display: block; font: italic 900 clamp(46px, 9vw, 110px)/1 var(--fm); background: linear-gradient(180deg, #fff, #e3b8ff 55%, #b86bff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(214,79,255,.9)); }
+#start small { display: block; margin-top: 6px; font: 800 12px/1 var(--fb); letter-spacing: .6em; color: #d9c2ff; }
+#start p { margin: 34px 0 0; font: italic 900 18px/1 var(--fb); letter-spacing: .4em; animation: pulse2 1.2s infinite; }
+#start em { display: block; margin-top: 18px; font: 700 11px/1.6 var(--fb); font-style: normal; color: #a993c8; letter-spacing: .08em; }
+#start[hidden] { display: none; }
+#loadErr { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #07030f; font: 800 15px/1.6 var(--fb); text-align: center; }
+#loadErr[hidden] { display: none; }
+
+/* ---- 小さい横画面(スマホ横) ---- */
+@media (orientation: landscape) and (max-height: 520px) {
+  #brand, #order h4 { display: none; }
+  #order { top: calc(var(--sat) + 6px); width: 100px; }
+  #orderList { gap: 3px; } .oc { height: 24px; width: 84px; margin-left: 12px; }
+  #ally { width: 210px; bottom: calc(var(--sab) + 96px); } #ally h4 { display: none; }
+  .ar { grid-template-columns: 50px 1fr; padding: 2px 8px 2px 2px; margin-bottom: 4px; } .ar .pf { height: 32px; } .ar .num b { font-size: 12px; } .bar { height: 5px; margin: 1px 0; }
+  #turnBox b { font-size: 28px; } #turnBox .crown-i { width: 28px; height: 22px; }
+  #sndBtn { right: calc(var(--sar) + 116px); top: calc(var(--sat) + 8px); }
+  #bossBar { width: 40vw; top: calc(var(--sat) + 6px); } #bossBar .lb { font-size: 16px; }
+  #phaseTag { top: calc(var(--sat) + 40px); font-size: 11px; }
+  #cmds { top: calc(var(--sat) + 52px); gap: 4px; } .cmd { width: 150px; height: 36px; padding-left: 42px; } .cmd.on { width: 166px; } .cmd svg { left: 15px; width: 20px; height: 20px; } .cmd b { font-size: 15px; } .cmd small { font-size: 8px; } .cmd.on::after { width: 16px; height: 13px; right: 16px; }
+  .card { width: 60px; height: 84px; } .card svg { width: 34px; height: 34px; } .card .nm { font-size: 8px; bottom: 5px; } .card .cs { width: 22px; height: 22px; font-size: 12px; } .card .kd { display: none; } #hand { gap: 6px; }
+  #cost .box { width: 52px; height: 60px; } #cost .box b { font-size: 26px; } #cost .box small { font-size: 8px; top: 8px; } #gems i { width: 12px; height: 18px; } #cost { bottom: calc(var(--sab) + 8px); gap: 6px; }
+  #exec { width: 160px; height: 60px; bottom: calc(var(--sab) + 8px); } #exec b { font-size: 22px; margin-top: 10px; } #exec small { font-size: 9px; }
+  #cancel { width: 130px; height: 32px; bottom: calc(var(--sab) + 74px); right: calc(var(--sar) + 26px); font-size: 12px; }
+  #info { left: calc(var(--sal) + 226px); bottom: calc(var(--sab) + 100px); width: 220px; padding: 6px 8px; } #info b { font-size: 13px; } #info p { font-size: 10px; } #info .mini { width: 34px; height: 46px; } #info h5 { display: none; }
+  #prompt { left: calc(var(--sal) + 226px); bottom: calc(var(--sab) + 172px); } #prompt h2 { font-size: 28px; } #prompt p { font-size: 11px; }
+  #proto { display: none; }
+  .dmg { font-size: 32px; } .allLbl { font-size: 22px; }
+}
+/* ---- 縦画面 ---- */
+@media (orientation: portrait) {
+  #brand, #order h4, #ally h4, #proto { display: none; }
+  #turnBox { right: auto; left: calc(var(--sal) + 10px); } #turnBox b { font-size: 30px; } #turnBox .crown-i { width: 28px; height: 22px; }
+  #bossBar { left: auto; right: calc(var(--sar) + 10px); transform: none; width: calc(100vw - 150px); } #bossBar .lb { font-size: 16px; }
+  #sndBtn { right: auto; left: calc(var(--sal) + 104px); top: calc(var(--sat) + 12px); width: 34px; }
+  #phaseTag { top: calc(var(--sat) + 52px); font-size: 11px; }
+  #order { top: calc(var(--sat) + 84px); left: calc(var(--sal) + 6px); width: auto; } #orderList { flex-direction: row; gap: 2px; } .oc { width: 54px; height: 26px; margin-left: 0; } .oc.now { transform: translateY(4px) scale(1.08); } .oc.now::before { content: "▼"; left: 50%; top: -6px; transform: translate(-50%, -100%); font-size: 10px; }
+  #ally { left: 6px; right: 6px; width: auto; bottom: calc(var(--sab) + 276px); } #allyList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .ar { grid-template-columns: 1fr; gap: 2px; padding: 3px 8px 4px; margin: 0; } .ar .pf { height: 30px; } .ar.now { transform: translateY(-6px); } .ar .nm { font-size: 10px; } .ar .num b { font-size: 11px; } .ar .num { font-size: 9px; } .ar .st { top: 34px; }
+  #cmds { left: 6px; right: 6px; top: auto; bottom: calc(var(--sab) + 8px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .cmd, .cmd.on { width: auto; height: 44px; padding: 0 6px 0 36px; transform: none !important; } .cmd svg { left: 13px; width: 20px; height: 20px; } .cmd b { font-size: 14px; } .cmd small { font-size: 8px; letter-spacing: .1em; } .cmd.on::after { display: none; }
+  #hand { bottom: calc(var(--sab) + 112px); gap: 4px; } .card { width: 54px; height: 78px; } .card svg { width: 30px; height: 30px; } .card .nm { font-size: 7px; bottom: 5px; } .card .cs { width: 20px; height: 20px; font-size: 11px; } .card .kd { display: none; }
+  #cost { left: 8px; bottom: calc(var(--sab) + 200px); } #cost .box { width: 46px; height: 54px; } #cost .box b { font-size: 22px; } #cost .box small { font-size: 7px; top: 7px; } #gems i { width: 11px; height: 16px; }
+  #exec { width: 150px; height: 54px; right: 8px; bottom: calc(var(--sab) + 200px); } #exec b { font-size: 20px; margin-top: 9px; } #exec small { font-size: 8px; } #exec .crown-i { width: 18px; height: 13px; top: 3px; }
+  #cancel { width: 120px; height: 32px; right: 20px; bottom: calc(var(--sab) + 372px); font-size: 12px; }
+  #info { left: 8px; right: 8px; width: auto; bottom: auto; top: calc(var(--sat) + 124px); padding: 6px 8px; } #info h5 { display: none; } #info b { font-size: 13px; } #info p { font-size: 10px; } #info .mini { width: 30px; height: 42px; }
+  #prompt { left: 10px; bottom: calc(var(--sab) + 372px); top: auto; } #prompt h2 { font-size: 26px; } #prompt p { font-size: 10px; }
+  .dmg { font-size: 30px; } .allLbl { font-size: 20px; } .et { width: 84px; margin-left: -42px; } .et .tn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="tone"></div>
+<div id="tags"></div>
+<div id="ui">
+  <div id="brand"><b>SELECTEAR</b><small>BATTLE SYSTEM</small></div>
+  <section id="order"><h4 class="sec">TURN ORDER</h4><div id="orderList"></div></section>
+  <section id="ally"><h4 class="sec">ALLY STATUS</h4><div id="allyList"></div></section>
+  <div id="bossBar"><div class="row"><span class="lb">BOSS</span><span class="nm" id="bossName"></span><span class="ph" id="bossPh">PHASE 01</span></div><div class="track"><i id="bossGhost"></i><i id="bossFill"></i><b></b></div></div>
+  <div id="phaseTag">PLAYER PHASE</div>
+  <div id="turnBox"><i class="crown-i"></i><div><small>TURN</small><b id="turnNo">01</b></div></div>
+  <button id="sndBtn" type="button" aria-label="音">🔊</button>
+  <nav id="cmds" aria-label="コマンド"></nav>
+  <div id="info" hidden></div>
+  <div id="prompt" hidden><h2>T<span>ARGET</span> SELECT</h2><p>対象を選択してください</p></div>
+  <div id="hand" aria-label="手札"></div>
+  <div id="cost"><div class="box"><small>COST</small><b id="costNo">5</b></div><div id="gems"></div></div>
+  <button id="cancel" type="button" hidden>✕ キャンセル</button>
+  <button id="exec" type="button" disabled><i class="crown-i"></i><b>EXECUTE</b><small>« 実行 »</small></button>
+  <div id="proto">PROTOTYPE 2.5D ─ 数値・名称はすべて仮</div>
+</div>
+<div id="fx"><div id="flash"></div></div>
+<div id="toast"></div>
+<div id="start"><div class="in"><b>SELECTEAR</b><small>2.5D BATTLE PROTOTYPE</small><p>TAP TO START</p><em>立ち絵は 2D、舞台は 3D(2.5D 方式)。数値・カード名・敵の名前などはすべて仮です。<br>音が出ます(右上でOFF)</em></div></div>
+<div id="loadErr" hidden>3D の読み込みに失敗しました。<br>通信状態を確認して再読み込みしてください。</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ============================ データ(すべて仮) ============================ */
+const KIND = { attack: { c: "#ff4f6a", en: "ATTACK" }, spell: { c: "#c04bff", en: "SPELL" }, item: { c: "#2ee6ff", en: "ITEM" }, quick: { c: "#ffd23f", en: "QUICK" }, heal: { c: "#5dff8f", en: "HEAL" } };
+const UNITS = [
+  { id: "a0", side: 0, name: "風野", hp: 2840, sp: 120, atk: 520, art: "a/kazano_front.webp", pf: "a/pf_a0.webp", cut: "a/kazano_cut.webp", col: "#b86bff",
+    ab: { name: "王冠の審判", sp: 40, tgt: "enemyN", n: 3, pow: 760, kind: "spell", icon: "crown", desc: "敵を3体まで選び、王冠の光で裁く" } },
+  { id: "a1", side: 0, name: "味方2", hp: 2630, sp: 140, atk: 430, pf: "a/pf_a1.webp", col: "#2ee6d6",
+    ab: { name: "治癒の光", sp: 50, tgt: "allyAll", heal: 700, kind: "heal", icon: "cross", desc: "味方全員の HP を回復する" } },
+  { id: "a2", side: 0, name: "味方3", hp: 2410, sp: 100, atk: 480, pf: "a/pf_a2.webp", col: "#ffb347",
+    ab: { name: "結晶障壁", sp: 40, tgt: "allyAll", guard: true, kind: "item", icon: "cube", desc: "味方全員を防御状態にする(被ダメージ半減)" } },
+  { id: "e0", side: 1, name: "鬼姫", boss: true, hp: 14000, atk: 430, art: "a/oni_front.webp", pf: "a/pf_e0.webp", col: "#ff4f8b", weak: "quick", resist: "item" },
+  { id: "e1", side: 1, name: "敵2", hp: 3200, atk: 330, pf: "a/pf_e1.webp", col: "#ff6a9a", weak: "spell" },
+  { id: "e2", side: 1, name: "敵3", hp: 3200, atk: 330, pf: "a/pf_e2.webp", col: "#c86bff", weak: "quick", resist: "spell" },
+];
+const DECK = [
+  { name: "崩壊の連鎖", kind: "spell", cost: 3, icon: "crown", tgt: "enemyN", n: 3, pow: 820, desc: "敵を3体まで選択してダメージを与える" },
+  { name: "月影の刃", kind: "spell", cost: 2, icon: "moon", tgt: "enemy1", pow: 1250, desc: "敵1体に大ダメージ" },
+  { name: "回復の雫", kind: "item", cost: 2, icon: "flask", tgt: "ally1", heal: 900, desc: "味方1人の HP を大きく回復" },
+  { name: "迅雷", kind: "quick", cost: 3, icon: "bolt", tgt: "enemyAll", pow: 640, desc: "敵全体に雷撃" },
+  { name: "鎮静の注射", kind: "item", cost: 1, icon: "syringe", tgt: "ally1", heal: 520, desc: "味方1人の HP を回復" },
+  { name: "聖なる十字", kind: "heal", cost: 4, icon: "cross", tgt: "allyAll", heal: 620, desc: "味方全員の HP を回復" },
+  { name: "鎖の封印", kind: "quick", cost: 2, icon: "chain", tgt: "enemy1", pow: 520, seal: true, desc: "敵1体を攻撃し、次の行動を封じる" },
+  { name: "時の砂", kind: "spell", cost: 4, icon: "hourglass", tgt: "enemyAll", pow: 980, desc: "敵全体の時を砕く" },
+  { name: "結晶弾", kind: "quick", cost: 1, icon: "cube", tgt: "enemy1", pow: 620, desc: "敵1体に素早い一撃" },
+];
+const MAX_COST = 5, HAND = 6, POTIONS = 3, ATTACK_POW = 1.0;
+const ICON = {
+  swords: '<path d="M4 3l9 9-2 2-9-9V3zm16 0v2l-9 9-2-2 9-9zM5 16l3 3-2 2-3-3zm14 0l2 2-3 3-2-2zM8 14l2 2-3 3-2-2zm8 0l2 2-3 3-2-2z" fill="currentColor"/>',
+  cards: '<path d="M8 3h11v15H8zM4 6l3-.6V20l9 1-1 2-12-2z" fill="currentColor"/>',
+  star: '<path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/>',
+  flask: '<path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9z M8 15h8l-2-3h-4z" fill="currentColor"/>',
+  shield: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/>',
+  run: '<path d="M14 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM9 8l5-1 3 4 3 1-1 2-4-1-2-2-1 4 3 3v6h-2v-5l-3-3-2 4H4v-2h3l3-6-2 1-1 3-2-1 2-4z" fill="currentColor"/>',
+  crown: '<path d="M3 18 2 7l5 4 5-8 5 8 5-4-1 11z M4 20h16v2H4z" fill="currentColor"/>',
+  moon: '<path d="M15 2a10 10 0 1 0 7 15A8 8 0 0 1 15 2z" fill="currentColor"/>',
+  bolt: '<path d="M13 1L4 14h6l-1 9 9-13h-6z" fill="currentColor"/>',
+  syringe: '<path d="M19 2l3 3-2 2-1-1-2 2 2 2-1.5 1.5-1-1L8 19H5v-3l8.5-8.5-1-1L14 5l2 2 2-2-1-1zM2 22l3-3 1 1-3 3z" fill="currentColor"/>',
+  cross: '<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="currentColor"/>',
+  chain: '<path d="M7 7a4 4 0 0 1 5.7 0l1.4 1.4-1.4 1.4L11.3 8.4a2 2 0 0 0-2.9 2.9l2.8 2.8-1.4 1.4L7 12.7A4 4 0 0 1 7 7zm10 10a4 4 0 0 1-5.7 0l-1.4-1.4 1.4-1.4 1.4 1.4a2 2 0 0 0 2.9-2.9l-2.8-2.8 1.4-1.4 2.8 2.8A4 4 0 0 1 17 17z" fill="currentColor"/>',
+  hourglass: '<path d="M5 2h14v2h-1v3l-4 5 4 5v3h1v2H5v-2h1v-3l4-5-4-5V4H5zm3 2v2.3l4 5 4-5V4zm4 10l-4 4v2h8v-2z" fill="currentColor"/>',
+  cube: '<path d="M12 2l9 5v10l-9 5-9-5V7zm0 2.3L5.5 8 12 11.6 18.5 8zM5 9.7v6.1l6 3.4v-6.1zm14 0l-6 3.4v6.1l6-3.4z" fill="currentColor"/>',
+};
+const svg = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[k] || ICON.star) + "</svg>";
+const CMDS = [
+  { id: "attack", en: "ATTACK", jp: "攻撃", icon: "swords", c: "#ff4f6a" }, { id: "card", en: "CARD", jp: "カード", icon: "cards", c: "#2ee6ff" },
+  { id: "ability", en: "ABILITY", jp: "アビリティ", icon: "star", c: "#d64fff" }, { id: "item", en: "ITEM", jp: "アイテム", icon: "flask", c: "#ffd23f" },
+  { id: "guard", en: "GUARD", jp: "防御", icon: "shield", c: "#4f8bff" }, { id: "escape", en: "ESCAPE", jp: "撤退", icon: "run", c: "#5dff8f" },
+];
+
+/* ============================ 音(合成) ============================ */
+const SFX = (() => {
+  let ac = null, on = true, master = null;
+  try { on = localStorage.getItem("selectear.proto.sfx") !== "0"; } catch (e) {}
+  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); } if (ac.state === "suspended") ac.resume(); return ac; };
+  function tone(f, d, type, v, f2, at) { if (!on) return; const c = ctx(); if (!c) return; const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || .15, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02); }
+  function noise(d, f1, f2, v, at) { if (!on) return; const c = ctx(); if (!c) return; const t = c.currentTime + (at || 0), n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; n.buffer = b; const fl = c.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.setValueAtTime(f1, t); fl.frequency.exponentialRampToValueAtTime(f2, t + d); const g = c.createGain(); g.gain.setValueAtTime(v || .2, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); n.connect(fl); fl.connect(g); g.connect(master); n.start(t); }
+  return {
+    get on() { return on; }, unlock: ctx, set(v) { on = v; try { localStorage.setItem("selectear.proto.sfx", v ? "1" : "0"); } catch (e) {} },
+    tick() { tone(1200, .05, "square", .04); }, pick() { tone(660, .08, "triangle", .1); tone(990, .1, "triangle", .08, null, .05); },
+    lock() { tone(880, .12, "square", .07, 1320); noise(.1, 4000, 8000, .06); }, nope() { tone(180, .18, "square", .08, 120); },
+    cut() { noise(.45, 300, 5200, .22); tone(110, .4, "sawtooth", .1, 55, .1); [523, 659, 784, 1046].forEach((f, i) => tone(f, .5, "triangle", .06, null, .12 + i * .02)); },
+    shot() { noise(.25, 2000, 600, .12); tone(500, .2, "sawtooth", .05, 1400); },
+    hit() { noise(.3, 1800, 120, .3); tone(140, .3, "sine", .3, 40); }, crit() { noise(.4, 3000, 200, .35); tone(90, .45, "sawtooth", .2, 30); },
+    heal() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .4, "sine", .07, null, i * .06)); }, guard() { tone(300, .3, "triangle", .12, 600); noise(.2, 5000, 9000, .05); },
+    enemy() { tone(220, .25, "sawtooth", .1, 110); noise(.3, 900, 200, .15, .08); },
+    phase() { noise(1.6, 100, 3000, .3); tone(55, 2, "sawtooth", .2, 30); [262, 311, 370, 523].forEach((f, i) => tone(f, 1.2, "sawtooth", .05, null, .3 + i * .15)); },
+    turn() { tone(523, .12, "triangle", .08); tone(784, .2, "triangle", .08, null, .1); },
+    win() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .6, "triangle", .09, null, i * .12)); }, lose() { [392, 330, 262, 196].forEach((f, i) => tone(f, .7, "sawtooth", .07, null, i * .2)); },
+  };
+})();
+
+/* ============================ 3D 舞台(2.5D) ============================ */
+const $ = id => document.getElementById(id);
+if (typeof THREE === "undefined") { $("loadErr").hidden = false; throw new Error("three.js が読み込めませんでした"); }
+const V = (x, y, z) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h), rnd = Math.random, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = $("cv"), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+const scene = new THREE.Scene(); scene.background = C(0x0b0618); scene.fog = new THREE.Fog(0x120828, 18, 46);
+const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
+const TL = new THREE.TextureLoader();
+const tex = (u, cb) => TL.load(u, t => { cb && cb(t); }, undefined, () => {});
+function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); return t; }
+const T_GLOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.3, "rgba(255,255,255,.5)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+const T_CIRCLE = canvasTex(512, 512, (g) => {
+  g.translate(256, 256); g.strokeStyle = "#fff"; g.fillStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 8;
+  const ring = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); };
+  ring(240, 6); ring(222, 2); ring(160, 3); ring(110, 2);
+  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; g.save(); g.rotate(a); g.fillRect(-1.5, -232, 3, i % 4 ? 8 : 16); g.restore(); }
+  g.font = "bold 20px serif"; for (let i = 0; i < 24; i++) { g.save(); g.rotate(i / 24 * Math.PI * 2); g.fillText("ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ"[i % 12], -6, -186); g.restore(); }
+  g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI * 2 * 3 - Math.PI / 2; const x = Math.cos(a) * 158, y = Math.sin(a) * 158; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+});
+const T_SKY = canvasTex(512, 512, (g) => { g.translate(256, 256); g.strokeStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 10; [240, 200, 120].forEach((r, k) => { g.lineWidth = k ? 2 : 5; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); }); g.lineWidth = 4; g.beginPath(); for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; g.moveTo(0, 0); g.lineTo(Math.cos(a) * 240, Math.sin(a) * 240); } g.stroke(); });
+const root = new THREE.Group(); scene.add(root);
+// 背景(遠景の街)・床
+const backM = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+tex("a/back.webp", t => { backM.map = t; backM.needsUpdate = true; draw(); });
+const back = new THREE.Mesh(new THREE.PlaneGeometry(74, 16.5), backM); back.position.set(0, 7.2, -15); root.add(back);
+const floorM = new THREE.MeshBasicMaterial({ color: 0x9a8ac8 });
+tex("a/floor.webp", t => { floorM.map = t; floorM.needsUpdate = true; draw(); });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), floorM); floor.rotation.x = -Math.PI / 2; floor.position.z = 0; root.add(floor);
+const sheen = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), new THREE.MeshBasicMaterial({ map: T_GLOW, color: 0x8a3cff, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+sheen.rotation.x = -Math.PI / 2; sheen.position.y = .02; root.add(sheen);
+const skyRing = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: T_SKY, color: 0xff4fd8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+skyRing.position.set(3.6, 9.5, -6); root.add(skyRing);
+const bigCircle = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map: T_CIRCLE, color: 0x9a5cff, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+bigCircle.rotation.x = -Math.PI / 2; bigCircle.position.set(0, .03, .2); root.add(bigCircle);
+
+// キャラの配置(横から見た 2.5D: 味方は左手前、敵は右奥)
+const POS = { a0: [-2.2, 1.6], a1: [-4.4, -.2], a2: [-.6, 3.4], e0: [3.0, -2.6], e1: [.9, -3.6], e2: [4.8, -1.0] };
+const U = UNITS.map(d => ({ ...d, maxHp: d.hp, maxSp: d.sp || 0, alive: true, guard: false, sealed: false }));
+const ALLIES = U.filter(u => !u.side), ENEMIES = U.filter(u => u.side), BOSS = U.find(u => u.boss);
+function standeeTex(u) {   // 立ち絵が無いキャラ: 顔画像入りのカード型の仮立ち絵
+  const c = document.createElement("canvas"); c.width = 300; c.height = 440; const t = new THREE.CanvasTexture(c);
+  const img = new Image(); img.onload = () => {
+    const g = c.getContext("2d"), col = u.col; g.clearRect(0, 0, 300, 440);
+    const path = () => { g.beginPath(); g.moveTo(26, 40); g.lineTo(274, 40); g.lineTo(290, 56); g.lineTo(290, 404); g.lineTo(274, 420); g.lineTo(26, 420); g.lineTo(10, 404); g.lineTo(10, 56); g.closePath(); };
+    path(); const bg = g.createLinearGradient(0, 40, 0, 420); bg.addColorStop(0, "#1a0830"); bg.addColorStop(1, "#08030f"); g.fillStyle = bg; g.fill();
+    g.save(); path(); g.clip(); const s = Math.max(280 / img.width, 300 / img.height), w = img.width * s, h = img.height * s; g.drawImage(img, 150 - w / 2, 60 + (300 - h) / 2, w, h);
+    const fade = g.createLinearGradient(0, 260, 0, 420); fade.addColorStop(0, "rgba(8,3,15,0)"); fade.addColorStop(1, "rgba(8,3,15,1)"); g.fillStyle = fade; g.fillRect(0, 260, 300, 160); g.restore();
+    g.shadowColor = col; g.shadowBlur = 18; g.strokeStyle = col; g.lineWidth = 6; path(); g.stroke(); g.shadowBlur = 0; g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1.5; path(); g.stroke();
+    g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 12; g.beginPath(); g.moveTo(118, 36); g.lineTo(114, 6); g.lineTo(134, 22); g.lineTo(150, 0); g.lineTo(166, 22); g.lineTo(186, 6); g.lineTo(182, 36); g.closePath(); g.fill();
+    g.shadowBlur = 8; g.fillStyle = "#fff"; g.font = "900 34px 'M PLUS 1p', sans-serif"; g.textAlign = "center"; g.fillText(u.name, 150, 396);
+    g.font = "800 14px sans-serif"; g.fillStyle = "rgba(255,255,255,.6)"; g.fillText("仮立ち絵", 150, 368); t.needsUpdate = true; draw();
+  }; img.src = u.pf; return t;
+}
+for (const u of U) {
+  const [x, z] = POS[u.id], grp = new THREE.Group(); grp.position.set(x, 0, z); root.add(grp);
+  const H = u.art ? (u.boss ? 4.1 : 3.5) : 2.3, mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .3, side: THREE.DoubleSide, depthWrite: true });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); mesh.visible = false; grp.add(mesh);
+  if (u.art) tex(u.art, t => { mat.map = t; const a = t.image.width / t.image.height; mesh.scale.set(H * a, H, 1); mesh.position.y = H / 2; mesh.visible = true; mat.needsUpdate = true; draw(); });
+  else { mat.map = standeeTex(u); mat.alphaTest = .05; mesh.scale.set(H * 300 / 440, H, 1); mesh.position.y = H / 2 + .35; mesh.visible = true; u.float = true; }
+  const circ = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_CIRCLE, color: u.side ? 0xff2f7a : 0x2ee6ff, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  circ.rotation.x = -Math.PI / 2; circ.position.y = .04; const cs = u.boss ? 3.6 : 2.8; circ.scale.set(cs, cs, 1); grp.add(circ);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_GLOW, color: u.side ? 0xff2f7a : 0x2ee6ff, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = .05; glow.scale.set(cs * 1.3, cs * 1.3, 1); grp.add(glow);
+  Object.assign(u, { grp, mesh, mat, circ, glow, H, home: V(x, 0, z), cs });
+}
+// 光の粒(漂う火の粉)・火花・衝撃波
+const EN = 220, eP = new Float32Array(EN * 3), eV = new Float32Array(EN);
+for (let i = 0; i < EN; i++) { eP[i * 3] = (rnd() * 2 - 1) * 18; eP[i * 3 + 1] = rnd() * 9; eP[i * 3 + 2] = (rnd() * 2 - 1) * 9 - 2; eV[i] = .2 + rnd() * .6; }
+const eG = new THREE.BufferGeometry(); eG.setAttribute("position", new THREE.BufferAttribute(eP, 3));
+const embers = new THREE.Points(eG, new THREE.PointsMaterial({ size: .22, map: T_GLOW, color: 0xc78bff, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending }));
+embers.frustumCulled = false; root.add(embers);
+const SN = 900, sP = new Float32Array(SN * 3), sC = new Float32Array(SN * 3), sV = new Float32Array(SN * 3), sL = new Float32Array(SN), sM = new Float32Array(SN), sB = new Float32Array(SN * 3), sG = new Float32Array(SN);
+const spG = new THREE.BufferGeometry(); spG.setAttribute("position", new THREE.BufferAttribute(sP, 3)); spG.setAttribute("color", new THREE.BufferAttribute(sC, 3));
+const sparks = new THREE.Points(spG, new THREE.PointsMaterial({ size: .32, map: T_GLOW, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+sparks.frustumCulled = false; root.add(sparks); let sNext = 0;
+const tc = new THREE.Color(), WHITE = C(0xffffff);
+function burst(p, n, col, spd, up, grav) {
+  if (REDUCED) n = Math.ceil(n / 4);
+  col = C(col);
+  for (let k = 0; k < n; k++) { const i = sNext++ % SN, a = rnd() * Math.PI * 2, e = (rnd() - .2) * Math.PI / 2, s = spd * (.3 + rnd() * .9);
+    sP[i * 3] = p.x; sP[i * 3 + 1] = p.y; sP[i * 3 + 2] = p.z; sV[i * 3] = Math.cos(a) * Math.cos(e) * s; sV[i * 3 + 1] = Math.sin(e) * s + up * rnd(); sV[i * 3 + 2] = Math.sin(a) * Math.cos(e) * s;
+    sM[i] = sL[i] = .4 + rnd() * .7; sG[i] = grav == null ? 6 : grav; tc.copy(col).lerp(WHITE, rnd() * .45); sB[i * 3] = tc.r; sB[i * 3 + 1] = tc.g; sB[i * 3 + 2] = tc.b; }
+}
+const rings = [];
+for (let k = 0; k < 14; k++) { const m = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 64), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; root.add(m); rings.push({ m, t: 1, d: 1, r: 1 }); }
+function shock(p, col, r, d) { const s = rings.reduce((a, b) => (b.t / b.d > a.t / a.d ? b : a)); s.m.position.set(p.x, .08, p.z); s.m.material.color.set(col); s.r = r; s.d = d || .55; s.t = 0; s.m.visible = true; }
+const orbs = [];   // 飛んでいく光の玉
+function projectile(from, to, col, dur, arc) {
+  return new Promise(res => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_GLOW, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.scale.set(1.4, 1.4, 1); root.add(m);
+    orbs.push({ m, from: from.clone(), to: to.clone(), t: 0, d: dur, arc: arc == null ? 2 : arc, col: C(col), res }); });
+}
+// カメラ
+const CAM = { base: V(-1.2, 6.4, 15.5), look: V(.6, 1.7, -.6), fov: 38 };
+const camS = { pos: CAM.base.clone(), look: CAM.look.clone(), tPos: CAM.base.clone(), tLook: CAM.look.clone(), shake: 0, kick: 0, fov: 38 };
+function focus(u, k) { if (!u) { camS.tPos.copy(CAM.base); camS.tLook.copy(CAM.look); return; } const p = u.grp.position; camS.tLook.set(lerp(CAM.look.x, p.x, .35 * k), lerp(CAM.look.y, 1.8, .5), lerp(CAM.look.z, p.z, .35 * k)); camS.tPos.copy(CAM.base).add(V((p.x - CAM.look.x) * .25 * k, -.4 * k, -2.2 * k)); }
+function resize() {
+  const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h;
+  const port = h > w; CAM.base.set(port ? .2 : -1.2, port ? 8.5 : 6.4, port ? 29 : (w / h < 1.6 ? 17.5 : 15.5)); CAM.look.set(port ? .3 : .6, port ? 1.3 : 1.7, -.6); CAM.fov = port ? 44 : 38;
+  if (port) cam.setViewOffset(w, h, 0, h * .13, w, h); else cam.clearViewOffset();
+  if (!G.focus) focus(null); cam.updateProjectionMatrix(); draw();
+}
+const toScreen = v => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, z: p.z }; };
+const headOf = u => V(u.grp.position.x, (u.mesh.position.y + u.H / 2) + .2, u.grp.position.z), midOf = u => V(u.grp.position.x, u.H * .55, u.grp.position.z);
+
+/* ============================ アニメーション ============================ */
+const tweens = []; const wait = ms => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 300) : ms));
+function tween(d, fn) { return new Promise(res => tweens.push({ t: 0, d: d / 1000, fn, res })); }
+let last = performance.now(), T = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t += dt; const k = Math.min(1, w.t / w.d); w.fn(k); if (k >= 1) { tweens.splice(i, 1); w.res(); } }
+  // 火の粉
+  for (let i = 0; i < EN; i++) { eP[i * 3 + 1] += eV[i] * dt * (G.phase2 ? 1.8 : 1); eP[i * 3] += Math.sin(T * .7 + i) * dt * .2; if (eP[i * 3 + 1] > 10) eP[i * 3 + 1] = -.2; }
+  eG.attributes.position.needsUpdate = true;
+  for (let i = 0; i < SN; i++) { if (sL[i] <= 0) { if (sC[i * 3] || sC[i * 3 + 1] || sC[i * 3 + 2]) { sC[i * 3] = sC[i * 3 + 1] = sC[i * 3 + 2] = 0; } continue; }
+    sL[i] -= dt; sV[i * 3 + 1] -= sG[i] * dt; sP[i * 3] += sV[i * 3] * dt; sP[i * 3 + 1] = Math.max(.05, sP[i * 3 + 1] + sV[i * 3 + 1] * dt); sP[i * 3 + 2] += sV[i * 3 + 2] * dt;
+    const f = Math.max(0, sL[i] / sM[i]); sC[i * 3] = sB[i * 3] * f; sC[i * 3 + 1] = sB[i * 3 + 1] * f; sC[i * 3 + 2] = sB[i * 3 + 2] * f; }
+  spG.attributes.position.needsUpdate = true; spG.attributes.color.needsUpdate = true;
+  for (const s of rings) { if (!s.m.visible) continue; s.t += dt; const k = s.t / s.d; if (k >= 1) { s.m.visible = false; continue; } const r = s.r * (1 - Math.pow(1 - k, 3)); s.m.scale.set(r, r, r); s.m.material.opacity = (1 - k) * .9; }
+  for (let i = orbs.length - 1; i >= 0; i--) { const o = orbs[i]; o.t += dt; const k = Math.min(1, o.t / o.d), p = o.from.clone().lerp(o.to, k); p.y += Math.sin(k * Math.PI) * o.arc; o.m.position.copy(p);
+    if (!REDUCED && rnd() < .9) burst(p, 2, o.col, .6, .2, 0); if (k >= 1) { root.remove(o.m); orbs.splice(i, 1); o.res(); } }
+  // キャラ: カメラの方を向く・漂う・足元の魔法陣
+  for (const u of U) { u.mesh.rotation.y = Math.atan2(cam.position.x - u.grp.position.x, cam.position.z - u.grp.position.z) * .85;
+    if (u.float) u.mesh.position.y = u.H / 2 + .35 + Math.sin(T * 1.6 + u.home.x) * .12;
+    u.circ.rotation.z = T * (u.side ? -.25 : .25) * (G.phase2 && u.side ? 3 : 1); const act = G.cur === u; u.glow.material.opacity = act ? .9 + Math.sin(T * 6) * .1 : .4; u.circ.material.opacity = u.alive ? (act ? 1 : .7) : .15; }
+  bigCircle.rotation.z = T * .05; sheen.material.opacity = .3 + Math.sin(T * .8) * .06;
+  skyRing.rotation.z = T * .2; skyRing.lookAt(cam.position); skyRing.rotateZ(T * .3);
+  // カメラ
+  const a = 1 - Math.pow(.02, dt); camS.pos.lerp(camS.tPos, a); camS.look.lerp(camS.tLook, a); camS.shake *= Math.pow(.004, dt); camS.kick *= Math.pow(.02, dt);
+  cam.position.copy(camS.pos); cam.position.x += Math.sin(T * .25) * .35; cam.position.y += Math.sin(T * .31) * .12;
+  if (camS.shake > .002 && !REDUCED) { cam.position.x += (rnd() - .5) * camS.shake; cam.position.y += (rnd() - .5) * camS.shake; }
+  cam.lookAt(camS.look); const fov = CAM.fov - camS.kick; if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  draw(); requestAnimationFrame(frame);
+}
+function draw() { R.render(scene, cam); placeTags(); }
+
+/* ============================ 画面のタグ(敵HP・照準・数字) ============================ */
+const tags = $("tags");
+for (const u of ENEMIES) { const e = document.createElement("div"); e.className = "et"; e.innerHTML = '<i class="cr"></i><div class="ln">HP<div class="bar"><i></i></div></div><div class="tn"></div>'; tags.append(e); u.tag = e; }
+let retEls = new Map(), linkEls = [], allEl = null;
+function placeTags() {
+  for (const u of ENEMIES) { const s = toScreen(headOf(u)); u.tag.style.transform = "translate(" + s.x.toFixed(1) + "px," + (s.y - 46).toFixed(1) + "px)"; }
+  const pts = [];
+  for (const [u, el] of retEls) { const m = toScreen(midOf(u)), t = toScreen(headOf(u)), f = toScreen(u.grp.position.clone());
+    const sz = clamp(Math.abs(f.y - t.y) * .8, 70, 230); el.style.setProperty("--s", sz.toFixed(0) + "px"); el.style.transform = "translate(" + m.x.toFixed(1) + "px," + m.y.toFixed(1) + "px)"; if (G.sel.includes(u)) pts[G.sel.indexOf(u)] = m; u._rs = { m, sz }; }
+  linkEls.forEach((l, i) => { const a = pts[i], b = pts[i + 1]; if (!a || !b) { l.style.opacity = 0; return; } l.style.opacity = .85; const dx = b.x - a.x, dy = b.y - a.y; l.style.width = Math.hypot(dx, dy) + "px"; l.style.transform = "translate(" + a.x + "px," + a.y + "px) rotate(" + Math.atan2(dy, dx) + "rad)"; });
+  if (allEl) { let x = 0, y = 1e9, n = 0; for (const [u] of retEls) { const r = u._rs; if (!r) continue; x += r.m.x; y = Math.min(y, r.m.y - r.sz * .75); n++; } if (n) { allEl.style.left = (x / n) + "px"; allEl.style.top = Math.max(110, y) + "px"; } }
+}
+const RET = '<svg viewBox="-50 -50 100 100"><g class="spin"><circle r="40" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="14 7"/></g><g class="arw"><circle r="31" fill="none" stroke="currentColor" stroke-width="3"/><path d="M0-48 7-37H-7zM0 48 7 37H-7zM-48 0-37 7V-7zM48 0 37 7V-7z" fill="currentColor"/></g><path class="cw" d="M-15-52-17-66-8-59 0-72 8-59 17-66 15-52z" fill="#ffd95c" stroke="#fff" stroke-width="1.5"/></svg><b></b>';
+function showRets(list, col) {
+  clearRets(); for (const u of list) { const e = document.createElement("div"); e.className = "ret"; e.style.setProperty("--rc", col); e.innerHTML = RET; tags.append(e); retEls.set(u, e); }
+  for (let i = 0; i < 2; i++) { const l = document.createElement("div"); l.className = "link"; l.style.opacity = 0; tags.append(l); linkEls.push(l); }
+  placeTags();
+}
+function clearRets() { for (const e of retEls.values()) e.remove(); retEls = new Map(); linkEls.forEach(l => l.remove()); linkEls = []; if (allEl) { allEl.remove(); allEl = null; } }
+function refreshRets() {
+  for (const [u, e] of retEls) { const k = G.sel.indexOf(u); e.classList.toggle("lock", k >= 0); e.querySelector("b").textContent = k < 0 ? "" : G.pend.tgt === "enemyN" ? (k + 1) + " TARGET" : G.pend.tgt.endsWith("All") ? "" : "TARGET"; }
+  if (G.pend && G.pend.tgt.endsWith("All")) { if (!allEl) { allEl = document.createElement("div"); allEl.className = "allLbl"; allEl.style.setProperty("--rc", G.pend.tgt === "allyAll" ? "#2bd88a" : "#ff2f7a"); allEl.textContent = "ALL TARGET"; tags.append(allEl); } }
+  placeTags();
+}
+function popNum(u, text, cls, sub) {
+  const s = toScreen(midOf(u)), e = document.createElement("div"); e.className = "dmg " + (cls || ""); e.innerHTML = (sub ? "<small>" + sub + "</small>" : "") + text;
+  e.style.left = (s.x + (rnd() - .5) * 30) + "px"; e.style.top = (s.y - 20) + "px"; tags.append(e); setTimeout(() => e.remove(), 1300);
+}
+
+/* ============================ UI ============================ */
+const G = { turn: 1, cost: MAX_COST, potions: POTIONS, deck: [], disc: [], hand: [], order: [], oi: 0, cur: null, mode: "idle", pend: null, sel: [], chain: 0, phase2: false, focus: false, over: false, cardSel: -1 };
+function flash(col, a) { const f = $("flash"); f.style.transition = "none"; f.style.background = col; f.style.opacity = a; void f.offsetWidth; f.style.transition = "opacity .6s ease-out"; f.style.opacity = 0; }
+let toastT = 0; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1500); }
+function banner(text, sub, bc) { const b = document.createElement("div"); b.className = "ban"; if (bc) b.style.setProperty("--bc", bc); b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = text; b.querySelector("small").textContent = sub || ""; $("fx").append(b); setTimeout(() => b.remove(), 1600); }
+function cutin(u, title, kind) {
+  const k = KIND[kind] || KIND.spell, w = document.createElement("div"); w.className = "exe"; w.style.setProperty("--c1", u.side ? "#ff2f5a" : k.c); w.style.setProperty("--c2", u.side ? "#5a0a2a" : "#7a1fff");
+  const art = u.cut || u.art || u.pf; w.innerHTML = '<div class="band"><div class="art' + (u.cut || !u.art ? "" : " spr") + '"></div></div><div class="tx"><i></i><b>EXECUTE</b><span></span></div>';
+  w.querySelector(".art").style.backgroundImage = 'url("' + art + '")'; w.querySelector(".tx span").textContent = u.name + " ─ " + title; $("fx").append(w); setTimeout(() => w.remove(), 1350);
+  SFX.cut(); flash("#fff", .35); camS.kick = 3;
+}
+function buildCmds() {
+  const nav = $("cmds"); nav.textContent = "";
+  for (const c of CMDS) { const b = document.createElement("button"); b.type = "button"; b.className = "cmd"; b.dataset.cmd = c.id; b.style.setProperty("--c", c.c); b.innerHTML = svg(c.icon) + "<b>" + c.en + "</b><small>" + c.jp + "</small>"; b.addEventListener("click", () => onCmd(c.id)); nav.append(b); }
+}
+function renderCmds() {
+  const mine = G.mode !== "busy" && G.cur && !G.cur.side;
+  for (const b of $("cmds").children) { const id = b.dataset.cmd; b.disabled = !mine; b.classList.toggle("on", !!G.pend && G.pend.cmd === id || (id === "card" && G.mode === "card"));
+    let cnt = b.querySelector(".cnt"); if (id === "item" || id === "ability") { if (!cnt) { cnt = document.createElement("span"); cnt.className = "cnt"; b.append(cnt); } cnt.textContent = id === "item" ? "×" + G.potions : G.cur && !G.cur.side ? "SP " + G.cur.ab.sp : ""; } }
+}
+function renderAllies() {
+  const box = $("allyList"); if (!box.children.length) for (const u of ALLIES) {
+    const r = document.createElement("div"); r.className = "ar"; r.innerHTML = '<div class="pf"></div><div><div class="nm"><span></span><em></em></div><div class="bar hp"><i></i></div><div class="bar sp"><i></i></div><div class="num"><span>HP <b class="h"></b></span><span>SP <b class="s"></b></span></div></div><div class="st"></div>';
+    r.querySelector(".pf").style.backgroundImage = 'url("' + u.pf + '")'; r.querySelector(".nm span").textContent = u.name; r.addEventListener("click", () => pickUnit(u)); box.append(r); u.row = r; }
+  for (const u of ALLIES) { const r = u.row; r.classList.toggle("now", G.cur === u); r.classList.toggle("dead", !u.alive);
+    r.querySelector(".hp i").style.width = (u.hp / u.maxHp * 100) + "%"; r.querySelector(".hp").classList.toggle("low", u.hp / u.maxHp < .3); r.querySelector(".sp i").style.width = (u.sp / u.maxSp * 100) + "%";
+    r.querySelector(".h").textContent = u.hp; r.querySelector(".s").textContent = u.sp; r.querySelector(".nm em").textContent = G.cur === u ? "ACTIVE" : u.alive ? "" : "DOWN";
+    r.querySelector(".st").innerHTML = (u.guard ? "<span>GUARD</span>" : ""); }
+}
+function renderEnemies() {
+  for (const u of ENEMIES) { u.tag.querySelector(".bar i").style.width = (u.hp / u.maxHp * 100) + "%"; u.tag.querySelector(".tn").innerHTML = u.name + (u.sealed ? ' <span class="sd">封印</span>' : ""); u.tag.classList.toggle("dead", !u.alive); }
+  $("bossName").textContent = BOSS.name; $("bossFill").style.width = (BOSS.hp / BOSS.maxHp * 100) + "%"; $("bossGhost").style.width = (BOSS.hp / BOSS.maxHp * 100) + "%";
+  $("bossPh").textContent = G.phase2 ? "PHASE 02" : "PHASE 01";
+}
+function renderOrder() {
+  const box = $("orderList"); box.textContent = "";
+  G.order.forEach((u, i) => { const e = document.createElement("div"); e.className = "oc" + (i === G.oi ? " now" : i < G.oi ? " done" : "") + (u.alive ? "" : " dead"); e.style.backgroundImage = 'url("' + u.pf + '")'; e.style.setProperty("--c", u.side ? "#ff4f8b" : "#2ee6ff"); box.append(e); });
+}
+function renderCost() {
+  $("costNo").textContent = G.cost; const need = G.pend && G.pend.cost || 0, g = $("gems"); g.textContent = "";
+  for (let i = 0; i < MAX_COST; i++) { const e = document.createElement("i"); if (i >= G.cost) e.className = "off"; else if (i >= G.cost - need) e.className = "use"; g.append(e); }
+}
+function renderHand(drawn) {
+  const h = $("hand"); h.textContent = ""; h.classList.toggle("live", G.cur && !G.cur.side && G.mode !== "busy" && G.mode !== "target");
+  G.hand.forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "card" + (i === G.cardSel ? " on" : "") + (c.cost > G.cost ? " lock" : "") + (drawn && drawn.includes(c) ? " drawn" : "");
+    b.style.setProperty("--c", KIND[c.kind].c); b.style.animationDelay = (drawn ? drawn.indexOf(c) * 70 : 0) + "ms";
+    b.innerHTML = '<div class="fr"></div>' + svg(c.icon) + '<div class="cs"><span>' + c.cost + '</span></div><div class="kd">' + KIND[c.kind].en + '</div><div class="nm"></div>'; b.querySelector(".nm").textContent = c.name;
+    b.setAttribute("aria-label", c.name + " コスト" + c.cost + " " + c.desc); b.addEventListener("click", () => onCard(i, b)); h.append(b); });
+}
+function renderInfo() {
+  const p = G.pend, box = $("info"); if (!p) { box.hidden = true; return; }
+  const k = KIND[p.kind] || KIND.spell; box.hidden = false;
+  box.innerHTML = '<h5>■ ' + (p.cmd === "card" ? "CARD SELECT" : p.cmd === "ability" ? "SKILL SELECT" : p.cmd.toUpperCase()) + '</h5><div class="row"><div class="mini" style="--c:' + k.c + '">' + svg(p.icon) + '</div><div><b></b><div class="gm"></div><p></p></div></div>';
+  box.querySelector("b").textContent = p.name; box.querySelector(".gm").textContent = p.cost ? "◆".repeat(p.cost) + "◇".repeat(MAX_COST - p.cost) : p.spCost ? "SP " + p.spCost : ""; box.querySelector("p").textContent = p.desc;
+}
+function renderAll(drawn) { renderCmds(); renderAllies(); renderEnemies(); renderOrder(); renderCost(); renderHand(drawn); renderInfo();
+  $("exec").disabled = !(G.mode === "target" && G.sel.length); $("cancel").hidden = !(G.mode === "target" || G.mode === "card"); $("prompt").hidden = G.mode !== "target";
+  $("phaseTag").textContent = G.cur && G.cur.side ? "ENEMY PHASE" : "PLAYER PHASE"; $("phaseTag").classList.toggle("enemy", !!(G.cur && G.cur.side));
+  $("turnNo").textContent = String(G.turn).padStart(2, "0");
+  const danger = ALLIES.some(u => u.alive && u.hp / u.maxHp < .3), high = BOSS.alive && BOSS.hp / BOSS.maxHp < .25;
+  document.body.classList.toggle("danger", danger); document.body.classList.toggle("high", !danger && high); document.body.classList.toggle("phase2", G.phase2);
+}
+
+/* ============================ 行動の選択 ============================ */
+const aliveE = () => ENEMIES.filter(u => u.alive), aliveA = () => ALLIES.filter(u => u.alive);
+function onCmd(id) {
+  if (G.mode === "busy" || !G.cur || G.cur.side) return; const u = G.cur; SFX.pick();
+  if (id === "attack") return startTarget({ cmd: "attack", name: "通常攻撃", kind: "attack", icon: "swords", tgt: "enemy1", pow: u.atk * ATTACK_POW * 1.4, desc: "敵1体を攻撃(コスト不要)" });
+  if (id === "card") { G.pend = null; G.sel = []; G.cardSel = -1; G.mode = G.mode === "card" ? "idle" : "card"; clearRets(); if (G.mode === "card") toast("カードを選択"); renderAll(); return; }
+  if (id === "ability") { if (u.sp < u.ab.sp) { SFX.nope(); return toast("SP が足りない"); } return startTarget({ cmd: "ability", ...u.ab, spCost: u.ab.sp }); }
+  if (id === "item") { if (!G.potions) { SFX.nope(); return toast("ポーションが無い"); } return startTarget({ cmd: "item", name: "ポーション", kind: "heal", icon: "flask", tgt: "ally1", heal: 650, desc: "味方1人の HP を回復(残り " + G.potions + ")" }); }
+  if (id === "guard") return act({ cmd: "guard", name: "防御", kind: "item", tgt: "self" }, [u]);
+  if (id === "escape") { SFX.nope(); flash("#ff2f5a", .25); return toast("ボス戦からは逃げられない！"); }
+}
+function onCard(i, el) {
+  if (G.mode === "busy" || !G.cur || G.cur.side) return; const c = G.hand[i];
+  if (c.cost > G.cost) { SFX.nope(); el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope"); return toast("コストが足りない"); }
+  if (G.cardSel === i && G.mode === "target") return cancel();
+  G.cardSel = i; SFX.pick(); startTarget({ cmd: "card", ...c, card: c });
+}
+function startTarget(p) {
+  G.pend = p; G.mode = "target"; G.sel = [];
+  if (p.cmd !== "card") G.cardSel = -1;
+  const cand = p.tgt.startsWith("ally") ? aliveA() : aliveE();
+  if (p.tgt.endsWith("All")) G.sel = cand.slice();
+  showRets(cand, p.tgt.startsWith("ally") ? "#2bd88a" : "#ff4f8b"); for (const u of ALLIES) u.row.classList.toggle("cand", p.tgt.startsWith("ally") && u.alive);
+  if (p.tgt.endsWith("All")) { SFX.lock(); for (const u of G.sel) shock(u.grp.position, p.tgt === "allyAll" ? 0x2bd88a : 0xff2f7a, 2.6, .5); }
+  refreshRets(); markRows(); renderAll();
+}
+function pickUnit(u) {
+  if (G.mode !== "target" || !retEls.has(u)) return; const p = G.pend;
+  if (p.tgt.endsWith("All")) return;
+  const k = G.sel.indexOf(u);
+  if (p.tgt === "enemyN") { if (k >= 0) G.sel.splice(k, 1); else if (G.sel.length < p.n) G.sel.push(u); else { SFX.nope(); return toast("選べるのは " + p.n + " 体まで"); } }
+  else G.sel = k >= 0 ? [] : [u];
+  if (G.sel.includes(u)) { SFX.lock(); shock(u.grp.position, u.side ? 0xff2f7a : 0x2bd88a, 2.4, .45); burst(midOf(u), 14, u.side ? 0xff2f7a : 0x2bd88a, 2.4, 1.2); camS.kick = 1.2; } else SFX.tick();
+  refreshRets(); markRows(); renderAll();
+}
+function markRows() { for (const u of ALLIES) u.row.classList.toggle("locked", G.sel.includes(u)); }
+function cancel() { if (G.mode !== "target" && G.mode !== "card") return; G.mode = "idle"; G.pend = null; G.sel = []; G.cardSel = -1; clearRets(); for (const u of ALLIES) u.row.classList.remove("cand", "locked"); SFX.tick(); renderAll(); }
+$("cancel").addEventListener("click", cancel);
+$("exec").addEventListener("click", () => { if (G.mode === "target" && G.sel.length) act(G.pend, G.sel.slice()); });
+addEventListener("keydown", e => { if (e.key === "Escape") cancel(); if (e.key === "Enter" && !$("exec").disabled) $("exec").click(); });
+// 3D のキャラをタップ
+const ray = new THREE.Raycaster(), mv = new THREE.Vector2(); let down = null;
+cv.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+cv.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; down = null;
+  mv.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mv, cam);
+  let best = null, bd = 1e9; for (const u of U) { if (!u.alive || !u.mesh.visible) continue; const h = ray.intersectObject(u.mesh, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = u; } }
+  if (!best) { // 照準の円の中なら当たりとする(細い立ち絵でも選びやすく)
+    for (const [u] of retEls) { const r = u._rs; if (r && Math.hypot(e.clientX - r.m.x, e.clientY - r.m.y) < r.sz * .5) { best = u; break; } } }
+  if (best) pickUnit(best);
+});
+
+/* ============================ 行動の実行 ============================ */
+async function act(p, targets) {
+  const u = G.cur; G.mode = "busy"; clearRets(); for (const a of ALLIES) a.row.classList.remove("cand", "locked"); renderAll();
+  if (p.cost) { G.cost -= p.cost; }
+  if (p.spCost) u.sp -= p.spCost;
+  if (p.cmd === "item") G.potions--;
+  if (p.card) { const i = G.hand.indexOf(p.card), el = $("hand").children[i]; if (el) el.classList.add("used"); await wait(250); G.hand.splice(i, 1); G.disc.push(p.card); }
+  G.cardSel = -1; G.pend = null; G.sel = []; renderAll();
+  if (p.cmd === "guard") { u.guard = true; SFX.guard(); shock(u.grp.position, 0x4f8bff, 3, .6); burst(midOf(u), 30, 0x7ab8ff, 2.5, 2); popNum(u, "GUARD", "heal", "防御"); renderAll(); await wait(700); return next(); }
+  if (p.cmd !== "attack") { cutin(u, p.name, p.kind); await wait(1150); } else { SFX.shot(); }
+  focus(u, .5);
+  const k = KIND[p.kind] || KIND.attack;
+  for (const [n, t] of targets.entries()) {
+    if (p.heal || p.guard) {
+      await wait(n ? 120 : 0);
+      if (p.heal) { const v = Math.round(p.heal * (.95 + rnd() * .1)); t.hp = Math.min(t.maxHp, t.hp + v); popNum(t, "+" + v, "heal"); }
+      else { t.guard = true; popNum(t, "GUARD", "heal", "結晶障壁"); }
+      SFX.heal(); burst(V(t.grp.position.x, .3, t.grp.position.z), 34, 0x5dff8f, 1.4, 4, -1.5); shock(t.grp.position, 0x5dff8f, 2.6, .6); renderAll(); continue;
+    }
+    const from = p.cmd === "attack" ? midOf(u) : V(u.grp.position.x, u.H + .6, u.grp.position.z);
+    if (p.cmd === "attack") { await tween(220, q => { u.grp.position.lerpVectors(u.home, t.grp.position, q * .45); }); }
+    await projectile(from, midOf(t), k.c, p.cmd === "attack" ? .18 : .45 + n * .05, p.cmd === "attack" ? .2 : 2.2);
+    hit(t, p, n);
+    if (p.cmd === "attack") tween(260, q => { u.grp.position.lerpVectors(t.grp.position, u.home, .55 + q * .45); if (q >= 1) u.grp.position.copy(u.home); });
+    await wait(targets.length > 2 ? 140 : 220);
+  }
+  await wait(600); focus(null);
+  await afterDamage(); next();
+}
+function hit(t, p, n) {
+  const k = KIND[p.kind] || KIND.attack, weak = t.weak === p.kind, resist = t.resist === p.kind;
+  G.chain++; const mult = (weak ? 1.5 : resist ? .5 : 1) * (1 + (G.chain - 1) * .1);
+  const dmg = Math.round(p.pow * mult * (.92 + rnd() * .16)); t.hp = Math.max(0, t.hp - dmg);
+  if (p.seal) t.sealed = true;
+  const sub = [weak ? '<span class="wk">WEAK</span>' : "", resist ? '<span class="rs">RESIST</span>' : "", G.chain >= 2 ? '<span class="ch">CHAIN ×' + G.chain + "</span>" : ""].filter(Boolean).join(" ");
+  popNum(t, dmg, "", sub); (weak ? SFX.crit : SFX.hit)(); flash(k.c, weak ? .4 : .22);
+  shock(t.grp.position, k.c, weak ? 4.2 : 3.2, .6); shock(t.grp.position, 0xffffff, 1.8, .35); burst(midOf(t), weak ? 70 : 44, k.c, weak ? 7 : 5, 3);
+  camS.shake = Math.max(camS.shake, weak ? .6 : .35); camS.kick = Math.max(camS.kick, weak ? 2.6 : 1.4);
+  const m = t.mesh, bx = 0; tween(420, q => { m.position.x = bx + Math.sin(q * 40) * .22 * (1 - q); m.material.color.setRGB(1 + (1 - q) * 2, 1 + (1 - q) * .6, 1 + (1 - q) * 1.4); });
+  if (t.hp <= 0) defeat(t);
+  renderAll();
+}
+function defeat(t) {
+  t.alive = false; SFX.crit(); burst(midOf(t), 120, 0xff2f7a, 8, 5); shock(t.grp.position, 0xffffff, 6, .9); popNum(t, "BREAK!", "", t.name + " 撃破");
+  tween(900, q => { t.mat.opacity = 1 - q; t.mesh.position.y = (t.float ? t.H / 2 + .35 : t.H / 2) - q * .6; t.glow.material.opacity = .4 * (1 - q); }).then(() => { t.mesh.visible = false; });
+  t.mat.alphaTest = 0; t.mat.depthWrite = false;
+}
+async function afterDamage() {
+  if (!G.phase2 && BOSS.alive && BOSS.hp / BOSS.maxHp <= .5) await worldOverride();
+  if (!aliveE().length) return end(true);
+  if (!aliveA().length) return end(false);
+}
+async function worldOverride() {
+  G.phase2 = true; BOSS.atk = Math.round(BOSS.atk * 1.35); SFX.phase(); flash("#ff2fb8", .7); camS.shake = .8;
+  const w = document.createElement("div"); w.className = "wo"; w.innerHTML = '<div class="bg"></div><div class="chain c1"></div><div class="chain c2"></div><div class="txt"><small>BOSS PHASE 02</small><b>世界侵食</b><span>─ WORLD OVERRIDE ─</span></div>'; $("fx").append(w);
+  const s0 = scene.background.clone(), f0 = scene.fog.color.clone(), sk = C(0x2a0620), fk = C(0x3a0a30);
+  tween(2400, q => { scene.background.copy(s0).lerp(sk, q); scene.fog.color.copy(f0).lerp(fk, q); bigCircle.material.color.setHSL(.85 - q * .05, 1, .55); bigCircle.material.opacity = .35 + q * .3; skyRing.material.opacity = q * .8; floorM.color.setRGB(.6 + q * .4, .54 - q * .1, .78); embers.material.color.setHSL(.88, 1, .7); });
+  burst(V(BOSS.grp.position.x, 2, BOSS.grp.position.z), 160, 0xff2fb8, 9, 6); shock(BOSS.grp.position, 0xff2fb8, 14, 1.4);
+  renderAll(); await wait(3300); w.remove();
+}
+function end(win) {
+  G.over = true; G.mode = "busy"; renderAll(); (win ? SFX.win : SFX.lose)();
+  const e = document.createElement("div"); e.className = "end"; e.style.setProperty("--c", win ? "#ffd95c" : "#ff2f5a");
+  e.innerHTML = '<div class="in">' + (win ? '<i class="crown-i"></i>' : "") + "<b>" + (win ? "VICTORY" : "DEFEAT") + "</b><p>" + (win ? "TURN " + G.turn + " で勝利" : "全員が倒れた…") + '</p><button type="button">RETRY</button></div>';
+  e.querySelector("button").addEventListener("click", () => location.reload()); $("fx").append(e);
+}
+
+/* ============================ ターンの流れ ============================ */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function drawCards() { const drawn = []; while (G.hand.length < HAND) { if (!G.deck.length) { if (!G.disc.length) break; G.deck = shuffle(G.disc); G.disc = []; } const c = G.deck.pop(); G.hand.push(c); drawn.push(c); } return drawn; }
+async function startRound(first) {
+  G.order = [...aliveA(), ...aliveE()]; G.oi = -1; G.chain = 0; G.cost = MAX_COST;
+  for (const u of ALLIES) { u.guard = false; if (u.alive) u.sp = Math.min(u.maxSp, u.sp + 15); }
+  const drawn = drawCards(); renderAll(drawn); SFX.turn();
+  banner("TURN " + String(G.turn).padStart(2, "0"), first ? "BATTLE START" : "PLAYER PHASE"); await wait(1300);
+  next();
+}
+async function next() {
+  if (G.over) return; G.mode = "busy";
+  G.oi++; while (G.oi < G.order.length && !G.order[G.oi].alive) G.oi++;
+  if (G.oi >= G.order.length) { G.turn++; G.cur = null; return startRound(false); }
+  const u = G.cur = G.order[G.oi]; renderAll();
+  if (u.side) { if (G.order[G.oi - 1] && !G.order[G.oi - 1].side) { banner("ENEMY PHASE", "", "rgba(200,20,60,.75)"); await wait(1100); } return enemyAct(u); }
+  G.mode = "idle"; focus(u, .35); u.sp = u.sp; renderAll();
+}
+async function enemyAct(u) {
+  focus(u, .5); renderAll(); await wait(500);
+  if (u.sealed) { u.sealed = false; popNum(u, "封印", "", "行動できない"); SFX.nope(); renderAll(); await wait(900); focus(null); return next(); }
+  const tl = aliveA(); if (!tl.length) return;
+  const all = u.boss && G.phase2 && rnd() < .55, targets = all ? tl : [tl.slice().sort((a, b) => a.hp - b.hp)[rnd() < .5 ? 0 : Math.floor(rnd() * tl.length)]];
+  if (all || u.boss) { cutin(u, all ? "世界侵食" : "鬼哭", "attack"); await wait(1150); } else SFX.enemy();
+  for (const t of targets) {
+    if (!all) await tween(260, q => { u.grp.position.lerpVectors(u.home, t.grp.position, q * .5); });
+    else await projectile(V(u.grp.position.x, u.H, u.grp.position.z), midOf(t), "#ff2fb8", .35, 2.5);
+    const dmg = Math.round(u.atk * (all ? .75 : 1) * (t.guard ? .5 : 1) * (.9 + rnd() * .2)); t.hp = Math.max(0, t.hp - dmg);
+    SFX.hit(); flash("#ff2f5a", .3); camS.shake = .45; shock(t.grp.position, 0xff2f5a, 3, .5); burst(midOf(t), 36, 0xff2f5a, 5, 2.5);
+    popNum(t, dmg, "ally", t.guard ? "GUARD" : ""); t.row.classList.remove("hurt"); void t.row.offsetWidth; t.row.classList.add("hurt");
+    const m = t.mesh; tween(380, q => { m.material.color.setRGB(1 + (1 - q) * 2, 1 - (1 - q) * .5, 1 - (1 - q) * .5); });
+    if (t.hp <= 0) { t.alive = false; tween(700, q => { t.mat.opacity = 1 - q * .7; t.mat.alphaTest = 0; }); t.mat.color.setRGB(.4, .4, .5); popNum(t, "DOWN", "ally"); }
+    if (!all) await tween(240, q => { u.grp.position.lerpVectors(t.grp.position, u.home, .5 + q * .5); if (q >= 1) u.grp.position.copy(u.home); });
+    renderAll(); await wait(all ? 120 : 300);
+  }
+  await wait(450); focus(null); await afterDamage(); next();
+}
+
+/* ============================ 起動 ============================ */
+G.deck = shuffle(DECK.concat(DECK.slice(0, 4)).map(c => ({ ...c })));
+buildCmds(); addEventListener("resize", resize); resize(); renderAll();
+$("sndBtn").addEventListener("click", () => { SFX.set(!SFX.on); $("sndBtn").textContent = SFX.on ? "🔊" : "🔈"; });
+$("sndBtn").textContent = SFX.on ? "🔊" : "🔈";
+requestAnimationFrame(frame);
+$("start").addEventListener("click", () => { SFX.unlock(); $("start").hidden = true; startRound(true); }, { once: true });
+window.__proto = { G, U, act, onCmd, onCard, pickUnit, toScreen: u => toScreen(midOf(u)) };   // 確認用
+</script>
+</body>
+</html>
