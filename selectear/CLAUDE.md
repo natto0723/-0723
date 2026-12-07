@@ -81,10 +81,11 @@ node tests/compare_shots.mjs tests/baseline/initial tests/shots/<名前>    # �
 ※ Python テストは `tests/compat/`(参照先を新環境向けに置換した版。`run_all.sh`)で実行する。`tests/legacy/` は原本のまま。全13本で30分超かかるので、背景実行は時間制限を長めにする。
 
 ## 守る契約
-- 確認用フック `window.__studio.{info,time,screen,sel,mv,handStow,cmd,heat,heatAdd}` を消さない(`cmd` は MISSION 07、`heat`/`heatAdd` は HEAT)。
-- z-index: `#hud 20 < #selMark 25 < #hand 30 = #handBtn 30 = #cmdPanel 30 < .fxBtn 34 < #tuneUI 35 < #cardDetail 40 < #fxLayer 50 < #intro 52 < #note 55 < #loading/#fail 60`。
+- 確認用フック `window.__studio.{info,time,screen,sel,mv,handStow,cmd,heat,heatAdd,target}` を消さない(`cmd` は MISSION 07、`heat`/`heatAdd` は HEAT、`target` は VISION)。
+- z-index: `#hud 20 < #selMark 25 < #hand 30 = #handBtn 30 = #cmdPanel 30 < #tgtUI 33 < .fxBtn 34 < #tuneUI 35 < #cardDetail 40 < #fxLayer 50 < #intro 52 < #note 55 < #loading/#fail 60`。
   - `#tuneUI` は 06.5-A でも 35 のまま(引き継ぎ文の「28→35」は誤記と確認済み)。
-- イベント: `hand:select` / `hand:clear` / `card:use-request`(受け手は未実装)/ `actor:select` / `actor:move` / `command:select`(MISSION 07。受け手は未実装)。
+- イベント: `hand:select` / `hand:clear` / `card:use-request`(受け手は未実装)/ `actor:select` / `actor:move` / `command:select`(MISSION 07。受け手は HEAT/VISION の演出のみ)/ `skill:execute`(VISION。受け手は未実装)。
+- ユーザー提供の参考イメージは `docs/vision/`。
 
 ## MISSION 終了時
 開発記録へ10項目(番号/状態/版/変更ファイル/機能/検証済み/未検証・未解決/次への引き継ぎ/既存への影響/承認状態)を追記。提案と確定仕様は分けて書く。

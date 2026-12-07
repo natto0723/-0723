@@ -264,6 +264,109 @@ body.overdrive #cmdPanel { border-color: #ff8a2e; box-shadow: 0 0 20px rgba(255,
 body.overdrive #handBtn { border-color: #ff8a2e; box-shadow: 0 0 16px rgba(255,120,40,.6); }
 @media (prefers-reduced-motion: reduce) { #fxVig, body.overdrive #ttl, body.overdrive #heatBar i { animation: none; } }
 </style>
+<style id="vision">
+/* ===== VISION: ユーザー提供イメージ(docs/vision/)に寄せた見た目 =====
+   王冠モチーフ・斜めのネオン枠・色分けされたコマンド / TARGET SELECT → EXECUTE → 攻撃演出 */
+:root { --crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18 2 7l5 4 5-8 5 8 5-4-1 11z M4 20h16v2H4z' fill='%23000'/%3E%3C/svg%3E");
+  --spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 1l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM19 13l1 3 3 1-3 1-1 3-1-3-3-1 3-1z' fill='%23000'/%3E%3C/svg%3E");
+  --cards: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3h11v16H9z M4 6l4-1v15l9 1-1 2-13-2z' fill='%23000'/%3E%3C/svg%3E");
+  --next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 4h5l7 8-7 8H2l7-8zM11 4h5l7 8-7 8h-5l7-8z' fill='%23000'/%3E%3C/svg%3E");
+  --target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2v5M12 17v5M2 12h5M17 12h5' stroke='%23000' stroke-width='2.6'/%3E%3Ccircle cx='12' cy='12' r='6' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E"); }
+#cmdPanel { border: 0; border-radius: 0; background: linear-gradient(160deg, rgba(26,10,48,.9), rgba(10,5,22,.9)); box-shadow: 0 0 0 1px rgba(214,120,255,.55), 0 0 18px rgba(184,107,255,.35);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+#cmdPanel .cp-who { font-style: italic; letter-spacing: .06em; text-shadow: 0 0 8px rgba(214,120,255,.8); }
+#cmdPanel .cp-i, #cmdPanel .cp-ab { --c: #d678ff; position: relative; border: 0; border-radius: 0; padding-left: 34px; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 30%, transparent), rgba(14,6,28,.85) 60%);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); box-shadow: inset 0 0 0 1.5px var(--c); font-style: italic; letter-spacing: .07em; text-shadow: 0 0 6px var(--c); }
+#cmdPanel .cp-i::before, #cmdPanel .cp-ab::before { content: ""; position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); background: var(--c); -webkit-mask: var(--ic) center/contain no-repeat; mask: var(--ic) center/contain no-repeat; filter: drop-shadow(0 0 4px var(--c)); }
+#cmdPanel .cp-ab { --c: #b86bff; --ic: var(--crown); border: 0; }
+#cmdPanel [data-cmd="skill"] { --c: #2ee6ff; --ic: var(--spark); }
+#cmdPanel [data-cmd^="skill:"] { --c: #ff4fb8; --ic: var(--target); }
+#cmdPanel [data-cmd="card"] { --c: #4f8bff; --ic: var(--cards); }
+#cmdPanel [data-cmd="end"] { --c: #3fd0ff; --ic: var(--next); }
+#cmdPanel .cp-i:hover { filter: brightness(1.25); }
+#cmdPanel .cp-i[aria-pressed="true"] { background: linear-gradient(100deg, var(--c), color-mix(in srgb, var(--c) 35%, #120720) 70%); color: #fff; box-shadow: inset 0 0 0 2px #fff, 0 0 14px var(--c); }
+#cmdPanel .cp-i[aria-pressed="true"]::before { background: #fff; }
+#cmdPanel .cp-hb { border-radius: 0; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); border-color: rgba(214,120,255,.6); }
+@media (orientation: landscape) and (max-height: 640px) {
+  #cmdPanel .cp-i, #cmdPanel .cp-ab { padding-left: 27px; }
+  #cmdPanel .cp-i::before, #cmdPanel .cp-ab::before { left: 9px; width: 14px; height: 14px; }
+}
+
+/* ---- TARGET SELECT ---- */
+#tgtUI { position: fixed; inset: 0; z-index: 33; pointer-events: none; }
+#tgtUI[hidden] { display: none; }
+#tgtUI::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(120,0,60,.35)); animation: tgPulse 1.6s ease-in-out infinite; }
+@keyframes tgPulse { 50% { opacity: .55; } }
+.tg-ret { position: absolute; left: 0; top: 0; width: var(--s, 120px); height: var(--s, 120px); margin: calc(var(--s, 120px) / -2) 0 0 calc(var(--s, 120px) / -2); color: #ff4f8b; opacity: .6; transition: opacity .2s, color .2s; filter: drop-shadow(0 0 6px currentColor); }
+.tg-ret svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tg-ret .spin { transform-origin: 0 0; animation: tgSpin 6s linear infinite; }
+.tg-ret .arw { transform-origin: 0 0; animation: tgArw 1.2s ease-in-out infinite; }
+@keyframes tgSpin { to { transform: rotate(360deg); } }
+@keyframes tgArw { 50% { transform: scale(1.12); } }
+.tg-ret .crown { opacity: 0; transform: translateY(8px); transition: .25s; }
+.tg-ret b { position: absolute; left: 50%; top: -34%; transform: translateX(-50%); font: italic 900 clamp(11px, 1.4vw, 15px)/1 var(--fb); letter-spacing: .2em; color: #fff; text-shadow: 0 0 8px #ff2f7a, 0 0 2px #ff2f7a; opacity: 0; white-space: nowrap; }
+.tg-ret b em { font-style: normal; color: #ffd95c; margin-right: .3em; }
+.tg-ret.lock { opacity: 1; color: #ff2f7a; }
+.tg-ret.lock .crown { opacity: 1; transform: none; }
+.tg-ret.lock b { opacity: 1; }
+.tg-ret.lock .spin { animation-duration: 2.2s; }
+.tg-ret.lock .arw { animation: tgLock .35s ease-out; }
+@keyframes tgLock { from { transform: scale(1.8); opacity: 0; } }
+.tg-link { position: absolute; height: 3px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, #ff2f7a 20%, #ffd2ec 50%, #ff2f7a 80%, transparent); box-shadow: 0 0 10px #ff2f7a; opacity: .85; }
+.tg-panel { position: absolute; left: max(10px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); pointer-events: none; animation: tgIn .35s cubic-bezier(.2,1.4,.4,1); }
+@keyframes tgIn { from { transform: translateX(-40px); opacity: 0; } }
+.tg-panel h3 { margin: 0; font: italic 900 clamp(26px, 4.6vw, 54px)/.95 var(--fb); letter-spacing: .02em; color: #fff; text-shadow: 0 0 14px #d64fff, 3px 3px 0 #5a1a8a; }
+.tg-panel h3 span { color: #ff8ad8; }
+.tg-panel p { margin: 6px 0 0; font: 800 clamp(11px, 1.5vw, 15px)/1.2 var(--fb); letter-spacing: .14em; color: #ffd2f2; text-shadow: 0 0 8px #ff2f7a; }
+.tg-skill { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 6px 14px 6px 10px; background: rgba(20,6,34,.86); box-shadow: inset 0 0 0 1.5px #d678ff; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.tg-skill i { width: 20px; height: 20px; background: #ff8ad8; -webkit-mask: var(--crown) center/contain no-repeat; mask: var(--crown) center/contain no-repeat; }
+.tg-skill b { font: 800 14px/1.1 var(--fb); color: #fff; }
+.tg-skill small { display: block; font: 700 11px/1.2 var(--fb); color: var(--muted); }
+.tg-btns { position: absolute; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); display: flex; flex-direction: column; gap: 8px; pointer-events: auto; animation: tgIn2 .35s cubic-bezier(.2,1.4,.4,1); }
+@keyframes tgIn2 { from { transform: translateX(40px); opacity: 0; } }
+.tg-btns button { min-width: 138px; min-height: 46px; padding: 0 20px; border: 0; cursor: pointer; font: italic 900 18px/1 var(--fb); letter-spacing: .12em; color: #fff; -webkit-tap-highlight-color: transparent;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+#tgGo { background: linear-gradient(100deg, #ff2f9a, #8a2bff); box-shadow: inset 0 0 0 2px #ffd2f2; text-shadow: 0 0 8px #fff; }
+#tgGo:disabled { cursor: default; filter: grayscale(.8) brightness(.6); }
+#tgGo:not(:disabled) { animation: tgGo 1s ease-in-out infinite; }
+@keyframes tgGo { 50% { filter: brightness(1.35); } }
+#tgNo { background: rgba(20,6,34,.9); box-shadow: inset 0 0 0 2px #ff4f8b; color: #ffc2dc; }
+.tg-btns button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tg-all { position: absolute; left: 50%; top: 40%; transform: translate(-50%, 0); font: italic 900 clamp(20px, 3.4vw, 40px)/1 var(--fb); letter-spacing: .12em; color: #fff; text-shadow: 0 0 14px #ff2f7a, 0 0 4px #ff2f7a; white-space: nowrap; animation: tgPulse 1s ease-in-out infinite; }
+@media (orientation: landscape) and (max-height: 640px) {
+  .tg-btns { flex-direction: row; bottom: calc(env(safe-area-inset-bottom, 0px) + 62px); }
+  .tg-btns button { min-width: 104px; min-height: 40px; font-size: 15px; }
+  .tg-skill { display: none; }
+}
+@media (orientation: portrait) { .tg-btns { bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); } .tg-btns button { min-width: 118px; min-height: 42px; font-size: 16px; } .tg-panel { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); } }
+
+/* ---- EXECUTE ---- */
+.exe { position: absolute; inset: 0; animation: exeOut 1.35s forwards; }
+@keyframes exeOut { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+.exe::before { content: ""; position: absolute; inset: 0; background: rgba(40,0,30,.55); }
+.exe-band { position: absolute; left: -10%; right: -10%; top: 50%; height: clamp(150px, 34vh, 300px); transform: translateY(-50%) skewY(-7deg); overflow: hidden;
+  background: linear-gradient(90deg, #ff2f9a, #7a1fff); box-shadow: 0 0 0 3px #fff, 0 0 40px #ff2f9a; animation: exeIn .3s cubic-bezier(.1,1.3,.3,1); }
+@keyframes exeIn { from { transform: translateY(-50%) skewY(-7deg) scaleY(0); } }
+.exe-art { position: absolute; left: 6%; top: -12%; bottom: -12%; width: min(62%, 760px); background: center 35% / cover no-repeat; transform: skewY(7deg); animation: exeArt 1.35s linear forwards;
+  -webkit-mask: linear-gradient(90deg, #000 70%, transparent); mask: linear-gradient(90deg, #000 70%, transparent); }
+@keyframes exeArt { from { transform: skewY(7deg) translateX(-8%) scale(1.02); } to { transform: skewY(7deg) translateX(2%) scale(1.1); } }
+.exe-art.spr { background-size: 70% auto; background-position: 50% 6%; }
+.exe-band::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 18px, rgba(255,255,255,.08) 18px 20px), linear-gradient(90deg, rgba(255,47,154,.0) 30%, rgba(122,31,255,.55)); }
+.exe-txt { position: absolute; right: 6%; top: 50%; transform: translateY(-10%) rotate(-7deg); text-align: right; z-index: 1; }
+.exe-txt b { display: block; font: italic 900 clamp(48px, 10vw, 140px)/.9 var(--fb); letter-spacing: .02em; color: #fff; text-shadow: 0 0 20px #ff2f9a, 5px 5px 0 #3a0a5a; animation: exeTxt .45s .12s cubic-bezier(.1,1.5,.3,1) both; }
+@keyframes exeTxt { from { transform: translateX(60%) skewX(-20deg); opacity: 0; } }
+.exe-txt span { display: inline-block; margin-top: 6px; padding: 4px 14px; font: 800 clamp(12px, 1.8vw, 18px)/1.2 var(--fb); letter-spacing: .16em; color: #fff; background: rgba(20,6,34,.8); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.exe-txt i { display: block; height: clamp(26px, 4vw, 44px); margin-bottom: -4px; background: #fff; -webkit-mask: var(--crown) right center/contain no-repeat; mask: var(--crown) right center/contain no-repeat; filter: drop-shadow(0 0 8px #ff2f9a); }
+.hit { position: absolute; transform: translate(-50%, -50%) rotate(-8deg); font: italic 900 clamp(26px, 4vw, 48px)/1 var(--fb); letter-spacing: .06em; color: #fff; white-space: nowrap;
+  text-shadow: 0 0 14px #ff2f7a, 3px 3px 0 #7a0035; animation: hitPop 1.1s cubic-bezier(.1,1.6,.3,1) forwards; }
+.hit::before { content: ""; display: block; height: .7em; margin: 0 auto -.1em; background: #ffd95c; -webkit-mask: var(--crown) center/contain no-repeat; mask: var(--crown) center/contain no-repeat; }
+@keyframes hitPop { 0% { transform: translate(-50%, -50%) rotate(-8deg) scale(2.4); opacity: 0; } 18% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -120%) rotate(-8deg) scale(.95); opacity: 0; } }
+
+/* 覚醒(OVERDRIVE)を王冠つきの表記へ */
+.ign b::before { content: ""; display: block; height: .42em; margin: 0 auto .06em; background: linear-gradient(#fff7d6, #ffb347); -webkit-mask: var(--crown) center/contain no-repeat; mask: var(--crown) center/contain no-repeat; }
+.ign b { font-style: italic; font-weight: 900; font-family: var(--fb); }
+@media (prefers-reduced-motion: reduce) { #tgtUI::before, .tg-ret .spin, .tg-ret .arw, #tgGo:not(:disabled), .tg-all, .tg-panel, .tg-btns { animation: none !important; } }
+</style>
 <div id="cmdPanel" role="region" aria-label="コマンド" hidden><div class="cp-h"><span class="cp-who" id="cpWho"></span><button type="button" class="cp-hb" id="cpBack" hidden>戻る</button><button type="button" class="cp-hb" id="cpFold" aria-expanded="true" aria-controls="cpBody" aria-label="コマンドを閉じる">－</button></div><div class="cp-body" id="cpBody"></div></div>
 <style id="detail-ui">
 /* ===== MISSION 04: カード詳細・使用確認 =====
@@ -903,7 +1006,7 @@ window.__studio = { failed, info: () => ({ calls: R.info.render.calls, tris: R.i
       shock(0, 0, COL.fire, 15, 1.2); shock(0, 0, COL.hot, 9, .85);
       actors.forEach(g => { burst(g.position.x, .3, g.position.z, 26, COL.fire, 5, 5); shock(g.position.x, g.position.z, COL.fire, 3.4, .7); });
       burst(0, .3, 0, 90, COL.hot, 9, 7);
-      const w = document.createElement("div"); w.className = "ign"; w.innerHTML = "<b>IGNITION</b><span>熱量MAX ─ 想像を、解き放て</span>"; $e("fxCut").append(w); setTimeout(() => w.remove(), 2300);
+      const w = document.createElement("div"); w.className = "ign"; w.innerHTML = "<b>OVERDRIVE</b><span>熱量MAX ─ 想像を、解き放て</span>"; $e("fxCut").append(w); setTimeout(() => w.remove(), 2300);
     }
   }
   function endOverdrive() { od = 0; heat = 45; document.body.classList.remove("overdrive"); sfx.drone(false); applyHeat(); if (!ANIM) render(); }
@@ -934,6 +1037,7 @@ window.__studio = { failed, info: () => ({ calls: R.info.render.calls, tris: R.i
     cam.lookAt(CAM_BASE.look);
     const fov = CAM_BASE.fov - orb.kick; if (Math.abs(cam.fov - fov) > 1e-4) { cam.fov = fov; cam.updateProjectionMatrix(); }
     if (selIdx >= 0) placeMark();
+    if (typeof placeRets === "function") placeRets();
   };
   const cv = R.domElement; cv.style.touchAction = "none";
   const ptrs = new Map(); let drag = null, pinch = null, noClickUntil = 0;
@@ -987,8 +1091,7 @@ window.__studio = { failed, info: () => ({ calls: R.info.render.calls, tris: R.i
   document.addEventListener("command:select", e => {
     const d = e.detail, who = d.name || UI_TEXT.temp, art = ROSTER[d.index] && ROSTER[d.index].art;
     if (d.command === "skill" && d.item) {
-      const s = typeof CMD_TEXT !== "undefined" ? CMD_TEXT.skills.find(k => k.id === d.item) : null;
-      cutin({ kicker: "SKILL", title: s ? s.name : d.item, who, art, c1: "#3fb6ff", c2: "#ff4fb8" }); addHeat(HEAT_GAIN.skillItem, d.index);
+      tgEnter(d.index, d.item); addHeat(HEAT_GAIN.skillItem, d.index);   // VISION: カットインは EXECUTE で出す
     } else if (d.command === "end") { cutin({ kicker: "TURN", title: "END", who, mode: "end", c1: "#ffd95c", c2: "#ff7a2e" }); addHeat(HEAT_GAIN.end, d.index); }
     else if (d.command === "skill") { sfx.blip(660); addHeat(HEAT_GAIN.skill, d.index); }
     else if (d.command === "card") { sfx.blip(520); addHeat(HEAT_GAIN.card, d.index); }
@@ -999,9 +1102,120 @@ window.__studio = { failed, info: () => ({ calls: R.info.render.calls, tris: R.i
     cutin({ kicker: "CARD", title: d.name || "CARD", who: (typeof HAND_KIND !== "undefined" && HAND_KIND[d.kind]) || "", c1: KC[0], c2: KC[1] }); addHeat(HEAT_GAIN.use, selIdx >= 0 ? selIdx : null);
   });
 
+  /* ---- VISION: TARGET SELECT → EXECUTE → 攻撃演出(ユーザー提供イメージ docs/vision/ に基づく) ----
+     仮skill を選ぶと対象選択に入る。仮skill1 = 単体(敵を1体タップでロック)、仮skill2 = 全体(敵全員を自動ロック)。※どちらも仮の割り当て
+     決定 → EXECUTE カットイン → 攻撃演出(光の軌跡・着弾・ヒット) → skill:execute を出す。戦闘計算(ダメージ・HP)は持たない
+     対象選択中はキャンバスのタップを対象選択にだけ使う(移動・選択の切替はしない)。キャンセル / Esc / 戻る / 選択解除で抜ける */
+  const VIS_SKILL = { skill1: { all: false, sub: "単体 ─ 敵を1体選択" }, skill2: { all: true, sub: "全体 ─ 敵全員が対象" } };   // 仮
+  const CUT_ART = { 0: "a/fx/kazano_cut.webp" };   // EXECUTE 用の切り出し(ユーザー提供イメージより)。無いキャラは立ち絵を使う
+  const ENEMIES = () => ROSTER.map((r, i) => i).filter(i => ROSTER[i].side === 1 && actors[i] && actors[i].children[0].visible);
+  const tg = document.createElement("div"); tg.id = "tgtUI"; tg.hidden = true;
+  tg.innerHTML = '<div class="tg-rets"></div><div class="tg-panel"><h3>T<span>ARGET</span> SELECT</h3><p>対象を選択してください</p><div class="tg-skill"><i></i><div><b></b><small></small></div></div></div>' +
+    '<div class="tg-btns"><button type="button" id="tgGo">✓ 決定</button><button type="button" id="tgNo">✕ キャンセル</button></div>';
+  document.body.append(tg);
+  const RET_SVG = '<svg viewBox="-50 -50 100 100"><g class="spin"><circle r="40" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="14 7"/></g>' +
+    '<g class="arw"><circle r="31" fill="none" stroke="currentColor" stroke-width="3"/><path d="M0-46 6-36H-6zM0 46 6 36H-6zM-46 0-36 6V-6zM46 0 36 6V-6z" fill="currentColor"/></g>' +
+    '<path class="crown" d="M-15-52-17-66-8-59 0-72 8-59 17-66 15-52z" fill="#ffd95c" stroke="#fff" stroke-width="1.5"/></svg>';
+  let tgt = null;   // { who, skill, all, lock: Set, busy }
+  const rets = new Map();
+  function tgRender() {
+    const box = tg.querySelector(".tg-rets"); box.textContent = ""; rets.clear(); if (!tgt) return;
+    for (const i of ENEMIES()) { const r = document.createElement("div"); r.className = "tg-ret" + (tgt.lock.has(i) ? " lock" : ""); r.innerHTML = RET_SVG + "<b></b>"; box.append(r); rets.set(i, r); }
+    if (tgt.all) { const a = document.createElement("div"); a.className = "tg-all"; a.textContent = "ALL TARGET"; box.append(a); }
+    let n = 0; for (const [i, r] of rets) if (tgt.lock.has(i)) { n++; r.querySelector("b").innerHTML = (tgt.all ? "" : "<em>" + n + "</em>") + "TARGET"; }
+    if (tgt.all) for (const r of rets.values()) r.querySelector("b").textContent = "";
+    $e("tgGo").disabled = !tgt.lock.size; placeRets();
+  }
+  function placeRets() {
+    if (!tgt || tg.hidden) return;
+    const b = R.domElement.getBoundingClientRect(); let top = 0;
+    for (const [i, r] of rets) {
+      const g = actors[i], p = V(g.position.x, ACTOR_H * .5, g.position.z).project(cam), q = V(g.position.x, ACTOR_H, g.position.z).project(cam), f = V(g.position.x, 0, g.position.z).project(cam);
+      const x = b.left + (p.x + 1) / 2 * b.width, y = b.top + (1 - p.y) / 2 * b.height, hpx = Math.abs(q.y - f.y) / 2 * b.height;
+      const sz = Math.max(64, Math.min(220, hpx * .95)); top = Math.max(top, y + sz * .62);
+      r.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; r.style.setProperty("--s", sz.toFixed(0) + "px");
+    }
+    const al = tg.querySelector(".tg-all"); if (al) al.style.top = Math.min(innerHeight - 40, top).toFixed(0) + "px";
+  }
+  function tgEnter(who, skill) {
+    const S = VIS_SKILL[skill] || { all: false, sub: "" }, nm = (typeof CMD_TEXT !== "undefined" && (CMD_TEXT.skills.find(k => k.id === skill) || {}).name) || skill;
+    tgt = { who, skill, all: S.all, lock: new Set(S.all ? ENEMIES() : []), busy: false };
+    tg.querySelector(".tg-skill b").textContent = nm; tg.querySelector(".tg-skill small").textContent = S.sub;
+    tg.querySelector(".tg-panel").style.visibility = tg.querySelector(".tg-btns").style.visibility = "";
+    tg.hidden = false; tgRender(); sfx.blip(880);
+    if (tgt.all) for (const i of tgt.lock) shock(actors[i].position.x, actors[i].position.z, COL.enemy, 2.4, .5);
+    if (!ANIM) render();
+  }
+  function tgExit() { if (!tgt) return; tgt = null; tg.hidden = true; tgRender(); if (!ANIM) render(); }
+  function tgCheck() {   // コマンドパネル側の状態と食い違ったら抜ける(戻る・Esc・別の仮skill・パネルが閉じた)
+    if (!tgt || tgt.busy) return; const c = window.__studio.cmd && window.__studio.cmd();
+    if (!c || !c.open || c.stage !== "skill" || c.item !== tgt.skill || c.actor !== tgt.who) tgExit();
+  }
+  document.addEventListener("click", () => setTimeout(tgCheck, 0));
+  document.addEventListener("keydown", () => setTimeout(tgCheck, 0));
+  document.addEventListener("actor:select", () => { if (tgt && !tgt.busy) tgExit(); });
+  addEventListener("click", e => {   // 対象選択中のキャンバスのタップ(視点ドラッグ直後のものは上の処理が先に止める)
+    if (!tgt || e.target !== cv) return; e.stopImmediatePropagation(); e.preventDefault(); if (tgt.busy) return;
+    const i = window.__studio.mv.spriteAt(e.clientX, e.clientY);
+    if (i < 0 || ROSTER[i].side !== 1) { sfx.blip(220); return; }
+    if (!tgt.all) { tgt.lock.clear(); tgt.lock.add(i); }
+    const g = actors[i]; shock(g.position.x, g.position.z, COL.enemy, 2.8, .5); burst(g.position.x, ACTOR_H * .5, g.position.z, 18, COL.enemy, 2.5, 1.5);
+    sfx.select(1); orb.kick = Math.max(orb.kick, 1.2); tgRender(); if (!ANIM) render();
+  }, true);
+  $e("tgNo").addEventListener("click", () => { const c = window.__studio.cmd(); tgExit(); if (c && c.item) $e("cpBack").click(); });
+  $e("tgGo").addEventListener("click", () => { if (tgt && tgt.lock.size && !tgt.busy) execute(); });
+
+  const hits = [];
+  function execute() {
+    tgt.busy = true; const who = tgt.who, targets = [...tgt.lock], skill = tgt.skill, nm = tg.querySelector(".tg-skill b").textContent;
+    tg.querySelector(".tg-panel").style.visibility = "hidden"; tg.querySelector(".tg-btns").style.visibility = "hidden";
+    document.dispatchEvent(new CustomEvent("skill:execute", { detail: { index: who, skill, targets, all: VIS_SKILL[skill] ? VIS_SKILL[skill].all : false } }));
+    sfx.cutin(); sfx.ignite(); flash(.5, "#ffd2f2"); orb.kick = Math.max(orb.kick, 4); orb.shake = Math.max(orb.shake, .15);
+    const T = ANIM ? 1 : 0;
+    if (ANIM) {
+      const box = $e("fxCut"), w = document.createElement("div"); w.className = "exe";
+      const art = CUT_ART[who] || (ROSTER[who] && ROSTER[who].art);
+      w.innerHTML = '<div class="exe-band"><div class="exe-art' + (CUT_ART[who] ? "" : " spr") + '"></div></div><div class="exe-txt"><i></i><b>EXECUTE</b><span></span></div>';
+      if (art) w.querySelector(".exe-art").style.backgroundImage = 'url("' + art + '")';
+      w.querySelector(".exe-txt span").textContent = (ROSTER[who].name || UI_TEXT.temp) + " ─ " + nm;
+      box.append(w); setTimeout(() => w.remove(), 1400);
+    }
+    setTimeout(() => {
+      const a = actors[who], from = V(a.position.x, ACTOR_H * .55, a.position.z);
+      targets.forEach((i, k) => setTimeout(() => strike(from, i), k * 170 * T));
+      setTimeout(() => {
+        if (targets.length > 1) { shock(0, 0, COL.enemy, 13, 1); }
+        addHeat(20, who); tgt && (tgt.busy = false); tgExit();
+        for (let n = 0; n < 3 && window.__studio.cmd().stage !== "root"; n++) $e("cpBack").click();   // パネルを最初の段階へ
+      }, (targets.length * 170 + 700) * T);
+    }, 1150 * T);
+  }
+  function strike(from, i) {
+    const g = actors[i], to = V(g.position.x, ACTOR_H * .5, g.position.z);
+    sfx.dash();
+    if (ANIM) for (let k = 0; k <= 14; k++) { const f = k / 14, p = from.clone().lerp(to, f); p.y += Math.sin(f * Math.PI) * 1.6; setTimeout(() => burst(p.x, p.y, p.z, 5, k % 2 ? COL.enemy : COL.hot, .8, .2), k * 14); }
+    setTimeout(() => {
+      shock(g.position.x, g.position.z, COL.enemy, 3.6, .6); shock(g.position.x, g.position.z, COL.hot, 2, .4); burst(to.x, to.y, to.z, 46, COL.enemy, 6, 3);
+      flash(.35, "#ff2f7a"); orb.shake = Math.max(orb.shake, .4); sfx.land(); sfx.select(1);
+      if (ANIM) { hits.push({ i, t: 0 }); const [x, y] = headXY(i); const h = document.createElement("div"); h.className = "hit"; h.textContent = "BREAK!"; h.style.left = x + "px"; h.style.top = y + "px"; $e("fxPops").append(h); setTimeout(() => h.remove(), 1150); }
+      if (!ANIM) render();
+    }, ANIM ? 230 : 0);
+  }
+  const hitBase = new Map();
+  function visFrame(dt) {
+    for (let k = hits.length - 1; k >= 0; k--) {
+      const h = hits[k], m = actors[h.i].children[0]; if (!hitBase.has(h.i)) hitBase.set(h.i, { x: m.position.x, c: m.material.color.clone() });
+      const base = hitBase.get(h.i); h.t += dt; const f = Math.min(1, h.t / .45);
+      m.position.x = base.x + Math.sin(h.t * 70) * .18 * (1 - f); m.material.color.copy(base.c).lerp(COL.hot, (1 - f) * .9).multiplyScalar(1 + (1 - f) * 1.5);
+      if (f >= 1) { m.position.x = base.x; m.material.color.copy(base.c); hits.splice(k, 1); }
+    }
+  }
+  window.__studio.target = () => tgt ? { skill: tgt.skill, all: tgt.all, lock: [...tgt.lock], busy: tgt.busy } : null;   // 確認用(読み取り専用)
+
   /* ---- 毎フレーム ---- */
   fxUpdate = t => {
     const now = performance.now(), dt = Math.min(.1, (now - lastNow) / 1000); lastNow = now;
+    visFrame(dt);
     if (od > 0) { od -= dt * 1000; if (od <= 0) endOverdrive(); }
     else if (heat > 0 && now - lastAct > COOL_DELAY) heat = Math.max(0, heat - COOL_RATE * dt);
     applyHeat();
