@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SELECTEAR 2.5D バトル試作</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;800;900&family=Shippori+Mincho:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800;1,900&family=M+PLUS+1p:wght@500;700;800;900&family=Shippori+Mincho:wght@800&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    SELECTEAR 2.5D バトル試作(PROTOTYPE)
@@ -17,7 +17,7 @@
    - 立ち絵・顔は、ユーザーのキャラデザ画像から切り抜いたもの(外部素材・外部モデル不使用)
    ===================================================================== */
 :root { --ink: #f4ecff; --muted: #b9a6d8; --pink: #ff2f9a; --mag: #d64fff; --cyan: #2ee6ff; --gold: #ffd95c; --red: #ff3b5c; --green: #5dff8f;
-  --fb: "M PLUS 1p", system-ui, sans-serif; --fm: "Shippori Mincho", serif; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+  --fb: "M PLUS 1p", system-ui, sans-serif; --fm: "Shippori Mincho", serif; --fe: "Exo 2", "M PLUS 1p", system-ui, sans-serif; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   --crown: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18 2 7l5 4 5-8 5 8 5-4-1 11z M4 20h16v2H4z' fill='%23000'/%3E%3C/svg%3E"); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #07030f; color: var(--ink); font: 700 14px/1.3 var(--fb); overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -343,6 +343,82 @@ body.toxic #tone { box-shadow: inset 0 0 120px rgba(150,60,255,.25); }
 @media (orientation: portrait) { .cmd .cnt { top: 4px; bottom: auto; right: 8px; font-size: 9px; } #combo { right: 14px; top: 30%; } #combo b { font-size: 44px; } .end .stats { grid-template-columns: repeat(2, 1fr); max-width: 92vw; } #hand.skills .card { width: 110px; } #costE { font-size: 8px; } #gems { max-width: 150px; } .ar .st { position: static; justify-content: flex-start; max-width: none; } }
 @media (orientation: landscape) and (max-height: 520px) { .ar .st { max-width: 50px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+/* ---- ユーザー UI 画像の素材を使う(a/ui/。枠・文字・アイコンを切り出したもの) ---- */
+.sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#brand img { display: block; width: 250px; filter: drop-shadow(0 0 6px rgba(214,79,255,.6)); }
+#start .logo { display: block; width: min(80vw, 640px); margin: 0 auto; filter: drop-shadow(0 0 18px rgba(214,79,255,.8)); }
+#start small { font-family: var(--fe); font-style: italic; font-weight: 900; }
+h4.sec, .ban b, .ban small, .cast small, .exe em, #phaseTag, #turnBox small, #turnBox b, #bossBar .lb, #bossBar .ph, .bhp, #prompt h2 { font-family: var(--fe) !important; font-style: italic; }
+/* コマンド: ボタン画像そのもの */
+.cmd, .cmd.on { background-repeat: no-repeat !important; background-position: center !important; background-size: contain; }
+.cmd { width: 206px; height: 74px; padding: 0; background-color: transparent !important; background-position: center; background-repeat: no-repeat; background-size: contain; box-shadow: none !important; clip-path: none !important; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); transition: transform .18s, filter .18s, width .18s; }
+.cmd[data-cmd="skill"] { background-size: 90% auto; }
+.cmd.on { width: 206px; transform: translateX(-14px) scale(1.06); filter: brightness(1.2) drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 3px #fff); }
+.cmd.on::after { right: auto; left: 50%; top: -4px; transform: translateX(-50%); }
+.cmd:disabled { filter: grayscale(1) brightness(.4); }
+.cmd .cnt { right: 14px; bottom: 6px; padding: 1px 5px; font: italic 900 11px/1 var(--fe); background: rgba(8,2,16,.85); border-radius: 3px; }
+/* カード: 種類ごとの枠画像 + コスト菱形 */
+.card { width: 94px; height: 120px; }
+.card .fr { background-color: transparent !important; background-position: center; background-repeat: no-repeat; background-size: 100% 100%; clip-path: none !important; box-shadow: none !important; }
+.card .fr::before { display: none; }
+.card .ic { position: absolute; left: 50%; top: 44%; width: 46px; height: 46px; object-fit: contain; transform: translate(-50%, -50%); filter: drop-shadow(0 0 6px var(--c)); }
+.card svg { width: 44px; height: 44px; top: 44%; }
+.card .cs { left: -9px; top: -11px; width: 32px; height: 42px; background: none; box-shadow: none; transform: none; object-fit: contain; filter: drop-shadow(0 0 4px rgba(0,0,0,.8)); }
+.card .kd { right: 10px; top: 9px; font-family: var(--fe); font-size: 8px; text-shadow: 0 0 4px #000; }
+.card .nm { bottom: 12px; left: 9px; right: 9px; }
+.card.on .fr { filter: brightness(1.3) drop-shadow(0 0 12px var(--c)); }
+#hand.skills .card .ic { top: 40%; }
+/* コスト: 菱形画像 */
+#cost .box { width: 70px; height: 92px; background: none; clip-path: none; box-shadow: none; }
+#cost .box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 8px rgba(214,79,255,.6)); }
+#cost .box small { top: -12px; font-family: var(--fe); letter-spacing: .2em; color: #e9d6ff; text-shadow: 0 0 6px var(--mag); }
+#cost .box b { display: none; position: absolute; right: -10px; bottom: -4px; margin: 0; padding: 1px 6px; font: italic 900 22px/1 var(--fe); background: rgba(10,2,20,.85); border-radius: 4px; box-shadow: 0 0 0 1.5px var(--mag); }
+#cost.big .box b { display: block; }
+#gems i { width: 15px; height: 22px; background: #12061f; box-shadow: inset 0 0 0 2px #ff7ae0; }
+#gems i:not(.off):not(.lack) { background: linear-gradient(180deg, #fff, #ff7ae0 45%, #b03cff); }
+#costE { font-family: var(--fe); font-style: italic; }
+/* EXECUTE / キャンセル */
+#exec { width: 236px; height: 144px; background: url(a/ui/b_execute.webp) center/contain no-repeat !important; box-shadow: none !important; clip-path: none !important; animation: none; }
+#exec:not(:disabled) { animation: execGlow2 1s ease-in-out infinite; }
+@keyframes execGlow2 { 50% { filter: brightness(1.3) drop-shadow(0 0 14px #ff2f9a); } }
+#exec:disabled { filter: grayscale(.8) brightness(.45); }
+#cancel { width: 170px; height: 52px; background: url(a/ui/b_cancel.webp) center/contain no-repeat !important; box-shadow: none; clip-path: none; bottom: calc(var(--sab) + 150px); }
+/* 状態アイコン(画像) */
+.chip.ic { position: relative; width: 20px; height: 20px; min-width: 0; padding: 0; margin-left: 1px; background-color: transparent !important; background-position: center; background-repeat: no-repeat; background-size: contain; box-shadow: none !important; border-radius: 0; vertical-align: middle; }
+.chip.ic i { position: absolute; right: -3px; bottom: -3px; font: italic 900 9px/1 var(--fe); color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000; }
+.ar .st .chip.ic { width: 18px; height: 18px; }
+/* CHAIN / COMBO 文字 */
+#combo img { display: block; width: 190px; filter: drop-shadow(0 0 10px rgba(46,230,255,.6)); }
+#combo b { font-family: var(--fe) !important; font-style: italic; }
+/* PHASE CHANGE / WORLD OVERRIDE */
+.wo .txt img { display: block; margin: 0 auto; }
+.wo .txt .ph { width: min(46vw, 380px); margin-bottom: 4px; }
+.wo .txt .ov { width: min(80vw, 760px); animation: glitch .25s steps(2) 6; filter: drop-shadow(0 0 20px #ff2f9a); }
+.wo b { font-size: clamp(22px, 4vw, 44px) !important; font-family: var(--fm) !important; }
+/* LOST */
+.dmg .lostimg { display: block; width: 130px; }
+/* リザルト */
+.end .logo { display: block; width: min(78vw, 640px); margin: 0 auto; filter: drop-shadow(0 0 24px var(--c)); }
+.end.lose .logo { width: min(60vw, 440px); }
+.end .stats b, .end .stats span { font-family: var(--fe); font-style: italic; }
+.end .mvp img { height: 64px; }
+.end button.retry { width: 230px; height: 74px; background: url(a/ui/r_retry.webp) center/contain no-repeat; clip-path: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #brand img { width: 150px; }
+  .cmd, .cmd.on { width: 132px; height: 46px; } #cmds { gap: 2px; }
+  .card { width: 62px; height: 80px; } .card .ic { width: 30px; height: 30px; } .card .cs { width: 22px; height: 28px; left: -6px; top: -8px; } .card .nm { bottom: 7px; }
+  #cost .box { width: 48px; height: 62px; } #exec { width: 160px; height: 96px; } #cancel { width: 130px; height: 40px; right: calc(var(--sar) + 150px); bottom: calc(var(--sab) + 104px); }
+  .end .logo { width: min(60vw, 420px); } .end .mvp img { height: 40px; } .end button.retry { width: 170px; height: 54px; }
+  #combo img { width: 130px; }
+}
+@media (orientation: portrait) {
+  .cmd .cnt { bottom: auto; top: 2px; right: 6px; font-size: 9px; }
+  .cmd, .cmd.on { width: auto; height: 50px; } .cmd.on { filter: brightness(1.25) drop-shadow(0 0 8px var(--c)); }
+  .card { width: 56px; height: 72px; } .card .ic { width: 28px; height: 28px; } .card .cs { width: 20px; height: 26px; left: -6px; top: -8px; } .card .nm { bottom: 6px; left: 6px; right: 6px; }
+  #cost .box { width: 44px; height: 58px; } #exec { width: 124px; height: 72px; right: 6px; bottom: calc(var(--sab) + 198px); } #cancel { width: 136px; height: 42px; right: 12px; bottom: calc(var(--sab) + 368px); } #cmds { gap: 2px 4px; }
+  #brand img { width: 160px; } .end .logo { width: 88vw; }
+}
 </style>
 </head>
 <body>
@@ -350,7 +426,7 @@ body.toxic #tone { box-shadow: inset 0 0 120px rgba(150,60,255,.25); }
 <div id="tone"></div>
 <div id="tags"></div>
 <div id="ui">
-  <div id="brand"><b>SELECTEAR</b><small>BATTLE SYSTEM</small></div>
+  <div id="brand"><img src="a/ui/logo.webp" alt="SELECTEAR"></div>
   <section id="order"><h4 class="sec">TURN ORDER</h4><div id="orderList"></div></section>
   <section id="ally"><h4 class="sec">ALLY STATUS</h4><div id="allyList"></div></section>
   <div id="bossBar"><div class="row"><span class="lb">BOSS</span><span class="nm" id="bossName"></span><span class="ph" id="bossPh">PHASE 01</span></div><b class="bhp" id="bossHp"></b><div class="track"><i id="bossGhost"></i><i id="bossFill"></i><b></b></div></div>
@@ -361,14 +437,14 @@ body.toxic #tone { box-shadow: inset 0 0 120px rgba(150,60,255,.25); }
   <div id="info" hidden></div>
   <div id="prompt" hidden><h2>T<span>ARGET</span> SELECT</h2><p>対象を選択してください</p></div>
   <div id="hand" aria-label="手札"></div>
-  <div id="cost"><div class="box"><small>◆ COST</small><b id="costNo">0</b></div><div><div id="gems"></div><small id="costE"></small></div></div><div id="combo"></div>
-  <button id="cancel" type="button" hidden>✕ キャンセル</button>
-  <button id="exec" type="button" disabled><i class="crown-i"></i><b>EXECUTE</b><small>« 実行 »</small></button>
+  <div id="cost"><div class="box"><img id="costImg" alt="" src="a/ui/cost_0.webp"><small>COST</small><b id="costNo">0</b></div><div><div id="gems"></div><small id="costE"></small></div></div><div id="combo"></div>
+  <button id="cancel" type="button" hidden aria-label="キャンセル"></button>
+  <button id="exec" type="button" disabled aria-label="EXECUTE 実行"></button>
   <div id="proto">PROTOTYPE 2.5D ─ ルールは仕様書 v46 準拠 / 創作キャラの skill は仮</div>
 </div>
 <div id="fx"><div id="flash"></div></div>
 <div id="toast"></div>
-<div id="start"><div class="in"><b>SELECTEAR</b><small>2.5D BATTLE PROTOTYPE</small><p>TAP TO START</p><em>立ち絵は 2D、舞台は 3D(2.5D 方式)。手番ごとに◆が増え、skill とカードに使う。相手の半分をロストさせたら勝ち。<br>キャラ・ボスをタップで詳細 / 音が出ます(右上でOFF)</em></div></div>
+<div id="start"><div class="in"><img class="logo" src="a/ui/logo.webp" alt="SELECTEAR"><small>2.5D BATTLE PROTOTYPE</small><p>TAP TO START</p><em>立ち絵は 2D、舞台は 3D(2.5D 方式)。手番ごとに◆が増え、skill とカードに使う。相手の半分をロストさせたら勝ち。<br>キャラ・ボスをタップで詳細 / 音が出ます(右上でOFF)</em></div></div>
 <div id="loadErr" hidden>3D の読み込みに失敗しました。<br>通信状態を確認して再読み込みしてください。</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -472,6 +548,11 @@ const ICON = {
   heart: '<path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z" fill="currentColor"/>',
   coin: '<path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 4v1.1C9.3 7.5 8 8.7 8 10.3c0 3.6 6 2.4 6 4.3 0 .8-.9 1.4-2 1.4-1.2 0-2.2-.6-2.4-1.6H7.8c.2 1.8 1.5 3 3.2 3.4V19h2v-1.2c1.7-.4 3-1.6 3-3.2 0-3.7-6-2.5-6-4.3 0-.7.8-1.3 2-1.3 1 0 1.8.5 2 1.3h1.8C15.6 8.6 14.5 7.4 13 7.1V6z" fill="currentColor"/>',
 };
+// ユーザー UI 画像から切り出した素材(a/ui/)。カード枠は種類ごと、アイコンは対応があれば画像を使う
+const FRAME = { attack: "f_red", spell: "f_purple", item: "f_gold", skill: "f_blue", heal: "f_green", ability: "f_purple" };
+const ICON_IMG = { swords: "i_swords", cards: "i_cards", crown: "i_crown", shield: "i_shield", flask: "i_flask", skull: "i_skull", heart: "i_heart", chain: "i_chain", hourglass: "i_hourglass", eye: "i_target", blade: "i_swords", star: "i_spark", bolt: "i_spark", cross: "s_heal_up", drop: "i_pulse", cube: "i_gear" };
+const iconHTML = k => ICON_IMG[k] ? '<img class="ic" alt="" src="a/ui/' + ICON_IMG[k] + '.webp">' : svg(k);
+const ST_IMG = { poison: "s_poison", panic: "s_confuse", restrain: "s_para", sleep: "s_charm", down: "s_dmg_up", pow: "s_atk_up", armor: "s_def_up", ana: "s_reduce", evade: "s_spd_up", inv: "s_invinc", dash: "s_again", cover: "s_shield", stance: "s_counter", rage: "s_crit_up", seal: "s_seal" };
 const svg = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[k] || ICON.star) + "</svg>";
 /* ============================ 音(合成) ============================ */
 const SFX = (() => {
@@ -679,13 +760,13 @@ function cutin(u, title, kind) {
 }
 function castLbl(u, c) { const e = document.createElement("div"); e.className = "cast"; e.style.setProperty("--c", (KIND[c.k] || KIND.attack).c); e.innerHTML = "<small></small><b></b>"; e.querySelector("small").textContent = (u.side ? "ENEMY " : "") + "CARD ─ " + (KIND[c.k] || KIND.attack).en; e.querySelector("b").textContent = c.n; $("fx").append(e); setTimeout(() => e.remove(), 1200); }
 const CMDS = [
-  { id: "attack", en: "ATTACK", jp: "攻撃", icon: "swords", c: "#ff4f6a" }, { id: "skill", en: "SKILL", jp: "スキル", icon: "star", c: "#2ee6ff" },
-  { id: "ability", en: "ABILITY", jp: "アビリティ", icon: "crown", c: "#ff4d8e" }, { id: "card", en: "CARD", jp: "カード", icon: "cards", c: "#c04bff" },
-  { id: "end", en: "TURN END", jp: "ターン終了", icon: "hourglass", c: "#ffd23f" },
+  { id: "attack", en: "ATTACK", jp: "攻撃", img: "b_attack", c: "#ff4f6a" }, { id: "skill", en: "SKILL", jp: "スキル", img: "b_skill2", c: "#2ee6ff" },
+  { id: "ability", en: "ABILITY", jp: "アビリティ", img: "b_ability", c: "#d64fff" }, { id: "card", en: "CARD", jp: "カード", img: "b_card", c: "#2ee6ff" },
+  { id: "end", en: "TURN END", jp: "ターン終了", img: "b_turnend", c: "#2ee6ff" },
 ];
 function buildCmds() {
   const nav = $("cmds"); nav.textContent = "";
-  for (const c of CMDS) { const b = document.createElement("button"); b.type = "button"; b.className = "cmd"; b.dataset.cmd = c.id; b.style.setProperty("--c", c.c); b.innerHTML = svg(c.icon) + "<b>" + c.en + "</b><small>" + c.jp + "</small>"; b.addEventListener("click", () => onCmd(c.id)); nav.append(b); }
+  for (const c of CMDS) { const b = document.createElement("button"); b.type = "button"; b.className = "cmd"; b.dataset.cmd = c.id; b.style.setProperty("--c", c.c); b.style.backgroundImage = 'url("a/ui/' + c.img + '.webp")'; b.setAttribute("aria-label", c.en + " " + c.jp); b.innerHTML = '<span class="sr">' + c.en + "</span>"; b.addEventListener("click", () => onCmd(c.id)); nav.append(b); }
 }
 const mine = () => G.cur && !G.cur.side && G.mode !== "busy" && !G.over;
 function renderCmds() {
@@ -704,7 +785,7 @@ function stList(u) {
   if (s.cover) add("cover", 1, "(" + s.cover.by.short + ")"); if (s.stance) add("stance", 1); if (u.key === "no14" && s.rage) add("rage", s.rage); if (u.abOff) add("seal", 1);
   return out;
 }
-const chipsHTML = (u, max) => { const l = stList(u), show = l.slice(0, max || 9); return show.map(x => '<span class="chip' + (x.bad ? " bad" : "") + '" style="--sc:' + x.col + '" title="' + x.d + '">' + x.lb + "</span>").join("") + (l.length > show.length ? '<span class="chip more">+' + (l.length - show.length) + "</span>" : ""); };
+const chipsHTML = (u, max) => { const l = stList(u), show = l.slice(0, max || 9); return show.map(x => '<span class="chip ic' + (x.bad ? " bad" : "") + '" style="--sc:' + x.col + ';background-image:url(&quot;a/ui/' + ST_IMG[x.k] + '.webp&quot;)" title="' + ST[x.k][0] + " " + x.d + '">' + (x.n > 1 || /down|pow|armor|ana/.test(x.k) ? "<i>" + x.n + "</i>" : "") + "</span>").join("") + (l.length > show.length ? '<span class="chip more">+' + (l.length - show.length) + "</span>" : ""); };
 function renderAllies() {
   const box = $("allyList"); if (!box.children.length) for (const u of ALLIES) {
     const r = document.createElement("div"); r.className = "ar"; r.innerHTML = '<div class="pf"></div><div><div class="nm"><span></span><em></em></div><div class="bar hp"><i></i></div><div class="num"><span>HP <b class="h"></b><i class="mx"></i></span><span class="abn"></span></div></div><div class="st"></div>';
@@ -725,14 +806,14 @@ function renderOrder() {
   G.order.forEach((u, i) => { const e = document.createElement("div"); e.className = "oc" + (i === G.oi ? " now" : i < G.oi ? " done" : "") + (u.alive ? "" : " dead"); e.style.backgroundImage = 'url("' + u.pf + '")'; e.style.setProperty("--c", u.side ? "#ff4f8b" : "#2ee6ff"); e.title = u.short; box.append(e); });
 }
 function renderCost() {
-  const m = G.money[0]; $("costNo").textContent = m; const need = G.pend && G.pend.cost || 0, g = $("gems"); g.textContent = "";
+  const m = G.money[0]; $("costNo").textContent = m; $("costImg").src = "a/ui/cost_" + Math.min(5, m) + ".webp"; $("cost").classList.toggle("big", m > 5); const need = G.pend && G.pend.cost || 0, g = $("gems"); g.textContent = "";
   const n = Math.max(5, Math.min(10, Math.max(m, need))); for (let i = 0; i < n; i++) { const e = document.createElement("i"); if (i >= m) e.className = need > i ? "lack" : "off"; else if (i >= m - need) e.className = "use"; g.append(e); }
   $("costE").textContent = "ENEMY ◆" + G.money[1];
 }
 function cardEl(o, i, on, lock, why) {
   const b = document.createElement("button"); b.type = "button"; b.className = "card" + (on ? " on" : "") + (lock ? " lock" : ""); if (why) b.dataset.why = why;
-  b.style.setProperty("--c", (KIND[o.k] || KIND.skill).c);
-  b.innerHTML = '<div class="fr"></div>' + svg(o.icon) + '<div class="cs"><span>' + o.c + '</span></div><div class="kd">' + (KIND[o.k] || KIND.skill).en + '</div><div class="nm"></div>'; b.querySelector(".nm").textContent = o.n;
+  const kk = KIND[o.k] ? o.k : "skill"; b.style.setProperty("--c", KIND[kk].c); b.dataset.kind = kk;
+  b.innerHTML = '<div class="fr" style="background-image:url(&quot;a/ui/' + FRAME[kk] + '.webp&quot;)"></div>' + iconHTML(o.icon) + '<img class="cs" alt="" src="a/ui/cost_' + Math.min(5, o.c) + '.webp"><div class="kd">' + KIND[kk].en + '</div><div class="nm"></div>'; b.querySelector(".nm").textContent = o.n;
   b.setAttribute("aria-label", o.n + " ◆" + o.c + " " + o.t); return b;
 }
 function renderHand(drawn) {
@@ -853,10 +934,10 @@ function hitFx(t, n, opt) {
   const m = t.mesh; tween(420, q => { m.position.x = Math.sin(q * 40) * .2 * (1 - q); m.material.color.setRGB(1 + (1 - q) * 2, 1 + (1 - q) * .4, 1 + (1 - q) * 1.2); });
   if (!t.side && t.row) { t.row.classList.remove("hurt"); void t.row.offsetWidth; t.row.classList.add("hurt"); }
 }
-let comboT = 0; function showCombo() { if (G.chain < 2) return; const c = $("combo"); c.innerHTML = "<b>×" + G.chain + "</b><small>CHAIN</small>"; c.className = "on c" + Math.min(4, Math.floor(G.chain / 2)); clearTimeout(comboT); comboT = setTimeout(() => c.className = "", 1800); }
+let comboT = 0; function showCombo() { if (G.chain < 2) return; const c = $("combo"); c.innerHTML = '<img alt="CHAIN" src="a/ui/' + (G.chain >= 4 ? "t_combo" : "t_chain") + '.webp"><b>×' + G.chain + "</b>"; c.className = "on c" + Math.min(4, Math.floor(G.chain / 2)); clearTimeout(comboT); comboT = setTimeout(() => c.className = "", 1800); }
 function lose(t, src) {   // ロスト
   t.alive = false; t.hp = 0; SFX.crit(); burst(midOf(t), 100, t.side ? 0xff2f7a : 0x7ab8ff, 8, 5); shock(t.grp.position, 0xffffff, 6, .9);
-  popNum(t, "LOST", t.side ? "lost e" : "lost", t.short);
+  popNum(t, '<img class="lostimg" alt="LOST" src="a/ui/x_lost.webp">', t.side ? "lost e" : "lost", t.short);
   if (t.side) tween(900, q => { t.mat.opacity = 1 - q; t.glow.material.opacity = .4 * (1 - q); }).then(() => { if (!t.alive) t.mesh.visible = false; });
   else { tween(700, q => { t.mat.opacity = 1 - q * .7; }); t.mat.color.setRGB(.4, .4, .5); }
   t.mat.alphaTest = 0; t.mat.depthWrite = false;
@@ -1046,7 +1127,7 @@ async function checkEnd() {
 }
 async function worldOverride() {   // 死者使い 第二 ability
   G.phase2 = true; SFX.phase(); flash("#b48cff", .7); camS.shake = .8;
-  const w = document.createElement("div"); w.className = "wo"; w.innerHTML = '<div class="bg"></div><div class="chain c1"></div><div class="chain c2"></div><div class="txt"><small>BOSS PHASE 02 ─ 第二 ABILITY</small><b></b><span></span></div>';
+  const w = document.createElement("div"); w.className = "wo"; w.innerHTML = '<div class="bg"></div><div class="chain c1"></div><div class="chain c2"></div><div class="txt"><img class="ph" alt="PHASE CHANGE" src="a/ui/t_phase.webp"><img class="ov" alt="WORLD OVERRIDE" src="a/ui/t_override.webp"><b></b><span></span></div>';
   w.querySelector("b").textContent = BOSS.ab2.n; w.querySelector("span").textContent = "─ " + BOSS.ab2.t + " ─"; $("fx").append(w);
   const s0 = scene.background.clone(), f0 = scene.fog.color.clone(), sk = C(0x1a0630), fk = C(0x2a0a40);
   tween(2400, q => { scene.background.copy(s0).lerp(sk, q); scene.fog.color.copy(f0).lerp(fk, q); bigCircle.material.color.setHSL(.75 - q * .03, 1, .55); bigCircle.material.opacity = .35 + q * .3; skyRing.material.opacity = q * .8; floorM.color.setRGB(.55 + q * .2, .5, .78 + q * .1); embers.material.color.setHSL(.76, 1, .72); });
@@ -1059,9 +1140,9 @@ function end(win) {
   const mvp = ALLIES.slice().sort((a, b) => (G.stats.dealtBy[b.id] || 0) - (G.stats.dealtBy[a.id] || 0))[0];
   const e = document.createElement("div"); e.className = "end " + (win ? "win" : "lose"); e.style.setProperty("--c", win ? "#ffd95c" : "#ff2f5a");
   const row = (k, v) => "<div><span>" + k + "</span><b>" + v + "</b></div>";
-  e.innerHTML = '<div class="in">' + (win ? '<i class="crown-i"></i>' : "") + "<b>" + (win ? "VICTORY" : "DEFEAT") + "</b><p>" + (win ? "ROUND " + G.round + " で勝利" : "グループの半分がロストした…") + '</p><div class="stats">' +
+  e.innerHTML = '<div class="in"><img class="logo" alt="" src="a/ui/' + (win ? "r_victory" : "r_defeat") + '.webp"><b class="sr">' + (win ? "VICTORY" : "DEFEAT") + "</b><p>" + (win ? "ROUND " + G.round + " で勝利" : "グループの半分がロストした…") + '</p><div class="stats">' +
     row("CLEAR ROUND", G.round) + row("TOTAL DAMAGE", G.stats.dealt) + row("DAMAGE TAKEN", G.stats.taken) + row("MAX CHAIN", "×" + G.maxChain) + row("LOST", lostCount(0) + " / " + ALLIES.length) + row("ENEMY LOST", lostCount(1) + " / " + ENEMIES.length) +
-    '</div>' + (win && mvp ? '<div class="mvp"><i style="background-image:url(&quot;' + mvp.pf + '&quot;)"></i><span>MVP</span><b></b></div>' : "") + '<button type="button">RETRY</button></div>';
+    '</div>' + (win && mvp ? '<div class="mvp"><i style="background-image:url(&quot;' + mvp.pf + '&quot;)"></i><img alt="MVP" src="a/ui/r_mvp.webp"><b></b></div>' : "") + '<button type="button" class="retry" aria-label="再挑戦 RETRY"></button></div>';
   if (win && mvp) e.querySelector(".mvp b").textContent = mvp.name + " ─ " + (G.stats.dealtBy[mvp.id] || 0) + " DMG";
   e.querySelector("button").addEventListener("click", () => location.reload()); $("fx").append(e);
 }

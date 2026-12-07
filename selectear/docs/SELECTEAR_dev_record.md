@@ -198,3 +198,12 @@ Artifact: https://claude.ai/artifact/DgNp6n9uu6phWuGkMuCW9S
 8. 未検証・未解決: 実機(iPhone/Windows)未確認 / バランス未調整(敵がやや強い)/ 仕様書の残りのカード・特殊ルール(借金・イベント等)は未搭載
 9. 既存への影響: 本体 src/・正式版 66ad1cf4 は変更なし
 10. 承認状態: 試作 Artifact の更新のみ(正式版の更新なし)
+
+## proto25 UI 素材反映(2026-12-07)
+1. 番号: proto25-UI1 / 状態: 試作 artifact に反映(正式版 66ad1cf4 は触っていない)
+2. 指示: 「まずはUIに全振り。渡した素材の枠や文字・アイコンを使う。キャラの切り取りはそのまま」
+3. 変更ファイル: proto25/index.html、proto25/a/ui/*.webp(59点。ユーザー UI 画像から自作スクリプトで切り抜き。外部素材なし)
+4. 反映箇所: コマンド5種(ATTACK/SKILL/ABILITY/CARD/ターン終了)をボタン画像に、カード枠を種類別の枠画像(ACTION=赤/SPELL=紫/ITEM=金/SKILL=青)、コスト菱形0〜5+、状態異常15種を状態アイコン画像、EXECUTE・キャンセル・ロゴ・CHAIN/COMBO・PHASE CHANGE/WORLD OVERRIDE・LOST・VICTORY/DEFEAT/MVP・再挑戦ボタン。欧文 UI 文字は Exo 2(太字斜体)に
+5. 判断で補ったこと: 状態の対応(毒→毒/パニック→混乱/拘束→麻痺/眠り→魅了/ダウン→被ダメ↑/パワー→攻撃↑/装甲→防御↑/分析→軽減/回避→速度↑/無敵の人→無敵/疾走→再行動/かばう→シールド/構え→カウンター/闘志→会心↑/封印→封印)。SKILL ボタンは素材に同系デザインが無いため、別画像の SKILL バーを切り抜いて使用。◆6以上は「5+」菱形+数字
+6. 検証: play2.cjs 1280×720 / 844×390 / 390×844 で勝敗まで完走、コンソールエラー0。rules.cjs 合格
+7. 未検証: 実機(iPhone Safari / Windows)。WORLD OVERRIDE・LOST 演出の画像は自動テストで経路は通過、目視は未確認
