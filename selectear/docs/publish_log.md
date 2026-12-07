@@ -24,3 +24,6 @@
 ## 2026-12-07 プレビュー公開: SELECTEAR HEAT — 熱量プレビュー(正式版とは別 Artifact)
 - slug 2db70ef3-aa58-4b12-ba5c-67520e32ab3f / 版 1796680736-3e0f / https://claude.ai/artifact/6eR6BiYpQoiVRVLdiRUXAe
 - 内容: src(06.5-A + MISSION 07 + HEAT、index.html SHA-256 a6e73eda…)+ 素材12件。正式版 66ad1cf4 は 1796598514-7c24 のまま
+
+## 2026-12-07 プレビュー更新(VISION)
+- 同 slug 2db70ef3… / 版 1796683841-b5eb / index.html SHA-256 edc4d7fa… + a/fx/kazano_cut.webp(新規)。正式版は変更なし
