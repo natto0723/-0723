@@ -31,3 +31,6 @@
 ## 2026-12-07 2.5D バトル試作(新規 Artifact)
 - slug 7a8c0ed3-6ec6-45c9-95be-ac1172a59f91 / 版 1796684820-8968 / https://claude.ai/artifact/G8hCN7t8qZiVh45WwMXzCY
 - 内容: selectear/proto25/(index.html + 素材12件)。本体・正式版とは別
+
+## 2026-12-07 2.5D バトル試作 更新(仕様書ルール版)
+- 同 slug 7a8c0ed3… / 版 1796685911-9a9c / index.html SHA-256 6cdad5e6… + 素材20件(mode replace。旧 oni_front・kazano_front・pf_a*/pf_e* は削除)。正式版 66ad1cf4 は変更なし
