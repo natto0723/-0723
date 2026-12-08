@@ -462,7 +462,7 @@ const KIND = { attack: { c: "#ff4f6a", en: "ACTION" }, spell: { c: "#c04bff", en
 const AB_KIND = { start: "AUTO", choose: "CHOOSE", passive: "PASSIVE" };
 const AB_JP = { start: "ターン開始時に自動で発動", choose: "ターン開始時に対象を選んで発動(1ターン1回)", passive: "条件を満たすと自動で発動" };
 const UNITS = [
-  { id: "a0", side: 0, key: "kazano", name: "風野 桐嗚", short: "風野", style: "プラスドロー(手札使い)", hp: 11, art: "a/c_kaz.webp", pf: "a/pf_kaz.webp", cut: "a/cut_kaz.webp", col: "#b07cff", src: "仕様書",
+  { id: "a0", side: 0, key: "kazano", name: "風野 桐嗚", short: "風野", style: "プラスドロー(手札使い)", hp: 11, art: "a/c_kaz.webp", poses: { idle: "a/p_kaz_idle.webp" }, pf: "a/pf_kaz.webp", cut: "a/cut_kaz.webp", col: "#b07cff", src: "仕様書",
     ab: { n: "乞食", k: "start", t: "アイテムを2枚引く(HP3以下なら3枚)。手札の上限+2" },
     sk: [{ n: "イカサマルーレット", c: 2, tg: "none", icon: "dice", t: "罪の重い敵に1〜3ダメージ。1/3で自分にも同じダメージ" },
          { n: "無敵の人", c: 3, tg: "self", icon: "shield", t: "1ラウンド、ダメージとデバフを70%で防ぐ" }],
@@ -588,6 +588,8 @@ const scene = new THREE.Scene(); scene.background = C(0x0b0618); scene.fog = new
 const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
 const TL = new THREE.TextureLoader();
 const tex = (u, cb) => TL.load(u, t => { cb && cb(t); }, undefined, () => {});
+function applyTex(u, t) { const H = u.H, a = t.image.width / t.image.height; u.mat.map = t; u.mesh.scale.set(H * a, H, 1); u.bs = { x: H * a, y: H }; u.mesh.position.y = H / 2; u.mesh.visible = true; u.mat.needsUpdate = true; if (typeof draw === "function") draw(); }
+function setPose(u, k) { if (!u.ptex) return; const t = u.ptex[k] || u.ptex.idle || u.ptex.base; u.pose = k; if (t && u.mat.map !== t) applyTex(u, t); }
 function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); return t; }
 const T_GLOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.3, "rgba(255,255,255,.5)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
 const T_CIRCLE = canvasTex(512, 512, (g) => {
@@ -636,7 +638,9 @@ for (const u of U) {
   const [x, z] = POS[u.id], grp = new THREE.Group(); grp.position.set(x, 0, z); root.add(grp);
   const H = u.art ? (u.boss ? 4.1 : 3.5) : 2.3, mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .3, side: THREE.DoubleSide, depthWrite: true });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); mesh.visible = false; grp.add(mesh);
-  if (u.art) tex(u.art, t => { mat.map = t; const a = t.image.width / t.image.height; mesh.scale.set(H * a, H, 1); u.bs = { x: H * a, y: H }; mesh.position.y = H / 2; mesh.visible = true; mat.needsUpdate = true; draw(); });
+  u.ptex = {};   // ポーズ差分(idle / back / attack / skill / hit / lost)。届いた絵だけ読み、無いポーズは idle(無ければ元の立ち絵)で代用
+  for (const [k, src] of Object.entries(u.poses || {})) tex(src, t => { u.ptex[k] = t; if (k === "idle" && (!u.pose || u.pose === "idle")) applyTex(u, t); });
+  if (u.art) tex(u.art, t => { u.ptex.base = t; if (!u.ptex.idle) applyTex(u, t); });
   else { mat.map = standeeTex(u); mat.alphaTest = .05; mesh.scale.set(H * 300 / 440, H, 1); u.bs = { x: H * 300 / 440, y: H }; mesh.position.y = H / 2 + .35; mesh.visible = true; u.float = true; }
   const circ = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_CIRCLE, color: u.side ? 0xff2f7a : 0x2ee6ff, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }));
   circ.rotation.x = -Math.PI / 2; circ.position.y = .04; const cs = u.boss ? 3.6 : 2.8; circ.scale.set(cs, cs, 1); grp.add(circ);
@@ -680,12 +684,13 @@ const centroid = l => { const c = V(0, 0, 0); l.forEach(u => c.add(u.grp.positio
 function shot(name, u, t) {
   if (REDUCED && name !== "wide") return;   // 動きを減らす設定では全体のまま
   const f = camF(); camS.shot = name; camS.fovT = 0; camS.rate = .02;
+  for (const x of U) if (x.pose === "back" && (name !== "actor" || x !== u)) setPose(x, "idle");
   if (name === "wide" || !u) { camS.tPos.copy(CAM.base); camS.tLook.copy(CAM.look); return; }
   const A = u.grp.position, foes = live(foesOf(u)), E = foes.length ? centroid(foes) : V(0, 0, 0);
   const dir = V(E.x - A.x, 0, E.z - A.z).normalize(), side = V(-dir.z, 0, dir.x); if (side.z < 0) side.negate();
   if (name === "actor") {   // 手番キャラを手前に大きく、相手を奥に(2枚目の構図)
     camS.tPos.copy(A).addScaledVector(dir, -7.6 * f).addScaledVector(side, 2.4 * f).add(V(0, 3.1 + (f - 1) * 2.5, 0));
-    camS.tLook.copy(A).lerp(E, .62).add(V(0, 1.5, 0)); camS.fovT = 0; camS.rate = .05;
+    camS.tLook.copy(A).lerp(E, .62).add(V(0, 1.5, 0)); camS.fovT = 0; if (u.ptex && u.ptex.back) setPose(u, "back"); camS.rate = .05;
   } else if (name === "enemy") {   // 敵の手番: 味方側から敵に寄る
     camS.tPos.copy(A).add(V(-1.5, 2.2, 8.5 * f)); camS.tLook.copy(A).add(V(0, u.H * .55, 0)); camS.rate = .05;
   } else if (name === "boss") {
@@ -716,21 +721,21 @@ function tween(d, fn) { return new Promise(res => tweens.push({ t: 0, d: d / 100
 const ease = { out: q => 1 - Math.pow(1 - q, 3), inout: q => q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, back: q => 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2) };
 const mo = u => u.mo || (u.mo = { x: 0, y: 0, rz: 0, sx: 1, sy: 1 });
 function moTo(u, to, d, e = ease.out) { const m = mo(u), from = { ...m }; return tween(d, q => { const k = e(q); for (const key in to) m[key] = from[key] + (to[key] - from[key]) * k; }); }
-const moRest = (u, d = 260) => moTo(u, { x: 0, y: 0, rz: 0, sx: 1, sy: 1 }, d, ease.back);
+const moRest = (u, d = 260) => { if (u.alive && u.pose !== "idle" && u.pose !== "back") setPose(u, "idle"); return moTo(u, { x: 0, y: 0, rz: 0, sx: 1, sy: 1 }, d, ease.back); };
 const faceSign = (u, t) => t && t !== u ? Math.sign(toScreen(t.grp.position).x - toScreen(u.grp.position).x) || 1 : (u.side ? -1 : 1);
 function ghost(u, col) {   // 残像
   if (REDUCED || !u.mesh.visible || !u.mat.map) return; const m = new THREE.Mesh(u.mesh.geometry, new THREE.MeshBasicMaterial({ map: u.mat.map, color: new THREE.Color(col || u.col), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   u.mesh.updateMatrixWorld(); m.applyMatrix4(u.mesh.matrixWorld); root.add(m); tween(320, q => { m.material.opacity = .55 * (1 - q); }).then(() => { root.remove(m); m.material.dispose(); });
 }
 async function motionMelee(u, t) {   // 溜め → 踏み込み(残像) → 当たり
-  const s = faceSign(u, t); await moTo(u, { rz: .12 * s, sx: 1.06, sy: .9, x: -.25 * s }, 140);
+  const s = faceSign(u, t); setPose(u, "attack"); await moTo(u, { rz: .12 * s, sx: 1.06, sy: .9, x: -.25 * s }, 140);
   moTo(u, { rz: -.2 * s, sx: .94, sy: 1.08, x: .2 * s }, 120); for (let i = 0; i < 3; i++) setTimeout(() => ghost(u), i * 55);
 }
 async function motionCast(u, t) {   // 浮き上がって構える
-  const s = faceSign(u, t); await moTo(u, { y: .35, sy: 1.07, sx: .96, rz: -.06 * s }, 200); ghost(u); }
+  const s = faceSign(u, t); setPose(u, "skill"); await moTo(u, { y: .35, sy: 1.07, sx: .96, rz: -.06 * s }, 200); ghost(u); }
 function motionHit(t, src, big) {   // のけぞり
   const s = src ? -faceSign(t, src) : (t.side ? 1 : -1); const m = mo(t);
-  moTo(t, { x: .45 * s * (big ? 1.6 : 1), rz: .22 * s * (big ? 1.4 : 1), sy: .9, sx: 1.05 }, 90).then(() => moRest(t, 420));
+  setPose(t, "hit"); moTo(t, { x: .45 * s * (big ? 1.6 : 1), rz: .22 * s * (big ? 1.4 : 1), sy: .9, sx: 1.05 }, 90).then(() => moRest(t, 420)).then(() => { if (t.alive && t.pose === "hit") setPose(t, "idle"); });
 }
 function motionHop(u) { moTo(u, { y: .4, sy: 1.08, sx: .95 }, 160).then(() => moTo(u, { y: 0, sy: .92, sx: 1.06 }, 140, q => q * q)).then(() => moRest(u, 220)); }
 let last = performance.now(), T = 0;
@@ -989,7 +994,7 @@ let comboT = 0; function showCombo() { if (G.chain < 2) return; const c = $("com
 function lose(t, src) {   // ロスト
   t.alive = false; t.hp = 0; SFX.crit(); burst(midOf(t), 100, t.side ? 0xff2f7a : 0x7ab8ff, 8, 5); shock(t.grp.position, 0xffffff, 6, .9);
   popNum(t, '<img class="lostimg" alt="LOST" src="a/ui/x_lost.webp">', t.side ? "lost e" : "lost", t.short);
-  moTo(t, { rz: (t.side ? .5 : -.35), sy: .82, sx: 1.08, y: -.15 }, 600, ease.out);
+  setPose(t, "lost"); moTo(t, { rz: (t.side ? .5 : -.35), sy: .82, sx: 1.08, y: -.15 }, 600, ease.out);
   if (t.side) tween(900, q => { t.mat.opacity = 1 - q; t.glow.material.opacity = .4 * (1 - q); }).then(() => { if (!t.alive) t.mesh.visible = false; });
   else { tween(700, q => { t.mat.opacity = 1 - q * .7; }); t.mat.color.setRGB(.4, .4, .5); }
   t.mat.alphaTest = 0; t.mat.depthWrite = false;
