@@ -588,7 +588,7 @@ const scene = new THREE.Scene(); scene.background = C(0x0b0618); scene.fog = new
 const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
 const TL = new THREE.TextureLoader();
 const tex = (u, cb) => TL.load(u, t => { cb && cb(t); }, undefined, () => {});
-function applyTex(u, t) { const H = u.H, a = t.image.width / t.image.height; u.mat.map = t; u.mesh.scale.set(H * a, H, 1); u.bs = { x: H * a, y: H }; u.mesh.position.y = H / 2; u.mesh.visible = true; u.mat.needsUpdate = true; if (typeof draw === "function") draw(); }
+function applyTex(u, t) { const H = u.H, a = t.image.width / t.image.height; u.mat.map = t; t.anisotropy = 4; if (u.refl) { u.refl.material.map = t; u.refl.material.needsUpdate = true; } u.mesh.scale.set(H * a, H, 1); u.bs = { x: H * a, y: H }; u.mesh.position.y = H / 2; u.mesh.visible = true; u.mat.needsUpdate = true; if (typeof draw === "function") draw(); }
 function setPose(u, k) { if (!u.ptex) return; const t = u.ptex[k] || u.ptex.idle || u.ptex.base; u.pose = k; if (t && u.mat.map !== t) applyTex(u, t); }
 function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); return t; }
 const T_GLOW = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.3, "rgba(255,255,255,.5)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
@@ -605,10 +605,61 @@ const root = new THREE.Group(); scene.add(root);
 // 背景(遠景の街)・床
 const backM = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
 tex("a/back.webp", t => { backM.map = t; backM.needsUpdate = true; draw(); });
-const back = new THREE.Mesh(new THREE.PlaneGeometry(74, 16.5), backM); back.position.set(0, 7.2, -15); root.add(back);
-const floorM = new THREE.MeshBasicMaterial({ color: 0x9a8ac8 });
-tex("a/floor.webp", t => { floorM.map = t; floorM.needsUpdate = true; draw(); });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), floorM); floor.rotation.x = -Math.PI / 2; floor.position.z = 0; root.add(floor);
+// 背景は舞台を囲む円筒(ホリゾント)に貼る。斜めのカメラでも板の端が見えない
+backM.side = THREE.DoubleSide; const BARC = 3.4;   // 円弧の角度(ラジアン)。中央が正面奥(-z)に来るように始点をずらす
+const back = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 16.5, 72, 1, true, Math.PI - BARC / 2, BARC), backM); back.position.set(0, 7.2, 6); back.scale.x = -1; root.add(back);
+const floorM = new THREE.MeshPhongMaterial({ color: 0x7a6ca8, specular: 0x5a3c98, shininess: 45 });
+tex("a/floor.webp", t => { t.anisotropy = R.capabilities.getMaxAnisotropy(); floorM.map = t; floorM.needsUpdate = true; draw(); });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 18, 40, 18), floorM); floor.rotation.x = -Math.PI / 2; floor.position.z = 0; floor.renderOrder = -2; root.add(floor);
+// 奥の床(舞台と背景のすき間を埋める。暗い石床)
+const farFloor = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), new THREE.MeshPhongMaterial({ color: 0x1a1030, specular: 0x5a3c9a, shininess: 60 }));
+farFloor.rotation.x = -Math.PI / 2; farFloor.position.set(0, -.01, -14); farFloor.renderOrder = -2; root.add(farFloor);
+
+/* ===== ステージの立体感(この試作の演出。three.js の基本形状と光だけで作る。外部モデルなし) =====
+   - 光: 全体光(元の明るさを保つ)+色つきの点光源。床と柱にハイライトと陰影が出る
+   - 両脇のゴシック柱とアーチ(奥へ並ぶので、カメラが動くと視差が出る)・柱のネオン
+   - 奥からの光の筋、足元の霧、手前の浮遊する光の粒(被写界深度っぽい前ボケ) */
+scene.add(new THREE.AmbientLight(0xffffff, .95));
+const L = { pink: new THREE.PointLight(0xff3fb8, 1.1, 18, 2), cyan: new THREE.PointLight(0x3fd8ff, 1, 18, 2), top: new THREE.PointLight(0xb47cff, 1, 26, 2) };
+L.pink.position.set(5.5, 3.2, -3.5); L.cyan.position.set(-5.5, 3, 4.5); L.top.position.set(0, 9, -7); Object.values(L).forEach(l => root.add(l));
+const stoneM = new THREE.MeshStandardMaterial({ color: 0x241638, roughness: .55, metalness: .35, emissive: 0x0c0418 });
+const neonM = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false });
+const arch = new THREE.Group(); root.add(arch);
+function pillar(x, z, h, col) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, .6, 1.5), stoneM); base.position.y = .3; g.add(base);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.48, .56, h, 8), stoneM); shaft.position.y = .6 + h / 2; g.add(shaft);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.4, .5, 1.4), stoneM); cap.position.y = .85 + h; g.add(cap);
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(.45, 1.6, 4), stoneM); spire.position.y = 1.9 + h; spire.rotation.y = Math.PI / 4; g.add(spire);
+  const n1 = new THREE.Mesh(new THREE.BoxGeometry(.06, h * .82, .06), neonM(col)); n1.position.set(0, .6 + h / 2, .5); g.add(n1);
+  const n2 = new THREE.Mesh(new THREE.BoxGeometry(1.42, .05, 1.42), neonM(col)); n2.position.y = .62; g.add(n2);
+  arch.add(g); return g;
+}
+const PZ = [6, 1.5, -3, -7.5, -12];
+for (const sx of [-1, 1]) {
+  PZ.forEach((z, i) => pillar(sx * (9.2 + i * .25), z, 7.5 - i * .2, sx < 0 ? 0x3fd8ff : 0xff3fb8));
+  for (let i = 0; i < PZ.length - 1; i++) {   // 柱どうしをつなぐアーチ
+    const z0 = PZ[i], z1 = PZ[i + 1], r = (z0 - z1) / 2, x = sx * (9.2 + (i + .5) * .25);
+    const a = new THREE.Mesh(new THREE.TorusGeometry(r, .22, 6, 20, Math.PI), stoneM); a.position.set(x, 8.2 - i * .2, (z0 + z1) / 2); a.rotation.y = Math.PI / 2; arch.add(a);
+    const na = new THREE.Mesh(new THREE.TorusGeometry(r - .26, .03, 4, 28, Math.PI), neonM(sx < 0 ? 0x3fd8ff : 0xff3fb8)); na.position.copy(a.position); na.rotation.copy(a.rotation); arch.add(na);
+  }
+}
+// 光の筋(奥の窓から差す)
+const T_BEAM = canvasTex(64, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "rgba(255,255,255,.9)"); l.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = l; g.fillRect(0, 0, w, h); const c = g.createLinearGradient(0, 0, w, 0); c.addColorStop(0, "rgba(0,0,0,1)"); c.addColorStop(.5, "rgba(0,0,0,0)"); c.addColorStop(1, "rgba(0,0,0,1)"); g.globalCompositeOperation = "destination-out"; g.fillStyle = c; g.fillRect(0, 0, w, h); });
+const beams = [[-4.5, .25, 0xb47cff], [-.5, -.1, 0xff6fd0], [3.8, .18, 0x8f7cff], [7, -.22, 0xff4fa8]].map(([x, rz, c], i) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4 + i % 2, 16), new THREE.MeshBasicMaterial({ map: T_BEAM, color: c, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+  m.position.set(x, 8, -10 + i * .6); m.rotation.z = rz; root.add(m); return m; });
+// 足元の霧(低い層を2枚、ゆっくり流れる)
+const T_MIST = canvasTex(256, 128, (g, w, h) => { for (let i = 0; i < 40; i++) { const x = (i * 97) % w, y = 30 + (i * 53) % 70, r = 20 + (i * 31) % 40, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,.35)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); } });
+T_MIST.wrapS = THREE.RepeatWrapping;
+const mists = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.PlaneGeometry(36, 3.2), new THREE.MeshBasicMaterial({ map: T_MIST, color: i ? 0xff7ad8 : 0x9a7cff, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m.position.set(0, .9 + i * .4, -4 + i * 6); root.add(m); return m; });
+// 手前の前ボケ(大きくぼけた光の粒)
+const BN = 26, bP = new Float32Array(BN * 3); for (let i = 0; i < BN; i++) { bP[i * 3] = (rnd() - .5) * 26; bP[i * 3 + 1] = rnd() * 8; bP[i * 3 + 2] = 5 + rnd() * 8; }
+const bG = new THREE.BufferGeometry(); bG.setAttribute("position", new THREE.BufferAttribute(bP, 3));
+const bokeh = new THREE.Points(bG, new THREE.PointsMaterial({ map: T_GLOW, color: 0xd9a8ff, size: .9, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); root.add(bokeh);
+// 床の映り込み用: 上が透明になるグラデーション(足元ほど濃い)
+const T_REFL = canvasTex(4, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "#000"); l.addColorStop(.55, "#222"); l.addColorStop(1, "#fff"); g.fillStyle = l; g.fillRect(0, 0, w, h); });
 const sheen = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), new THREE.MeshBasicMaterial({ map: T_GLOW, color: 0x8a3cff, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
 sheen.rotation.x = -Math.PI / 2; sheen.position.y = .02; root.add(sheen);
 const skyRing = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: T_SKY, color: 0xff4fd8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
@@ -646,7 +697,14 @@ for (const u of U) {
   circ.rotation.x = -Math.PI / 2; circ.position.y = .04; const cs = u.boss ? 3.6 : 2.8; circ.scale.set(cs, cs, 1); grp.add(circ);
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_GLOW, color: u.side ? 0xff2f7a : 0x2ee6ff, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = .05; glow.scale.set(cs * 1.3, cs * 1.3, 1); grp.add(glow);
-  Object.assign(u, { grp, mesh, mat, circ, glow, H, home: V(x, 0, z), cs });
+  const refl = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ transparent: true, opacity: .3, alphaMap: T_REFL, color: 0xc0a8ff, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: true }));
+  refl.renderOrder = -1; refl.visible = false; grp.add(refl);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_GLOW, color: 0x000000, transparent: true, opacity: .75, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = .025; shadow.scale.set(cs * .62, cs * .34, 1); grp.add(shadow);
+  const aura = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_GLOW, color: u.side ? 0xff3f9a : 0x5fb8ff, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false }));
+  aura.position.set(0, H * .55, -.35); aura.scale.set(H * .9, H * 1.05, 1); grp.add(aura);
+  mat.color.setRGB(.96, .94, 1);
+  Object.assign(u, { grp, mesh, mat, circ, glow, H, home: V(x, 0, z), cs, refl, shadow, aura });
 }
 // 光の粒(漂う火の粉)・火花・衝撃波
 const EN = 220, eP = new Float32Array(EN * 3), eV = new Float32Array(EN);
@@ -758,7 +816,13 @@ function frame(now) {
       const sy = m.sy * (1 + br * .012), sx = m.sx * (1 - br * .008); u.mesh.scale.set(u.bs.x * sx, u.bs.y * sy, 1);
       u.mesh.position.y = u.bs.y * sy / 2 + m.y + (u.float ? .35 + Math.sin(T * 1.6 + u.home.x) * .12 : 0) + (act ? Math.abs(Math.sin(T * 3)) * .05 : 0);
       if (!u.shk) u.mesh.position.x = m.x; u.mesh.rotation.z = m.rz + (u.alive && !REDUCED ? Math.sin(T * 1.3 + u.home.z) * .012 : 0); }
+    if (u.alive && u.mat.map) { const dc = cam.position.distanceTo(u.grp.position), near = clamp((dc - 3.2) / 2.6, .18, 1); if (Math.abs(u.mat.opacity - near) > .01) u.mat.opacity += (near - u.mat.opacity) * .2; u.mat.alphaTest = u.mat.opacity < .99 ? .05 : .3; u.mat.depthWrite = u.mat.opacity > .99; }
+    if (u.refl && u.mat.map) { const r = u.refl; r.visible = u.mesh.visible; r.rotation.copy(u.mesh.rotation); r.rotation.z = -u.mesh.rotation.z; r.position.set(u.mesh.position.x, -u.mesh.position.y, u.mesh.position.z); r.scale.set(u.mesh.scale.x, -u.mesh.scale.y, 1); r.material.opacity = .3 * u.mat.opacity * (u.alive ? 1 : .4);
+      const lift = Math.max(0, mo(u).y); u.shadow.material.opacity = (.75 - lift * .8) * (u.alive ? 1 : .4); u.aura.material.opacity = u.alive ? (G.cur === u ? .4 + Math.sin(T * 4) * .08 : .2) : 0; u.aura.rotation.y = u.mesh.rotation.y; }
     u.circ.rotation.z = T * (u.side ? -.25 : .25) * (G.phase2 && u.side ? 3 : 1); const act = G.cur === u; u.glow.material.opacity = act ? .9 + Math.sin(T * 6) * .1 : .4; u.circ.material.opacity = u.alive ? (act ? 1 : .7) : .15; }
+  if (!REDUCED) { beams.forEach((b, i) => { b.material.opacity = .13 + Math.sin(T * .6 + i * 1.7) * .05; }); T_MIST.offset.x = T * .015; mists[1].material.map.offset.x = T * .015;
+    for (let i = 0; i < BN; i++) { bP[i * 3 + 1] += Math.sin(T * .4 + i) * dt * .12; bP[i * 3] += Math.cos(T * .3 + i * 2) * dt * .08; } bG.attributes.position.needsUpdate = true;
+    L.pink.intensity = 1.1 + Math.sin(T * 1.7) * .2; L.cyan.intensity = 1 + Math.sin(T * 1.3 + 1) * .18; }
   bigCircle.rotation.z = T * .05; sheen.material.opacity = .3 + Math.sin(T * .8) * .06;
   skyRing.rotation.z = T * .2; skyRing.lookAt(cam.position); skyRing.rotateZ(T * .3);
   // カメラ
