@@ -38,3 +38,4 @@
 - 2026-12-07 proto25 UI素材反映: artifact 7a8c0ed3 版 1796687739-4223(前 1796685911-9a9c)https://claude.ai/artifact/G8hCN7t8qZiVh45WwMXzCY 公開範囲 owner。正式版 66ad1cf4 は未変更。commit 31f6ab9
 - 2026-12-08 proto25 カメラワーク・疑似モーション: artifact 7a8c0ed3 版 1796690397-6095(前 1796687739-4223)公開範囲 owner。正式版 66ad1cf4 は未変更。commit 38a3bd8
 - 2026-12-08 proto25 風野 待機ポーズ差し替え: artifact 7a8c0ed3 版 1796705872-253c(前 1796690397-6095)公開範囲 owner。正式版は未変更。commit f0483b9
+- 2026-12-08 proto25 ステージ立体化: artifact 7a8c0ed3 版 1796723958-93f6(前 1796705872-253c)公開範囲 owner。正式版は未変更。commit 1e71265
