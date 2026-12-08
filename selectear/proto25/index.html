@@ -636,8 +636,8 @@ for (const u of U) {
   const [x, z] = POS[u.id], grp = new THREE.Group(); grp.position.set(x, 0, z); root.add(grp);
   const H = u.art ? (u.boss ? 4.1 : 3.5) : 2.3, mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .3, side: THREE.DoubleSide, depthWrite: true });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); mesh.visible = false; grp.add(mesh);
-  if (u.art) tex(u.art, t => { mat.map = t; const a = t.image.width / t.image.height; mesh.scale.set(H * a, H, 1); mesh.position.y = H / 2; mesh.visible = true; mat.needsUpdate = true; draw(); });
-  else { mat.map = standeeTex(u); mat.alphaTest = .05; mesh.scale.set(H * 300 / 440, H, 1); mesh.position.y = H / 2 + .35; mesh.visible = true; u.float = true; }
+  if (u.art) tex(u.art, t => { mat.map = t; const a = t.image.width / t.image.height; mesh.scale.set(H * a, H, 1); u.bs = { x: H * a, y: H }; mesh.position.y = H / 2; mesh.visible = true; mat.needsUpdate = true; draw(); });
+  else { mat.map = standeeTex(u); mat.alphaTest = .05; mesh.scale.set(H * 300 / 440, H, 1); u.bs = { x: H * 300 / 440, y: H }; mesh.position.y = H / 2 + .35; mesh.visible = true; u.float = true; }
   const circ = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_CIRCLE, color: u.side ? 0xff2f7a : 0x2ee6ff, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }));
   circ.rotation.x = -Math.PI / 2; circ.position.y = .04; const cs = u.boss ? 3.6 : 2.8; circ.scale.set(cs, cs, 1); grp.add(circ);
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T_GLOW, color: u.side ? 0xff2f7a : 0x2ee6ff, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -672,13 +672,38 @@ function projectile(from, to, col, dur, arc) {
 }
 // カメラ
 const CAM = { base: V(-1.2, 6.4, 15.5), look: V(.6, 1.7, -.6), fov: 38 };
-const camS = { pos: CAM.base.clone(), look: CAM.look.clone(), tPos: CAM.base.clone(), tLook: CAM.look.clone(), shake: 0, kick: 0, fov: 38 };
-function focus(u, k) { if (!u) { camS.tPos.copy(CAM.base); camS.tLook.copy(CAM.look); return; } const p = u.grp.position; camS.tLook.set(lerp(CAM.look.x, p.x, .35 * k), lerp(CAM.look.y, 1.8, .5), lerp(CAM.look.z, p.z, .35 * k)); camS.tPos.copy(CAM.base).add(V((p.x - CAM.look.x) * .25 * k, -.4 * k, -2.2 * k)); }
+const camS = { pos: CAM.base.clone(), look: CAM.look.clone(), tPos: CAM.base.clone(), tLook: CAM.look.clone(), shake: 0, kick: 0, fov: 0, fovT: 0, rate: .02, shot: "wide" };
+/* カメラワーク(この試作の演出): 場面ごとにショットを切り替える
+   wide=全体 / actor=手番キャラの斜め後ろから相手側を見る(肩越し風) / enemy=敵の手番に敵へ寄る / skill=発動者のまわりを回り込む / hit=被弾した相手に寄る / boss=ボスをあおりで */
+const camF = () => innerHeight > innerWidth ? 1.7 : innerWidth / innerHeight < 1.6 ? 1.15 : 1;
+const centroid = l => { const c = V(0, 0, 0); l.forEach(u => c.add(u.grp.position)); return l.length ? c.multiplyScalar(1 / l.length) : c; };
+function shot(name, u, t) {
+  if (REDUCED && name !== "wide") return;   // 動きを減らす設定では全体のまま
+  const f = camF(); camS.shot = name; camS.fovT = 0; camS.rate = .02;
+  if (name === "wide" || !u) { camS.tPos.copy(CAM.base); camS.tLook.copy(CAM.look); return; }
+  const A = u.grp.position, foes = live(foesOf(u)), E = foes.length ? centroid(foes) : V(0, 0, 0);
+  const dir = V(E.x - A.x, 0, E.z - A.z).normalize(), side = V(-dir.z, 0, dir.x); if (side.z < 0) side.negate();
+  if (name === "actor") {   // 手番キャラを手前に大きく、相手を奥に(2枚目の構図)
+    camS.tPos.copy(A).addScaledVector(dir, -7.6 * f).addScaledVector(side, 2.4 * f).add(V(0, 3.1 + (f - 1) * 2.5, 0));
+    camS.tLook.copy(A).lerp(E, .62).add(V(0, 1.5, 0)); camS.fovT = 0; camS.rate = .05;
+  } else if (name === "enemy") {   // 敵の手番: 味方側から敵に寄る
+    camS.tPos.copy(A).add(V(-1.5, 2.2, 8.5 * f)); camS.tLook.copy(A).add(V(0, u.H * .55, 0)); camS.rate = .05;
+  } else if (name === "boss") {
+    camS.tPos.copy(A).add(V(-.8, .6, 7.5 * f)); camS.tLook.copy(A).add(V(0, u.H * .7, 0)); camS.fovT = -4;
+  } else if (name === "hit" && t) {
+    const T0 = t.grp.position; camS.tPos.copy(camS.pos).lerp(V(T0.x, 2.2, T0.z + 7 * f), .5); camS.tLook.copy(T0).add(V(0, t.H * .5, 0)); camS.rate = .004;
+  } else if (name === "skill") {   // 発動者のまわりを回り込む
+    const r = 5.6 * f, a0 = -.75, a1 = .35, H = u.H * .55; camS.rate = .0005;
+    tween(1150, q => { const e = 1 - Math.pow(1 - q, 3), a = a0 + (a1 - a0) * e; camS.tPos.set(A.x + Math.sin(a) * r, 1.1 + q * .6, A.z + Math.cos(a) * r); camS.tLook.set(A.x, H + .3, A.z); });
+    camS.fovT = 6;
+  }
+}
+function focus(u, k) { shot(u ? (u.side ? "enemy" : "actor") : "wide", u); }
 function resize() {
   const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h;
   const port = h > w; CAM.base.set(port ? .2 : -1.2, port ? 8.5 : 6.4, port ? 29 : (w / h < 1.6 ? 17.5 : 15.5)); CAM.look.set(port ? .3 : .6, port ? 1.3 : 1.7, -.6); CAM.fov = port ? 44 : 38;
   if (port) cam.setViewOffset(w, h, 0, h * .13, w, h); else cam.clearViewOffset();
-  if (!G.focus) focus(null); cam.updateProjectionMatrix(); draw();
+  if (camS.shot === "wide") shot("wide"); cam.updateProjectionMatrix(); draw();
 }
 const toScreen = v => { const p = v.clone().project(cam); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, z: p.z }; };
 const headOf = u => V(u.grp.position.x, (u.mesh.position.y + u.H / 2) + .2, u.grp.position.z), midOf = u => V(u.grp.position.x, u.H * .55, u.grp.position.z);
@@ -686,6 +711,28 @@ const headOf = u => V(u.grp.position.x, (u.mesh.position.y + u.H / 2) + .2, u.gr
 /* ============================ アニメーション ============================ */
 const tweens = []; const wait = ms => new Promise(r => setTimeout(r, REDUCED ? Math.min(ms, 300) : ms));
 function tween(d, fn) { return new Promise(res => tweens.push({ t: 0, d: d / 1000, fn, res })); }
+/* 疑似モーション(この試作の演出): 立ち絵1枚を、伸び縮み・傾き・跳ね・残像で動かす。
+   u.mo = { x: 横ずれ, y: 浮き, rz: 傾き, sx/sy: 伸び縮み }。足元を軸にする。ポーズ差分の絵が来たら差し替える前提 */
+const ease = { out: q => 1 - Math.pow(1 - q, 3), inout: q => q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, back: q => 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2) };
+const mo = u => u.mo || (u.mo = { x: 0, y: 0, rz: 0, sx: 1, sy: 1 });
+function moTo(u, to, d, e = ease.out) { const m = mo(u), from = { ...m }; return tween(d, q => { const k = e(q); for (const key in to) m[key] = from[key] + (to[key] - from[key]) * k; }); }
+const moRest = (u, d = 260) => moTo(u, { x: 0, y: 0, rz: 0, sx: 1, sy: 1 }, d, ease.back);
+const faceSign = (u, t) => t && t !== u ? Math.sign(toScreen(t.grp.position).x - toScreen(u.grp.position).x) || 1 : (u.side ? -1 : 1);
+function ghost(u, col) {   // 残像
+  if (REDUCED || !u.mesh.visible || !u.mat.map) return; const m = new THREE.Mesh(u.mesh.geometry, new THREE.MeshBasicMaterial({ map: u.mat.map, color: new THREE.Color(col || u.col), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  u.mesh.updateMatrixWorld(); m.applyMatrix4(u.mesh.matrixWorld); root.add(m); tween(320, q => { m.material.opacity = .55 * (1 - q); }).then(() => { root.remove(m); m.material.dispose(); });
+}
+async function motionMelee(u, t) {   // 溜め → 踏み込み(残像) → 当たり
+  const s = faceSign(u, t); await moTo(u, { rz: .12 * s, sx: 1.06, sy: .9, x: -.25 * s }, 140);
+  moTo(u, { rz: -.2 * s, sx: .94, sy: 1.08, x: .2 * s }, 120); for (let i = 0; i < 3; i++) setTimeout(() => ghost(u), i * 55);
+}
+async function motionCast(u, t) {   // 浮き上がって構える
+  const s = faceSign(u, t); await moTo(u, { y: .35, sy: 1.07, sx: .96, rz: -.06 * s }, 200); ghost(u); }
+function motionHit(t, src, big) {   // のけぞり
+  const s = src ? -faceSign(t, src) : (t.side ? 1 : -1); const m = mo(t);
+  moTo(t, { x: .45 * s * (big ? 1.6 : 1), rz: .22 * s * (big ? 1.4 : 1), sy: .9, sx: 1.05 }, 90).then(() => moRest(t, 420));
+}
+function motionHop(u) { moTo(u, { y: .4, sy: 1.08, sx: .95 }, 160).then(() => moTo(u, { y: 0, sy: .92, sx: 1.06 }, 140, q => q * q)).then(() => moRest(u, 220)); }
 let last = performance.now(), T = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
@@ -702,15 +749,18 @@ function frame(now) {
     if (!REDUCED && rnd() < .9) burst(p, 2, o.col, .6, .2, 0); if (k >= 1) { root.remove(o.m); orbs.splice(i, 1); o.res(); } }
   // キャラ: カメラの方を向く・漂う・足元の魔法陣
   for (const u of U) { u.mesh.rotation.y = Math.atan2(cam.position.x - u.grp.position.x, cam.position.z - u.grp.position.z) * .85;
-    if (u.float) u.mesh.position.y = u.H / 2 + .35 + Math.sin(T * 1.6 + u.home.x) * .12;
+    if (u.bs) { const m = mo(u), br = u.alive && !REDUCED ? Math.sin(T * 2.1 + u.home.x * 1.7) : 0, act = G.cur === u && u.alive && !REDUCED;
+      const sy = m.sy * (1 + br * .012), sx = m.sx * (1 - br * .008); u.mesh.scale.set(u.bs.x * sx, u.bs.y * sy, 1);
+      u.mesh.position.y = u.bs.y * sy / 2 + m.y + (u.float ? .35 + Math.sin(T * 1.6 + u.home.x) * .12 : 0) + (act ? Math.abs(Math.sin(T * 3)) * .05 : 0);
+      if (!u.shk) u.mesh.position.x = m.x; u.mesh.rotation.z = m.rz + (u.alive && !REDUCED ? Math.sin(T * 1.3 + u.home.z) * .012 : 0); }
     u.circ.rotation.z = T * (u.side ? -.25 : .25) * (G.phase2 && u.side ? 3 : 1); const act = G.cur === u; u.glow.material.opacity = act ? .9 + Math.sin(T * 6) * .1 : .4; u.circ.material.opacity = u.alive ? (act ? 1 : .7) : .15; }
   bigCircle.rotation.z = T * .05; sheen.material.opacity = .3 + Math.sin(T * .8) * .06;
   skyRing.rotation.z = T * .2; skyRing.lookAt(cam.position); skyRing.rotateZ(T * .3);
   // カメラ
-  const a = 1 - Math.pow(.02, dt); camS.pos.lerp(camS.tPos, a); camS.look.lerp(camS.tLook, a); camS.shake *= Math.pow(.004, dt); camS.kick *= Math.pow(.02, dt);
+  const a = 1 - Math.pow(camS.rate, dt); camS.pos.lerp(camS.tPos, a); camS.fov += (camS.fovT - camS.fov) * (1 - Math.pow(.05, dt)); camS.look.lerp(camS.tLook, a); camS.shake *= Math.pow(.004, dt); camS.kick *= Math.pow(.02, dt);
   cam.position.copy(camS.pos); cam.position.x += Math.sin(T * .25) * .35; cam.position.y += Math.sin(T * .31) * .12;
   if (camS.shake > .002 && !REDUCED) { cam.position.x += (rnd() - .5) * camS.shake; cam.position.y += (rnd() - .5) * camS.shake; }
-  cam.lookAt(camS.look); const fov = CAM.fov - camS.kick; if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  cam.lookAt(camS.look); const fov = CAM.fov - camS.kick - camS.fov; if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
   draw(); requestAnimationFrame(frame);
 }
 function draw() { R.render(scene, cam); placeTags(); }
@@ -920,7 +970,7 @@ function hurt(t, n, src, opt = {}) {
   if (src) { G.sin[src.id] = (G.sin[src.id] || 0) + n; }
   if (t.side) { G.stats.dealt += n; if (src && !src.side) G.stats.dealtBy[src.id] = (G.stats.dealtBy[src.id] || 0) + n; G.stats.maxHit = Math.max(G.stats.maxHit, n); if (src && !src.side) { G.chain++; G.maxChain = Math.max(G.maxChain, G.chain); showCombo(); } }
   else G.stats.taken += n;
-  hitFx(t, n, opt);
+  hitFx(t, n, { ...opt, src });
   // 負けず嫌い(No.14): 仲間がダメージを受けるたび闘志+1
   for (const f of live(matesOf(t))) if (f.key === "no14" && f !== t && !f.abOff) { f.s.rage++; if (f.s.rage >= 3) { f.s.rage = 0; f.s.powR.push({ n: 2, r: 1 }); word(f, "負けず嫌い！ パワー+2", "#ff5c9a"); } }
   if (t.hp <= 0) lose(t, src);
@@ -931,13 +981,15 @@ function hitFx(t, n, opt) {
   popNum(t, n, opt.dot ? "dot" : t.side ? (big ? "crit" : "") : "ally", opt.dot ? "POISON" : opt.counter ? "COUNTER" : big && t.side ? "CRITICAL" : (G.chain >= 2 && t.side ? '<span class="ch">CHAIN ×' + G.chain + "</span>" : ""));
   (big ? SFX.crit : SFX.hit)(); flash(col, big ? .4 : .2); shock(t.grp.position, col, big ? 4.2 : 3, .6); burst(midOf(t), big ? 60 : 34, col, big ? 7 : 5, 3);
   camS.shake = Math.max(camS.shake, big ? .6 : .35); camS.kick = Math.max(camS.kick, big ? 2.4 : 1.2);
-  const m = t.mesh; tween(420, q => { m.position.x = Math.sin(q * 40) * .2 * (1 - q); m.material.color.setRGB(1 + (1 - q) * 2, 1 + (1 - q) * .4, 1 + (1 - q) * 1.2); });
+  const m = t.mesh; t.shk = true; motionHit(t, opt.src, big); if (big) shot("hit", null, t);
+  tween(420, q => { m.position.x = mo(t).x + Math.sin(q * 40) * .2 * (1 - q); m.material.color.setRGB(1 + (1 - q) * 2, 1 + (1 - q) * .4, 1 + (1 - q) * 1.2); if (q >= 1) t.shk = false; });
   if (!t.side && t.row) { t.row.classList.remove("hurt"); void t.row.offsetWidth; t.row.classList.add("hurt"); }
 }
 let comboT = 0; function showCombo() { if (G.chain < 2) return; const c = $("combo"); c.innerHTML = '<img alt="CHAIN" src="a/ui/' + (G.chain >= 4 ? "t_combo" : "t_chain") + '.webp"><b>×' + G.chain + "</b>"; c.className = "on c" + Math.min(4, Math.floor(G.chain / 2)); clearTimeout(comboT); comboT = setTimeout(() => c.className = "", 1800); }
 function lose(t, src) {   // ロスト
   t.alive = false; t.hp = 0; SFX.crit(); burst(midOf(t), 100, t.side ? 0xff2f7a : 0x7ab8ff, 8, 5); shock(t.grp.position, 0xffffff, 6, .9);
   popNum(t, '<img class="lostimg" alt="LOST" src="a/ui/x_lost.webp">', t.side ? "lost e" : "lost", t.short);
+  moTo(t, { rz: (t.side ? .5 : -.35), sy: .82, sx: 1.08, y: -.15 }, 600, ease.out);
   if (t.side) tween(900, q => { t.mat.opacity = 1 - q; t.glow.material.opacity = .4 * (1 - q); }).then(() => { if (!t.alive) t.mesh.visible = false; });
   else { tween(700, q => { t.mat.opacity = 1 - q * .7; }); t.mat.color.setRGB(.4, .4, .5); }
   t.mat.alphaTest = 0; t.mat.depthWrite = false;
@@ -946,7 +998,7 @@ function lose(t, src) {   // ロスト
   if (t.key === "kazano") { const e = sinTarget(t); if (e) { e.abOff = true; setTimeout(() => { word(e, "ability 封印", "#aaa"); banner("イカサマルーレット", "SPECIAL ─ " + e.short + " の ability を封じた", "rgba(120,60,200,.8)"); }, 500); } }
 }
 function revive(t, hp) {
-  t.alive = true; t.hp = Math.min(t.maxHp, hp); clearDebuffs(t); t.mesh.visible = true; t.mat.opacity = 1; t.mat.alphaTest = .3; t.mat.depthWrite = true; t.mat.color.setRGB(1, 1, 1); t.glow.material.opacity = .5;
+  t.alive = true; t.hp = Math.min(t.maxHp, hp); clearDebuffs(t); moRest(t, 200); setTimeout(() => motionHop(t), 220); t.mesh.visible = true; t.mat.opacity = 1; t.mat.alphaTest = .3; t.mat.depthWrite = true; t.mat.color.setRGB(1, 1, 1); t.glow.material.opacity = .5;
   popNum(t, "REVIVE", "heal", "HP " + t.hp); SFX.heal(); shock(t.grp.position, 0x5dff8f, 5, .9); burst(midOf(t), 80, 0x5dff8f, 4, 6, -1); renderAll();
 }
 function sinTarget(u) { const l = live(foesOf(u)); if (!l.length) return null; const m = Math.max(...l.map(e => G.sin[e.id] || 0)); return pick(l.filter(e => (G.sin[e.id] || 0) === m)); }
@@ -962,13 +1014,15 @@ function cardUsable(u, o) { if (!u) return false; if (o.tg === "allyLost") retur
 const sleep = ms => wait(ms);
 async function strike(u, t, n, opt = {}) {
   if (!t || !t.alive) return 0; const col = opt.col || (u.side ? "#ff2f5a" : u.col);
-  if (opt.melee) await tween(200, q => { u.grp.position.lerpVectors(u.home, t.grp.position, q * .45); });
+  if (opt.melee) { await motionMelee(u, t); await tween(200, q => { u.grp.position.lerpVectors(u.home, t.grp.position, ease.inout(q) * .45); if (q > .3 && q < .9 && rnd() < .5) ghost(u); }); }
+  else await motionCast(u, t);
   await projectile(opt.melee ? midOf(u) : V(u.grp.position.x, u.H + .6, u.grp.position.z), midOf(t), col, opt.melee ? .16 : .42, opt.melee ? .2 : 2.2);
   const d = damage(u, t, n, opt);
   if (opt.melee) tween(240, q => { u.grp.position.lerpVectors(t.grp.position, u.home, .55 + q * .45); if (q >= 1) u.grp.position.copy(u.home); });
+  moRest(u, 300);
   await sleep(240); return d;
 }
-async function zap(u, t, col) { if (!t || !t.alive) return; await projectile(V(u.grp.position.x, u.H + .6, u.grp.position.z), midOf(t), col, .4, 2); }
+async function zap(u, t, col) { if (!t || !t.alive) return; await motionCast(u, t); moRest(u, 300); await projectile(V(u.grp.position.x, u.H + .6, u.grp.position.z), midOf(t), col, .4, 2); }
 async function strikeAll(u, list, n, opt = {}) { let tot = 0; for (const t of list.slice()) { if (t.alive) tot += await strike(u, t, n, opt); } return tot; }
 async function roulette(title, opts, res) {   // 小さなルーレット表示
   const r = document.createElement("div"); r.className = "roul"; r.innerHTML = "<small></small><div></div>"; r.querySelector("small").textContent = title; const box = r.querySelector("div"); $("fx").append(r);
@@ -1072,7 +1126,7 @@ function onCard(i, el) {
   G.cardSel = i; G.view = null; SFX.pick(); startTarget({ cmd: "card", name: o.n, kind: o.k, icon: o.icon, tg: o.tg, cost: o.c, desc: o.t, card: c, run: (a, ts) => CARD_FX[c.id](a, ts) });
 }
 function startTarget(p) {
-  const u = G.cur; p.tgt = tgtMode(p.tg); G.pend = p; G.mode = "target"; G.sel = [];
+  const u = G.cur; p.tgt = tgtMode(p.tg); G.pend = p; G.mode = "target"; G.sel = []; shot("wide"); camS.rate = .002;   // 対象選択はすばやく全体に戻す(タップ位置を安定させる)
   if (p.cmd !== "card") G.cardSel = -1;
   const cand = candOf(u, p.tg), col = p.tgt === "self" ? "#ffd23f" : p.tg.startsWith("enemy") ? "#ff4f8b" : p.tg === "any" ? "#ffd23f" : "#2bd88a";
   if (p.tgt.endsWith("All") || p.tgt === "self") G.sel = cand.slice();
@@ -1111,10 +1165,10 @@ async function act(p, targets, u = G.cur) {
   if (p.cmd === "attack") G.attacked = true; if (p.cmd === "skill") G.used[p.skI] = true; if (p.ab) G.abUsed = true;
   if (p.card) { const i = G.hand[side].indexOf(p.card); if (!side) { const el = $("hand").children[i]; if (el) el.classList.add("used"); await sleep(250); } G.hand[side].splice(i, 1); }
   G.cardSel = -1; G.pend = null; G.sel = []; renderAll();
-  focus(u, .5);
-  if (p.cmd === "skill") { cutin(u, p.name, "skill"); await sleep(1150); } else if (p.card) { castLbl(u, CARDS[p.card.id]); SFX.shot(); await sleep(500); } else if (p.cmd === "attack") SFX.shot();
+  shot(p.cmd === "skill" ? "skill" : u.side ? "enemy" : "actor", u);
+  if (p.cmd === "skill") { motionCast(u); cutin(u, p.name, "skill"); await sleep(1150); moRest(u); shot(u.side ? "enemy" : "actor", u); } else if (p.card) { castLbl(u, CARDS[p.card.id]); SFX.shot(); await sleep(500); } else if (p.cmd === "attack") SFX.shot();
   await p.run(u, targets);
-  await sleep(450); focus(null); renderAll();
+  await sleep(450); shot(G.cur && !G.cur.side && G.cur === u ? "actor" : "wide", u); renderAll();
   if (await checkEnd()) return;
   if (!side) { G.mode = !u.alive ? "busy" : p.cmd === "skill" ? "skill" : "idle"; renderAll(); if (!u.alive) return endTurn(); }
 }
@@ -1126,13 +1180,13 @@ async function checkEnd() {
   return false;
 }
 async function worldOverride() {   // 死者使い 第二 ability
-  G.phase2 = true; SFX.phase(); flash("#b48cff", .7); camS.shake = .8;
+  G.phase2 = true; SFX.phase(); flash("#b48cff", .7); camS.shake = .8; shot("boss", BOSS); motionCast(BOSS);
   const w = document.createElement("div"); w.className = "wo"; w.innerHTML = '<div class="bg"></div><div class="chain c1"></div><div class="chain c2"></div><div class="txt"><img class="ph" alt="PHASE CHANGE" src="a/ui/t_phase.webp"><img class="ov" alt="WORLD OVERRIDE" src="a/ui/t_override.webp"><b></b><span></span></div>';
   w.querySelector("b").textContent = BOSS.ab2.n; w.querySelector("span").textContent = "─ " + BOSS.ab2.t + " ─"; $("fx").append(w);
   const s0 = scene.background.clone(), f0 = scene.fog.color.clone(), sk = C(0x1a0630), fk = C(0x2a0a40);
   tween(2400, q => { scene.background.copy(s0).lerp(sk, q); scene.fog.color.copy(f0).lerp(fk, q); bigCircle.material.color.setHSL(.75 - q * .03, 1, .55); bigCircle.material.opacity = .35 + q * .3; skyRing.material.opacity = q * .8; floorM.color.setRGB(.55 + q * .2, .5, .78 + q * .1); embers.material.color.setHSL(.76, 1, .72); });
   burst(V(BOSS.grp.position.x, 2, BOSS.grp.position.z), 160, 0xb48cff, 9, 6); shock(BOSS.grp.position, 0xb48cff, 14, 1.4);
-  renderAll(); await sleep(3300); w.remove();
+  renderAll(); await sleep(3300); w.remove(); moRest(BOSS); shot("wide");
   const dead = ENEMIES.filter(x => !x.alive && x !== BOSS); if (dead.length) revive(dead[0], 4);
 }
 function end(win) {
@@ -1151,7 +1205,7 @@ function end(win) {
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const buildOrder = () => U.filter(u => u.alive).map(u => ({ u, k: u.maxHp + rnd() * .5 })).sort((a, b) => a.k - b.k).map(x => x.u);
 async function startRound(first) {
-  G.round++; G.order = buildOrder(); G.oi = -1; renderAll(); SFX.turn();
+  G.round++; G.order = buildOrder(); G.oi = -1; shot("wide"); renderAll(); SFX.turn();
   banner("ROUND " + String(G.round).padStart(2, "0"), first ? "BATTLE START ─ 最大HPの低い順に動く" : "手番のたびに ◆+" + (2 + G.round)); await sleep(1300);
   next();
 }
@@ -1176,7 +1230,7 @@ async function next() {
 }
 async function beginTurn(u, extra) {
   G.turn++; G.used = {}; G.attacked = false; G.abUsed = false; G.chain = 0; u.s.powT = 0; G.view = null;
-  focus(u, .35); renderAll();
+  shot(u.side ? "enemy" : "actor", u); motionHop(u); renderAll();
   // 1 収入
   if (!extra) { const inc = 2 + Math.max(1, G.round); G.money[u.side] += inc; popNum(u, "◆+" + inc, "gold", "INCOME"); SFX.turn(); }
   if (G.money[u.side] < 1) G.money[u.side] = 1;

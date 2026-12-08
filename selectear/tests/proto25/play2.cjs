@@ -4,7 +4,7 @@ const [base, out, sizeName, shots] = process.argv.slice(2);
 const SIZES = { pc: [1280, 720], land844: [844, 390], port390: [390, 844] };
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const [w, h] = SIZES[sizeName]; const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); const pg = await ctx.newPage(); const errs = [];
+  const [w, h] = SIZES[sizeName]; const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce' }); const pg = await ctx.newPage(); const errs = [];
   pg.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|fonts/.test(m.text())) errs.push(m.text()); }); pg.on('pageerror', e => errs.push('PE ' + e));
   await pg.route('**/three.min.js', r => r.fulfill({ path: '/home/user/-0723/selectear/vendor/three/three.min.js', contentType: 'application/javascript' }));
   await pg.route(/fonts\.g/, r => r.abort());
@@ -47,7 +47,7 @@ const SIZES = { pc: [1280, 720], land844: [844, 390], port390: [390, 844] };
     // カード: 使えるものを1枚
     if (await pg.evaluate(() => window.__proto.G.mode === 'skill')) await pg.click('.cmd[data-cmd="skill"]');
     const ci = await pg.evaluate(() => { const P = window.__proto, G = P.G; return G.hand[0].findIndex(c => P.CARDS[c.id].c <= G.money[0] && P.CARDS[c.id].tg !== 'allyLost'); });
-    if (ci >= 0) { await pg.click(`#hand .card:nth-child(${ci + 1})`); await pg.waitForTimeout(150); if (await pickTarget()) { await doExec(); log.push(who + ':card'); } }
+    if (ci >= 0) { await pg.click(`#hand .card:nth-child(${ci + 1})`); await pg.waitForTimeout(150); if (!(await pg.evaluate(() => window.__proto.G.pend))) { log.push("cardMiss:" + await pg.evaluate(ci => { const r = document.querySelector(`#hand .card:nth-child(${ci + 1})`).getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return (e.id || e.className) + "/" + window.__proto.G.mode + "/" + window.__proto.G.cardSel + "/" + window.__proto.G.hand[0].length; }, ci)); } if (await pg.evaluate(() => !!window.__proto.G.pend) && await pickTarget()) { await doExec(); log.push(who + ':card'); } }
     if (await pg.evaluate(() => window.__proto.G.over || !window.__proto.G.cur || window.__proto.G.cur.side)) continue;
     // ATTACK
     await pg.click('.cmd[data-cmd="attack"]'); await pg.waitForTimeout(150); if (await pickTarget()) { await doExec(); log.push(who + ':attack'); }
