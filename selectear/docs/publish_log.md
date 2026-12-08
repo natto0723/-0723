@@ -36,3 +36,4 @@
 - 同 slug 7a8c0ed3… / 版 1796685911-9a9c / index.html SHA-256 6cdad5e6… + 素材20件(mode replace。旧 oni_front・kazano_front・pf_a*/pf_e* は削除)。正式版 66ad1cf4 は変更なし
 
 - 2026-12-07 proto25 UI素材反映: artifact 7a8c0ed3 版 1796687739-4223(前 1796685911-9a9c)https://claude.ai/artifact/G8hCN7t8qZiVh45WwMXzCY 公開範囲 owner。正式版 66ad1cf4 は未変更。commit 31f6ab9
+- 2026-12-08 proto25 カメラワーク・疑似モーション: artifact 7a8c0ed3 版 1796690397-6095(前 1796687739-4223)公開範囲 owner。正式版 66ad1cf4 は未変更。commit 38a3bd8
