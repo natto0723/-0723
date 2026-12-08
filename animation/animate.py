@@ -1,203 +1,265 @@
-"""Live2D-style 5s animation from a single still.
+"""Live2D-style 5s animation from a single still (v2: layered).
 
-Every motion is a smooth, mask-weighted warp of the original pixels, so the
-character's face, outfit and palette stay exactly as drawn. Run:
-    python3 animate.py source.png out_dir
+The character is cut out (char_mask.png, made with rembg's isnet-anime model)
+and animated as its own layer over an in-painted background, so the
+background never bends with the character. Motion is driven by smooth
+curves, and hair/earrings follow the head through damped springs.
+
+    python3 animate.py source.png char_mask.png out_dir [frame ...]
 """
 import sys, os, math
 import numpy as np
 import cv2
 
-SRC, OUT = sys.argv[1], sys.argv[2]
-FPS, DUR = 30, 5.0
+SRC, MASK, OUT = sys.argv[1:4]
+FPS, DUR = 60, 5.0
 N = int(FPS * DUR)
 
 img = cv2.imread(SRC, cv2.IMREAD_COLOR).astype(np.float32)
 H, W = img.shape[:2]
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-
-
-def soft_ellipse(cx, cy, rx, ry, feather):
-    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
-    return np.clip((1.0 - d) / feather + 0.5, 0, 1).astype(np.float32)
+f32 = lambda a: np.ascontiguousarray(a, dtype=np.float32)
 
 
 def blur(m, k):
     return cv2.GaussianBlur(m, (0, 0), k)
 
 
-def ease(t):  # smoothstep
-    t = np.clip(t, 0, 1)
-    return t * t * (3 - 2 * t)
+def poly(pts, feather=0):
+    m = np.zeros((H, W), np.float32)
+    cv2.fillPoly(m, [np.array(pts, np.int32)], 1.0, cv2.LINE_AA)
+    return blur(m, feather) if feather else m
 
 
-def window(t, a, b, fade=0.3):
-    """0 before a, 1 between, eases back after b (fade sec)."""
-    return ease((t - a) / fade) * (1 - ease((t - b) / fade))
+def ellipse(cx, cy, rx, ry, feather):
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+    return blur(np.clip(1 - d, 0, 1) ** 0.5, feather).astype(np.float32)
 
 
-# ---------- region masks (coordinates of the 1672x941 source) ----------
-head = blur(soft_ellipse(960, 150, 330, 230, 0.6), 25)
-head_pivot = (965, 330)
-hair_tips = blur(soft_ellipse(880, 150, 260, 170, 0.8), 30) * np.clip((yy - 40) / 200, 0, 1)
-earring = blur(soft_ellipse(1150, 290, 40, 70, 0.7), 8)
-card_hand = blur(soft_ellipse(525, 300, 140, 230, 0.7), 30)
-reach = blur(soft_ellipse(1330, 600, 420, 360, 0.7), 40)
-torso = blur(soft_ellipse(950, 700, 600, 330, 0.8), 50)
-bg_cards = blur(soft_ellipse(180, 170, 260, 230, 0.8), 40)
-card_glow_mask = blur(soft_ellipse(560, 240, 80, 130, 0.5), 6)
+def ease(t):  # sine in-out
+    t = min(max(t, 0.0), 1.0)
+    return 0.5 - 0.5 * math.cos(math.pi * t)
 
-# eyes: (cx, cy, rx, ry, lash_y_top) – viewer-right eye is the near one
-EYES = [
-    dict(cx=990, cy=121, rx=42, ry=19, ang=-0.30),
-    dict(cx=862, cy=192, rx=30, ry=17, ang=-0.15,
-         skin=np.median(img[192:202, 892:904].reshape(-1, 3), axis=0)),
-]
-skin = np.array(cv2.mean(img[150:165, 970:1000])[:3], np.float32)
 
-# magenta/purple highlights in the background for neon pulse
-hsv = cv2.cvtColor(img.astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32)
-neon = ((hsv[..., 1] > 120) & (hsv[..., 2] > 170)).astype(np.float32)
-neon *= (1 - blur(soft_ellipse(950, 420, 520, 520, 0.6), 40))  # keep off character
-neon = blur(neon, 3)
+# ---------------- layers ----------------
+alpha = cv2.imread(MASK, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+cards = poly([(441, 149), (624, 117), (629, 358), (560, 373), (468, 332)])
+alpha = np.clip(np.maximum(alpha, cv2.dilate(cards, np.ones((3, 3)))), 0, 1)
+alpha = blur(alpha, 0.7)
 
-# particles
-rng = np.random.default_rng(7)
-P = 70
-px = rng.uniform(0, W, P); py = rng.uniform(0, H, P)
-pvy = rng.uniform(-30, -10, P); pvx = rng.uniform(-6, 6, P)
-psz = rng.uniform(1.0, 3.2, P); pph = rng.uniform(0, 6.28, P)
+# background: fill behind the character (half-res inpaint, then upsample)
+hole = (cv2.dilate((alpha > 0.05).astype(np.uint8), np.ones((31, 31))) > 0).astype(np.uint8)
+small = cv2.resize(img.astype(np.uint8), (W // 2, H // 2), interpolation=cv2.INTER_AREA)
+hs = cv2.resize(hole, (W // 2, H // 2), interpolation=cv2.INTER_NEAREST)
+fill = cv2.inpaint(small, hs, 12, cv2.INPAINT_TELEA)
+fill = cv2.GaussianBlur(fill, (0, 0), 3)
+fill = cv2.resize(fill, (W, H), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+hb = blur(hole.astype(np.float32), 4)[..., None]
+bg = img * (1 - hb) + fill * hb
+
+char_rgb = img.copy()
+
+# ---------------- rig masks (character space) ----------------
+face = ellipse(965, 185, 175, 160, 10)
+head = ellipse(950, 170, 360, 260, 30)
+neck_pivot = (985, 345)
+hair = head * (1 - face) * np.clip((np.hypot(xx - 960, yy - 170) - 120) / 160, 0, 1)
+ear_ring = poly([(1132, 205), (1190, 205), (1192, 338), (1130, 338)], 4)
+ear_pivot = (1158, 208)
+hand_card = poly([(436, 140), (630, 110), (640, 380), (545, 470), (470, 525),
+                  (380, 565), (300, 565), (325, 450), (380, 360), (436, 290)], 18)
+hand_card *= np.clip((570 - yy) / 210, 0, 1)
+reach = ellipse(1330, 640, 460, 420, 50) * (1 - face)
+torso = ellipse(950, 720, 620, 330, 50)
+card_glow = blur(cards, 5)
+
+# background rig
+bg_cards = ellipse(190, 180, 300, 260, 40)
+
+# eyes (blink), source coordinates
+EYES = [dict(cx=990, cy=121, rx=42, ry=19, ang=-0.30),
+        dict(cx=862, cy=192, rx=30, ry=17, ang=-0.15,
+             skin=np.median(img[192:202, 892:904].reshape(-1, 3), axis=0) * 0.86)]
+
+# neon in background
+hsv = cv2.cvtColor(bg.astype(np.uint8), cv2.COLOR_BGR2HSV).astype(np.float32)
+neon = blur(((hsv[..., 1] > 110) & (hsv[..., 2] > 160)).astype(np.float32), 2)
+
+# ---------------- motion curves ----------------
+T = np.arange(N) / FPS
+
+
+def head_tilt(t):
+    return (0.042 * ease(t / 1.1) - 0.018 * ease((t - 3.4) / 1.3)
+            + 0.006 * math.sin(2 * math.pi * t / 2.9))
+
+
+def spring(target, k=60.0, c=7.0):
+    x, v, out = target[0], 0.0, []
+    dt = 1 / FPS
+    for g in target:
+        v += (k * (g - x) - c * v) * dt
+        x += v * dt
+        out.append(x)
+    return np.array(out)
+
+
+tilt = np.array([head_tilt(t) for t in T])
+lean = np.array([ease((t - 3.3) / 1.5) for t in T])
+# hair/earrings lag behind the head (difference between spring and target)
+hair_lag = spring(tilt, 45, 6.0) - tilt
+ear_lag = spring(tilt + 0.004 * np.sin(T * 7), 30, 3.2) - tilt
+lean_lag = spring(lean, 40, 6) - lean
 
 
 def rotate_disp(mask, pivot, ang):
-    """displacement that rotates pixels by ang (rad) around pivot, weighted."""
     c, s = math.cos(-ang), math.sin(-ang)
     dx, dy = xx - pivot[0], yy - pivot[1]
-    sx = pivot[0] + c * dx - s * dy
-    sy = pivot[1] + s * dx + c * dy
-    return (sx - xx) * mask, (sy - yy) * mask
+    return ((pivot[0] + c * dx - s * dy) - xx) * mask, ((pivot[1] + s * dx + c * dy) - yy) * mask
 
 
 def scale_disp(mask, anchor, s):
-    return (xx - anchor[0]) * (1 / s - 1) * mask, (yy - anchor[1]) * (1 / s - 1) * mask
+    k = 1 / s - 1
+    return (xx - anchor[0]) * k * mask, (yy - anchor[1]) * k * mask
 
 
 def blink_amount(t):
-    # natural blink at ~1.15s (0.18s), then half-lidded mischievous look
     b = 0.0
-    if 1.05 <= t <= 1.27:
-        u = (t - 1.05) / 0.22
-        b = math.sin(u * math.pi)
-    narrow = 0.28 * window(t, 1.35, 2.3, 0.35)
+    if 1.05 <= t <= 1.25:
+        b = math.sin((t - 1.05) / 0.20 * math.pi) ** 0.8
+    narrow = 0.16 * ease((t - 1.3) / 0.25) * (1 - ease((t - 2.3) / 0.4))
     return max(b, narrow)
 
 
-def apply_lids(frame, t, disp_x, disp_y):
+def apply_lids(frame, t, mx, my):
     amt = blink_amount(t)
     if amt < 0.02:
         return frame
     for e in EYES:
-        # follow head motion at the eye centre
-        cx = e["cx"] - disp_x[e["cy"], e["cx"]]
-        cy = e["cy"] - disp_y[e["cy"], e["cx"]]
+        # where the eye centre landed: invert the warp locally
+        cx, cy = float(e["cx"]), float(e["cy"])
+        for _ in range(3):
+            ix, iy = int(round(cx)), int(round(cy))
+            cx += e["cx"] - mx[iy, ix]
+            cy += e["cy"] - my[iy, ix]
         rx, ry = e["rx"], e["ry"]
         x0, x1 = int(cx - rx - 8), int(cx + rx + 8)
         y0, y1 = int(cy - rx * 0.5 - 8), int(cy + rx * 0.5 + 8)
         sub = frame[y0:y1, x0:x1]
         gy, gx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
         ca, sa = math.cos(e["ang"]), math.sin(e["ang"])
-        u = ((gx - cx) * ca + (gy - cy) * sa) / rx      # along the eye
-        v = (-(gx - cx) * sa + (gy - cy) * ca)          # across, pixels
-        ell = np.clip(1 - u ** 2, 0, 1)
-        half = ry * np.sqrt(ell)                        # eye half-height
+        u = ((gx - cx) * ca + (gy - cy) * sa) / rx
+        v = -(gx - cx) * sa + (gy - cy) * ca
+        half = ry * np.sqrt(np.clip(1 - u ** 2, 0, 1))
         inside = np.clip((1 - np.abs(u)) * 8, 0, 1) * np.clip((half + 2 - np.abs(v)) / 2, 0, 1)
-        lid = -half + amt * 2 * half * 0.9
-        if "skin" not in e:  # sample skin just below the eye in the source
+        if "skin" not in e:
             band = (v > half + 3) & (v < half + 9) & (np.abs(u) < 0.6)
-            ref = img[y0:y1, x0:x1][band]
-            e["skin"] = np.median(ref, axis=0).astype(np.float32)
-        covered = np.clip((lid - v) / 1.2, 0, 1) * inside
-        shade = np.clip(1 - 0.12 * np.exp(-((v - lid) / 5) ** 2), 0, 1)[..., None]
-        sub = sub * (1 - covered[..., None]) + e["skin"] * shade * covered[..., None]
-        lash = np.exp(-((v - lid) / (1.0 + 1.6 * amt)) ** 2) * np.clip((1 - np.abs(u)) * 4, 0, 1) * min(1, amt * 3)
-        sub = sub * (1 - 0.92 * lash[..., None]) + np.array([45, 12, 38], np.float32) * 0.92 * lash[..., None]
+            e["skin"] = np.median(img[y0:y1, x0:x1][band], axis=0)
+        lid = -half + amt * 2 * half * 0.9
+        cov = (np.clip((lid - v) / 1.2, 0, 1) * inside)[..., None]
+        shade = (1 - 0.12 * np.exp(-((v - lid) / 5) ** 2))[..., None]
+        sub = sub * (1 - cov) + e["skin"].astype(np.float32) * shade * cov
+        lash = (np.exp(-((v - lid) / (1.0 + 1.6 * amt)) ** 2)
+                * np.clip((1 - np.abs(u)) * 4, 0, 1) * min(1, amt * 3))[..., None] * 0.92
+        sub = sub * (1 - lash) + np.array([45, 12, 38], np.float32) * lash
         frame[y0:y1, x0:x1] = sub
     return frame
 
 
+# particles
+rng = np.random.default_rng(7)
+P = 60
+px, py = rng.uniform(0, W, P), rng.uniform(0, H, P)
+pvx, pvy = rng.uniform(-5, 5, P), rng.uniform(-28, -8, P)
+psz, pph = rng.uniform(0.8, 2.6, P), rng.uniform(0, 6.28, P)
+front = rng.uniform(0, 1, P) < 0.25
+
+
+def particles(t, sel):
+    layer = np.zeros((H, W), np.float32)
+    for k in np.nonzero(sel)[0]:
+        x = (px[k] + pvx[k] * t + 7 * math.sin(t * 1.3 + pph[k])) % W
+        y = (py[k] + pvy[k] * t) % H
+        a = 0.45 + 0.45 * math.sin(t * 3.3 + pph[k])
+        cv2.circle(layer, (int(x * 4), int(y * 4)), int(psz[k] * 4), float(a), -1, cv2.LINE_AA, 2)
+    return (blur(layer, 1.0) + blur(layer, 5) * 1.4)[..., None] * np.array([255, 150, 235], np.float32) * 0.5
+
+
 def render(i):
-    t = i / FPS
+    t = T[i]
     dx = np.zeros((H, W), np.float32); dy = np.zeros((H, W), np.float32)
 
-    # 0-1s head tilt (and stays gently swaying), lean back toward end
-    tilt = 0.045 * ease(t / 1.0) - 0.02 * ease((t - 3.5) / 1.2)
-    tilt += 0.008 * math.sin(t * 2.4)
-    ax, ay = rotate_disp(head, head_pivot, tilt); dx += ax; dy += ay
+    # head: rotation about the neck only (no scaling -> no proportion change)
+    a, b = rotate_disp(head, neck_pivot, tilt[i]); dx += a; dy += b
+    # hair follow-through + idle breeze, never on the face
+    a, b = rotate_disp(hair, neck_pivot, hair_lag[i] * 2.2); dx += a; dy += b
+    dx += hair * 1.6 * math.sin(2 * math.pi * t / 2.3 + 0.8)
+    # earrings swing as a pendulum
+    a, b = rotate_disp(ear_ring, ear_pivot, ear_lag[i] * 6 + 0.02 * math.sin(t * 3.4))
+    dx += a; dy += b
 
-    # hair sway / earrings pendulum (secondary motion lagging the tilt)
-    sway = math.sin(t * 3.1 - 0.6) * 4.0 + 3.0 * math.sin(t * 1.7)
-    dx += hair_tips * sway; dy += hair_tips * 1.2 * math.sin(t * 2.3)
-    ear = math.sin(t * 4.2 - 1.0) * 5.0 * (0.6 + 0.4 * ease(t))
-    dx += earring * ear * np.clip((yy - 240) / 90, 0, 1)
+    # breathing
+    br = math.sin(2 * math.pi * t / 3.0)
+    a, b = scale_disp(torso, (950, 941), 1 + 0.005 * br); dx += a; dy += b
+    dy += head * (-1.6 * br)
 
-    # breathing: torso subtle vertical scale + shoulder rise
-    br = math.sin(t * 2 * math.pi / 2.6)
-    bx, by = scale_disp(torso, (950, 941), 1 + 0.006 * br); dx += bx; dy += by
-    dy += head * (-1.5 * br)
+    # card raise 2.0-3.5s, settles a little afterwards; tiny hand jitter
+    lift = ease((t - 1.9) / 1.2) * (1 - 0.3 * ease((t - 3.6) / 1.2))
+    dy += hand_card * (16 * lift + 0.8 * math.sin(t * 4.1))
+    a, b = rotate_disp(hand_card, (440, 560), -0.035 * lift); dx += a; dy += b
 
-    # 2-3.5s raise the card
-    lift = ease((t - 2.0) / 1.0) * (1 - 0.35 * ease((t - 3.6) / 1.2))
-    dy += card_hand * 14 * lift
-    rx_, ry_ = rotate_disp(card_hand, (540, 470), -0.03 * lift + 0.006 * math.sin(t * 5))
-    dx += rx_; dy += ry_
+    # reach: hand comes toward camera (scaled from the off-screen wrist)
+    r = lean[i] + 0.4 * lean_lag[i]
+    a, b = scale_disp(reach, (1640, 941), 1 + 0.07 * r); dx += a; dy += b
 
-    # 3.5-5s reach forward: hand scales toward camera + lean
-    r = ease((t - 3.4) / 1.4)
-    sx_, sy_ = scale_disp(reach, (1050, 520), 1 + 0.09 * r); dx += sx_; dy += sy_
-    lx_, ly_ = scale_disp(head, (965, 330), 1 + 0.035 * r); dx += lx_; dy += ly_ + head * (-4 * r)
+    # lean in: whole body scales about the hips, head dips a touch
+    a, b = scale_disp(np.ones_like(xx), (900, 941), 1 + 0.03 * r); dx += a; dy += b
+    dy += head * (-3 * r)
 
-    # background floating cards bob
-    dy += bg_cards * 6 * math.sin(t * 1.6); dx += bg_cards * 3 * math.sin(t * 1.1)
+    mx, my = f32(xx + dx), f32(yy + dy)
+    c_rgb = cv2.remap(char_rgb, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    c_a = cv2.remap(alpha, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    c_rgb = apply_lids(c_rgb, t, mx, my)
 
-    # camera push-in
-    cam = 1 + 0.045 * ease(t / DUR)
-    cx_, cy_ = scale_disp(np.ones_like(xx), (W * 0.55, H * 0.4), cam)
-
-    # character warp first, then camera (compose by sampling)
-    mx = (xx + dx).astype(np.float32); my = (yy + dy).astype(np.float32)
-    frame = cv2.remap(img, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-    frame = apply_lids(frame, t, dx, dy)
-
-    # neon pulse in background + card glow
-    pulse = 0.5 + 0.5 * math.sin(t * 3.0)
-    glow_bg = blur(frame * neon[..., None], 12) * (0.35 + 0.35 * pulse)
-    frame = frame + glow_bg
-    cg_mask = cv2.remap(card_glow_mask, mx, my, cv2.INTER_LINEAR)
-    cg = (0.25 + 0.9 * ease((t - 2.0) / 0.8)) * (0.8 + 0.2 * math.sin(t * 9))
+    # card glow (moves with the card)
+    g = cv2.remap(card_glow, mx, my, cv2.INTER_LINEAR)
+    cg = (0.3 + 0.8 * ease((t - 1.9) / 0.9)) * (0.85 + 0.15 * math.sin(t * 7))
     purple = np.array([255, 70, 200], np.float32)
-    halo = blur(cg_mask, 22)
-    frame = frame + (halo[..., None] * purple * 0.45 + cg_mask[..., None] * purple * 0.18) * cg
+    c_rgb = c_rgb + g[..., None] * purple * 0.12 * cg
+    halo = blur(g, 22)[..., None] * purple * 0.5 * cg
 
-    # particles
-    layer = np.zeros((H, W), np.float32)
-    for k in range(P):
-        x = (px[k] + pvx[k] * t + 8 * math.sin(t * 1.3 + pph[k])) % W
-        y = (py[k] + pvy[k] * t) % H
-        a = 0.5 + 0.5 * math.sin(t * 4 + pph[k])
-        cv2.circle(layer, (int(x), int(y)), int(round(psz[k])), float(a), -1, cv2.LINE_AA)
-    layer = blur(layer, 1.2) + blur(layer, 6) * 1.5
-    frame = frame + layer[..., None] * np.array([255, 150, 235], np.float32) * 0.55
+    # background: floating cards drift, neon breathes
+    bdx = bg_cards * 3 * math.sin(t * 1.1)
+    bdy = bg_cards * 6 * math.sin(t * 1.5)
+    b_rgb = cv2.remap(bg, f32(xx + bdx), f32(yy + bdy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * t / 2.5)
+    b_rgb = b_rgb + blur(b_rgb * neon[..., None], 10) * (0.25 + 0.3 * pulse)
+    b_rgb = b_rgb + particles(t, ~front)
 
-    frame = cv2.remap(frame.astype(np.float32), (xx + cx_).astype(np.float32), (yy + cy_).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    # camera push-in with depth parallax (background moves less)
+    cam = 1 + 0.04 * ease(t / DUR)
+    cam_bg = 1 + 0.02 * ease(t / DUR)
+    anchor = (W * 0.56, H * 0.42)
 
-    # gentle cinematic vignette
-    v = 1 - 0.22 * np.clip(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2 - 0.3, 0, 1)
-    frame = frame * v[..., None]
-    return np.clip(frame, 0, 255).astype(np.uint8)
+    def cam_warp(layer, s, interp=cv2.INTER_CUBIC):
+        ax, ay = scale_disp(np.ones_like(xx), anchor, s)
+        return cv2.remap(layer, f32(xx + ax), f32(yy + ay), interp, borderMode=cv2.BORDER_REFLECT)
+
+    b_rgb = cam_warp(b_rgb, cam_bg)
+    c_rgb = cam_warp(c_rgb, cam)
+    c_a = cam_warp(c_a, cam, cv2.INTER_LINEAR)[..., None]
+    halo = cam_warp(halo, cam)
+
+    frame = b_rgb * (1 - c_a) + c_rgb * c_a + halo
+    frame = frame + particles(t, front)
+
+    v = 1 - 0.2 * np.clip(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2 - 0.3, 0, 1)
+    return np.clip(frame * v[..., None], 0, 255).astype(np.uint8)
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    only = [int(a) for a in sys.argv[3:]]
+    cv2.imwrite(os.path.join(OUT, "_bg.png"), bg.astype(np.uint8))
+    only = [int(a) for a in sys.argv[4:]]
     for i in (only or range(N)):
         cv2.imwrite(os.path.join(OUT, f"f{i:04d}.png"), render(i))
