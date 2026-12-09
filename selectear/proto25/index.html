@@ -419,6 +419,27 @@ h4.sec, .ban b, .ban small, .cast small, .exe em, #phaseTag, #turnBox small, #tu
   #cost .box { width: 44px; height: 58px; } #exec { width: 124px; height: 72px; right: 6px; bottom: calc(var(--sab) + 198px); } #cancel { width: 136px; height: 42px; right: 12px; bottom: calc(var(--sab) + 368px); } #cmds { gap: 2px 4px; }
   #brand img { width: 160px; } .end .logo { width: 88vw; }
 }
+
+/* ===== 小福田の裏コマンド(ハッカー端末) ===== */
+#hackBtn { position: absolute; left: calc(var(--sal) + 14px); bottom: calc(var(--sab) + 112px); z-index: 30; padding: 6px 12px 6px 10px; border: 1px solid #5dff9a; background: rgba(0,14,6,.82); color: #5dff9a; font: 700 13px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; cursor: pointer; box-shadow: 0 0 12px rgba(93,255,154,.45), inset 0 0 10px rgba(93,255,154,.15); clip-path: polygon(0 0, 100% 0, 100% 70%, 88% 100%, 0 100%); animation: hkBlink 2.4s steps(1) infinite; }
+#hackBtn[hidden] { display: none; }
+#hackBtn:hover, #hackBtn:focus-visible { background: rgba(10,50,24,.92); outline: none; }
+@keyframes hkBlink { 0%, 92% { opacity: 1; } 94% { opacity: .35; transform: translateX(2px); } 96% { opacity: 1; transform: none; } }
+#term { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(0,6,2,.55); backdrop-filter: blur(2px); }
+#term[hidden] { display: none; }
+#term .win { width: min(620px, 94vw); max-height: min(440px, 70vh); display: flex; flex-direction: column; background: rgba(2,12,6,.94); border: 1px solid #5dff9a; box-shadow: 0 0 30px rgba(93,255,154,.35), inset 0 0 40px rgba(93,255,154,.06); font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; color: #b8ffd3; position: relative; overflow: hidden; }
+#term .win::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+#term .bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; background: rgba(93,255,154,.14); color: #5dff9a; font-weight: 700; letter-spacing: .08em; }
+#term .bar button { background: none; border: 1px solid #5dff9a; color: #5dff9a; font: inherit; padding: 0 8px; cursor: pointer; }
+#term .out { flex: 1; overflow-y: auto; padding: 8px 12px; white-space: pre-wrap; word-break: break-all; min-height: 140px; }
+#term .out .c { color: #fff; } #term .out .e { color: #ff6a8a; } #term .out .ok { color: #5dff9a; } #term .out .w { color: #ffd23f; } #term .out .d { color: #6f9f80; }
+#term form { display: flex; gap: 6px; align-items: center; padding: 6px 12px 10px; border-top: 1px solid rgba(93,255,154,.3); }
+#term form span { color: #5dff9a; white-space: nowrap; }
+#term input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #fff; font: 16px/1.4 ui-monospace, Menlo, Consolas, monospace; caret-color: #5dff9a; }
+#term.glitch .win { animation: tGl .35s steps(2) 2; }
+@keyframes tGl { 0% { transform: translate(0); filter: hue-rotate(0); } 50% { transform: translate(-4px, 2px); filter: hue-rotate(90deg); } 100% { transform: translate(3px, -1px); } }
+@media (orientation: portrait) { #hackBtn { left: calc(var(--sal) + 166px); bottom: calc(var(--sab) + 221px); font-size: 11px; padding: 5px 8px; } }
+@media (orientation: landscape) and (max-height: 500px) { #hackBtn { left: calc(var(--sal) + 166px); bottom: calc(var(--sab) + 18px); font-size: 11px; padding: 4px 8px; } #term .win { max-height: 86vh; } #term .out { min-height: 90px; } }
 </style>
 </head>
 <body>
@@ -434,6 +455,8 @@ h4.sec, .ban b, .ban small, .cast small, .exe em, #phaseTag, #turnBox small, #tu
   <div id="turnBox"><i class="crown-i"></i><div><small>TURN</small><b id="turnNo">01</b></div></div>
   <button id="sndBtn" type="button" aria-label="音">🔊</button>
   <nav id="cmds" aria-label="コマンド"></nav>
+  <button id="hackBtn" type="button" hidden aria-label="裏コマンド端末を開く">&gt;_ root</button>
+  <div id="term" hidden role="dialog" aria-label="裏コマンド端末"><div class="win"><div class="bar"><span>kobukuda@selectear:~#</span><button type="button" data-x>exit</button></div><div class="out" aria-live="polite"></div><form><span>$</span><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="コマンド入力"></form></div></div>
   <div id="info" hidden></div>
   <div id="prompt" hidden><h2>T<span>ARGET</span> SELECT</h2><p>対象を選択してください</p></div>
   <div id="hand" aria-label="手札"></div>
@@ -897,6 +920,7 @@ function buildCmds() {
 const mine = () => G.cur && !G.cur.side && G.mode !== "busy" && !G.over;
 function renderCmds() {
   const u = G.cur, my = mine();
+  $("hackBtn").hidden = !(my && u && u.key === "kobukuda"); if ($("hackBtn").hidden && !$("term").hidden && !G.hacking) closeTerm();
   for (const b of $("cmds").children) { const id = b.dataset.cmd;
     b.disabled = !my || (id === "attack" && G.attacked) || (id === "ability" && !u);
     b.classList.toggle("on", !!G.pend && G.pend.cmd === id || (id === "card" && G.mode === "card") || (id === "skill" && G.mode === "skill") || (id === "ability" && G.view === "ability"));
@@ -1328,7 +1352,7 @@ async function next() {
   beginTurn(u, false);
 }
 async function beginTurn(u, extra) {
-  G.turn++; G.used = {}; G.attacked = false; G.abUsed = false; G.chain = 0; u.s.powT = 0; G.view = null;
+  G.turn++; G.used = {}; G.attacked = false; G.abUsed = false; G.hackUsed = false; G.chain = 0; u.s.powT = 0; G.view = null;
   shot(u.side ? "enemy" : "actor", u); motionHop(u); renderAll();
   // 1 収入
   if (!extra) { const inc = 2 + Math.max(1, G.round); G.money[u.side] += inc; popNum(u, "◆+" + inc, "gold", "INCOME"); SFX.turn(); }
@@ -1390,7 +1414,54 @@ $("sndBtn").addEventListener("click", () => { SFX.set(!SFX.on); $("sndBtn").text
 $("sndBtn").textContent = SFX.on ? "🔊" : "🔈";
 requestAnimationFrame(frame);
 $("start").addEventListener("click", () => { SFX.unlock(); $("start").hidden = true; startRound(true); }, { once: true });
-window.__proto = { G, U, act, onCmd, onCard, onSkill, pickUnit, endTurn, cpuPick, CARDS, SKILL, chooseAbility, hasAb, toScreen: u => toScreen(midOf(u)) };   // 確認用
+
+/* ============================ 小福田の裏コマンド(ハッカー端末) ============================
+   小福田の手番だけ「>_ root」から端末を開ける。決まったコマンドを打つと仕掛けが動く(一覧は画面に出さない)。
+   ◆を払う裏コマンドは1ターン1回。間違えたら何も起きない(◆も減らない) */
+const HACK = [
+  { re: /^help$/, free: 1, run: () => ["e:help なんて無い。", "d:……ヒント:ハッカーなら知ってるはずだ。見る / 消す / 殺す / 権限 / 過負荷"] },
+  { re: /^whoami$/, free: 1, run: u => [u.reveal ? "ok:陰の実力者(正体を現した)" : "小福田 彪流 ── ただの C ランク", "d:data=" + u.s.data + "/3" + (u.perm ? "  persistent=" + byKey(u.perm).ab.n : "")] },
+  { re: /^(ls|ls -la|ls -a|dir)$/, free: 1, run: u => live(foesOf(u)).map(e => "c:" + e.short.padEnd(6, "　") + " HP " + e.hp + "/" + e.maxHp + "  ab:" + e.ab.n + (e.abOff ? "(封)" : "") + (stList(e).length ? "  [" + stList(e).map(x => ST[x.k][0]).join("") + "]" : "")).concat(["d:enemy ◆" + G.money[1] + " / hand " + G.hand[1].length]) },
+  { re: /^ping$/, c: 1, run: async u => { const t = pick(live(foesOf(u))); await zap(u, t, "#5dff9a"); hurt(t, 1, u, {}); return ["ok:64 bytes from " + t.short + ": 1 damage"]; } },
+  { re: /^(cat \/dev\/random|random)$/, c: 1, run: async u => { const f = live(foesOf(u)), m = live(matesOf(u)), r = Math.floor(rnd() * 5);
+      if (r === 0) { const t = pick(f); await zap(u, t, "#5dff9a"); hurt(t, 2, u, {}); return ["ok:" + t.short + " に 2 ダメージ"]; }
+      if (r === 1) { m.forEach(x => heal(x, 1)); return ["ok:味方全員 HP+1"]; }
+      if (r === 2) { const g = draw1(u.side, 2); renderAll(g); return ["ok:カードを 2 枚引いた"]; }
+      if (r === 3) { G.money[0] += 2; renderAll(); return ["ok:◆+2(戻ってきた)"]; }
+      hurt(u, 1, null, {}); return ["e:Segmentation fault ── 自分に 1 ダメージ"]; } },
+  { re: /^(sudo )?rm -rf( \/| \*|)$/, c: 2, run: async u => { let n = 0; for (const e of live(foesOf(u))) { const s = e.s; const had = s.evade + s.armor + s.ana + s.inv + s.stance + s.powR.length + (s.cover ? 1 : 0); if (had) { n += had; Object.assign(s, { evade: 0, armor: 0, ana: 0, inv: 0, stance: 0, powR: [], cover: null }); word(e, "バフ削除", "#5dff9a"); stFx(e, "#5dff9a"); } } renderAll(); return n ? ["ok:敵のバフを全部消した"] : ["w:消すものが無かった(◆は払った)"]; } },
+  { re: /^(sudo )?chmod (777|\+x)( .*)?$/, c: 2, run: async u => { let n = 0; for (const a of live(matesOf(u))) { if (a.abOff) { a.abOff = false; n++; word(a, "封印解除", "#5dff9a"); } n += clearDebuffs(a) ? 1 : 0; stFx(a, "#5dff9a"); } renderAll(); return ["ok:味方の権限を回復(封印・状態異常を解除 " + n + " 件)"]; } },
+  { re: /^overclock$/, c: 0, run: async u => { G.money[0] += 3; popNum(u, "◆+3", "gold", "OVERCLOCK"); hurt(u, 2, null, {}); return ["w:◆+3 ── 代わりに 2 ダメージ(熱暴走)"]; } },
+  { re: /^ddos$/, c: 3, run: async u => { for (const e of live(foesOf(u))) { addSt(e, "down", u, 1); await sleep(120); } return ["ok:敵全員にダウン1"]; } },
+  { re: /^kill -9( .*)?$/, c: 3, need: u => u.s.data >= 2 ? "" : "Permission denied(data 2 以上が必要)", run: async u => { const t = live(foesOf(u)).sort((a, b) => a.hp - b.hp)[0]; await strike(u, t, 3, { raw: true, pierce: true, col: "#5dff9a" }); return ["ok:" + t.short + " のプロセスを強制終了(3 ダメージ)"]; } },
+  { re: /^sudo shutdown( -h)?( now)?$/, c: 4, need: u => !u.reveal ? "sudo: 小福田 is not in the sudoers file.(正体を現していない)" : G.shutdown ? "shutdown は1試合1回" : "", run: async u => { G.shutdown = true; flash("#5dff9a", .5); addSt(BOSS, "restrain", u); banner("SYSTEM SHUTDOWN", BOSS.short + " の次の手番を止めた", "rgba(20,120,70,.85)"); await sleep(900); return ["ok:" + BOSS.short + " を停止"]; } },
+  { re: /^selectear$/, free: 1, run: u => { if (G.egg) return ["d:……もう貰っただろ"]; G.egg = true; G.money[0] += 1; renderAll(); return ["ok:Welcome to SELECTEAR. ◆+1"]; } },
+  { re: /^(clear|cls)$/, free: 1, run: () => { $("term").querySelector(".out").textContent = ""; return []; } },
+];
+function termOut(lines) { const o = $("term").querySelector(".out"); for (const l of lines) { const m = /^(ok|e|w|d|c):/.exec(l), d = document.createElement("div"); if (m) d.className = m[1]; d.textContent = m ? l.slice(m[0].length) : l; o.append(d); } o.scrollTop = o.scrollHeight; }
+function openTerm() { const t = $("term"); if (!t.hidden) return; t.hidden = false; SFX.pick(); if (!t.querySelector(".out").children.length) termOut(["d:Last login: ROUND " + G.round + " on tty1", "d:type something..."]); setTimeout(() => t.querySelector("input").focus(), 30); }
+function closeTerm() { $("term").hidden = true; }
+async function runHack(raw) {
+  const u = G.cur, cmd = raw.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " "); if (!cmd) return;
+  termOut(["c:$ " + raw]);
+  if (!u || u.key !== "kobukuda" || !mine()) return termOut(["e:connection lost"]);
+  const h = HACK.find(x => x.re.test(cmd)); if (!h) { SFX.nope(); return termOut(["e:" + cmd.split(" ")[0] + ": command not found"]); }
+  if (h.free) return termOut(await h.run(u));
+  if (G.hackUsed) { SFX.nope(); return termOut(["e:trace detected ── 裏コマンドは1ターン1回"]); }
+  const why = h.need && h.need(u); if (why) { SFX.nope(); return termOut(["e:" + why]); }
+  if (h.c > G.money[0]) { SFX.nope(); return termOut(["e:◆が足りない(必要 " + h.c + ")"]); }
+  G.hackUsed = true; G.money[0] -= h.c; G.hacking = true; G.mode = "busy"; renderAll();
+  const t = $("term"); t.classList.remove("glitch"); void t.offsetWidth; t.classList.add("glitch"); SFX.lock(); termOut(["d:executing" + (h.c ? " ... ◆−" + h.c : " ...")]);
+  await sleep(350); closeTerm(); word(u, "HACK", "#5dff9a");
+  const res = await h.run(u); G.hacking = false;
+  if (await checkEnd()) return; G.mode = u.alive ? "idle" : "busy"; renderAll(); termOut(res); if (!u.alive) return endTurn(); openTerm();
+}
+$("hackBtn").addEventListener("click", openTerm);
+$("term").querySelector("[data-x]").addEventListener("click", closeTerm);
+$("term").addEventListener("click", e => { if (e.target.id === "term") closeTerm(); });
+$("term").querySelector("form").addEventListener("submit", e => { e.preventDefault(); const i = $("term").querySelector("input"); const v = i.value; i.value = ""; if (!G.hacking) runHack(v); });
+$("term").querySelector("input").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeTerm(); });
+window.__proto = { G, U, act, onCmd, onCard, onSkill, pickUnit, endTurn, cpuPick, CARDS, SKILL, chooseAbility, hasAb, runHack, openTerm, toScreen: u => toScreen(midOf(u)) };   // 確認用
 </script>
 </body>
 </html>
