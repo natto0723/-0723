@@ -262,3 +262,11 @@ Artifact: https://claude.ai/artifact/DgNp6n9uu6phWuGkMuCW9S
    - selectear(無料・1試合1回): ◆+1(隠し)
 5. 検証: tests/proto25/hack.cjs(3サイズ)と個別確認で全コマンド・制限が想定どおり、エラー0。通し3サイズ・rules.cjs・kobukuda.cjs 合格
 6. 未検証: 実機のソフトキーボードで端末を打つ操作感
+
+## proto25 右上の三本線メニュー(イベントコード / 開発者モード)(2026-12-09)
+1. 指示: 「右上に三本線イベントコード入力欄に開発者モードチートコマンド入力欄(普通にバトル用ので小福田用では無い)」
+2. 入口: 右上(音ボタンの左。縦画面は右端)に三本線ボタン → パネルに2つの入力欄
+3. イベントコード(仮・差し替え前提。1コード1試合1回、全角・小文字・ハイフン可): SELECTEAR ◆+5 / WELCOME 3枚ドロー / ONSEN 味方全員HP+3 / MAFIACITY 小福田データ+1 / NIGHTMARE 敵全員 最大HPとHP+5
+4. 開発者モード(help で一覧。先頭の / は付けても可): hp / heal / money / emoney / draw / kill / revive / st / clean / god / onehit / refresh / data / phase2 / win / lose / skip / clear
+5. 判断で決めたこと: チートを1回でも使うと右上に「DEV」を表示(結果がチート込みだと分かるように)。縦画面はボタンを置くためボスHP欄を少し詰めた
+6. 検証: tests/proto25/menu.cjs(3サイズ)、通し3サイズ、rules.cjs、hack.cjs すべてエラー0

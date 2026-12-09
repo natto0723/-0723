@@ -272,7 +272,7 @@ body.phase2 #tone { background: radial-gradient(ellipse at 60% 30%, rgba(255,40,
 @media (orientation: portrait) {
   #brand, #order h4, #ally h4, #proto { display: none; }
   #turnBox { right: auto; left: calc(var(--sal) + 10px); } #turnBox b { font-size: 30px; } #turnBox .crown-i { width: 28px; height: 22px; }
-  #bossBar { left: auto; right: calc(var(--sar) + 10px); transform: none; width: calc(100vw - 150px); } #bossBar .lb { font-size: 16px; }
+  #bossBar { left: auto; right: calc(var(--sar) + 52px); transform: none; width: calc(100vw - 196px); } #bossBar .row { gap: 5px; } #bossBar .nm { font-size: 10px; white-space: nowrap; } #bossBar .ph { font-size: 11px; white-space: nowrap; letter-spacing: .02em; } #bossBar .lb { font-size: 16px; }
   #sndBtn { right: auto; left: calc(var(--sal) + 104px); top: calc(var(--sat) + 12px); width: 34px; }
   #phaseTag { top: calc(var(--sat) + 52px); font-size: 11px; }
   #order { top: calc(var(--sat) + 84px); left: calc(var(--sal) + 6px); width: auto; } #orderList { flex-direction: row; gap: 2px; } .oc { width: 54px; height: 26px; margin-left: 0; } .oc.now { transform: translateY(4px) scale(1.08); } .oc.now::before { content: "▼"; left: 50%; top: -6px; transform: translate(-50%, -100%); font-size: 10px; }
@@ -440,6 +440,34 @@ h4.sec, .ban b, .ban small, .cast small, .exe em, #phaseTag, #turnBox small, #tu
 @keyframes tGl { 0% { transform: translate(0); filter: hue-rotate(0); } 50% { transform: translate(-4px, 2px); filter: hue-rotate(90deg); } 100% { transform: translate(3px, -1px); } }
 @media (orientation: portrait) { #hackBtn { left: calc(var(--sal) + 166px); bottom: calc(var(--sab) + 221px); font-size: 11px; padding: 5px 8px; } }
 @media (orientation: landscape) and (max-height: 500px) { #hackBtn { left: calc(var(--sal) + 166px); bottom: calc(var(--sab) + 18px); font-size: 11px; padding: 4px 8px; } #term .win { max-height: 86vh; } #term .out { min-height: 90px; } }
+
+/* ===== 右上の三本線メニュー(イベントコード / 開発者モード) ===== */
+#menuBtn { position: absolute; right: calc(var(--sar) + 196px); top: calc(var(--sat) + 14px); z-index: 40; width: 40px; height: 34px; border: 0; background: rgba(20,8,36,.8); box-shadow: inset 0 0 0 1.5px rgba(214,120,255,.6); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); cursor: pointer; display: grid; place-items: center; }
+#menuBtn i, #menuBtn i::before, #menuBtn i::after { display: block; width: 18px; height: 2.5px; background: #fff; border-radius: 2px; box-shadow: 0 0 6px var(--pink); position: relative; content: ""; }
+#menuBtn i::before { position: absolute; top: -6px; } #menuBtn i::after { position: absolute; top: 6px; }
+#menuBtn:hover, #menuBtn:focus-visible { background: rgba(60,20,100,.9); outline: none; }
+#menu { position: absolute; inset: 0; z-index: 70; background: rgba(6,2,14,.5); }
+#menu[hidden] { display: none; }
+#menu .pn { position: absolute; right: calc(var(--sar) + 10px); top: calc(var(--sat) + 56px); width: min(400px, calc(100vw - 20px)); max-height: calc(100% - var(--sat) - var(--sab) - 70px); overflow-y: auto; padding: 14px 16px 16px; background: linear-gradient(160deg, rgba(40,14,72,.97), rgba(12,4,26,.97)); box-shadow: inset 0 0 0 1.5px rgba(214,120,255,.55), 0 10px 40px rgba(0,0,0,.6); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+#menu h3 { margin: 0 0 8px; font: italic 900 15px/1 var(--fe); letter-spacing: .12em; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+#menu h3 small { font: 700 11px/1 var(--fb); letter-spacing: 0; color: rgba(255,255,255,.55); font-style: normal; }
+#menu h3 button { background: none; border: 0; color: #fff; font-size: 20px; cursor: pointer; padding: 0 4px; }
+#menu section { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(214,120,255,.25); }
+#menu label { display: block; font: 800 12px/1.3 var(--fb); color: #e9d6ff; margin-bottom: 6px; }
+#menu form { display: flex; gap: 6px; }
+#menu input { flex: 1; min-width: 0; padding: 8px 10px; background: rgba(0,0,0,.45); border: 1px solid rgba(214,120,255,.5); color: #fff; font: 16px/1.2 var(--fb); outline: none; }
+#menu input:focus { border-color: #fff; box-shadow: 0 0 10px rgba(214,120,255,.6); }
+#menu form button { padding: 0 14px; border: 0; background: linear-gradient(180deg, #d64fff, #8a2be2); color: #fff; font: 900 13px/1 var(--fb); cursor: pointer; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+#menu .msg { min-height: 1.4em; margin-top: 6px; font: 700 12px/1.4 var(--fb); color: rgba(255,255,255,.7); }
+#menu .msg.ok { color: #5dff9a; } #menu .msg.ng { color: #ff6a8a; }
+#menu #devSec input { font-family: ui-monospace, Menlo, Consolas, monospace; }
+#menu #devSec form button { background: linear-gradient(180deg, #ffb13d, #d9681a); }
+#devOut { margin-top: 8px; max-height: 150px; overflow-y: auto; padding: 6px 8px; background: rgba(0,0,0,.4); font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #e8dcff; white-space: pre-wrap; }
+#devOut:empty { display: none; } #devOut .ok { color: #5dff9a; } #devOut .ng { color: #ff6a8a; } #devOut .c { color: #ffd23f; }
+#devTag { position: absolute; right: calc(var(--sar) + 244px); top: calc(var(--sat) + 20px); z-index: 40; padding: 3px 8px; background: #d9681a; color: #fff; font: 900 11px/1 var(--fe); letter-spacing: .14em; pointer-events: none; }
+#devTag[hidden] { display: none; }
+@media (orientation: landscape) and (max-height: 500px) { #menuBtn { right: calc(var(--sar) + 160px); top: calc(var(--sat) + 8px); } #devTag { right: calc(var(--sar) + 206px); top: calc(var(--sat) + 14px); } #menu .pn { top: calc(var(--sat) + 48px); } }
+@media (orientation: portrait) { #menuBtn { right: calc(var(--sar) + 8px); top: calc(var(--sat) + 8px); width: 36px; } #devTag { right: calc(var(--sar) + 8px); top: calc(var(--sat) + 50px); padding: 2px 5px; font-size: 9px; } #menu .pn { top: calc(var(--sat) + 50px); } }
 </style>
 </head>
 <body>
@@ -454,6 +482,14 @@ h4.sec, .ban b, .ban small, .cast small, .exe em, #phaseTag, #turnBox small, #tu
   <div id="phaseTag">PLAYER PHASE</div>
   <div id="turnBox"><i class="crown-i"></i><div><small>TURN</small><b id="turnNo">01</b></div></div>
   <button id="sndBtn" type="button" aria-label="音">🔊</button>
+  <button id="menuBtn" type="button" aria-label="メニュー" aria-haspopup="dialog"><i></i></button><span id="devTag" hidden>DEV</span>
+  <div id="menu" hidden role="dialog" aria-label="メニュー"><div class="pn">
+    <h3>MENU <button type="button" data-x aria-label="閉じる">×</button></h3>
+    <section id="evSec"><label for="evIn">イベントコード <small style="opacity:.6">(1コード1試合1回)</small></label>
+      <form><input id="evIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="コードを入力" enterkeyhint="done"><button type="submit">適用</button></form><div class="msg" aria-live="polite"></div></section>
+    <section id="devSec"><label for="devIn">開発者モード(チートコマンド) <small style="opacity:.6">help で一覧</small></label>
+      <form><input id="devIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="例: hp all 99 / win / help" enterkeyhint="send"><button type="submit">実行</button></form><div id="devOut" aria-live="polite"></div></section>
+  </div></div>
   <nav id="cmds" aria-label="コマンド"></nav>
   <button id="hackBtn" type="button" hidden aria-label="裏コマンド端末を開く">&gt;_ root</button>
   <div id="term" hidden role="dialog" aria-label="裏コマンド端末"><div class="win"><div class="bar"><span>kobukuda@selectear:~#</span><button type="button" data-x>exit</button></div><div class="out" aria-live="polite"></div><form><span>$</span><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="コマンド入力"></form></div></div>
@@ -895,7 +931,7 @@ function popNum(u, text, cls, sub, col) {
 
 /* ============================ UI ============================ */
 const G = { round: 0, turn: 0, money: [0, 0], hand: [[], []], deck: [[], []], order: [], oi: -1, cur: null, mode: "idle", pend: null, sel: [], chain: 0, maxChain: 0, phase2: false, over: false, cardSel: -1,
-  used: {}, attacked: false, abUsed: false, kikanai: [false, false], sin: {}, view: null, focus: false, stats: { dealt: 0, taken: 0, dealtBy: {}, maxHit: 0 } };
+  used: {}, attacked: false, abUsed: false, cheat: {}, codes: {}, kikanai: [false, false], sin: {}, view: null, focus: false, stats: { dealt: 0, taken: 0, dealtBy: {}, maxHit: 0 } };
 function flash(col, a) { const f = $("flash"); f.style.transition = "none"; f.style.background = col; f.style.opacity = a; void f.offsetWidth; f.style.transition = "opacity .6s ease-out"; f.style.opacity = 0; }
 let toastT = 0; function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1600); }
 function banner(text, sub, bc) { const b = document.createElement("div"); b.className = "ban"; if (bc) b.style.setProperty("--bc", bc); b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = text; b.querySelector("small").textContent = sub || ""; $("fx").append(b); setTimeout(() => b.remove(), 1600); }
@@ -1065,6 +1101,9 @@ function damage(src, t, amount, opt = {}) {
 }
 function hurt(t, n, src, opt = {}) {
   if (!t.alive) return 0;
+  if (G.cheat.god && !t.side) n = 0;   // 開発者モード god: 味方はダメージを受けない
+  if (G.cheat.onehit && t.side && src && !src.side && n > 0) n = Math.max(n, t.hp);   // onehit: 味方の攻撃は一撃
+
   if (n <= 0) { popNum(t, "0", "zero", "NO DAMAGE"); return 0; }
   t.hp = Math.max(0, t.hp - n);
   if (t.s.restrain && t.s.sleep) { t.s.restrain = 0; t.s.sleep = false; word(t, "起きた", "#ffe45c"); }
@@ -1461,7 +1500,66 @@ $("term").querySelector("[data-x]").addEventListener("click", closeTerm);
 $("term").addEventListener("click", e => { if (e.target.id === "term") closeTerm(); });
 $("term").querySelector("form").addEventListener("submit", e => { e.preventDefault(); const i = $("term").querySelector("input"); const v = i.value; i.value = ""; if (!G.hacking) runHack(v); });
 $("term").querySelector("input").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeTerm(); });
-window.__proto = { G, U, act, onCmd, onCard, onSkill, pickUnit, endTurn, cpuPick, CARDS, SKILL, chooseAbility, hasAb, runHack, openTerm, toScreen: u => toScreen(midOf(u)) };   // 確認用
+
+/* ============================ 右上メニュー: イベントコード / 開発者モード ============================
+   イベントコードは仮(差し替え前提)。1コード1試合1回。開発者モードは確認用のチート。使うと右上に DEV が付く */
+const EVENT_CODES = {
+  SELECTEAR: { t: "リリース記念 ── ◆+5", run: () => { G.money[0] += 5; } },
+  WELCOME: { t: "ようこそ ── カードを3枚引く", run: () => { const g = draw1(0, 3); renderAll(g); } },
+  ONSEN: { t: "温泉イベント ── 味方全員 HP+3", run: () => live(ALLIES).forEach(u => heal(u, 3)) },
+  MAFIACITY: { t: "マフィアシティ ── 小福田のデータ+1", run: () => { const k = byKey("kobukuda"); k.s.data++; if (k.s.data >= 3 && !k.reveal) { k.reveal = true; banner("陰の実力者", "正体を現した", "rgba(30,150,90,.85)"); } } },
+  NIGHTMARE: { t: "ナイトメア ── 敵全員の最大HPと HP+5(腕試し)", run: () => live(ENEMIES).forEach(u => { u.maxHp += 5; u.hp += 5; word(u, "HP+5", "#ff2f5a"); }) },
+};
+function openMenu() { $("menu").hidden = false; SFX.pick(); }
+function closeMenu() { $("menu").hidden = true; }
+function setMsg(el, m, ok) { el.textContent = m; el.className = "msg " + (ok ? "ok" : "ng"); }
+function applyCode(raw) {
+  const msg = $("evSec").querySelector(".msg"), c = raw.normalize("NFKC").trim().toUpperCase().replace(/[\s-]/g, ""); if (!c) return;
+  const e = EVENT_CODES[c]; if (!e) { SFX.nope(); return setMsg(msg, "無効なコード", false); }
+  if (G.codes[c]) { SFX.nope(); return setMsg(msg, "このコードはこの試合で使用済み", false); }
+  if (G.over) return setMsg(msg, "試合が終わっている", false);
+  G.codes[c] = true; e.run(); SFX.lock(); renderAll(); setMsg(msg, "適用: " + e.t, true); banner("EVENT CODE", e.t, "rgba(140,40,220,.85)");
+}
+const unitOf = q => { q = q.toLowerCase(); return U.find(u => u.id === q || u.key === q || u.short.toLowerCase() === q || u.name.replace(/\s/g, "").toLowerCase() === q); };
+function unitsOf(q) { if (!q) return []; q = q.toLowerCase(); if (q === "all") return U.slice(); if (q === "allies" || q === "ally" || q === "味方") return ALLIES.slice(); if (q === "enemies" || q === "enemy" || q === "敵") return ENEMIES.slice(); if (q === "boss") return [BOSS]; const u = unitOf(q); return u ? [u] : []; }
+function killU(u) { if (u.alive) { u.hp = 0; lose(u, null); } }
+const DEV = {
+  help: { a: "", t: "コマンド一覧", run: () => ["c:" + Object.entries(DEV).map(([k, v]) => k + (v.a ? " " + v.a : "") + "  … " + v.t).join("\n"), "対象: a0〜a3 / e0〜e2 / 名前(風野 など) / all / allies / enemies / boss"] },
+  hp: { a: "<対象> <数>", t: "HP を数にする(最大HPを超えたら最大HPも上げる。0でロスト)", run: ([q, n]) => { const l = unitsOf(q), v = parseInt(n, 10); if (!l.length || isNaN(v)) return ["ng:使い方: hp a0 5"]; for (const u of l) { if (v <= 0) killU(u); else { if (!u.alive) revive(u, 1); u.hp = v; u.maxHp = Math.max(u.maxHp, v); } } return ["ok:" + l.map(u => u.short + "=" + u.hp).join(" ")]; } },
+  heal: { a: "<対象>", t: "全回復", run: ([q = "allies"]) => { const l = unitsOf(q).filter(u => u.alive); l.forEach(u => heal(u, u.maxHp)); return ["ok:全回復 " + l.length + "人"]; } },
+  money: { a: "<数>", t: "自分の◆を数にする", run: ([n]) => { const v = parseInt(n, 10); if (isNaN(v)) return ["ng:使い方: money 20"]; G.money[0] = v; return ["ok:◆=" + v]; } },
+  emoney: { a: "<数>", t: "敵の◆を数にする", run: ([n]) => { const v = parseInt(n, 10); if (isNaN(v)) return ["ng:使い方: emoney 0"]; G.money[1] = v; return ["ok:敵◆=" + v]; } },
+  draw: { a: "<数>", t: "カードを引く", run: ([n = "3"]) => { const g = draw1(0, Math.min(10, parseInt(n, 10) || 1)); renderAll(g); return ["ok:" + g.length + "枚引いた"]; } },
+  kill: { a: "<対象>", t: "ロストさせる", run: ([q]) => { const l = unitsOf(q).filter(u => u.alive); l.forEach(killU); return l.length ? ["ok:" + l.map(u => u.short).join(" ") + " をロスト"] : ["ng:対象がいない"]; } },
+  revive: { a: "<対象> [HP]", t: "ロストから戻す", run: ([q, n]) => { const l = unitsOf(q).filter(u => !u.alive); l.forEach(u => revive(u, parseInt(n, 10) || u.maxHp)); return l.length ? ["ok:" + l.map(u => u.short).join(" ") + " を戻した"] : ["ng:ロストしている対象がいない"]; } },
+  st: { a: "<対象> <状態> [数]", t: "状態を付ける(poison panic restrain sleep down powR armor ana evade inv dash)", run: ([q, k, n]) => { const l = unitsOf(q).filter(u => u.alive); if (!l.length || !k) return ["ng:使い方: st e0 poison"]; l.forEach(u => addSt(u, k, null, parseInt(n, 10) || undefined)); return ["ok:" + k + " → " + l.map(u => u.short).join(" ")]; } },
+  clean: { a: "<対象>", t: "状態異常と封印を全部消す", run: ([q = "allies"]) => { const l = unitsOf(q); l.forEach(u => { clearDebuffs(u); u.abOff = false; }); return ["ok:" + l.length + "人をきれいにした"]; } },
+  god: { a: "", t: "味方がダメージを受けない(切り替え)", run: () => { G.cheat.god = !G.cheat.god; return ["ok:god " + (G.cheat.god ? "ON" : "OFF")]; } },
+  onehit: { a: "", t: "味方の攻撃が一撃でロスト(切り替え)", run: () => { G.cheat.onehit = !G.cheat.onehit; return ["ok:onehit " + (G.cheat.onehit ? "ON" : "OFF")]; } },
+  refresh: { a: "", t: "このターンの使用済み(skill・ATTACK・ability・裏コマンド)を戻す", run: () => { G.used = {}; G.attacked = false; G.abUsed = false; G.hackUsed = false; return ["ok:リセットした"]; } },
+  data: { a: "<数>", t: "小福田のデータを数にする(3以上で正体)", run: ([n]) => { const k = byKey("kobukuda"), v = parseInt(n, 10); if (isNaN(v)) return ["ng:使い方: data 3"]; k.s.data = v; k.reveal = v >= 3; return ["ok:data=" + v + (k.reveal ? "(正体)" : "")]; } },
+  phase2: { a: "", t: "ボスの第二 ability(ワールドオーバーライド)を起こす", run: async () => { if (G.phase2) return ["ng:もう起きている"]; closeMenu(); await worldOverride(); return ["ok:phase2"]; } },
+  win: { a: "", t: "勝つ", run: () => { live(ENEMIES).forEach(killU); return ["ok:VICTORY"]; } },
+  lose: { a: "", t: "負ける", run: () => { live(ALLIES).forEach(killU); return ["ok:DEFEAT"]; } },
+  skip: { a: "", t: "自分の手番を終える", run: () => { if (!mine()) return ["ng:自分の手番ではない"]; closeMenu(); endTurn(); return ["ok:skip"]; } },
+  clear: { a: "", t: "この欄を消す", run: () => { $("devOut").textContent = ""; return []; } },
+};
+function devOut(lines) { const o = $("devOut"); for (const l of lines) { const m = /^(ok|ng|c):/.exec(l), d = document.createElement("div"); if (m) d.className = m[1]; d.textContent = m ? l.slice(m[0].length) : l; o.append(d); } o.scrollTop = o.scrollHeight; }
+async function runDev(raw) {
+  const line = raw.normalize("NFKC").trim().replace(/^\//, ""); if (!line) return;
+  const [cmd, ...args] = line.split(/\s+/), d = DEV[cmd.toLowerCase()]; devOut(["> " + line]);
+  if (!d) { SFX.nope(); return devOut(["ng:不明なコマンド(help で一覧)"]); }
+  if (G.over && !["help", "clear"].includes(cmd.toLowerCase())) return devOut(["ng:試合が終わっている"]);
+  if (!["help", "clear"].includes(cmd.toLowerCase())) { G.dev = true; $("devTag").hidden = false; }
+  const res = await d.run(args); devOut(res); renderAll(); if (G.cur || G.round) await checkEnd(); if (G.over) closeMenu();
+}
+$("menuBtn").addEventListener("click", () => $("menu").hidden ? openMenu() : closeMenu());
+$("menu").querySelector("[data-x]").addEventListener("click", closeMenu);
+$("menu").addEventListener("click", e => { if (e.target.id === "menu") closeMenu(); });
+$("evSec").querySelector("form").addEventListener("submit", e => { e.preventDefault(); const i = $("evIn"); applyCode(i.value); i.value = ""; });
+$("devSec").querySelector("form").addEventListener("submit", e => { e.preventDefault(); const i = $("devIn"); const v = i.value; i.value = ""; runDev(v); });
+$("menu").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") closeMenu(); });
+window.__proto = { G, U, act, onCmd, onCard, onSkill, pickUnit, endTurn, cpuPick, CARDS, SKILL, chooseAbility, hasAb, runHack, openTerm, runDev, applyCode, openMenu, toScreen: u => toScreen(midOf(u)) };   // 確認用
 </script>
 </body>
 </html>

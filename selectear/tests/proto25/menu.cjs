@@ -1,0 +1,22 @@
+// 右上メニューの確認: イベントコード(有効・無効・使用済み)と開発者モードのチートコマンド
+const { chromium } = require('playwright');
+const [base = 'http://127.0.0.1:8796', out = '.', size = 'pc'] = process.argv.slice(2);
+const SIZES = { pc: [1280, 720], land844: [844, 390], port390: [390, 844] };
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const [w, h] = SIZES[size]; const p = await (await b.newContext({ viewport:{width:w,height:h}, reducedMotion:'reduce' })).newPage(); const errs=[];
+p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error' && !/fonts|ERR_FAILED/.test(m.text())) errs.push(m.text()); });
+await p.route('**/three.min.js', r => r.fulfill({ path: '/home/user/-0723/selectear/vendor/three/three.min.js', contentType: 'application/javascript' }));
+await p.route(/fonts\.g/, r => r.abort());
+await p.goto(base + '/index.html'); await p.waitForTimeout(1500); await p.click('#start');
+await p.waitForFunction(() => { const G = window.__proto.G; return G.cur && !G.cur.side && G.mode === 'idle'; }, null, { timeout: 60000 });
+const log = []; const st = () => p.evaluate(() => { const P = window.__proto, G = P.G; return 'm' + G.money[0] + ' hand' + G.hand[0].length + ' ' + P.U.map(u => u.id + ':' + u.hp + '/' + u.maxHp).join(' '); });
+await p.click('#menuBtn'); log.push('menu ' + await p.isVisible('#menu'));
+const code = async c => { await p.fill('#evIn', c); await p.press('#evIn', 'Enter'); await p.waitForTimeout(250); log.push('code ' + c + ' -> ' + await p.textContent('#evSec .msg') + ' | ' + await st()); };
+for (const c of ['selectear', 'SELECTEAR', 'nope', 'ｗｅｌｃｏｍｅ', 'NIGHTMARE', 'mafia-city']) await code(c);
+const dev = async c => { await p.fill('#devIn', c); await p.press('#devIn', 'Enter'); await p.waitForTimeout(400); };
+for (const c of ['help', 'money 30', 'hp e1 3', 'st e0 poison', 'god', 'draw 2', 'data 3', 'refresh', 'kill e2', 'revive e2 4', 'heal allies', 'xyz', 'onehit']) await dev(c);
+log.push('after dev ' + await st() + ' god=' + await p.evaluate(() => JSON.stringify(window.__proto.G.cheat)) + ' devTag=' + await p.isVisible('#devTag'));
+await p.screenshot({ path: out + '/menu_' + size + '.png' });
+log.push(await p.evaluate(() => document.querySelector('#devOut').innerText.split('\n').slice(-16).join('\n')));
+await dev('win'); await p.waitForTimeout(2500); log.push('over=' + await p.evaluate(() => window.__proto.G.over) + ' menu=' + await p.isVisible('#menu'));
+console.log(log.join('\n')); console.log('errs', errs); await b.close(); })();
