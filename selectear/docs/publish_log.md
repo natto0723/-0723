@@ -41,3 +41,4 @@
 - 2026-12-08 proto25 ステージ立体化: artifact 7a8c0ed3 版 1796723958-93f6(前 1796705872-253c)公開範囲 owner。正式版は未変更。commit 1e71265
 - 2026-12-08 proto25 風野 白フチに戻す: artifact 7a8c0ed3 版 1796767725-0af9(前 1796723958-93f6)公開範囲 owner。commit bd39927
 - 2026-12-09 proto25 小福田 追加: artifact 7a8c0ed3 版 1796838587-a10b(前 1796767725-0af9)公開範囲 owner。正式版 66ad1cf4 は未変更。commit 6216221
+- 2026-12-09 proto25 小福田の裏コマンド: artifact 7a8c0ed3 版 1796839413-f1d5(前 1796838587-a10b)公開範囲 owner。正式版は未変更。commit c6e641b
