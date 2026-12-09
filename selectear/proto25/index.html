@@ -276,7 +276,7 @@ body.phase2 #tone { background: radial-gradient(ellipse at 60% 30%, rgba(255,40,
   #sndBtn { right: auto; left: calc(var(--sal) + 104px); top: calc(var(--sat) + 12px); width: 34px; }
   #phaseTag { top: calc(var(--sat) + 52px); font-size: 11px; }
   #order { top: calc(var(--sat) + 84px); left: calc(var(--sal) + 6px); width: auto; } #orderList { flex-direction: row; gap: 2px; } .oc { width: 54px; height: 26px; margin-left: 0; } .oc.now { transform: translateY(4px) scale(1.08); } .oc.now::before { content: "▼"; left: 50%; top: -6px; transform: translate(-50%, -100%); font-size: 10px; }
-  #ally { left: 6px; right: 6px; width: auto; bottom: calc(var(--sab) + 276px); } #allyList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  #ally { left: 6px; right: 6px; width: auto; bottom: calc(var(--sab) + 276px); } #allyList { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .ar { grid-template-columns: 1fr; gap: 2px; padding: 3px 8px 4px; margin: 0; } .ar .pf { height: 30px; } .ar.now { transform: translateY(-6px); } .ar .nm { font-size: 10px; } .ar .num b { font-size: 11px; } .ar .num { font-size: 9px; } .ar .st { top: 34px; }
   #cmds { left: 6px; right: 6px; top: auto; bottom: calc(var(--sab) + 8px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .cmd, .cmd.on { width: auto; height: 44px; padding: 0 6px 0 36px; transform: none !important; } .cmd svg { left: 13px; width: 20px; height: 20px; } .cmd b { font-size: 14px; } .cmd small { font-size: 8px; letter-spacing: .1em; } .cmd.on::after { display: none; }
@@ -475,6 +475,10 @@ const UNITS = [
     ab: { n: "配置換え", k: "choose", tg: "enemy", t: "敵1人の手番をこのラウンドの最後に回し、回避と装甲を剥がす" },
     sk: [{ n: "次元断層", c: 2, tg: "enemyAll", icon: "portal", t: "敵全員に1ダメージとダウン1" },
          { n: "位相ずらし", c: 2, tg: "ally", icon: "cube", t: "仲間1人を回避状態にし、装甲+1" }] },
+  { id: "a3", side: 0, key: "kobukuda", name: "小福田 彪流", short: "小福田", style: "ハッカー(盗む・正体を隠す)", hp: 8, art: "a/c_kob.webp", poses: { idle: "a/c_kob.webp" }, pf: "a/pf_kob.webp", cut: "a/cut_kob.webp", col: "#5dff9a", src: "仕様書",
+    ab: { n: "脱獄", k: "choose", tg: "enemy", t: "敵1人の ability をこのターンだけ盗む(その場で発動)。データ+1 ※ジョブはこの試作に無いので省略" },
+    sk: [{ n: "ハッキング", c: 2, tg: "allyOther", icon: "eye", t: "仲間1人の ability を使う" },
+         { n: "陰の実力者", c: "auto", tg: "none", icon: "star", t: "データ3で正体を現し、次の脱獄で盗んだ ability をずっと使える(自動)" }] },
   { id: "e0", side: 1, key: "necro", boss: true, name: "死者使い", short: "死者使い", style: "ネクロマンサー(BOSS・HP×2)", hp: 20, art: "a/c_nec.webp", pf: "a/pf_nec.webp", cut: "a/cut_nec.webp", col: "#b48cff", src: "創作",
     ab: { n: "招霊", k: "start", t: "骸の獣が、HPがいちばん低い敵に1ダメージ(第二 ability 後は2)" },
     ab2: { n: "もう、ひとりじゃないよ", t: "HPが半分以下で目覚める第二 ability。ロストした仲間を HP4 で呼び戻す(1回)" },
@@ -521,7 +525,7 @@ const ST = {
   poison: ["毒", "#b05cff", 1, "手番の頭に1ダメージ(2ラウンド)"], panic: ["パ", "#d65cff", 1, "パニック:手番の頭に仲間へ1ダメージ(2ラウンド)"], restrain: ["拘", "#9a98b0", 1, "拘束:次の手番は動けない"], sleep: ["眠", "#9a98b0", 1, "眠り:次の手番は動けない(ダメージで起きる)"],
   down: ["ダ", "#8a4cff", 1, "ダウン:受けるダメージ+n(1ラウンド)"], pow: ["力", "#ffc83a", 0, "パワー:与えるダメージ+n"], armor: ["装", "#3fb6ff", 0, "装甲:受けるダメージ−n"], ana: ["析", "#9fdcff", 0, "分析:受けるダメージを n まで吸収"],
   evade: ["避", "#ffe45c", 0, "回避:次の単体攻撃を無効"], inv: ["無", "#b05cff", 0, "無敵の人:ダメージとデバフを70%で防ぐ"], dash: ["疾", "#ffe45c", 0, "疾走:ターンの直後にもう1回"], cover: ["庇", "#3fb6ff", 0, "かばわれている"],
-  stance: ["構", "#6a7cff", 0, "逆襲の構え"], rage: ["闘", "#ff5c9a", 0, "闘志(3でパワー+2)"], seal: ["封", "#888", 1, "ability 封印"],
+  stance: ["構", "#6a7cff", 0, "逆襲の構え"], rage: ["闘", "#ff5c9a", 0, "闘志(3でパワー+2)"], seal: ["封", "#888", 1, "ability 封印"], data: ["デ", "#5dff9a", 0, "データ(3で正体を現す)"], hack: ["盗", "#5dff9a", 0, "盗んだ ability"],
 };
 const ICON = {
   swords: '<path d="M4 3l9 9-2 2-9-9V3zm16 0v2l-9 9-2-2 9-9zM5 16l3 3-2 2-3-3zm14 0l2 2-3 3-2-2zM8 14l2 2-3 3-2-2zm8 0l2 2-3 3-2-2z" fill="currentColor"/>',
@@ -552,7 +556,7 @@ const ICON = {
 const FRAME = { attack: "f_red", spell: "f_purple", item: "f_gold", skill: "f_blue", heal: "f_green", ability: "f_purple" };
 const ICON_IMG = { swords: "i_swords", cards: "i_cards", crown: "i_crown", shield: "i_shield", flask: "i_flask", skull: "i_skull", heart: "i_heart", chain: "i_chain", hourglass: "i_hourglass", eye: "i_target", blade: "i_swords", star: "i_spark", bolt: "i_spark", cross: "s_heal_up", drop: "i_pulse", cube: "i_gear" };
 const iconHTML = k => ICON_IMG[k] ? '<img class="ic" alt="" src="a/ui/' + ICON_IMG[k] + '.webp">' : svg(k);
-const ST_IMG = { poison: "s_poison", panic: "s_confuse", restrain: "s_para", sleep: "s_charm", down: "s_dmg_up", pow: "s_atk_up", armor: "s_def_up", ana: "s_reduce", evade: "s_spd_up", inv: "s_invinc", dash: "s_again", cover: "s_shield", stance: "s_counter", rage: "s_crit_up", seal: "s_seal" };
+const ST_IMG = { poison: "s_poison", panic: "s_confuse", restrain: "s_para", sleep: "s_charm", down: "s_dmg_up", pow: "s_atk_up", armor: "s_def_up", ana: "s_reduce", evade: "s_spd_up", inv: "s_invinc", dash: "s_again", cover: "s_shield", stance: "s_counter", rage: "s_crit_up", seal: "s_seal", data: "s_heal_up", hack: "s_crit_up" };
 const svg = k => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICON[k] || ICON.star) + "</svg>";
 /* ============================ 音(合成) ============================ */
 const SFX = (() => {
@@ -668,9 +672,12 @@ const bigCircle = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.Mesh
 bigCircle.rotation.x = -Math.PI / 2; bigCircle.position.set(0, .03, .2); root.add(bigCircle);
 
 // キャラの配置(横から見た 2.5D: 味方は左手前、敵は右奥)
-const POS = { a0: [-2.2, 1.6], a1: [-4.4, -.2], a2: [-.6, 3.4], e0: [3.0, -2.6], e1: [.9, -3.6], e2: [4.8, -1.0] };
-const U = UNITS.map(d => ({ ...d, maxHp: d.hp, alive: true, abOff: false, rescued: false, s: { poison: 0, panic: 0, restrain: 0, sleep: false, down: [], powR: [], powT: 0, armor: 0, ana: 0, evade: 0, inv: 0, dash: false, cover: null, stance: 0, rage: 0 } }));
+const POS = { a0: [-2.0, 1.4], a1: [-3.0, -1.4], a2: [-.4, 3.6], a3: [-3.1, 3.4], e0: [3.0, -2.6], e1: [.9, -3.6], e2: [4.8, -1.0] };
+const U = UNITS.map(d => ({ ...d, maxHp: d.hp, alive: true, abOff: false, rescued: false, s: { poison: 0, panic: 0, restrain: 0, sleep: false, down: [], powR: [], powT: 0, armor: 0, ana: 0, evade: 0, inv: 0, dash: false, cover: null, stance: 0, rage: 0, data: 0 } }));
 const ALLIES = U.filter(u => !u.side), ENEMIES = U.filter(u => u.side), BOSS = U.find(u => u.boss);
+const byKey = k => U.find(x => x.key === k);
+// 小福田の「脱獄」で盗んだ ability も本人の ability として扱う(stolen = 次の自分の手番まで / perm = ずっと)
+const hasAb = (u, k) => !u.abOff && (u.key === k || u.stolen === k || u.perm === k);
 function standeeTex(u) {   // 立ち絵が無いキャラ: 顔画像入りのカード型の仮立ち絵
   const c = document.createElement("canvas"); c.width = 300; c.height = 440; const t = new THREE.CanvasTexture(c);
   const img = new Image(); img.onload = () => {
@@ -894,14 +901,15 @@ function renderCmds() {
     b.disabled = !my || (id === "attack" && G.attacked) || (id === "ability" && !u);
     b.classList.toggle("on", !!G.pend && G.pend.cmd === id || (id === "card" && G.mode === "card") || (id === "skill" && G.mode === "skill") || (id === "ability" && G.view === "ability"));
     let cnt = b.querySelector(".cnt"); if (!cnt) { cnt = document.createElement("span"); cnt.className = "cnt"; b.append(cnt); }
-    cnt.textContent = !u || u.side ? "" : id === "skill" ? u.sk.filter((s, i) => !G.used[i]).length + "/2" : id === "ability" ? AB_KIND[u.ab.k] + (u.ab.k === "choose" && G.abUsed ? " ✓" : "") : id === "card" ? G.hand[0].length + "枚" : id === "attack" ? (G.attacked ? "済" : "◆0") : ""; }
+    cnt.textContent = !u || u.side ? "" : id === "skill" ? u.sk.filter((s, i) => !G.used[i] && s.c !== "auto").length + "/" + u.sk.filter(s => s.c !== "auto").length : id === "ability" ? AB_KIND[u.ab.k] + (u.ab.k === "choose" && G.abUsed ? " ✓" : "") : id === "card" ? G.hand[0].length + "枚" : id === "attack" ? (G.attacked ? "済" : "◆0") : ""; }
 }
 // 状態のチップ
 function stList(u) {
   const s = u.s, out = [], add = (k, n, extra) => out.push({ k, n, lb: ST[k][0] + (n > 1 || k === "down" || k === "pow" || k === "armor" || k === "ana" ? n : ""), col: ST[k][1], bad: ST[k][2], d: ST[k][3] + (extra || "") });
   if (s.poison) add("poison", s.poison); if (s.panic) add("panic", s.panic); if (s.restrain) add(s.sleep ? "sleep" : "restrain", 1); const dn = downOf(u); if (dn) add("down", dn);
   const pw = power(u); if (pw > 0) add("pow", pw); if (s.armor) add("armor", s.armor); if (s.ana) add("ana", s.ana); if (s.evade) add("evade", 1); if (s.inv) add("inv", 1); if (s.dash) add("dash", 1);
-  if (s.cover) add("cover", 1, "(" + s.cover.by.short + ")"); if (s.stance) add("stance", 1); if (u.key === "no14" && s.rage) add("rage", s.rage); if (u.abOff) add("seal", 1);
+  if (s.cover) add("cover", 1, "(" + s.cover.by.short + ")"); if (s.stance) add("stance", 1); if (hasAb(u, "no14") && s.rage) add("rage", s.rage); if (u.abOff) add("seal", 1);
+  if (u.key === "kobukuda" && s.data) add("data", s.data, u.reveal ? "・正体を現した" : ""); if (u.perm || u.stolen) add("hack", 1, ":" + [u.perm, u.stolen].filter(Boolean).map(k => byKey(k).ab.n + (k === u.perm ? "(ずっと)" : "")).join(" / "));
   return out;
 }
 const chipsHTML = (u, max) => { const l = stList(u), show = l.slice(0, max || 9); return show.map(x => '<span class="chip ic' + (x.bad ? " bad" : "") + '" style="--sc:' + x.col + ';background-image:url(&quot;a/ui/' + ST_IMG[x.k] + '.webp&quot;)" title="' + ST[x.k][0] + " " + x.d + '">' + (x.n > 1 || /down|pow|armor|ana/.test(x.k) ? "<i>" + x.n + "</i>" : "") + "</span>").join("") + (l.length > show.length ? '<span class="chip more">+' + (l.length - show.length) + "</span>" : ""); };
@@ -932,13 +940,13 @@ function renderCost() {
 function cardEl(o, i, on, lock, why) {
   const b = document.createElement("button"); b.type = "button"; b.className = "card" + (on ? " on" : "") + (lock ? " lock" : ""); if (why) b.dataset.why = why;
   const kk = KIND[o.k] ? o.k : "skill"; b.style.setProperty("--c", KIND[kk].c); b.dataset.kind = kk;
-  b.innerHTML = '<div class="fr" style="background-image:url(&quot;a/ui/' + FRAME[kk] + '.webp&quot;)"></div>' + iconHTML(o.icon) + '<img class="cs" alt="" src="a/ui/cost_' + Math.min(5, o.c) + '.webp"><div class="kd">' + KIND[kk].en + '</div><div class="nm"></div>'; b.querySelector(".nm").textContent = o.n;
+  b.innerHTML = '<div class="fr" style="background-image:url(&quot;a/ui/' + FRAME[kk] + '.webp&quot;)"></div>' + iconHTML(o.icon) + '<img class="cs" alt="" src="a/ui/cost_' + (o.c === "auto" ? 0 : Math.min(5, o.c)) + '.webp"><div class="kd">' + KIND[kk].en + '</div><div class="nm"></div>'; b.querySelector(".nm").textContent = o.n;
   b.setAttribute("aria-label", o.n + " ◆" + o.c + " " + o.t); return b;
 }
 function renderHand(drawn) {
   const h = $("hand"); h.textContent = ""; const u = G.cur; h.classList.toggle("live", mine() && G.mode !== "target"); h.classList.toggle("skills", G.mode === "skill" || !!(G.pend && G.pend.cmd === "skill"));
   if ((G.mode === "skill" || G.pend && G.pend.cmd === "skill") && u && !u.side) {
-    u.sk.forEach((s, i) => { const used = !!G.used[i], b = cardEl({ ...s, k: "skill" }, i, G.pend && G.pend.skI === i, used || s.c > G.money[0], used ? "使用済" : "◆不足"); b.dataset.sk = i; b.classList.add("skc"); b.addEventListener("click", () => onSkill(i, b)); h.append(b); });
+    u.sk.forEach((s, i) => { const used = !!G.used[i], b = cardEl({ ...s, k: "skill" }, i, G.pend && G.pend.skI === i, used || s.c === "auto" || s.c > G.money[0], s.c === "auto" ? "自動" : used ? "使用済" : "◆不足"); b.dataset.sk = i; b.classList.add("skc"); b.addEventListener("click", () => onSkill(i, b)); h.append(b); });
     return;
   }
   const me = G.cur && !G.cur.side ? G.cur : ALLIES.find(x => x.alive);
@@ -962,7 +970,7 @@ function renderInfo() {
   if (p) return infoBox(p.cmd === "card" ? "■ CARD SELECT" : p.cmd === "skill" ? "■ SKILL SELECT" : p.cmd === "ability" ? "■ ABILITY" : "■ ATTACK", p.name, p.cost ? "◆".repeat(p.cost) + " COST " + p.cost : "COST 0", p.desc, p.icon, (KIND[p.kind] || KIND.attack).c);
   if (G.view && typeof G.view === "object") { const v = G.view, l = stList(v);
     return infoBox("■ STATUS ─ " + (v.side ? "ENEMY" : "ALLY"), v.name + "  HP " + v.hp + "/" + v.maxHp, v.style + "(" + v.src + ")", "[" + v.ab.n + "] " + v.ab.t + (v.ab2 ? " / 第二[" + v.ab2.n + "] " + v.ab2.t : ""), "star", v.col,
-      '<ul class="skl">' + v.sk.map(s => "<li><b>" + s.n + "</b> ◆" + s.c + " " + s.t + "</li>").join("") + (v.sp ? "<li><b>SPECIAL</b> " + v.sp + "</li>" : "") + "</ul>" + (l.length ? '<div class="sts">' + l.map(x => '<span class="chip' + (x.bad ? " bad" : "") + '" style="--sc:' + x.col + '">' + x.lb + "</span> " + x.d).join("<br>") + "</div>" : "")); }
+      '<ul class="skl">' + v.sk.map(s => "<li><b>" + s.n + "</b> " + (s.c === "auto" ? "自動" : "◆" + s.c) + " " + s.t + "</li>").join("") + (v.sp ? "<li><b>SPECIAL</b> " + v.sp + "</li>" : "") + "</ul>" + (l.length ? '<div class="sts">' + l.map(x => '<span class="chip' + (x.bad ? " bad" : "") + '" style="--sc:' + x.col + '">' + x.lb + "</span> " + x.d).join("<br>") + "</div>" : "")); }
   if (G.view === "ability" && u) return infoBox("■ ABILITY ─ " + AB_KIND[u.ab.k], u.ab.n, AB_JP[u.ab.k], u.ab.t + (u.sp ? " / " + u.sp : ""), "crown", KIND.ability.c);
   if (G.mode === "skill" && u) return infoBox("■ SKILL", u.short + " の skill", "各1ターン1回", "使う skill を選んでください", "star", KIND.skill.c);
   $("info").hidden = true;
@@ -1028,7 +1036,7 @@ function damage(src, t, amount, opt = {}) {
     if (t.s.armor > 0 && n > 0) { const a = Math.min(t.s.armor, n); n -= a; word(t, "装甲 −" + a, "#3fb6ff"); SFX.guard(); }
   }
   const d = hurt(t, n, src, opt);
-  if (d > 0 && src && src.alive && opt.single && t.key === "avenger" && !t.abOff && t.alive && !opt.counter) { word(t, "反撃", "#7a8cff"); hurt(src, 1, t, { counter: true }); }
+  if (d > 0 && src && src.alive && opt.single && hasAb(t, "avenger") && t.alive && !opt.counter) { word(t, "反撃", "#7a8cff"); hurt(src, 1, t, { counter: true }); }
   return d;
 }
 function hurt(t, n, src, opt = {}) {
@@ -1041,7 +1049,7 @@ function hurt(t, n, src, opt = {}) {
   else G.stats.taken += n;
   hitFx(t, n, { ...opt, src });
   // 負けず嫌い(No.14): 仲間がダメージを受けるたび闘志+1
-  for (const f of live(matesOf(t))) if (f.key === "no14" && f !== t && !f.abOff) { f.s.rage++; if (f.s.rage >= 3) { f.s.rage = 0; f.s.powR.push({ n: 2, r: 1 }); word(f, "負けず嫌い！ パワー+2", "#ff5c9a"); } }
+  for (const f of live(matesOf(t))) if (hasAb(f, "no14") && f !== t) { f.s.rage++; if (f.s.rage >= 3) { f.s.rage = 0; f.s.powR.push({ n: 2, r: 1 }); word(f, "負けず嫌い！ パワー+2", "#ff5c9a"); } }
   if (t.hp <= 0) lose(t, src);
   renderAll(); return n;
 }
@@ -1120,27 +1128,48 @@ const SKILL = {
     async (u, [t]) => { await strike(u, t, 2, { single: true, melee: true }); },
     async (u, [t]) => { t.s.cover = { by: u, r: 1 }; word(t, "仲間想い:かばう", "#3fb6ff"); stFx(t, "#3fb6ff"); renderAll(); },
   ],
+  kobukuda: [
+    async (u, [t]) => { word(t, "ハッキング", "#5dff9a"); SFX.pick(); await zap(u, t, "#5dff9a"); await abFx(u, t.key, t); },
+    async () => {},
+  ],
   avenger: [
     async (u, [t]) => { await strike(u, t, 2, { single: true, melee: true }); if (!t.alive) return; const b = ["powR", "armor", "ana", "evade", "inv"].filter(k => k === "powR" ? t.s.powR.length : t.s[k] > 0);
       if (b.length) { const k = pick(b); if (k === "powR") { u.s.powR.push(t.s.powR.shift()); } else { u.s[k] = Math.max(u.s[k], t.s[k]); t.s[k] = 0; } word(u, "奪った:" + ({ powR: "パワー", armor: "装甲", ana: "分析", evade: "回避", inv: "無敵の人" })[k], "#7a8cff"); } },
     async (u) => { u.s.stance = 1; word(u, "逆襲の構え", "#7a8cff"); stFx(u, "#6a7cff"); renderAll(); },
   ],
 };
+// ability の効果そのもの(key の ability を u が使う。小福田の脱獄・ハッキングもここを通る)
+const medicNeed = u => live(matesOf(u)).some(x => debuffs(x) || x.hp < x.maxHp);
+async function abFx(u, key) {
+  if (key === "kazano") { const got = draw1(u.side, u.hp <= 3 ? 3 : 2, true); word(u, "アイテム+" + got.length, "#ffd23f"); renderAll(got); }
+  else if (key === "medic") { const sick = live(matesOf(u)).filter(x => debuffs(x)); const weak = live(matesOf(u)).filter(x => x.hp < x.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    if (sick.length) { const t = sick[0], s = t.s; if (s.poison) s.poison = 0; else if (s.panic) s.panic = 0; else if (s.restrain) { s.restrain = 0; s.sleep = false; } else s.down = []; word(t, "治療", "#5dff8f"); stFx(t, "#5dff8f"); renderAll(); } else if (weak) heal(weak, 1); else word(u, "治すものが無い", "#9fdcff"); }
+  else if (key === "necro") { const t = live(foesOf(u)).sort((a, b) => a.hp - b.hp)[0]; if (t) await strike(u, t, G.phase2 && u.key === "necro" ? 2 : 1, { raw: true, pierce: true, col: "#9a6bff" }); }
+  else if (key === "space") { const f = live(foesOf(u)); const t = f.find(x => x.s.evade || x.s.armor) || f.find(x => G.order.indexOf(x) > G.oi) || f[0]; if (t) relocate(u, t); }
+  else if (key === "no14" || key === "avenger") { word(u, byKey(key).ab.n + " を装備", "#5dff9a"); stFx(u, "#5dff9a"); renderAll(); }
+}
 // ターン開始の自動 ability
 async function startAbility(u) {
   if (u.abOff) return;
-  const go = async () => { cutin(u, u.ab.n, "ability"); await sleep(1150); };
-  if (u.key === "kazano") { await go(); const got = draw1(u.side, u.hp <= 3 ? 3 : 2, true); word(u, "アイテム+" + got.length, "#ffd23f"); renderAll(got); }
-  if (u.key === "medic") { const sick = live(matesOf(u)).filter(x => debuffs(x)); const weak = live(matesOf(u)).filter(x => x.hp < x.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-    if (!sick.length && !weak) return; await go();
-    if (sick.length) { const t = sick[0], s = t.s; if (s.poison) s.poison = 0; else if (s.panic) s.panic = 0; else if (s.restrain) { s.restrain = 0; s.sleep = false; } else s.down = []; word(t, "治療", "#5dff8f"); stFx(t, "#5dff8f"); renderAll(); } else heal(weak, 1); }
-  if (u.key === "necro") { const t = live(foesOf(u)).sort((a, b) => a.hp - b.hp)[0]; if (!t) return; await go(); await strike(u, t, G.phase2 ? 2 : 1, { raw: true, pierce: true, col: "#9a6bff" }); }
+  if (u.key === "medic" && !medicNeed(u)) return;
+  cutin(u, u.ab.n, "ability"); await sleep(1150); await abFx(u, u.key);
 }
-async function chooseAbility(u, t) {   // 空間支配者「配置換え」
-  cutin(u, u.ab.n, "ability"); await sleep(1150);
+function relocate(u, t) {   // 空間支配者「配置換え」の効果
   const i = G.order.indexOf(t); if (i > G.oi) { G.order.splice(i, 1); G.order.push(t); word(t, "手番 → 最後", "#f2a33a"); }
   if (t.s.evade || t.s.armor) { t.s.evade = 0; t.s.armor = 0; word(t, "回避・装甲を剥がした", "#f2a33a"); }
   shock(t.grp.position, 0xf2a33a, 4, .8); renderAll();
+}
+async function chooseAbility(u, t) {
+  cutin(u, u.ab.n, "ability"); await sleep(1150);
+  if (u.key !== "kobukuda") return relocate(u, t);
+  // 小福田「脱獄」: 敵の ability を盗んでその場で発動。データ+1。正体を現した後の最初の脱獄は、盗んだ ability をずっと使える
+  const k = t.key, keep = u.reveal && !u.perm; u.stolen = k; if (keep) u.perm = k;
+  word(t, "ハック:" + t.ab.n, "#5dff9a"); stFx(u, "#5dff9a"); SFX.pick(); await zap(u, t, "#5dff9a");
+  u.s.data++; popNum(u, "DATA " + u.s.data, "gold", "脱獄"); renderAll(); await sleep(400);
+  if (keep) { banner("陰の実力者", t.ab.n + " をずっと使える", "rgba(30,150,90,.85)"); await sleep(900); }
+  await abFx(u, k);
+  if (u.s.data >= 3 && !u.reveal) { u.reveal = true; await sleep(300); SFX.phase(); flash("#5dff9a", .5); cutin(u, "陰の実力者", "skill"); await sleep(1150); banner("陰の実力者", "正体を現した ─ 次の脱獄で盗んだ ability をずっと使える", "rgba(30,150,90,.85)"); await sleep(900); }
+  renderAll();
 }
 const CARD_FX = {
   attack: (u, [t]) => strike(u, t, 2, { single: true }), chop: (u, [t]) => strike(u, t, 1, { single: true, melee: true }),
@@ -1181,6 +1210,7 @@ function onCmd(id) {
 }
 function onSkill(i, el) {
   if (!mine()) return; const u = G.cur, s = u.sk[i];
+  if (s.c === "auto") { SFX.nope(); return toast("「" + s.n + "」は自動で発動する(データ" + u.s.data + "/3)"); }
   if (G.used[i]) { SFX.nope(); return toast("この skill はこのターン使用済み"); }
   if (s.c > G.money[0]) { SFX.nope(); el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope"); return toast("◆が足りない"); }
   if (!candOf(u, s.tg).length) { SFX.nope(); return toast("対象がいない"); }
@@ -1315,6 +1345,8 @@ async function beginTurn(u, extra) {
     if (u.s.restrain) { const zz = u.s.sleep; u.s.restrain = 0; u.s.sleep = false; popNum(u, zz ? "ZZZ" : "動けない", "zero", "SKIP"); SFX.nope(); renderAll(); await sleep(900); return endTurn(); }
     // 5 自動 ability
     if (u.ab.k === "start") { await startAbility(u); if (await checkEnd()) return; if (!u.alive) return endTurn(); }
+    if (u.stolen) u.stolen = null;   // 脱獄で盗んだ ability は次の自分の手番まで
+    if (u.perm && byKey(u.perm).ab.k === "start" && !u.abOff) { cutin(u, byKey(u.perm).ab.n, "ability"); await sleep(1150); await abFx(u, u.perm); if (await checkEnd()) return; if (!u.alive) return endTurn(); }
   }
   if (u.side) return cpuTurn(u);
   G.mode = "idle"; renderAll();
@@ -1358,7 +1390,7 @@ $("sndBtn").addEventListener("click", () => { SFX.set(!SFX.on); $("sndBtn").text
 $("sndBtn").textContent = SFX.on ? "🔊" : "🔈";
 requestAnimationFrame(frame);
 $("start").addEventListener("click", () => { SFX.unlock(); $("start").hidden = true; startRound(true); }, { once: true });
-window.__proto = { G, U, act, onCmd, onCard, onSkill, pickUnit, endTurn, cpuPick, CARDS, SKILL, toScreen: u => toScreen(midOf(u)) };   // 確認用
+window.__proto = { G, U, act, onCmd, onCard, onSkill, pickUnit, endTurn, cpuPick, CARDS, SKILL, chooseAbility, hasAb, toScreen: u => toScreen(midOf(u)) };   // 確認用
 </script>
 </body>
 </html>
