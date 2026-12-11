@@ -6,7 +6,6 @@
 <title>SELECTEAR Battle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="fxlib.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Chakra+Petch:wght@600;700&display=swap">
 <style>
 :root {
@@ -399,6 +398,17 @@ html.specview #app.motion .act { max-height: 0; }
 #board .f.xf { overflow: visible; }
 #board .f .art.por { height: auto; display: block; color: transparent; font-size: 0; }
 .xlayer { z-index: 3000; }
+/* 小福田's hidden terminal: a faint >_ at the board's right edge, only while 小福田 fights on your side */
+.hackbtn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); z-index: 3; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5dff9a; font: 700 11px/26px ui-monospace, Menlo, Consolas, monospace; opacity: .14; cursor: pointer; }
+.hackbtn:hover, .hackbtn:focus-visible { opacity: .7; outline: 1px solid #5dff9a; }
+.term { position: fixed; z-index: 95; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); max-height: min(70vh, 460px); display: flex; flex-direction: column; border: 1px solid #5dff9a; border-radius: 10px; background: rgba(2, 10, 5, .96); box-shadow: 0 0 24px rgba(93, 255, 154, .3); color: #b8ffd2; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; -webkit-user-select: text; user-select: text; }
+.term .th { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px solid rgba(93, 255, 154, .35); color: #5dff9a; font-size: 12px; }
+.term .th button { border: 0; background: none; color: #5dff9a; font-size: 18px; line-height: 1; padding: 2px 6px; cursor: pointer; }
+.term .tout { flex: 1; min-height: 120px; overflow-y: auto; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; }
+.term .tout .in { color: #fff; } .term .tout .ok { color: #5dff9a; } .term .tout .ng { color: #ff6b81; } .term .tout .dim { color: #6fa585; }
+.term .tin { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-top: 1px solid rgba(93, 255, 154, .35); }
+.term .tin label { color: #5dff9a; }
+.term .tin input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font: 16px ui-monospace, Menlo, Consolas, monospace; caret-color: #5dff9a; }
 </style>
 </head>
 <body>
@@ -413,6 +423,7 @@ html.specview #app.motion .act { max-height: 0; }
       <div class="row" id="rowE"></div>
       <div class="mid"><span class="bk enemy" id="bankE"></span><span class="vs">VS</span><span class="bk ally" id="bankA"></span></div>
       <div class="row" id="rowA"></div>
+      <button type="button" class="hackbtn" id="hackBtn" hidden aria-label="…">&gt;_</button>
     </div>
     <div class="dock">
       <div class="act" id="act"></div>
@@ -438,12 +449,16 @@ html.specview #app.motion .act { max-height: 0; }
     <label for="vol">音量 <span id="volv"></span></label><input type="range" id="vol" min="0" max="100" step="5">
     <label>速さ</label><div class="seg" id="spdSeg"><button type="button" data-v="1">1倍</button><button type="button" data-v="2">2倍</button><button type="button" data-v="3">3倍</button></div>
     <label>背景</label><div id="bgSet"></div>
-    <label>演出</label><div class="seg" id="fxSeg"><button type="button" data-v="all">全部見る</button><button type="button" data-v="enemy">敵はスキップ</button><button type="button" data-v="none">全部スキップ</button></div>
     <button type="button" class="wide" id="toTitle">タイトル（ガチャ）へ戻る</button>
     <button type="button" class="wide danger" id="surrender">降参する</button>
   </div>
 </aside>
 <div class="fxl" id="fx"></div>
+<div class="term" id="term" hidden role="dialog" aria-label="端末">
+  <div class="th"><span>kobukuda@selectear: ~</span><button type="button" id="termX" aria-label="閉じる">×</button></div>
+  <div class="tout" id="tout" aria-live="polite"></div>
+  <form class="tin" id="tform" autocomplete="off"><label for="tcmd">$</label><input id="tcmd" type="text" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></form>
+</div>
 <div class="peek" id="peek" hidden></div>
 <div class="stpop" id="stPop" hidden role="dialog" aria-label="サウンドトラック">
   <h3>SOUNDTRACK <button type="button" id="stClose">閉じる</button></h3>
@@ -451,7 +466,6 @@ html.specview #app.motion .act { max-height: 0; }
   <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>BGM</span><input type="range" id="bgmVol" min="0" max="100" step="5"></div>
 </div>
 
-<script type="module" src="fxlib.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1536,7 +1550,6 @@ SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
 SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
 const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
 // the old effect engine's own sounds use the files too when present
-const FXREADY_HOOK = () => { try { const S2 = OLDFX.L.S; S2.skillcut = S2.skillcut || (() => S2.kyuin && S2.kyuin()); S2.barrierUp = S2.barrierUp || (() => S2.ice()); S2.powerUp = S2.powerUp || (() => S2.fire()); for (const k of Object.keys(SEFILE)) if (typeof S2[k] === "function") { const orig = S2[k]; S2[k] = (...a) => { if (!playFile(k)) orig(...a); }; } } catch {} };
 
 /* ---------- battle backgrounds ---------- */
 const BGS = [["bb_9", "スリープ・ベッド"], ["bb_7", "フレア・ファクトリー"], ["bb_8", "ゴールド・バンク"], ["bb_6", "エンヴィー・スクエア"], ["bb_5", "ラヴ・ネオン"], ["bb_4", "アンガー・ストリート"], ["bb_3", "プライド・ネオ"], ["bb_1", "グラウンド・ゼロ"], ["bb_2", "アジト"]];
@@ -1596,7 +1609,7 @@ $("bgmVol").oninput = () => { PREF.bgm = +$("bgmVol").value; bgmVolume(); savePr
 document.addEventListener("pointerdown", () => { if (bgmWanted && PREF.bgmOn && BGM.paused) bgmPlay(); }, { capture: true });
 
 /* =====================================================================
-   FX PLAYER (animations from the old SELECTEAR battle)
+   RESULT DISPLAY (no animation system: HP bars, numbers and words only)
    ===================================================================== */
 const FXL = $("fx");
 const sleep = ms => new Promise(r => setTimeout(r, ms / PREF.speed));
@@ -1611,208 +1624,26 @@ function setHp(uid, hp, max, lie) {
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = lie ? "1京" : `${hp} / ${max}`;
 }
-function skipFx() { if (S && S.motion) return false; if (PREF.fx === "none") return true; if (PREF.fx === "enemy" && S.turnUid && ch(S.turnUid).side === 1) return true; return false; }
+const skipFx = () => true;   // the animation system is gone: banners and cut-ins are no longer queued
 
-/* ---------- the old SELECTEAR animation engine (fxlib.js) ---------- */
-// every AudioContext the old effects create goes through a gain node that follows the volume slider
-(() => {
-  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  const all = [];
-  class VolCtx extends C { get destination() { if (!this.__m) { this.__m = this.createGain(); this.__m.connect(super.destination); all.push(this); } this.__m.gain.value = PREF.vol / 100; return this.__m; } }
-  window.AudioContext = VolCtx; if (window.webkitAudioContext) window.webkitAudioContext = VolCtx;
-  window.__setVol = () => { for (const a of all) a.__m.gain.value = PREF.vol / 100; };
-})();
-window.__kombuHuman = uid => { const c = S && S.c[uid]; return !!c && c.side === 0 && !S.auto && !S.motion; };
-window.__nameOf = uid => { const c = S && S.c[uid]; return c ? def(c).name : ""; };
-const FXREADY = new Promise(res => { if (window.OLDFX) res(); else addEventListener("oldfx", () => res(), { once: true }); setTimeout(res, 8000); });
-FXREADY.then(() => window.OLDFX && FXREADY_HOOK());
-let SNAP = null;                  // board as the player last saw it (before the next engine step)
-function snapshot() { if (!S) return; SNAP = { c: {}, money: [moneyOf(0), moneyOf(1)] }; for (const c of Object.values(S.c)) SNAP.c[c.uid] = { hp: c.hp, max: c.max, lost: c.lost, debt: c.s.debt, lie: c.lie }; }
-const STAGE = { fresh: true };
-window.__fxStage = (L, fa) => {
-  if (!STAGE.fresh || !S) return; STAGE.fresh = false;
-  fa.clear();
-  const bE = $("bankE"), bA = $("bankA");
-  L.setStage({ field: $("board"), rows: { enemy: $("rowE"), ally: $("rowA") }, banks: { enemy: bE, ally: bA }, money: { enemy: bE.querySelector("em"), ally: bA.querySelector("em") } });
-  const units = [];
-  for (const c of Object.values(S.c)) {
-    const el = elOf(c.uid); if (!el) continue;
-    const sn = (SNAP && SNAP.c[c.uid]) || { hp: c.hp, max: c.max, lost: c.lost, debt: c.s.debt, lie: c.lie };
-    if (c.art) OLDFX.Ho["mem_" + c.id] = c.art;
-    const u = { el, side: c.side === 0 ? "ally" : "enemy", name: fullName(c), short: nm(c), img: c.art ? "mem_" + c.id : PID[c.id], hp: sn.max, cur: sn.hp, lost: sn.lost, mark: false, debt: sn.debt, uid: c.uid,
-      lostAfter: lostNeed(c.side) - lostCount(c.side) <= 1 ? 1 : 0, fake: sn.lie ? "10000000000000000 / 1京" : undefined, realHp: c.hp, realMax: c.max };
-    fa.set(c.uid, u); units.push(u);
-  }
-  L.setUnits(units);
-  if (SNAP) { L.money.enemy = SNAP.money[1]; L.money.ally = SNAP.money[0]; L.showMoney(); }
-};
-const ST_FX = { poison: "poison", panic: "confuse", restrain: "restrain", down: "weaken", powR: "power", powT: "power", armor: "barrier", ana: "barrier", evade: "evade" };
-// my events -> the old dispatcher's events (null = nothing, "direct" = played here)
-function toOld(e) {
-  switch (e.k) {
-    case "o": return e.ev;
-    case "dmg": return { type: "damage", uid: e.u, from: e.src, amount: e.n, via: e.via };
-    case "heal": return e.n > 0 ? { type: "heal", uid: e.u, amount: e.n } : null;
-    case "lost": return { type: "lost", uid: e.u };
-    case "st": return e.key && ST_FX[e.key] ? { type: "fx", fx: ST_FX[e.key], uid: e.u } : { type: "block", uid: e.u, label: e.t };
-    case "word": return { type: "block", uid: e.u, label: e.t };
-    case "debt": return { type: "fx", fx: "debt", uid: e.u, n: e.n };
-    case "combo": { const a = ch(e.a), b = ch(e.b); return a && b ? { type: "talk", lines: [{ pid: PID[a.id], text: e.l1 }, { pid: PID[b.id], text: e.l2 }], note: e.n || undefined } : null; }
-    case "shield": case "lunge": return null;
-    default: return "direct";
-  }
-}
-async function playDirect(e) {
-  const L = OLDFX.L;
-  switch (e.k) {
-    case "money": {
-      const side = e.side, cur = S.turnUid && ch(S.turnUid).side === side ? S.turnUid : (aliveOf(side)[0] || {}).uid;
-      const u = cur && OLDFX.L.units.find(x => x.uid === (e.u || cur)); await L.mana(u || null, e.n); return;
-    }
-    case "cast": {
-      const k = CARDS[e.cid] || CARDS.skillcard, user = OLDFX.L.units.find(x => x.uid === S.turnUid) || OLDFX.L.units.find(x => x.side === (e.side === 0 ? "ally" : "enemy"));
-      if (e.null) { await FX.cast(e); return; }
-      await L.cast(user, null, { cost: e.cost ?? k.c, name: e.name || k.n, text: k.t }, true); return;
-    }
-    case "line": { const u = OLDFX.L.units.find(x => x.uid === e.u); if (u) { L.bubble(u, e.t); await L.wait(1200); } return; }
-    case "roul": await L.miniRoul(e.t, e.opts, e.res); return;
-    case "redout": L.flash("#ff2f5b"); L.shake("m"); await L.wait(300); return;
-    default: if (FX[e.k]) await FX[e.k](e);
-  }
-}
+/* the battle shows each step's result right away: HP bar, a number, a short word */
 async function playFx() {
   const list = S.fx; S.fx = [];
-  const quick = skipFx();
-  UI.playing = true; UI.disp = {};
-  for (const c of Object.values(S.c)) { const sn = SNAP && SNAP.c[c.uid]; if (sn) UI.disp[c.uid] = { ...sn }; }
-  const seen = e => { const d = UI.disp[e.u]; if (!d) return; if (e.k === "dmg" || e.k === "heal") { d.hp = e.hp; d.max = e.max; if (e.k === "heal" && e.hp > 0) d.lost = false; } if (e.k === "lost") d.lost = true; };
-  try {
-  if (quick) {
-    for (const e of list) {
-      if (e.k === "o") continue;
-      seen(e);
-      if (e.k === "dmg" || e.k === "heal") setHp(e.u, e.hp, e.max, e.lie);
-      if (e.k === "dmg") { retrig(elOf(e.u), "recoil"); sfx(e.src && ch(e.src) && (ch(e.src).aoe || ch(e.src).skillAoe) ? "heavy" : e.n >= 4 ? "hitM" : "hitS"); await sleep(120); }
-      if (e.k === "lost") { sfx("death"); renderBoard(); await sleep(200); }
-    }
-  } else if (!window.OLDFX) {
-    for (const e of list) { if (e.k === "o") continue; await FX[e.k] && await FX[e.k](e); }
-  } else {
-    OLDFX.Or.v = 1 / PREF.speed; if (OLDFX.mo) OLDFX.mo.speed = PREF.speed; OLDFX.snd(PREF.vol > 0);
-    STAGE.fresh = true; renderBoard(); window.__fxStage(OLDFX.L, OLDFX.fa || new Map());
-    let batch = [], pend = [];
-    const flush = async () => { if (!batch.length) return; const b = batch, pd = pend; batch = []; pend = []; try { await OLDFX.Ia(b); } catch (err) { console.error(err); } pd.forEach(seen); };
-    let lastBossHit = false;
-    window.__abFull = true;
-    for (const e of list) {
-      if (e.so) continue;
-      // full-screen ability cut-in before the ability's own animation
-      if (e.k === "o" && e.ev.type === "fx" && e.ev.fx === "ability" && e.ev.pid && ch(e.ev.uid)) { await flush(); await FX.abFull(e.ev.uid, Object.keys(PID).find(k => PID[k] === e.ev.pid)); }
-      const bossHit = e.k === "dmg" && e.src && ch(e.src) && (ch(e.src).aoe || ch(e.src).skillAoe);
-      if (bossHit && !lastBossHit) { await flush(); await FX.heavy({ src: e.src, side: ch(e.u) ? ch(e.u).side : 0 }); }
-      if (e.k === "dmg" || e.k === "o") lastBossHit = bossHit || (lastBossHit && e.k === "o");
-      const ev = toOld(e);
-      if (ev === "direct") { await flush(); try { await playDirect(e); } catch (err) { console.error(err); } seen(e); }
-      else if (ev && e.k === "dmg") {   // every hit: the camera pushes toward the target, hit-stop, then the old hit animation
-        await flush(); batch.push(ev); pend.push(e);
-        await camIn(e); await flush(); camOut();
-      }
-      else if (ev) { batch.push(ev); pend.push(e); }
-      else seen(e);
-    }
-    await flush();
+  for (const e of list) {
+    if (e.k === "o" || e.k === "snd") continue;
+    if (e.k === "dmg" || e.k === "heal") setHp(e.u, e.hp, e.max, e.lie);
+    if (e.k === "dmg") {
+      const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
+      retrig(elOf(e.u), "recoil"); sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140);
+    } else if (e.k === "heal" && e.n > 0) {
+      const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); sfx("heal"); await sleep(120);
+    } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
+      const p = centerOf(e.u); put("n-word", esc(e.t), { left: p.x + "px", top: (p.y - p.h * .25) + "px" }).style.setProperty("--c", e.c || "#fff"); await sleep(90);
+    } else if (e.k === "art") { const el = elOf(e.u); if (el) setArt(el, e.art); }
+    else if (e.k === "lost") { sfx("death"); renderBoard(); await sleep(160); }
   }
-  } finally { UI.playing = false; }
-  render(); snapshot();
+  render();
 }
-// camera push + speed lines toward the hit, short hit-stop on big hits
-async function camIn(e) {
-  const b = $("board"), t = elOf(e.u); if (!b || !t) return;
-  const br = b.getBoundingClientRect(), r = t.getBoundingClientRect();
-  const ox = (r.left + r.width / 2 - br.left) / br.width * 100, oy = (r.top + r.height / 2 - br.top) / br.height * 100;
-  b.classList.add("cam"); b.style.transformOrigin = `${ox}% ${oy}%`; b.style.setProperty("--cs", e.n >= 5 ? 1.12 : e.n >= 3 ? 1.08 : 1.05);
-  const f = put("n-focus"); f.style.setProperty("--fx", (r.left + r.width / 2) / innerWidth * 100 + "%"); f.style.setProperty("--fy", (r.top + r.height / 2) / innerHeight * 100 + "%");
-  requestAnimationFrame(() => b.classList.add("on"));
-  await sleep(150);
-  if (e.n >= 4) { b.classList.add("hitstop"); sfx(e.n >= 6 ? "crit" : "hitL"); await sleep(90); b.classList.remove("hitstop"); }
-}
-function camOut() { const b = $("board"); if (b) b.classList.remove("on"); }
-const FX = {
-  async art(e) {   // the card art changes on the spot (超ヤン: armor melted)
-    const el = elOf(e.u), c = ch(e.u); if (el) setArt(el, e.art);
-    if (c && window.OLDFX) OLDFX.Ho["mem_" + c.id] = e.art;
-    if (el) { el.classList.add("flashw"); setTimeout(() => el.classList.remove("flashw"), 260); }
-    await sleep(300);
-  },
-  async abFull(uid, abId) {
-    const c = ch(uid); if (!c || !abId) return;
-    const a = CH[abId].ab, col = c.side === 0 ? "#3fb6ff" : "#ff2f5b";
-    const d = document.createElement("div"); d.className = "abfull"; d.style.setProperty("--c", col);
-    d.innerHTML = `<div class="bd"></div><div class="lines"></div><div class="art" style="background-image:url(${imgC(c)})"></div><div class="bar"></div><div class="tx"><small>ABILITY${abId !== c.id ? " ・ " + esc(CH[abId].short) : ""}</small><b>${esc(a.n)}</b><span>${esc(fullName(c))}</span><em>${esc(a.t)}</em></div>`;
-    document.body.append(d); sfx("abil");
-    await sleep(1250); setTimeout(() => d.remove(), 400 / PREF.speed);
-  },
-  async dmg(e) {
-    const p = centerOf(e.u), el = elOf(e.u);
-    const s = put("n-slash", "", { left: (p.x - p.w * .7) + "px", top: p.y + "px", width: p.w * 1.4 + "px", transform: `rotate(${-20 + rand(40)}deg)` });
-    sfx(e.n >= 5 ? "hitL" : e.n >= 3 ? "hitM" : "hitS");
-    retrig(el, "recoil"); if (el) { el.classList.add("flashw"); setTimeout(() => el.classList.remove("flashw"), 90); }
-    put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: (p.y - p.h * .1) + "px", "--c": "#ff2f5b" }).style.setProperty("--c", "#ff2f5b");
-    if (e.n >= 5) { put("n-redout"); $("app").classList.remove("quake"); void $("app").offsetWidth; $("app").classList.add("quake"); }
-    setHp(e.u, e.hp, e.max, e.lie);
-    await sleep(e.n >= 5 ? 620 : 460);
-  },
-  async heal(e) {
-    const p = centerOf(e.u); setHp(e.u, e.hp, e.max);
-    if (e.n <= 0) return;
-    put("n-pillar", "", { left: (p.x - p.w / 2) + "px", top: (p.y - p.h / 2) + "px", width: p.w + "px", height: p.h + "px" });
-    const d = put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }); d.style.setProperty("--c", "#5dff9a");
-    sfx("heal"); retrig(elOf(e.u), "bounce"); await sleep(520);
-  },
-  async st(e) { const p = centerOf(e.u); const d = put("n-word", esc(e.t), { left: p.x + "px", top: (p.y - p.h * .15) + "px" }); d.style.setProperty("--c", e.c); if (e.snd) sfx(e.snd); renderBoard(); await sleep(420); },
-  async word(e) { const p = centerOf(e.u); const d = put("n-word", esc(e.t), { left: p.x + "px", top: (p.y - p.h * .3) + "px" }); d.style.setProperty("--c", e.c); await sleep(380); },
-  async shield(e) { const p = centerOf(e.u); const d = put("n-hexs", "", { left: (p.x - p.w / 2) + "px", top: (p.y - p.h / 2) + "px", width: p.w + "px", height: p.h + "px" }); d.style.setProperty("--c", e.c); sfx("barrier"); await sleep(320); },
-  async cut(e) {
-    const c = ch(e.u); if (!c) return;
-    const d = put("n-abcut", `<div class="face" style="background-image:url(${imgC(c)})"></div><div class="t"><small>${esc(e.s)}</small><b>${esc(e.t)}</b><span>${esc(def(c).name)}</span></div>`);
-    d.style.setProperty("--c", e.c); sfx("kyuin"); await sleep(900);
-  },
-  async cast(e) {
-    const d = CARDS[e.cid] || CARDS.skillcard, kc = KIND_C[d.k];
-    const el = put("n-castcard" + (e.null ? " null" : ""), `${e.cost != null ? `<span class="cost">◆${e.cost}</span>` : ""}<b>${esc(e.name || d.n)}</b><p>${esc(d.t)}</p><span class="by">${e.side === 0 ? "あなた" : "相手"}・${esc(e.by || "")}</span>`);
-    el.style.setProperty("--kc", kc); sfx("whoosh"); await sleep(e.null ? 1100 : 820);
-  },
-  async roul(e) {
-    const el = put("n-roul", `<div class="ttl">${esc(e.t)}</div><div class="opts">${e.opts.map(o => `<span class="opt">${esc(o)}</span>`).join("")}</div>`);
-    const os = [...el.querySelectorAll(".n-roul .opt")]; const spins = e.quick ? 1 : os.length * 2 + e.res + 1;
-    for (let i = 0; i < spins; i++) { os.forEach(o => o.classList.remove("hot")); os[i % os.length].classList.add("hot"); sfx("count", i % 8); await sleep(e.quick ? 120 : 55 + i * 9); }
-    os.forEach(o => o.classList.remove("hot")); os[e.res].classList.add("lock"); sfx("dodon"); await sleep(700); el.remove();
-  },
-  async debt(e) { const p = centerOf(e.u); const d = put("n-slip", `借用書<small>借金 +${e.n}</small>`, { left: p.x + "px", top: p.y + "px" }); sfx("stampPon"); renderBoard(); await sleep(560); },
-  async money(e) { const b = $(e.side === 0 ? "bankA" : "bankE").getBoundingClientRect(); const d = put("n-coin", `◆+${e.n}`, { left: (b.left + b.width / 2) + "px", top: b.top + "px" }); d.style.setProperty("--c", "#3fb6ff"); sfx("coin", 0); sfx("coin", 2); renderBanks(); await sleep(260); },
-  async lost(e) { sfx("death"); renderBoard(); const p = centerOf(e.u); put("n-redout"); await sleep(700); },
-  async line(e) { const p = centerOf(e.u); put("n-bubble", esc(e.t), { left: p.x + "px", top: (p.r ? p.r.top : p.y) + "px" }); sfx("cute"); await sleep(1100); },
-  async combo(e) {
-    if (e.n) { const d = put("n-banner", `<small>掛け声</small>${esc(e.n)}`); d.style.setProperty("--c", "#ff6ec8"); sfx("dodon"); await sleep(900); }
-    const a = centerOf(e.a); put("n-bubble", esc(e.l1), { left: a.x + "px", top: (a.r ? a.r.top : a.y) + "px" }); sfx("cute"); await sleep(1000);
-    const b = centerOf(e.b); put("n-bubble", esc(e.l2), { left: b.x + "px", top: (b.r ? b.r.top : b.y) + "px" }); await sleep(1100);
-  },
-  async banner(e) { const d = put("n-banner", `<small>${esc(e.s || "")}</small>${esc(e.t)}`); d.style.setProperty("--c", e.c || "#b05cff"); sfx("dodon"); await sleep(950); },
-  async lunge(e) { const c = ch(e.u); if (c) retrig(elOf(e.u), c.side === 0 ? "lunge-up" : "lunge-down"); await sleep(160); },
-  async snd(e) { sfx(e.s); },
-  async siren() { sfx("siren"); await sleep(300); },
-  async redout() { put("n-redout"); await sleep(200); },
-  // MEMORY boss: one heavy blow (screen-wide flash, shockwave, deep boom, slow shake) before the hits land
-  async heavy(e) {
-    const row = $(e.side === 0 ? "rowA" : "rowE").getBoundingClientRect(), x = row.left + row.width / 2, y = row.top + row.height / 2;
-    const atk = elOf(e.src); if (atk) retrig(atk, ch(e.src) && ch(e.src).side === 1 ? "lunge-down" : "lunge-up");
-    await sleep(260);
-    const f = put("n-heavy"); f.style.setProperty("--hx", (x / innerWidth * 100) + "%"); f.style.setProperty("--hy", (y / innerHeight * 100) + "%");
-    put("n-shock", "", { left: x + "px", top: y + "px" }); put("n-zun", "ズン");
-    sfx("heavy"); retrig($("app"), "heavy-quake");
-    await sleep(520);
-  }
-};
 
 /* =====================================================================
    UI
@@ -1820,7 +1651,7 @@ const FX = {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turnUid).side).cpu && UI.mode === "main";
 
-function render() { paintStVis(); if (!S) return; renderTop(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { paintStVis(); paintHack(); if (!S) return; renderTop(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
@@ -1915,7 +1746,6 @@ function abilityStatus(c) {
 }
 function renderDock() {
   const act = $("act");
-  if (S.motion) { renderMotionPanel(act); return; }
   if (!S.turnUid) { act.className = "act"; act.innerHTML = `<div class="mid2"><div class="thinking">準備中…</div></div>`; return; }
   const c = ch(S.turnUid), mine = !sideOf(c.side).cpu, t = { c: SIDE_C(c.side) };
   const canAct = mine && UI.mode === "main";
@@ -2025,12 +1855,11 @@ function renderSettings() {
   $("bgSet").innerHTML = bgPickHTML(); bindBgPick($("bgSet"), renderSettings);
   $("vol").value = PREF.vol; $("volv").textContent = PREF.vol;
   document.querySelectorAll("#spdSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === PREF.speed)));
-  document.querySelectorAll("#fxSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === PREF.fx)));
+  
 }
 $("vol").oninput = () => { PREF.vol = +$("vol").value; $("volv").textContent = PREF.vol; ac(); savePref(); window.__setVol && window.__setVol(); };
 $("vol").onchange = () => sfx("turn");
 document.querySelectorAll("#spdSeg button").forEach(b => b.onclick = () => { PREF.speed = +b.dataset.v; savePref(); renderSettings(); });
-document.querySelectorAll("#fxSeg button").forEach(b => b.onclick = () => { PREF.fx = b.dataset.v; savePref(); renderSettings(); });
 $("toTitle").onclick = () => goTitle();
 $("surrender").onclick = () => { if (!S || S.winner !== null) return; closeDrawer(); S.winner = 1; log("降参した", "e"); UI.mode = null; if (UI.resolve) { const r = UI.resolve; UI.resolve = null; r("end"); } };
 function goTitle() { if (window.parent !== window) parent.postMessage({ selectear: "battleBack" }, "*"); else location.href = "index.html"; }
@@ -2061,7 +1890,6 @@ document.addEventListener("click", e => {
   const f = e.target.closest(".f"); if (!f || !S) return;
   const uid = f.dataset.u;
   if (UI.targets) { if (UI.targets.includes(uid)) { sfx("click"); const p = UI.onPick; UI.targets = null; UI.onPick = null; p && p(uid); } return; }
-  if (S.motion) { if (!MOTION.busy) motionTap(uid); return; }
   UI.detail = uid; UI.tab = "det"; sfx("click"); renderBoard(); openDrawer("menu");
 });
 
@@ -2343,8 +2171,8 @@ async function start(ally, enemy, opt = {}) {
   $("devset") && $("devset").remove();
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
+  $("tout").innerHTML = ""; $("term").hidden = true;
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory) BGM.src = ""; bgmPlay();
-  await FXREADY; $("app").hidden = false; render(); snapshot();
   render();
   if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
   else fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" });
@@ -2373,7 +2201,7 @@ function openDevSetup() {
   const [ss, si] = DEV.sel, selId = DEV.side[ss] && DEV.side[ss][si], m = (DEV.mods[ss] && DEV.mods[ss][si]) || {};
   const st = m.st || {};
   el.innerHTML = `<div class="in">
-    <header><button type="button" id="dvBack">‹ ガチャへ</button><h1>開発者モード</h1><button type="button" class="pri" id="dvMotionTop">🎬 モーション</button><span class="tag">DEVELOPER</span></header>
+    <header><button type="button" id="dvBack">‹ ガチャへ</button><h1>開発者モード</h1><span class="tag">DEVELOPER</span></header>
     <div class="cols">${sec(1, "相手のグループ", "enemy")}${sec(0, "あなたのグループ", "ally")}</div>
     <section><h2>ステージ</h2><div class="row2"><button type="button" data-rnd="both">ランダム（両方）</button><button type="button" data-rnd="1">敵だけランダム</button><button type="button" data-rnd="0">味方だけランダム</button><button type="button" data-all>全キャラ vs 全キャラ</button><button type="button" data-swap>敵と味方を入れ替え</button><button type="button" data-reset>編集をリセット</button></div></section>
     ${selId ? `<section><h2>キャラ：${esc(CH[selId].name)}（${ss === 0 ? "味方" : "敵"}${si + 1}）</h2>
@@ -2400,8 +2228,6 @@ function openDevSetup() {
       <label>敵の最初の◆<input type="number" id="dvM1" value="${DEV.money[1]}" min="0" max="99"></label>
       <label>CPUの強さ<select id="dvCpu"><option value="easy"${DEV.cpu === "easy" ? " selected" : ""}>やさしい</option><option value="normal"${DEV.cpu === "normal" ? " selected" : ""}>ふつう</option><option value="hard"${DEV.cpu === "hard" ? " selected" : ""}>つよい</option></select></label>
     </div></section>
-    <section class="motionsec"><h2>モーション（アニメーション確認）</h2><p style="margin:0 0 8px;font-size:12px;color:var(--silver)">ability・skill・special・チャージ・バフ・デバフ・カットインなど、バトルで出る演出を全部その場で再生できます。</p>
-      <div class="row2"><button type="button" class="pri" id="dvMotion2">🎬 モーションを開く</button><button type="button" id="dvMotion">旧モーション一覧（108個）</button></div></section>
     <div class="go"><button type="button" class="pri" id="dvStart">この配置で対戦開始</button><button type="button" id="dvAuto">オート戦闘（CPU vs CPU）</button></div>
   </div>`;
   const q = s => el.querySelectorAll(s);
@@ -2423,28 +2249,23 @@ function openDevSetup() {
   el.querySelector("#dvCpu").onchange = e => { DEV.cpu = e.target.value; saveDev(); };
   const go = auto => { sfx("power"); start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money] }); };
   el.querySelector("#dvStart").onclick = () => go(false);
-  el.querySelector("#dvMotion2").onclick = el.querySelector("#dvMotionTop").onclick = () => { sfx("click"); openMotion(); };
-  el.querySelector("#dvMotion").onclick = async () => { sfx("click"); await FXREADY; if (window.OLDFX) { OLDFX.snd(PREF.vol > 0); OLDFX.Or.v = 1; OLDFX.motion(); } };
   el.querySelector("#dvAuto").onclick = () => go(true);
 }
 // in-battle developer panel (☰ → 開発)
 function renderDevPanel(body) {
   const c = UI.detail ? ch(UI.detail) : (S.turnUid ? ch(S.turnUid) : null);
-  const tests = [["斬撃", e => fx("dmg", { u: e.uid, n: 3, hp: e.hp, max: e.max })], ["大ダメージ", e => fx("dmg", { u: e.uid, n: 6, hp: e.hp, max: e.max })], ["回復", e => fx("heal", { u: e.uid, n: 2, hp: e.hp, max: e.max })], ["シールド", e => fx("shield", { u: e.uid, c: "#3fb6ff" })], ["カットイン", e => fx("cut", { u: e.uid, t: CH[e.id].ab.n, s: "ability", c: "#ff4d5e" })], ["ルーレット", () => fx("roul", { t: "ルーレット", opts: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], res: rand(9) })], ["借金", e => fx("debt", { u: e.uid, n: 1 })], ["吹き出し", e => fx("line", { u: e.uid, t: "テストのセリフ" })], ["バナー", () => fx("banner", { t: "ROUND 9", s: "テスト", c: "#b05cff" })]];
   body.innerHTML = `<div class="dev">${c ? `<h4>${esc(def(c).name)}（${c.side === 0 ? "味方" : "敵"}）</h4>
     <div class="kv"><span>HP ${c.hp}/${c.max}</span><button type="button" data-d="hp-">−</button><button type="button" data-d="hp+">＋</button><button type="button" data-d="full">全回復</button></div>
     <div class="kv"><span>パワー ${c.s.pow}</span><button type="button" data-d="pow-">−</button><button type="button" data-d="pow+">＋</button></div>
     <div class="kv"><span>装甲 ${c.s.armor}</span><button type="button" data-d="arm-">−</button><button type="button" data-d="arm+">＋</button></div>
     <div class="kv"><span>借金 ${c.s.debt}</span><button type="button" data-d="debt-">−</button><button type="button" data-d="debt+">＋</button></div>
     <div class="btns">${["毒", "パニック", "拘束", "回避", "無敵の人", "疾走", "ダウン"].map(x => `<button type="button" data-addst="${x}">＋${x}</button>`).join("")}<button type="button" data-d="clear">状態を全部消す</button><button type="button" data-d="lost">ロスト</button><button type="button" data-d="revive">復活</button></div>` : "<p>キャラをタップして選ぶ</p>"}
-    <h4>モーション</h4><div class="btns"><button type="button" data-d="motion">🎬 アニメーション確認（全部）</button></div>
     <h4>グループ</h4><div class="btns"><button type="button" data-d="m0">味方◆+5</button><button type="button" data-d="m1">敵◆+5</button><button type="button" data-d="healall">全員全回復</button></div>
     <h4>手札に足す（味方）</h4><div class="btns">${Object.entries(CARDS).filter(([k]) => k !== "skillcard").map(([k, v]) => `<button type="button" data-card="${k}">${esc(v.n)}</button>`).join("")}</div>
-    ${c ? `<h4>演出テスト（${esc(def(c).short)}）</h4><div class="btns">${tests.map(([n], i) => `<button type="button" data-test="${i}">${n}</button>`).join("")}</div>` : ""}</div>`;
+    </div>`;
   const re = () => { renderBoard(); renderBanks(); renderHand(); renderDock(); renderDevPanel(body); };
   body.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
     const v = b.dataset.d;
-    if (v === "motion") { closeDrawer(); if (window.OLDFX) { OLDFX.snd(PREF.vol > 0); OLDFX.motion(); } return; }
     if (v === "m0") sideOf(0).money += 5; else if (v === "m1") sideOf(1).money += 5;
     else if (v === "healall") for (const x of allAlive()) x.hp = x.max;
     else if (c) {
@@ -2458,196 +2279,72 @@ function renderDevPanel(body) {
   });
   body.querySelectorAll("[data-addst]").forEach(b => b.onclick = () => { const m = { "毒": "poison", "パニック": "panic", "拘束": "restrain", "回避": "evade", "無敵の人": "inv", "疾走": "dash", "ダウン": "down" }[b.dataset.addst]; addStatus(c, m, null, { n: 1 }); S.fx = []; re(); });
   body.querySelectorAll("[data-card]").forEach(b => b.onclick = () => { sideOf(0).hand.push(card(b.dataset.card)); re(); });
-  body.querySelectorAll("[data-test]").forEach(b => b.onclick = async () => { tests[+b.dataset.test][1](c); closeDrawer(); await playFx(); });
 }
 
 /* =====================================================================
-   MOTION (developer mode): every battle animation, played on a real board
+   小福田の裏コマンド: type a code into the hidden terminal and it runs as 小福田's attack.
+   Your main phase only (any of your fighters' turns), one code per turn, each code once per match.
    ===================================================================== */
-const MOTION = { tab: "ability", busy: false, side: 0, mode: "owner", fixed: "kazano", tgt: null, mates: null, foes: null, last: "kazano" };
-function mShuffle() { const sh = shuffle(IDS); MOTION.mates = sh.slice(0, 2); MOTION.foes = sh.slice(2, 5); MOTION.tgt = null; }
-// stage for one animation: the actor (owner of the ability/skill, or the fixed character) and its group on the chosen side
-function mStage(ownerId, opt = {}) {
-  MOTION.last = ownerId;
-  if (!MOTION.mates) mShuffle();
-  const actor = MOTION.mode === "fixed" && !opt.owner ? MOTION.fixed : ownerId;
-  let mine = [actor, ...(opt.ally || MOTION.mates)].filter((x, i, a) => a.indexOf(x) === i);
-  for (const x of shuffle(IDS)) { if (mine.length >= 3) break; if (!mine.includes(x)) mine.push(x); }
-  mine = mine.slice(0, 3);
-  let foes = (opt.enemy || MOTION.foes).filter(x => !mine.includes(x));
-  for (const x of shuffle(IDS)) { if (foes.length >= 3) break; if (!mine.includes(x) && !foes.includes(x)) foes.push(x); }
-  foes = foes.slice(0, 3);
-  const side = MOTION.side;
-  newMatch(side === 0 ? mine : foes, side === 0 ? foes : mine, { dev: true, money: [99, 99] });
-  S.motion = true; S.round = 1; S.fx = []; S.log = [];
-  const al = members(side), en = members(foes === null ? 0 : 1 - side), me = al[0];
-  S.turnUid = me.uid; S.queue = al.slice(1).concat(en).map(c => c.uid); S.done = [];
-  const t = MOTION.tgt;
-  const tE = (t && t.grp === "en" && en[t.idx]) || en[0];
-  const tA = (t && t.grp === "al" && al[t.idx]) || al[1];
-  UI.mtgt = t ? (t.grp === "en" ? tE.uid : tA.uid) : null;
-  $("app").hidden = false; $("app").classList.add("motion"); render(); snapshot();
-  return { me, al, en, tE, tA };
-}
-const withRandom = (v, fn) => { const r = Math.random; Math.random = () => v; try { fn(); } finally { Math.random = r; } };
-async function mPlay(fn) {
-  if (MOTION.busy) return; MOTION.busy = true; renderMotionPanel($("act"));
-  try { fn(); await playFx(); } catch (e) { console.error(e); }
-  MOTION.busy = false; if (S && S.motion) { render(); }
-}
-function skillTarget(st, sk) {
-  const { me, tE, tA } = st;
-  switch (sk.d.tg) {
-    case "enemy": case "any": case "char": return tE;
-    case "enemyDebt": tE.s.debt = Math.max(1, tE.s.debt); return tE;
-    case "ally": case "allyAny": return tA;
-    case "allyOther": case "allyAbility": return tA === me ? st.al[1] : tA;
-    default: return null;
-  }
-}
-const MDEF = {
-  ability: () => IDS.map(id => [`${CH[id].ab.n}`, CH[id].short, () => {
-    const st = mStage(id); const { me, al, en, tE, tA } = st;
-    if (id === "morooka") { const d = tA === me ? al[1] : tA; d.lost = true; d.hp = 0; render(); snapshot(); }
-    if (id === "ogawa") { tA.hp = Math.min(tA.hp, 2); render(); snapshot(); }
-    if (id === "sato") return mPlay(() => withRandom(.1, () => { me.hp = 1; hurt(me, 3, tE); }));
-    if (id === "fujikura") return mPlay(() => { me.s.patience = 3; settle(); });
-    const a = CH[id].ab;
-    if (a.k === "start") return mPlay(() => runAuto(me, id));
-    if (id === "hirabayashi") return mPlay(() => runChoose(me, id, tA.uid, pick(IDS.filter(x => x !== "hirabayashi"))));   // 計画: the job goes to the chosen ally (tap a card), self included
-    if (id === "endo") return mPlay(() => runChoose(me, id, null, rand(2) ? "hakai" : "kaizo"));
-    if (id === "sakayori") return mPlay(() => runChoose(me, id, tE.uid));
-    if (id === "yanai") { tE.s.armor = 1; tE.s.powR.push({ n: 1, r: 1 }); render(); snapshot(); }
-    return mPlay(() => runChoose(me, id, tE.uid));
-  }]),
-  skill: () => IDS.flatMap(id => CH[id].sk.map((d, i) => [d, i]).filter(([d]) => d.c !== "auto").map(([d, i]) => [d.n, CH[id].short, () => {
-    const st = mStage(id); const sk = { id, i, d, via: "" };
-    if (id === "ogawa" && i === 0) { st.tA.lost = true; st.tA.hp = 0; render(); snapshot(); }
-    if (id === "kashima" && i === 1) { /* ツッコミ on an enemy */ }
-    if (id === "chou" && i === 1) { st.tE.s.debt = 1; render(); snapshot(); }
-    const t = skillTarget(st, sk);
-    return mPlay(() => useSkill(st.me, sk, t ? t.uid : null));
-  }])).concat([["報復", "平林", () => { const st = mStage("hirabayashi"); return mPlay(() => { hurt(st.me, 1, st.tE); hurt(st.me, 1, st.tE); }); }],
-               ["陰の実力者", "小福田", () => { const st = mStage("kobukuda"); return mPlay(() => { st.me.s.data = 3; settle(); }); }]]),
-  special: () => [
-    ["イカサマルーレット", "風野・ロスト時", () => { const st = mStage("kazano", { owner: true, enemy: ["morooka", "yamanaka", "ushida"] }); return mPlay(() => { st.me.hp = 0; lose(st.me); }); }],
-    ["最後の奇行", "酒寄・ロスト時", () => { const st = mStage("sakayori", { owner: true }); return mPlay(() => { st.me.hp = 0; lose(st.me); }); }],
-    ["大嘘吐", "諸岡・試合開始時", () => { const st = mStage("morooka", { owner: true }); return mPlay(() => { st.me.lie = true; O({ type: "fx", fx: "lie", uid: st.me.uid, text: "大嘘吐" }); }); }],
-    ["大嘘吐 → 攻撃を受ける", "諸岡", () => { const st = mStage("morooka", { owner: true }); st.me.lie = true; snapshot(); render(); return mPlay(() => damage(st.tE, st.me, 3, { single: true })); }],
-    ["大嘘吐がバレる", "鹿島のツッコミ", () => { const st = mStage("kashima", { owner: true, enemy: ["morooka", "yamanaka", "ushida"] }); st.tE.lie = true; snapshot(); render(); return mPlay(() => useSkill(st.me, { id: "kashima", i: 1, d: CH.kashima.sk[1], via: "" }, st.tE.uid)); }],
-    ["大嘘吐が終わる", "諸岡", () => { const st = mStage("morooka", { owner: true }); st.me.lie = true; snapshot(); render(); return mPlay(() => { st.me.lie = false; O({ type: "fx", fx: "lieEnd", uid: st.me.uid }); }); }],
-    ["聖力（耐える）", "佐藤", () => { const st = mStage("sato", { owner: true }); return mPlay(() => withRandom(.1, () => { st.me.hp = 1; hurt(st.me, 3, st.tE); })); }],
-    ["聖力（耐えられない）", "佐藤", () => { const st = mStage("sato", { owner: true }); return mPlay(() => withRandom(.9, () => { st.me.hp = 1; hurt(st.me, 3, st.tE); })); }],
-    ["我慢の限界", "藤倉", () => { const st = mStage("fujikura", { owner: true }); return mPlay(() => { st.me.s.patience = 3; settle(); }); }],
-    ["夜逃", "大橋・取り立て直前", () => { const st = mStage("ohashi", { owner: true }); return mPlay(() => { st.me.s.debt = 3; settle(); }); }],
-    ["吐いた", "卯都木・酔い4", () => { const st = mStage("utsugi", { owner: true }); st.me.s.drunk = 3; snapshot(); return mPlay(() => runAuto(st.me, "utsugi")); }],
-    ["ヘルプ", "仲間が来る", () => { mStage("kazano", { owner: true }); return mPlay(() => doHelp(0)); }],
-    ["パトカード（奇行を通報）", "酒寄", () => { const st = mStage("sakayori", { owner: true }); sideOf(1).hand.push(card("patocard")); return mPlay(() => useSkill(st.me, { id: "sakayori", i: 0, d: CH.sakayori.sk[0], via: "" }, st.tE.uid)); }],
-    ["スーパーアーマー融解", "超ヤン・HP13未満", () => { const st = mStage("chou", { owner: true }); Object.assign(st.me, { bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", superArmor: true, max: 36, hp: 14 }); snapshot(); render(); return mPlay(() => hurt(st.me, 3, st.tE)); }],
-    ["ニュークリア", "超ヤン", () => { const st = mStage("chou", { owner: true }); Object.assign(st.me, { bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory_melt.webp", nuke: true }); snapshot(); render(); return mPlay(() => useSkill(st.me, { id: "nuke", i: 0, d: NUKE, via: "" }, st.tE.uid)); }]
-  ],
-  charge: () => [
-    ["ターン開始の収入", "◆チャージ", () => { const st = mStage("kazano"); return mPlay(() => turnIncome(st.me)); }],
-    ["賭狂 7！（◆+7）", "西田", () => { const st = mStage("nishida"); return mPlay(() => withRandom(6.5 / 9, () => runAuto(st.me, "nishida"))); }],
-    ["給料日（◆+3）", "カード", () => { const st = mStage("endo"); sideOf(0).hand.push(card("payday")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, null, st.me)); }],
-    ["詫び石（◆+1）", "カード", () => { const st = mStage("endo"); sideOf(0).hand.push(card("wabi")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, null, st.me)); }],
-    ["龍炎でロスト（◆+3）", "ヤン", () => { const st = mStage("chou"); st.tE.hp = 1; snapshot(); render(); return mPlay(() => runAuto(st.me, "chou")); }],
-    ["借金", "借用書", () => { const st = mStage("yamanaka"); return mPlay(() => addDebt(st.tE, 1, st.me)); }],
-    ["取り立て", "借金3", () => { const st = mStage("yamanaka"); st.tE.s.debt = 2; snapshot(); return mPlay(() => addDebt(st.tE, 1, st.me)); }],
-    ["返済", "借金を返す", () => { const st = mStage("nishida"); st.me.s.debt = 1; snapshot(); render(); return mPlay(() => { pay(0, 1, null); st.me.s.debt--; O({ type: "fx", fx: "repay", uid: st.me.uid }); }); }],
-    ["残クレ", "山中", () => { const st = mStage("yamanaka"); return mPlay(() => useSkill(st.me, { id: "yamanaka", i: 0, d: CH.yamanaka.sk[0], via: "" }, null)); }]
-  ],
-  buff: () => [["パワー", "powR"], ["装甲", "armor"], ["分析", "ana"], ["回避", "evade"], ["無敵の人", "inv"], ["疾走", "dash"]].map(([n, k]) => [n, "バフ", () => { const st = mStage("endo"); return mPlay(() => addStatus(st.tA, k, st.me, { n: k === "ana" ? 2 : 1 })); }]).concat([
-    ["装甲で防ぐ", "バフが効く", () => { const st = mStage("chou"); st.tE.s.armor = 2; snapshot(); render(); return mPlay(() => damage(st.me, st.tE, 2, { single: true })); }],
-    ["回避でよける", "バフが効く", () => { const st = mStage("chou"); st.tE.s.evade = 1; snapshot(); render(); return mPlay(() => damage(st.me, st.tE, 2, { single: true })); }],
-    ["かばう（キャリー）", "佐藤", () => { const st = mStage("sato"); return mPlay(() => useSkill(st.me, { id: "sato", i: 1, d: CH.sato.sk[1], via: "" }, st.tA.uid)); }],
-    ["推し", "小川", () => { const st = mStage("ogawa"); return mPlay(() => useSkill(st.me, { id: "ogawa", i: 1, d: CH.ogawa.sk[1], via: "" }, st.tA.uid)); }],
-    ["回復", "+2", () => { const st = mStage("ogawa"); st.tA.hp = 3; snapshot(); render(); return mPlay(() => heal(st.tA, 2)); }],
-    ["蘇生", "マジ蘇生します", () => { const st = mStage("endo"); st.tA.lost = true; st.tA.hp = 0; snapshot(); render(); sideOf(0).hand.push(card("revive")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, st.tA.uid, st.me)); }],
-    ["解除", "デート", () => { const st = mStage("endo"); st.tA.s.poison = 2; st.tA.s.restrain = 1; snapshot(); render(); sideOf(0).hand.push(card("date")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, st.tA.uid, st.me)); }]
-  ]),
-  debuff: () => [["毒", "poison"], ["パニック", "panic"], ["拘束", "restrain"], ["ダウン", "down"]].map(([n, k]) => [n, "デバフ", () => { const st = mStage("endo"); return mPlay(() => addStatus(st.tE, k, st.me, { n: 1 })); }]).concat([
-    ["眠らせる", "ちゅっちゅ", () => { const st = mStage("endo"); return mPlay(() => addStatus(st.tE, "restrain", st.me, { n: 1, sleep: true })); }],
-    ["毒が効く", "ターン開始", () => { const st = mStage("endo"); st.me.s.poison = 2; snapshot(); render(); return mPlay(() => phaseStatus(st.me)); }],
-    ["パニックが効く", "ターン開始", () => { const st = mStage("endo"); st.me.s.panic = 2; snapshot(); render(); return mPlay(() => phaseStatus(st.me)); }],
-    ["拘束で動けない", "ターン開始", () => { const st = mStage("endo"); st.me.s.restrain = 1; snapshot(); render(); return mPlay(() => O({ type: "fx", fx: "stuck", uid: st.me.uid })); }],
-    ["灰コンブ", "カード", () => { const st = mStage("endo"); sideOf(0).hand.push(card("haikonbu")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, st.tE.uid, st.me)); }],
-    ["ability封印", "イカサマ", () => { const st = mStage("kazano", { enemy: ["morooka", "yamanaka", "ushida"] }); return mPlay(() => { st.me.hp = 0; lose(st.me); }); }]
-  ]),
-  cutin: () => [
-    ["TURN（ターン開始）", "カットイン", () => { const st = mStage("kazano"); return mPlay(() => O({ type: "turn", uid: st.me.uid })); }],
-    ["abilityカットイン", "カットイン", () => { const st = mStage("nishida"); return mPlay(() => O({ type: "fx", fx: "ability", uid: st.me.uid, pid: PID.yamanaka })); }],
-    ["skillカットイン", "カットイン", () => { const st = mStage("chou"); return mPlay(() => useSkill(st.me, { id: "chou", i: 0, d: CH.chou.sk[0], via: "" }, st.tE.uid)); }],
-    ["カードを使う", "カットイン", () => { const st = mStage("chou"); sideOf(0).hand.push(card("attack")); const k = sideOf(0).hand.at(-1); return mPlay(() => playCard(0, k.uid, st.tE.uid, st.me)); }],
-    ["掛け声", "お値段以上ヒトリ", () => { const st = mStage("sakayori", { ally: ["nishida", "endo"] }); return mPlay(() => fx("combo", { a: st.me.uid, b: st.tA.uid, n: "お値段以上ヒトリ", l1: "お値段以上〜？", l2: "ヒトリ！！" })); }],
-    ["ナンパ", "大橋", () => { const st = mStage("ohashi", { ally: ["kashima", "endo"] }); return mPlay(() => fx("combo", { a: st.me.uid, b: st.tA.uid, n: "ナンパ", l1: "ねえ、このあと時間ある？", l2: NANPA.kashima[0] })); }],
-    ["暴走", "西田", () => { const st = mStage("nishida"); return mPlay(() => addDebt(st.me, 1, null, true)); }],
-    ["ROUND", "バナー", () => { mStage("kazano"); return mPlay(() => fx("banner", { t: "ROUND 2", s: "ラウンド", c: "#b05cff" })); }],
-    ["攻撃（小）", "ダメージ", () => { const st = mStage("chou"); return mPlay(() => hurt(st.tE, 1, st.me)); }],
-    ["攻撃（中）", "ダメージ", () => { const st = mStage("chou"); return mPlay(() => hurt(st.tE, 3, st.me)); }],
-    ["攻撃（大・会心）", "ダメージ", () => { const st = mStage("chou"); return mPlay(() => hurt(st.tE, 6, st.me)); }],
-    ["ロスト", "LOST", () => { const st = mStage("chou"); st.tE.hp = 2; snapshot(); render(); return mPlay(() => hurt(st.tE, 3, st.me)); }],
-    ["勝利画面", "結果", () => { mStage("chou"); return window.OLDFX && OLDFX.L.resultScreen(true); }],
-    ["敗北画面", "結果", () => { mStage("chou"); return window.OLDFX && OLDFX.L.resultScreen(false); }]
-  ]
+const HACK = {
+  ddos:     { cost: 1, t: "敵全員に1ダメージ", run: c => { for (const t of aliveOf(1).filter(targetable)) damage(c, t, 1); } },
+  "rm -rf /": { cost: 3, t: "HPがいちばん多い敵に5ダメージ。データが0になる", run: c => { const es = aliveOf(1).filter(targetable); if (!es.length) return; const hi = Math.max(...es.map(x => x.hp)); damage(c, pick(es.filter(x => x.hp === hi)), 5); c.s.data = 0; } },
+  patch:    { cost: 1, t: "味方全員のHP+1", run: () => { for (const a of aliveOf(0)) heal(a, 1); } },
+  mine:     { cost: 1, t: "◆+2", run: () => { sideOf(0).money += 2; fx("money", { side: 0, n: 2 }); } },
+  firewall: { cost: 2, t: "味方全員に装甲1", run: c => { for (const a of aliveOf(0)) addStatus(a, "armor", c, { n: 1 }); } },
+  "sudo kill -9": { cost: 2, t: "ランダムな敵1人を1ラウンド拘束", run: c => { const es = aliveOf(1).filter(targetable); if (es.length) addStatus(pick(es), "restrain", c, { n: 1 }); } },
+  unlock:   { cost: 1, t: "味方全員の状態異常を解除", run: () => { for (const a of aliveOf(0)) if (clearDebuffs(a)) fx("word", { u: a.uid, t: "解除", c: "#5dff9a" }); } },
+  backdoor: { cost: 0, t: "データ+2。小福田に2ダメージ", run: c => { c.s.data += 2; hurt(c, 2, null); } },
+  uuddlrlrba: { cost: 0, t: "？？？", hide: true, run: c => { c.s.data += 3; fx("word", { u: c.uid, t: "データ+3", c: "#5dff9a" }); } },
 };
-const MTABS = [["ability", "ability"], ["skill", "skill"], ["special", "special"], ["charge", "チャージ・お金"], ["buff", "バフ・回復"], ["debuff", "デバフ"], ["cutin", "カットイン・演出"]];
-async function openMotion() {
-  await FXREADY;
-  $("devset") && $("devset").remove();
-  document.querySelectorAll(".result,.modal").forEach(x => x.remove());
-  applyBg();
-  mStage(MOTION.last || "kazano");
-  window.OLDFX && OLDFX.snd(PREF.vol > 0);
+const HACK_ALIAS = { "↑↑↓↓←→←→ba": "uuddlrlrba", konami: "uuddlrlrba", "rm -rf": "rm -rf /", "kill -9": "sudo kill -9" };
+const hacker = () => S && !S.motion && Object.values(S.c).find(c => c.id === "kobukuda" && c.side === 0 && alive(c));
+function paintHack() { const b = $("hackBtn"); if (b) b.hidden = !hacker(); if (!hacker() && !$("term").hidden) $("term").hidden = true; }
+function tprint(t, cls = "") { const o = $("tout"), d = document.createElement("div"); d.className = cls; d.textContent = t; o.append(d); o.scrollTop = o.scrollHeight; }
+function openTerm() {
+  if (!hacker()) return;
+  $("term").hidden = false; sfx("click");
+  if (!$("tout").childElementCount) { tprint("SELECTEAR backdoor v0.7 — 小福田専用", "ok"); tprint("help でコマンド一覧", "dim"); }
+  setTimeout(() => $("tcmd").focus(), 30);
 }
-function renderMotionPanel(act) {
-  act.className = "act mine";
-  const list = MDEF[MOTION.tab]();
-  const seg = (key, opts) => `<span class="seg2">${opts.map(([v, l]) => `<button type="button" data-${key}="${v}" aria-pressed="${String(MOTION[key]) === String(v)}">${l}</button>`).join("")}</span>`;
-  act.innerHTML = `<div class="mpanel"><div class="mhead"><button type="button" id="mBack">‹ 開発者モード</button><b>🎬 モーション</b>${MOTION.busy ? '<span class="thinking"><i></i><i></i><i></i>再生中</span>' : ""}</div>
-    <div class="mopts">${seg("side", [[0, "味方側"], [1, "敵側"]])}${seg("mode", [["owner", "所有者"], ["fixed", "キャラ固定"]])}
-      ${MOTION.mode === "fixed" ? `<select id="mFixed" aria-label="固定するキャラ">${IDS.map(id => `<option value="${id}"${id === MOTION.fixed ? " selected" : ""}>${esc(CH[id].name)}</option>`).join("")}</select>` : ""}
-      <button type="button" id="mReset">状態を解除</button><button type="button" id="mMates">メンバー入れ替え</button></div>
-    <div class="mhint">盤面のキャラをタップすると、そのキャラを対象にします（もう一度タップで解除）。${MOTION.mode === "fixed" ? "キャラ固定：ability・skillなどを選んだキャラが使います（specialは本人）。" : "所有者：そのability・skillを持つキャラが使います。"}</div>
-    <div class="mtabs">${MTABS.map(([k, l]) => `<button type="button" data-mt="${k}" aria-pressed="${k === MOTION.tab}">${l}</button>`).join("")}</div>
-    <div class="mbtns">${list.map(([n, sub], i) => `<button type="button" data-mi="${i}" ${MOTION.busy ? "disabled" : ""}>${esc(n)}<small>${esc(sub)}</small></button>`).join("")}</div></div>`;
-  const again = () => { if (!MOTION.busy) mStage(MOTION.last || "kazano"); else renderMotionPanel(act); };
-  act.querySelector("#mBack").onclick = () => { S = null; openDevSetup(); };
-  act.querySelectorAll("[data-mt]").forEach(b => b.onclick = () => { MOTION.tab = b.dataset.mt; sfx("click"); renderMotionPanel(act); });
-  act.querySelectorAll("[data-side]").forEach(b => b.onclick = () => { MOTION.side = +b.dataset.side; MOTION.tgt = null; sfx("click"); again(); });
-  act.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { MOTION.mode = b.dataset.mode; sfx("click"); again(); });
-  const fx2 = act.querySelector("#mFixed"); if (fx2) fx2.onchange = () => { MOTION.fixed = fx2.value; again(); };
-  act.querySelector("#mReset").onclick = () => { sfx("cleanse"); again(); };
-  act.querySelector("#mMates").onclick = () => { sfx("click"); mShuffle(); again(); };
-  act.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => { if (MOTION.busy) return; sfx("click"); list[+b.dataset.mi][2](); });
-}
-// the spec page (spec.html) plays a motion by tab + index
-window.__motionAPI = {
-  tabs: MTABS,
-  list: k => MDEF[k]().map(([n, sub]) => [n, sub]),
-  busy: () => MOTION.busy,
-  unlock() { try { const a = ac(); if (a && a.state === "suspended") a.resume(); } catch {} },
-  async play(k, i, side) {
-    await FXREADY; if (!S || !S.motion) await openMotion();
-    if (MOTION.busy) return false;
-    MOTION.tab = k; MOTION.side = side ? 1 : 0; MOTION.tgt = null;
-    const it = MDEF[k]()[i]; if (!it) return false;
-    window.OLDFX && OLDFX.snd(PREF.vol > 0);
-    await it[2](); return true;
+function closeTerm() { $("term").hidden = true; $("tcmd").blur(); }
+async function runHack(raw) {
+  let cmd = raw.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!cmd) return;
+  tprint("$ " + raw.trim(), "in");
+  cmd = HACK_ALIAS[cmd] || HACK_ALIAS[cmd.replace(/ /g, "")] || cmd;
+  if (cmd.replace(/ /g, "") === "uuddlrlrba") cmd = "uuddlrlrba";
+  const k = hacker();
+  if (cmd === "exit" || cmd === "quit") { closeTerm(); return; }
+  if (cmd === "clear" || cmd === "cls") { $("tout").innerHTML = ""; return; }
+  if (cmd === "help" || cmd === "ls") {
+    tprint(`データ ${k ? k.s.data : 0}  （脱獄でたまる）`, "dim");
+    for (const [n, h] of Object.entries(HACK)) if (!h.hide) tprint(`${S.hackUsed && S.hackUsed[n] ? "×" : " "} ${n.padEnd(13)} データ${h.cost}  ${h.t}`);
+    tprint("  ping          無料      敵の◆と手札の枚数を見る", ""); tprint("※ 自分のメイン中だけ・1ターン1回・各コマンド1試合1回", "dim"); return;
   }
-};
-// tapping a card in the motion view chooses the target
-function motionTap(uid) {
-  const c = ch(uid), me = ch(S.turnUid); if (!c || !me) return;
-  const grp = c.side === me.side ? "al" : "en", idx = members(c.side).indexOf(c);
-  MOTION.tgt = MOTION.tgt && MOTION.tgt.grp === grp && MOTION.tgt.idx === idx ? null : { grp, idx };
-  UI.mtgt = MOTION.tgt ? uid : null; sfx("click"); renderBoard();
+  if (cmd === "whoami") { tprint(k && k.revealed ? "陰の実力者" : "小福田 彪流（ハッカー）", "ok"); return; }
+  if (cmd === "ping") { const e = sideOf(1); tprint(`敵 ◆${e.money} / 手札 ${e.hand.length}枚`, "ok"); for (const x of aliveOf(1)) tprint(`  ${def(x).name}  HP ${x.hp}/${x.max}`, "dim"); return; }
+  const h = HACK[cmd];
+  if (!h) { tprint(`command not found: ${cmd}`, "ng"); sfx("click"); return; }
+  if (!k) { tprint("小福田がいない", "ng"); return; }
+  if (!humanTurn() || UI.busy || UI.targets) { tprint("今は実行できない（自分のメイン中だけ）", "ng"); return; }
+  S.hackUsed = S.hackUsed || {};
+  if (S.hackUsed[cmd]) { tprint("このコマンドはこの試合でもう使った", "ng"); return; }
+  const turnKey = S.round + ":" + S.turnUid;
+  if (S.hackTurn === turnKey) { tprint("このターンはもう1回使った", "ng"); return; }
+  if (k.s.data < h.cost) { tprint(`データが足りない（${k.s.data}/${h.cost}）`, "ng"); return; }
+  k.s.data -= h.cost; S.hackUsed[cmd] = true; S.hackTurn = turnKey;
+  tprint(`executing ${cmd} ... ${h.hide ? "隠しコード：データ+3" : h.t}`, "ok"); sfx("ice");
+  await act(() => { log(`小福田の裏コマンド：${cmd}`, "a"); fx("word", { u: k.uid, t: "> " + cmd, c: "#5dff9a" }); h.run(k); settle(); });
+  if (S && S.winner === null) tprint(`done.  データ ${k.s.data}`, "dim");
 }
+$("hackBtn").onclick = openTerm;
+$("termX").onclick = closeTerm;
+$("tform").onsubmit = e => { e.preventDefault(); const v = $("tcmd").value; $("tcmd").value = ""; runHack(v); };
+$("tcmd").addEventListener("keydown", e => { if (e.key === "Escape") closeTerm(); e.stopPropagation(); });
 
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === "spec") { document.documentElement.classList.add("specview"); openMotion(); return; }
   const m = h.match(/^memory=(\w+)&team=([\w,]+)/);
   if (m && MEMORIES[m[1]]) {
     const raw = m[2].split(",").filter(id => CH[id.replace(/_m$/, "")]).slice(0, 3), team = raw.map(id => id.replace(/_m$/, ""));
