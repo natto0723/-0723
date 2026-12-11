@@ -473,6 +473,50 @@ body.sg.sg-red #bgl { filter: hue-rotate(-55deg) saturate(1.5) brightness(.75); 
 body.sg #board .f.recoil { animation: sgRecoil .45s ease-out; }
 @keyframes sgRecoil { 0% { filter: brightness(3) saturate(0); } 15% { transform: translate(-12px, 5px) rotate(-4deg); filter: brightness(1.6); } 35% { transform: translate(9px, -3px) rotate(2deg); } 60% { transform: translate(-4px); filter: none; } }
 .sgi.s4 .sgi-warn { animation: sgGlitch .9s steps(2) .2s 2; }
+
+/* ---------- MEMORY ちいかわ: ポップ演出 ---------- */
+#ckfx { position: fixed; inset: 0; pointer-events: none; z-index: 200; display: none; overflow: hidden; }
+body.ck #ckfx { display: block; }
+#ckc { position: absolute; inset: 0; width: 100%; height: 100%; }
+body.ck #bgl::after { background: radial-gradient(ellipse at 50% 45%, rgba(255, 240, 250, .1), rgba(60, 30, 70, .55) 80%), linear-gradient(rgba(255, 220, 240, .12), rgba(40, 20, 60, .45)); }
+.ck-ono { position: absolute; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); font: 900 clamp(26px, 7vw, 46px)/1 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", var(--font-body); color: #fff; -webkit-text-stroke: 3px var(--c, #ff5fa8); paint-order: stroke fill; text-shadow: 0 4px 0 rgba(0, 0, 0, .25), 0 0 16px var(--c, #ff5fa8); white-space: nowrap; animation: ckOno .9s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+@keyframes ckOno { 0% { transform: translate(-50%, -50%) rotate(var(--r)) scale(.2); opacity: 0; } 25% { transform: translate(-50%, -60%) rotate(var(--r)) scale(1.25); opacity: 1; } 45% { transform: translate(-50%, -62%) rotate(var(--r)) scale(.95); } 80% { opacity: 1; } 100% { transform: translate(-50%, -95%) rotate(var(--r)) scale(1); opacity: 0; } }
+.ck-big { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); text-align: center; font: 900 clamp(34px, 10vw, 76px)/1.1 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", var(--font-body); color: #fff; -webkit-text-stroke: 4px var(--c, #ff5fa8); paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0, 0, 0, .25), 0 0 30px var(--c, #ff5fa8); white-space: nowrap; animation: ckBig var(--d, 1.8s) cubic-bezier(.2, 1.5, .4, 1) forwards; }
+.ck-big small { display: block; font-size: .32em; -webkit-text-stroke: 2px var(--c); letter-spacing: .2em; margin-top: 6px; }
+@keyframes ckBig { 0% { transform: translate(-50%, -50%) scale(0) rotate(-12deg); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.2) rotate(3deg); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(.95) rotate(0); } 40% { transform: translate(-50%, -50%) scale(1.04); } 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); } }
+.ck-flash { position: absolute; inset: 0; background: var(--c, #fff); animation: sgFlash var(--d, .5s) ease-out forwards; }
+body.ck #board .f.recoil { animation: ckSquash .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ckSquash { 0% { transform: scale(1); } 20% { transform: scale(1.18, .78) translateY(8%); filter: brightness(1.4); } 45% { transform: scale(.9, 1.12) translateY(-6%); } 70% { transform: scale(1.04, .97); } 100% { transform: none; filter: none; } }
+body.ck #board .f.ck-hop { animation: ckHop .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes ckHop { 30% { transform: translateY(-14%) scale(1.05, .95); } 60% { transform: translateY(0) scale(1.08, .9); } 100% { transform: none; } }
+body.ck #board .f.ko { filter: grayscale(.7) brightness(.7); transform: rotate(-6deg) scale(.94); transition: transform .4s cubic-bezier(.3, 1.6, .5, 1), filter .4s; }
+body.ck #board .f.ko::after { content: "ダウン…"; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(6deg); font: 900 clamp(13px, 3.4vw, 20px)/1 var(--font-body); color: #fff; -webkit-text-stroke: 2px #7fa8ff; paint-order: stroke fill; z-index: 5; pointer-events: none; }
+body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ckBounce { 0% { transform: none; } 25% { transform: translateY(10px) scale(1.01, .99); } 50% { transform: translateY(-6px); } 75% { transform: translateY(2px); } 100% { transform: none; } }
+/* intro */
+.cki { position: fixed; inset: 0; z-index: 300; background: #000; overflow: hidden; transition: opacity .5s; }
+.cki.out { opacity: 0; }
+.cki-bg { position: absolute; inset: -4%; background: center / cover no-repeat; opacity: 0; transform: scale(1.08); filter: saturate(1.1) brightness(1.03); transition: opacity 1s, transform 10s linear; }
+.cki.s1 .cki-bg { opacity: 1; transform: scale(1); }
+.cki-run { position: absolute; bottom: var(--b); width: var(--w); left: 0; opacity: 0; animation: ckRun var(--t) linear var(--dl) infinite; transition: opacity .6s; }
+.cki.s1 .cki-run { opacity: 1; }
+.cki-run img { display: block; width: 100%; animation: ckBob .36s ease-in-out infinite alternate; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .25)); }
+@keyframes ckRun { 0% { transform: translateX(-40vw) scaleX(1); } 48% { transform: translateX(105vw) scaleX(1); } 50% { transform: translateX(105vw) scaleX(-1); } 98% { transform: translateX(-40vw) scaleX(-1); } 100% { transform: translateX(-40vw) scaleX(1); } }
+@keyframes ckBob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-14%) rotate(4deg); } }
+.cki-dust { position: absolute; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(255, 255, 255, .6) 50%, transparent 70%); animation: ckDust .7s ease-out forwards; pointer-events: none; }
+@keyframes ckDust { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.2) translateY(-10px); opacity: 0; } }
+.cki-title { position: absolute; left: 0; right: 0; top: 16%; text-align: center; font: 900 clamp(44px, 13vw, 110px)/1 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", var(--font-body); color: #fff; -webkit-text-stroke: 5px #ff7fb8; paint-order: stroke fill; text-shadow: 0 7px 0 #c4407e, 0 0 40px rgba(255, 127, 184, .8); opacity: 0; transform: scale(0); }
+.cki.s2 .cki-title { animation: ckTitle .9s cubic-bezier(.2, 1.6, .4, 1) forwards, ckFloat 2.4s ease-in-out .9s infinite alternate; }
+@keyframes ckTitle { 0% { opacity: 0; transform: scale(0) rotate(-15deg); } 60% { opacity: 1; transform: scale(1.15) rotate(3deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes ckFloat { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-8px) rotate(1deg); } }
+.cki-go { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: 900 clamp(26px, 7.5vw, 60px)/1 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", var(--font-body); color: #fff; -webkit-text-stroke: 4px #36b65a; paint-order: stroke fill; text-shadow: 0 5px 0 #1f7a3a; opacity: 0; }
+.cki.s3 .cki-go { animation: ckTitle .7s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+.cki-white { position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity .5s; display: grid; place-items: center; }
+.cki.s4 .cki-white { opacity: 1; }
+.cki-white p { margin: 0; padding: 0 16px; text-align: center; font: 900 clamp(28px, 8vw, 64px)/1.2 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", var(--font-body); color: #ff5fa8; letter-spacing: .08em; opacity: 0; transform: scale(.4); }
+.cki.s4 .cki-white p { animation: ckTitle .7s cubic-bezier(.2, 1.6, .4, 1) .25s forwards; }
+.cki-skip { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); border: 2px solid #fff; background: rgba(255, 127, 184, .85); color: #fff; border-radius: 99px; padding: 6px 16px; font: 800 12px var(--font-body); cursor: pointer; z-index: 2; }
+
 @media (prefers-reduced-motion: reduce) { body.sg.sh-s #app, body.sg.sh-l #app, body.sg.sh-x #app, body.sg.sh-x #bgl { animation: none; } }
 </style>
 </head>
@@ -519,6 +563,7 @@ body.sg #board .f.recoil { animation: sgRecoil .45s ease-out; }
   </div>
 </aside>
 <div class="fxl" id="fx"></div>
+<div id="ckfx" aria-hidden="true"><canvas id="ckc"></canvas></div>
 <div id="sgfx" aria-hidden="true"><canvas id="sgc"></canvas><div class="sg-vig" id="sgvig"></div><div class="sg-eyes" id="sgeyes"><i></i><i></i></div></div>
 <div class="term" id="term" hidden role="dialog" aria-label="端末">
   <div class="th"><span>kobukuda@selectear: ~</span><button type="button" id="termX" aria-label="閉じる">×</button></div>
@@ -592,20 +637,30 @@ const CH = {
 const IDS = Object.keys(CH);
 // MEMORY シャドウガーデン: シド (MOB MODE) → シャドウ (SHADOW MODE, his second form after MOB HP 0), アルファ, ベータ
 Object.assign(CH, {
-  sid: { name: "シド", short: "シド", rank: "S", hp: 15, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/3で見逃される。1回で受けるダメージは最大4。狙われた・クイック・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
+  sid: { name: "シド", short: "シド", rank: "S", hp: 15, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/4で見逃される。1回で受けるダメージは最大4。狙われた・クイック・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
     sk: [{ n: "スライムボディスーツ", c: 1, tg: "allyOther", t: "仲間1人に装甲2。ゲージ+1" }, { n: "前世の格闘術", c: 2, tg: "enemy", t: "敵1人に2ダメージ" },
       { n: "モブ式剣術・乱", c: 2, tg: "none", t: "ランダムな敵に1ダメージを2回" }, { n: "陰の修行", c: 1, tg: "none", t: "ゲージ+2、カードを1枚引く" }] },
-  shadow: { name: "シャドウ", short: "シャドウ", rank: "S", hp: 22, ab: { n: "陰の実力者", k: "start", t: "毎ラウンド2回行動。ターン開始時、刻印のない敵1人に影の刻印。スライムボディスーツ（完全版）：受けるダメージ-1・状態異常無効。SHADOW MODE：パワー+1・攻撃は防御無視。HPが半分を切ると本気を出し、I AM ATOMICを放つ（1回）" },
+  shadow: { name: "シャドウ", short: "シャドウ", rank: "S", hp: 18, ab: { n: "陰の実力者", k: "start", t: "毎ラウンド2回行動。ターン開始時、刻印のない敵1人に影の刻印。スライムボディスーツ（完全版）：状態異常無効、3以上のダメージを1軽減。SHADOW MODE：パワー+1・攻撃は防御無視。HPが半分を切ると本気を出し、I AM ATOMICを放つ（1回）" },
     sk: [{ n: "スライムソード", c: 2, tg: "enemy", t: "敵1人に3ダメージ（影の刻印があれば+2）" }, { n: "アトミック・ヒール", c: 3, tg: "self", t: "自分のHP+5、状態異常を解除（1試合2回）" },
       { n: "陰の舞踏", c: 3, tg: "none", t: "敵全員に2ダメージ（刻印があれば+1）" }, { n: "スライムワイヤー", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋1ラウンド拘束" },
       { n: "アトミック・ブレード", c: 4, tg: "enemy", t: "敵1人に6ダメージ（防御無視）" }, { n: "魔力探知", c: 1, tg: "none", t: "敵全員の装甲・回避・無敵・かばうを消し、HPが最も多い敵に影の刻印" }] },
   alpha: { name: "アルファ", short: "アルファ", rank: "A", hp: 13, ab: { n: "七陰の指導", k: "start", t: "ターン開始時、シドに装甲1／覚醒後のシャドウにはパワー+1（1ラウンド）。アルファがいる限り、シドの受けるダメージ-1" },
     sk: [{ n: "七陰第一席の剣", c: 2, tg: "enemy", t: "敵1人に2ダメージ（HPが満タンの敵には+1）" }, { n: "組織運営", c: 0, tg: "none", t: "このターン◆+1、カードを1枚引く" },
-      { n: "エルフの剣舞", c: 4, tg: "none", t: "ランダムな敵に1ダメージを3回" }, { n: "七陰の誇り", c: 2, tg: "allyOther", t: "仲間1人に装甲2・パワー+1（1ラウンド）" }] },
+      { n: "七陰の護衛", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をアルファが代わりに受ける。アルファに装甲1" }, { n: "七陰の誇り", c: 2, tg: "allyOther", t: "仲間1人に装甲2・パワー+1（1ラウンド）" }] },
   beta: { name: "ベータ", short: "ベータ", rank: "A", hp: 12, ab: { n: "シャドウ様戦記", k: "start", t: "ターン開始時、シドのゲージ+1・HP+1" },
     sk: [{ n: "スライムボウ", c: 1, tg: "enemy", t: "敵1人に1ダメージ＋影の刻印" }, { n: "情報収集", c: 3, tg: "enemy", t: "敵1人のバフを全部消し、ダウン1" },
       { n: "遠距離支援", c: 3, tg: "none", t: "敵全員に1ダメージ" }, { n: "戦記の加筆", c: 1, tg: "allyOther", t: "仲間1人のHP+3" }] }
 });
+/* MEMORY ちいかわ: 草むしりの原っぱの3人（IDSには入れない） */
+Object.assign(CH, {
+  usagi: { name: "うさぎ", short: "うさぎ", rank: "A", hp: 12, ab: { n: "ヤハ！", k: "start", t: "ターン開始時、ランダムで1つ：パワー+2（1ラウンド）／もう1回行動（1ラウンド1回）／ランダムな敵に2ダメージ" },
+    sk: [{ n: "ウラ！", c: 2, tg: "enemy", t: "敵1人に3ダメージ" }, { n: "ヤハ", c: 1, tg: "none", t: "ランダムな敵に1ダメージを3回" }, { n: "ハァ？", c: 1, tg: "enemy", t: "敵1人の装甲・回避・無敵を消す" }] },
+  chiikawa: { name: "ちいかわ", short: "ちいかわ", rank: "B", hp: 10, ab: { n: "泣いちゃった", k: "passive", t: "HPが半分以下になると泣く（ふっかつするたびに1回）：仲間全員のHP+2・装甲1" },
+    sk: [{ n: "さすまた", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "草むしり検定", c: 2, tg: "none", t: "カードを2枚引き、自分に装甲1" }] },
+  hachiware: { name: "ハチワレ", short: "ハチワレ", rank: "B", hp: 11, ab: { n: "なんとかなれーッ！", k: "start", t: "ターン開始時、仲間全員のHP+1" },
+    sk: [{ n: "ストレート", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "おともだち", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をハチワレが代わりに受ける。自分に装甲1" }, { n: "ギター", c: 2, tg: "none", t: "仲間全員のHP+2" }] }
+});
+const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
 const SIN = ["morooka", "yamanaka", "ushida", "fujikura", "ohashi", "kashima", "yanai"];
 const RANKDMG = { C: 5, B: 3, A: 2, S: 1 };
@@ -617,7 +672,11 @@ const MEMORIES = {
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 3], ["hisomi", 2], ["kokuin", 3], ["kourin", 1], ["bunshin", 2], ["atomic", 2]],
     units: [{ bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
-    rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+6（覚醒する前に倒せ）", "シャドウ：毎ラウンド2回行動・受けるダメージ-1・状態異常無効。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：I AM ATOMICの時、あなたの全員に刻印があれば特殊敗北"] },
+    rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+5（覚醒する前に倒せ）", "シャドウ：毎ラウンド2回行動・状態異常無効・3以上のダメージを1軽減。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：I AM ATOMICの時、あなたの全員に刻印があれば特殊敗北"] },
+  chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "relative", intro: "chii", col: "#ff8ac8", allyLoseAt: 3,
+    tag: "三体同時撃破 ・ ふっかつ ・ ヤハ！",
+    units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
+    rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け", "勝利条件：同じラウンドのうちに3体ともダウンさせること", "ダウンした子は、ラウンドの終わりにHP満タンでふっかつする", "ちいかわは泣くと仲間を回復。ハチワレは仲間をかばい、うさぎは何をするか分からない"] },
   anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_4", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・パニック・ダウン）が効かない", "HPが13を切るとスーパーアーマーが溶け、新skill［ニュークリア］（敵1人に20ダメージ・一撃でロスト）を使う"] },
@@ -747,7 +806,7 @@ const sideOf = s => S.sides[s];
 const foe = s => 1 - s;
 const nm = c => c.bossShort || c.bossName || def(c).short;
 const fullName = c => c.bossName || def(c).name;
-const alive = c => c && !c.lost;
+const alive = c => c && !c.lost && !c.ko;   // ko: ちいかわ側のダウン（ラウンド終わりにふっかつ）
 const onField = c => alive(c) && !c.returned;
 const members = s => S.sides[s].uids.map(ch);
 const aliveOf = s => { const out = members(s).filter(c => alive(c) && c.side === s); for (const c of Object.values(S.c)) if (c.side === s && alive(c) && !out.includes(c)) out.push(c); return out; };   // a brainwashed character counts for the side that moves it
@@ -926,7 +985,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   if (src && src.side !== tgt.side) {
     if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
     if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
-    if (tgt.id === "sid" && opt.single && Math.random() < 1 / 3) { fx("word", { u: tgt.uid, t: "モブなので見逃された", c: "#c9c6d6" }); log(`${nm(tgt)}はモブなので見逃された`); return 0; }
+    if (tgt.id === "sid" && opt.single && Math.random() < 1 / 4) { fx("word", { u: tgt.uid, t: "モブなので見逃された", c: "#c9c6d6" }); log(`${nm(tgt)}はモブなので見逃された`); return 0; }
     if (tgt.s.bunshin) { tgt.s.bunshin = 0; fx("word", { u: tgt.uid, t: "影の分身", c: "#b05cff" }); log(`${nm(tgt)}の分身が受けた`); return 0; }
   }
   let n = amount;
@@ -935,7 +994,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   n = Math.max(0, n);
   if (src && src.side !== tgt.side) {
     if (tgt.id === "sid") { n = Math.min(n, 4); if (n > 1 && aliveOf(tgt.side).some(x => x.id === "alpha")) n -= 1; }   // モブの擬態: 1回最大4 / アルファの護衛
-    if (tgt.id === "shadow" && n > 1) n -= 1;                   // スライムボディスーツ（完全版）
+    if (tgt.id === "shadow" && n >= 3) n -= 1;                  // スライムボディスーツ（完全版）
   }
   // who actually takes it
   if (!opt.pierce && src && src.side !== tgt.side) {
@@ -1001,6 +1060,7 @@ function meltArmor(c) {
 }
 function lethal(c, src) {
   if (c.id === "sid") { awaken(c); return; }
+  if (S.memory === "chii" && CHII.includes(c.id)) { chiiKO(c); return; }
   if (c.id === "sato" && c.seiryoku && !c.abOff) {
     c.seiryoku = false;
     const ok = Math.random() < .5;
@@ -1012,6 +1072,7 @@ function lethal(c, src) {
 function lose(c, opt = {}) {
   if (c.lost) return;
   if (c.id === "sid") { awaken(c); return; }   // 即ロスト系でも、シドは必ず覚醒する
+  if (S.memory === "chii" && CHII.includes(c.id) && !opt.final) { chiiKO(c); return; }
   c.hp = 0; c.lost = true; c.s.oshi = false; c.s.cover = null;
   if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
@@ -1069,8 +1130,9 @@ function lostCount(s) { return members(s).filter(c => c.lost).length; }
 function checkWin() {
   if (S.winner !== null) return;
   if (S.memory === "shadow") sgHalf();
+  if (S.memory === "chii") chiiCry();
   if (S.winner !== null) return;
-  const l0 = lostCount(0) >= lostNeed(0), l1 = S.memory === "shadow" ? members(1).some(x => x.id === "shadow" && x.lost) : lostCount(1) >= lostNeed(1);
+  const l0 = lostCount(0) >= lostNeed(0), l1 = S.memory === "shadow" ? members(1).some(x => x.id === "shadow" && x.lost) : S.memory === "chii" ? members(1).every(x => x.lost) : lostCount(1) >= lostNeed(1);
   if (l0 && l1) S.winner = "draw"; else if (l0) S.winner = 1; else if (l1) S.winner = 0;
 }
 
@@ -1150,6 +1212,13 @@ function runAuto(c, abId) {
       if (c.dashRound !== S.round) { c.dashRound = S.round; c.s.dash = true; }   // 毎ラウンド2回行動
       const es = aliveOf(foe(c.side)).filter(x => targetable(x) && !(x.s.mark > 0)); if (!es.length) break; const t = pick(es); cut(t.uid); mark(t, c); break; }
     case "alpha": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); if (kg.shadowMode) addStatus(kg, "powR", c, { n: 1, r: 1 }); else addStatus(kg, "armor", c, { n: 1 }); break; }
+    case "usagi": {
+      const r = rand(3); cut();
+      if (r === 0) addStatus(c, "powR", c, { n: 2, r: 1 });
+      else if (r === 1 && c.dashRound !== S.round) { c.dashRound = S.round; addStatus(c, "dash", c); }
+      else { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 2, { single: true }); }
+      fx("word", { u: c.uid, t: "ヤハ！", c: "#ffd84a" }); break; }
+    case "hachiware": { cut(); for (const x of aliveOf(c.side)) heal(x, 1); fx("word", { u: c.uid, t: "なんとかなれーッ！", c: "#7fd0ff" }); break; }
     case "beta": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); gauge(kg, 1); heal(kg, 1); break; }
   }
   settle();
@@ -1337,9 +1406,17 @@ Object.assign(SKILL, {
   "shadow:5": c => { const es = aliveOf(foe(c.side)); for (const x of es) { x.s.armor = 0; x.s.evade = 0; x.s.inv = 0; x.s.cover = null; } fx("word", { u: c.uid, t: "魔力探知", c: "#b05cff" }); const t = es.filter(targetable).sort((a, b) => b.hp - a.hp)[0]; if (t) mark(t, c); },
   "alpha:0": (c, t) => damage(c, t, 2 + (t.hp >= t.max ? 1 : 0), { single: true }),
   "alpha:1": c => { sideOf(c.side).temp += 1; fx("money", { side: c.side, n: 1 }); draw(c.side, 1); },
-  "alpha:2": c => { for (let i = 0; i < 3; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); } },
+  "alpha:2": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; addStatus(c, "armor", c, { n: 1 }); fx("st", { u: t.uid, t: "七陰の護衛", c: "#b05cff" }); },
   "alpha:3": (c, t) => { addStatus(t, "armor", c, { n: 2 }); addStatus(t, "powR", c, { n: 1, r: 1 }); },
   "beta:0": (c, t) => { damage(c, t, 1, { single: true }); if (alive(t)) mark(t, c); },
+  "usagi:0": (c, t) => damage(c, t, 3, { single: true }),
+  "usagi:1": c => { for (let i = 0; i < 3; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); } },
+  "usagi:2": (c, t) => { t.s.armor = 0; t.s.evade = 0; t.s.inv = 0; fx("word", { u: t.uid, t: "ハァ？", c: "#ffd84a" }); },
+  "chiikawa:0": (c, t) => damage(c, t, 2, { single: true }),
+  "chiikawa:1": c => { draw(c.side, 2); addStatus(c, "armor", c, { n: 1 }); },
+  "hachiware:0": (c, t) => damage(c, t, 2, { single: true }),
+  "hachiware:1": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; addStatus(c, "armor", c, { n: 1 }); fx("st", { u: t.uid, t: "おともだち", c: "#7fd0ff" }); },
+  "hachiware:2": c => { for (const x of aliveOf(c.side)) heal(x, 2); },
   "beta:2": c => { for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 1); },
   "beta:3": (c, t) => heal(t, 3),
   "beta:1": (c, t) => { const x = t.s; x.powR = []; x.armor = 0; x.ana = 0; x.evade = 0; x.inv = 0; x.dash = false; fx("word", { u: t.uid, t: "バフを消した", c: "#9fdcff" }); addStatus(t, "down", c, { n: 1 }); }
@@ -1360,13 +1437,32 @@ function mark(t, src) {
 function awaken(c) {   // MOB MODE のシドが HP0 → 第2形態シャドウ
   c.id = "shadow"; c.shadowMode = true; c.lost = false;
   const loyal = aliveOf(c.side).filter(x => x.uid !== c.uid).length;   // 生き残った七陰
-  c.max = c.maxBase = CH.shadow.hp + loyal * 6; c.hp = c.max; c.slimeSuit = true; c.healN = 0;
+  c.max = c.maxBase = CH.shadow.hp + loyal * 5; c.hp = c.max; c.slimeSuit = true; c.healN = 0;
   c.art = "img/f_shadow.webp"; c.bossName = "シャドウ"; c.bossShort = "シャドウ";
   clearDebuffs(c); c.s.pow += 1; c.used = {}; c.abOff = false; c.skOff = [];
   S.bgmLock = "moonlight";
   fx("scene", { id: "awaken", u: c.uid }); fx("art", { u: c.uid, art: c.art }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
   log(`シドが倒れた……影の中から、シャドウが覚醒した（SHADOW MODE・HP${c.max}${loyal ? `・七陰${loyal}人の忠誠` : "・不完全覚醒"}）`, "e");
   const sd = sideOf(c.side), i = sd.deck.indexOf("atomic"); if (i >= 0) { sd.deck.splice(i, 1); sd.hand.push(card("atomic")); }
+}
+function chiiKO(c) {
+  c.ko = true; c.hp = 0; c.s.cover = null;
+  for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
+  fx("ckko", { u: c.uid }); log(`${nm(c)}はダウンした（ラウンドの終わりにふっかつ）`, "a");
+  const team = members(1).filter(x => CHII.includes(x.id));
+  if (team.length && team.every(x => x.ko || x.lost)) {
+    fx("cktriple", {}); log("三体同時撃破！", "a");
+    for (const x of team) if (!x.lost) { x.ko = false; lose(x, { noSpecial: true, final: true }); }
+  }
+}
+function chiiRevive() {
+  for (const c of members(1)) if (c.ko && !c.lost) { c.ko = false; c.hp = c.max; c.cried = false; fx("ckrev", { u: c.uid }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); log(`${nm(c)}がふっかつした`, "e"); }
+}
+function chiiCry() {   // ちいかわ：泣いちゃった
+  const c = members(1).find(x => x.id === "chiikawa" && alive(x));
+  if (!c || c.cried || c.hp > c.max / 2 || c.abOff) return;
+  c.cried = true; fx("word", { u: c.uid, t: "泣いちゃった", c: "#9fdcff" }); log("ちいかわが泣いちゃった", "e");
+  for (const x of aliveOf(c.side)) { heal(x, 2); addStatus(x, "armor", c, { n: 1 }); }
 }
 function sgHalf() {   // シャドウ：HPが半分を切ると本気
   const c = members(1).find(x => x.id === "shadow" && alive(x));
@@ -1563,6 +1659,7 @@ function endRound() {
     if (s.mark > 0) s.mark--;
   }
   for (const sd of S.sides) if (sd.zankure > 0) sd.zankure--;
+  if (S.memory === "chii") chiiRevive();
 }
 
 /* ---------- start of match: specials and lines ---------- */
@@ -1593,12 +1690,13 @@ function evalFor(s) {
   let v = 0;
   for (const c of Object.values(S.c)) {
     const me = c.side === s ? 1 : -1;
+    if (c.ko) { const down = members(c.side).filter(x => x.ko).length; v -= me * (5 + down * 4); continue; }   // ダウン：同時に倒れている数ほど価値が高い
     if (c.lost) { v -= me * 16; continue; }
     v += me * (c.lie ? 8 : c.hp) * 1.2;
     v += me * (c.s.armor * 1.5 + c.s.ana * .8 + c.s.evade * 1.2 + c.s.inv * 1.5 + power(c) * .6 + (c.s.dash ? 2 : 0));
     v -= me * (c.s.poison * 1 + c.s.panic * .8 + c.s.restrain * 2.5 + c.s.debt * 1.6 + downOf(c) * .6 + (c.s.mark > 0 ? 1.5 : 0));
     if (isKage(c)) v += me * (c.s.kage || 0) * .7;
-    if (c.id === "sid") v += me * (CH.shadow.hp + 6 * aliveOf(c.side).filter(x => x.uid !== c.uid).length) * 1.2 + 8;   // 第2形態が控えている（倒して覚醒させるのは前進）
+    if (c.id === "sid") v += me * (CH.shadow.hp + 5 * aliveOf(c.side).filter(x => x.uid !== c.uid).length) * 1.2 + 8;   // 第2形態が控えている（倒して覚醒させるのは前進）
   }
   v += (lostCount(foe(s)) >= lostNeed(foe(s)) ? 200 : 0) - (lostCount(s) >= lostNeed(s) ? 200 : 0);
   v += moneyOf(s) * .15 + sideOf(s).hand.length * .3;
@@ -1833,15 +1931,20 @@ async function playFx() {
     if (e.k === "dmg") {
       const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
       retrig(elOf(e.u), "recoil");
-      if (sgOn()) await sleep(140 + sgHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
+      if (sgOn()) await sleep(140 + sgHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
     } else if (e.k === "heal" && e.n > 0) {
-      const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); sfx("heal"); await sleep(120);
+      const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); if (ckOn()) ckHeal(e); else sfx("heal"); await sleep(120);
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
       const p = centerOf(e.u); put("n-word", esc(e.t), { left: p.x + "px", top: (p.y - p.h * .25) + "px" }).style.setProperty("--c", e.c || "#fff"); await sleep(90);
     } else if (e.k === "art") { const el = elOf(e.u); if (el) setArt(el, e.art); }
     else if (e.k === "scene") { renderBoard(); await scene(e); }
+    else if (e.k === "lost" && ckOn()) { renderBoard(); await sleep(160 + ckLost(e)); }
     else if (e.k === "lost") { if (sgOn()) { renderBoard(); await sleep(160 + sgLost(e)); } else { sfx("death"); renderBoard(); await sleep(160); } }
     else if (e.k === "sgturn") { sgTurn(e); await sleep(500); }
+    else if (e.k === "ckko") { renderBoard(); await sleep(ckKO(e)); }
+    else if (e.k === "ckrev") { renderBoard(); await sleep(ckRev(e)); }
+    else if (e.k === "cktriple") { await sleep(ckTriple(e)); }
+    else if (e.k === "ckturn") { ckTurn(e); await sleep(260); }
   }
   render(); if (sgOn()) sgDread();
 }
@@ -1874,6 +1977,7 @@ function sizeCards() {
 }
 function chipsOf(c) {
   const s = c.s, out = [];
+  if (c.ko) out.push(["bad", "ダウン（ふっかつ待ち）"]);
   const p = power(c); if (p > 0) out.push(["good", `パワー${p}`]); if (p < 0) out.push(["bad", `パワー${p}`]);
   if (s.armor) out.push(["good", `装甲${s.armor}`]); if (s.ana) out.push(["good", `分析${s.ana}`]); if (s.evade) out.push(["good", "回避"]); if (s.inv) out.push(["good", "無敵"]); if (s.dash) out.push(["good", "疾走"]);
   if (s.cover) out.push(["good", "かばわれ"]); if (s.oshi) out.push(["good", "推し"]); if (s.mitsu) out.push(["good", "蜜"]); if (s.notbad) out.push(["good", "悪くない"]);
@@ -1903,7 +2007,7 @@ function paintFighter(c, el) {
   const k = el.classList;
   k.toggle("ally", c.side === 0); k.toggle("enemy", c.side === 1); k.toggle("bw", !!c.brainwashed); el.querySelector(".sd").textContent = c.side === 0 ? "味" : "敵";
   const d = UI.playing && UI.disp && UI.disp[c.uid];   // during an animation: the board as already shown, not the rules' result
-  k.toggle("turn", c.uid === S.turnUid); k.toggle("lost", d ? (d.lost || k.contains("lost")) : c.lost); k.toggle("away", c.s.home > 0 || c.returned);
+  k.toggle("turn", c.uid === S.turnUid); k.toggle("lost", d ? (d.lost || k.contains("lost")) : c.lost); k.toggle("away", c.s.home > 0 || c.returned); k.toggle("ko", !!c.ko);
   const tg = !!(UI.targets && UI.targets.includes(c.uid));
   k.toggle("tgt", tg); k.toggle("allyT", tg && c.side === 0); k.toggle("enemyT", tg && c.side === 1); k.toggle("dim", !!UI.targets && !tg);
   k.toggle("sel", UI.detail === c.uid && !UI.targets); k.toggle("mt", !!S.motion && UI.mtgt === c.uid);
@@ -1931,7 +2035,7 @@ function renderBoard() {
 function renderBanks() {
   for (const [id, s] of [["bankA", 0], ["bankE", 1]]) {
     const sd = sideOf(s);
-    $(id).innerHTML = `${s === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>ロスト ${lostCount(s)}/${lostNeed(s)}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
+    $(id).innerHTML = `${s === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>${s === 1 && S.memory === "chii" ? `ダウン ${members(1).filter(x => x.ko || x.lost).length}/3` : s === 1 && S.memory === "shadow" ? "シャドウを倒せ" : `ロスト ${lostCount(s)}/${lostNeed(s)}`}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
   }
 }
 function abilityStatus(c) {
@@ -2228,6 +2332,7 @@ async function doTurn(uid, extra = false) {
   const mine = !sd.cpu;
   if (!skipFx()) { fx("banner", { t: mine ? (S.auto ? `${nm(c)}` : "あなたのターン") : "相手のターン", s: def(c).name, c: s === 0 ? "#3fb6ff" : "#ff2f5b", so: true }); O({ type: "turn", uid }); }
   if (sgOn() && isKage(c)) fx("sgturn", { u: uid });
+  if (ckOn() && CHII.includes(c.id)) fx("ckturn", { u: uid });
   await playFx();
   // 1 income: ◆3 every turn, +1 per round
   if (!extra) turnIncome(c);
@@ -2357,6 +2462,7 @@ function showResult() {
   const w = S.winner, me = 0;
   const cls = w === "draw" ? "draw" : (S.auto ? (w === 0 ? "win" : "lose") : w === me ? "win" : "lose");
   sfx(cls === "win" ? "win" : "lose");
+  if (ckOn()) ckResult(w);
   if (sgOn()) { clearInterval(sgDread.hb); if (w === 1) { document.body.classList.add("sg-gray"); sgSe("ko"); sgText(S.special ? "影に、支配された" : "これが、陰の実力者", S.special || "DEFEAT", "#ff2f4a", 3.2, "top"); } else { document.body.classList.remove("sg-red"); sgSe("brk", .8); sgFlash("#fff", .7, 1.2); } }
   const big = w === "draw" ? "DRAW" : S.auto ? (w === 0 ? "味方WIN" : "敵WIN") : w === me ? "WIN" : "LOSE";
   const m = document.createElement("div"); m.className = "result " + cls;
@@ -2378,9 +2484,10 @@ async function start(ally, enemy, opt = {}) {
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
   $("tout").innerHTML = ""; $("term").hidden = true;
-  sgSetup(opt.memory === "shadow");
+  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii");
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
-  if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
+  if (intro && MEMORIES[opt.memory].intro === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
+  else if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
   if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
@@ -2704,6 +2811,97 @@ async function sgAwakenPrelude(e) {
   for (let i = 0; i < 4; i++) { sgCrack(p.x + (Math.random() - .5) * 120, p.y + (Math.random() - .5) * 80, 5 + i * 3, 2.2); sgBurst(p.x, p.y, 20, ["#b05cff", "#ff2f4a"], 3 + i * 2); await new Promise(r => setTimeout(r, 330 / sp)); }
   B.classList.remove("sh-x", "sg-dark");
   sgFlash("#fff", 1, .7); sgSe("brk"); sgBurst(innerWidth / 2, innerHeight / 2, 140, ["#fff", "#d7b8ff", "#ff2f4a", "#14081f"], 16);
+}
+
+
+/* ---------- MEMORY ちいかわ: ポップ演出（もらった効果音をピッチ・速さ・エッジ・エコー違いに加工した ck_*.mp3 ＋ 合成音） ---------- */
+const ckOn = () => !!(S && S.memory === "chii");
+const CKSE = { hit: "ck_hit.mp3", hit2: "ck_hit2.mp3", atk: "ck_atk.mp3", ko: "ck_ko.mp3", jingle: "ck_jingle.mp3" };
+const CKBUF = {};
+const CKSFX = {
+  pof() { noise(.14, .35, "lowpass", 1200, 0, 260); tone(320, .14, "sine", .28, 120); },
+  puni() { tone(480, .16, "sine", .26, 980); tone(980, .12, "triangle", .1, 520, .06); },
+  dota() { for (const t of [0, .09, .2]) { tone(140 - t * 100, .09, "square", .1, 70, t); noise(.07, .25, "lowpass", 700, t); } },
+  kira() { [1568, 2093, 2637, 3136, 2637, 3520].forEach((f, i) => tone(f, .22, "triangle", .06, null, i * .055)); noise(.5, .05, "highpass", 6e3); },
+  boing() { tone(220, .45, "sine", .3, 660); tone(330, .3, "triangle", .08, 990, .05); },
+  pyon() { tone(400, .12, "square", .07, 1200); tone(800, .18, "sine", .12, 1600, .1); [1319, 1760].forEach((f, i) => tone(f, .2, "triangle", .07, null, .25 + i * .07)); },
+  pshu() { tone(900, .6, "sine", .14, 160); noise(.5, .15, "bandpass", 1600, .05, 300); },
+  fanfare() { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .26, "square", .06, null, i * .09)); tone(131, 1, "triangle", .2, null, .1); }
+};
+function ckSetup(on) {
+  document.body.classList.toggle("ck", on); document.body.classList.remove("ck-bounce");
+  if (!on) return;
+  for (const [k, f] of Object.entries(CKSE)) if (!CKBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; CKBUF[k] = a; }
+  ckParticles();
+}
+function ckSe(k, v = 1) { const a = CKBUF[k]; if (!a || PREF.vol <= 0) return; try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100 * v); const p = x.play(); if (p && p.catch) p.catch(() => {}); } catch {} }
+const cks = k => { try { ac(); CKSFX[k](); } catch {} };
+function ckAdd(cls, style, life, html) { const d = document.createElement("div"); d.className = cls; if (html) d.innerHTML = html; for (const [k, v] of Object.entries(style || {})) k.startsWith("--") ? d.style.setProperty(k, v) : (d.style[k] = v); $("ckfx").append(d); setTimeout(() => d.remove(), life); return d; }
+function ckOno(x, y, t, c) { ckAdd("ck-ono", { left: x + "px", top: y + "px", "--c": c, "--r": (Math.random() * 24 - 12) + "deg" }, 950, esc(t)); }
+function ckBig(t, small, c = "#ff5fa8", d = 1.8) { ckAdd("ck-big", { "--c": c, "--d": d + "s" }, d * 1000 + 50, esc(t) + (small ? `<small>${esc(small)}</small>` : "")); }
+function ckFlash(c = "#fff", a = .7, d = .5) { ckAdd("ck-flash", { "--c": c, "--a": a, "--d": d + "s" }, d * 1000 + 50); }
+function ckBounce() { const b = document.body; b.classList.remove("ck-bounce"); void b.offsetWidth; b.classList.add("ck-bounce"); setTimeout(() => b.classList.remove("ck-bounce"), 520); }
+/* particles: floating sparkles / stars / hearts, bursts on hits */
+const CKP = { list: [], run: false, cv: null, cx: null, dpr: 1 };
+const CKCOL = ["#ff8ac8", "#ffd84a", "#7fd0ff", "#b8f28a", "#fff", "#c9a4ff"];
+function ckParticles() {
+  CKP.cv = $("ckc"); CKP.cx = CKP.cv.getContext("2d"); CKP.list = [];
+  if (CKP.run) return; CKP.run = true;
+  const fit = () => { CKP.dpr = Math.min(1.5, devicePixelRatio || 1); CKP.cv.width = innerWidth * CKP.dpr; CKP.cv.height = innerHeight * CKP.dpr; };
+  fit(); addEventListener("resize", fit);
+  let last = performance.now();
+  const star = (cx, r) => { cx.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; cx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } cx.closePath(); cx.fill(); };
+  const heart = (cx, r) => { cx.beginPath(); cx.moveTo(0, r * .35); cx.bezierCurveTo(r, -r * .4, r * .45, -r * 1.1, 0, -r * .45); cx.bezierCurveTo(-r * .45, -r * 1.1, -r, -r * .4, 0, r * .35); cx.fill(); };
+  const loop = now => {
+    if (!document.body.classList.contains("ck")) { CKP.run = false; CKP.cx.clearRect(0, 0, CKP.cv.width, CKP.cv.height); return; }
+    const dt = Math.min(50, now - last) / 16.7; last = now; const { cx, dpr } = CKP, W = innerWidth, H = innerHeight;
+    if (Math.random() < .12 * dt) CKP.list.push({ x: Math.random() * W, y: H + 10, vx: (Math.random() - .5) * .4, vy: -(.4 + Math.random() * .7), r: 3 + Math.random() * 5, life: 1, dec: .003, c: CKCOL[rand(CKCOL.length)], k: rand(3), a: 0, va: (Math.random() - .5) * .05, tw: Math.random() * 6 });
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    CKP.list = CKP.list.filter(p => p.life > 0 && p.y > -40 && p.y < H + 40);
+    for (const p of CKP.list) {
+      p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += p.g * dt; if (p.fr) { p.vx *= p.fr; p.vy *= p.fr; } p.life -= p.dec * dt; p.a += p.va * dt; p.tw += .15 * dt;
+      cx.globalAlpha = Math.max(0, Math.min(1, p.life)) * (p.g ? 1 : .55 + Math.sin(p.tw) * .35); cx.fillStyle = p.c;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a);
+      if (p.k === 0) star(cx, p.r); else if (p.k === 1) heart(cx, p.r); else { cx.beginPath(); cx.arc(0, 0, p.r * .6, 0, 6.283); cx.fill(); }
+      cx.restore();
+    }
+    cx.globalAlpha = 1; requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function ckBurst(x, y, n, sp = 6, cols = CKCOL) { if (!CKP.run) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (.4 + Math.random()) * sp; CKP.list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, g: .2, fr: .97, r: 3 + Math.random() * 5, life: 1, dec: .018 + Math.random() * .012, c: cols[i % cols.length], k: rand(3), a: Math.random() * 6, va: (Math.random() - .5) * .3, tw: 0 }); } }
+function ckHit(e) {
+  const t = ch(e.u); if (!t) return 0; const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
+  const words = mine ? ["ドタッ", "バタッ", "ぽかっ", "ドテッ"] : ["ポフッ", "プニッ", "ぽよん", "むにっ"];
+  ckOno(p.x + (Math.random() - .5) * p.w * .4, p.y - p.h * .2, n >= 4 ? (mine ? "ドカーン" : "ボヨヨーン") : pick(words), mine ? "#ff6b6b" : pick(["#ff5fa8", "#ffb52e", "#4cb8ff"]));
+  ckBurst(p.x, p.y, 8 + n * 4, 4 + n);
+  if (mine) { ckSe(n >= 4 ? "hit2" : "hit"); cks(n >= 3 ? "dota" : "pof"); if (n >= 3) ckBounce(); return n >= 4 ? 200 : 80; }
+  ckSe("atk", .9); cks(n >= 3 ? "boing" : "puni"); if (n >= 4) ckBounce(); return n >= 4 ? 160 : 60;
+}
+function ckHeal(e) { const p = centerOf(e.u); cks("kira"); ckOno(p.x, p.y - p.h * .3, "キラキラ", "#5fd38a"); ckBurst(p.x, p.y, 10, 3, ["#fff", "#b8f28a", "#ffd84a"]); }
+function ckTurn(e) { const c = ch(e.u); const el = elOf(e.u); if (el) retrig(el, "ck-hop"); cks("pyon"); const p = centerOf(e.u); ckOno(p.x, p.y - p.h * .45, { usagi: "ウラ！", chiikawa: "ワァ…！", hachiware: "いくよー！" }[c.id] || "ヤッ", { usagi: "#ffb52e", chiikawa: "#ff5fa8", hachiware: "#4cb8ff" }[c.id] || "#fff"); }
+function ckKO(e) { const c = ch(e.u); const p = centerOf(e.u); ckSe("ko"); cks("pshu"); ckOno(p.x, p.y, c && c.id === "chiikawa" ? "えーん…" : "きゅう…", "#7fa8ff"); ckBurst(p.x, p.y, 16, 4, ["#bcd7ff", "#fff"]); const down = members(1).filter(x => x.ko).length; if (S.winner === null && down < members(1).length) setTimeout(() => ckBig(`${down} / 3 ダウン`, "このラウンドのうちに！", "#7fa8ff", 1.3), 250); return 520; }
+function ckRev(e) { const p = centerOf(e.u); cks("pyon"); ckOno(p.x, p.y - p.h * .2, "ふっかつ！", "#ff5fa8"); ckBurst(p.x, p.y, 20, 5); return 380; }
+function ckTriple() { ckFlash("#fff", .95, .9); cks("fanfare"); ckSe("jingle", .9); ckBig("三体同時撃破！", "草むしり完了", "#ff5fa8", 2.4); for (let i = 0; i < 4; i++) setTimeout(() => ckBurst(innerWidth * (.2 + Math.random() * .6), innerHeight * (.3 + Math.random() * .3), 50, 10), i * 200); return 1600; }
+function ckLost(e) { const c = ch(e.u); if (!c || c.side !== 0) return 0; const p = centerOf(e.u); cks("pshu"); ckSe("hit2"); ckOno(p.x, p.y, "やられた〜", "#ff6b6b"); return 400; }
+function ckResult(w) { if (w === 0) return; setTimeout(() => ckBig("おうちに帰ろう…", "GAME OVER", "#7fa8ff", 2.6), 200); }
+function chiiIntro() {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "cki";
+    const runs = [["usagi", "6%", "34vmin", "5.4s", "0s"], ["chiikawa", "2%", "40vmin", "6.6s", "-2.2s"], ["hachiware", "10%", "33vmin", "5.9s", "-4.1s"]];
+    d.innerHTML = `<div class="cki-bg" style="background-image:url(img/bb_chii_bg.webp)"></div>${runs.map(([id, b, w, t, dl]) => `<div class="cki-run" data-id="${id}" style="--b:${b};--w:${w};--t:${t};--dl:${dl}"><img src="img/chii_run_${id}.webp" alt=""></div>`).join("")}<div class="cki-title">ちいかわ</div><div class="cki-go">草刈り開始！</div><div class="cki-white"><p>三体同時に倒せ</p></div><button type="button" class="cki-skip">スキップ ›</button>`;
+    document.body.append(d);
+    let done = false; const T = [];
+    const dust = setInterval(() => { for (const r of d.querySelectorAll(".cki-run")) { const b = r.getBoundingClientRect(); if (b.right < 0 || b.left > innerWidth) continue; const x = document.createElement("div"); x.className = "cki-dust"; x.style.left = (b.left + b.width * (.3 + Math.random() * .4)) + "px"; x.style.top = (b.bottom - 8) + "px"; d.append(x); setTimeout(() => x.remove(), 720); } if (Math.random() < .35) cks(pick(["pof", "puni"])); }, 220);
+    const end = () => { if (done) return; done = true; clearInterval(dust); T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 520); };
+    const at = (ms, fn) => T.push(setTimeout(fn, ms));
+    at(60, () => { d.classList.add("s1"); ckSe("jingle"); });
+    at(1400, () => { d.classList.add("s2"); cks("boing"); });
+    at(5600, () => { d.classList.add("s3"); cks("fanfare"); });
+    at(10000, () => { d.classList.add("s4"); cks("kira"); });
+    at(12800, end);
+    d.querySelector(".cki-skip").onclick = end;
+  });
 }
 
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
