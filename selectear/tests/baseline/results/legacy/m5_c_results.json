@@ -1,0 +1,738 @@
+{
+ "pc1280": {
+  "checks": {
+   "reach_points": [
+    [
+     508.1987726368535,
+     471
+    ],
+    [
+     184.10387560646086,
+     469
+    ],
+    [
+     836.9993320369254,
+     487
+    ],
+    [
+     698.7699994755616,
+     212
+    ],
+    [
+     870.2480507338129,
+     213
+    ],
+    [
+     531.0719796903954,
+     208
+    ]
+   ],
+   "per_actor": [
+    {
+     "i": 0,
+     "pt": [
+      508,
+      471
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 0,
+     "ringOwner": 0,
+     "rings": 1,
+     "hud": [
+      "frame-ally-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 1,
+     "pt": [
+      184,
+      469
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 1,
+     "ringOwner": 1,
+     "rings": 1,
+     "hud": [
+      "frame-ally-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 2,
+     "pt": [
+      837,
+      487
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 2,
+     "ringOwner": 2,
+     "rings": 1,
+     "hud": [
+      "frame-ally-2"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 3,
+     "pt": [
+      699,
+      212
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 3,
+     "ringOwner": 3,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 4,
+     "pt": [
+      870,
+      213
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 4,
+     "ringOwner": 4,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 5,
+     "pt": [
+      531,
+      208
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 5,
+     "ringOwner": 5,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-2"
+     ],
+     "hud_match": true
+    }
+   ],
+   "retap_deselect": {
+    "sel": -1,
+    "rings": 0,
+    "hud": []
+   },
+   "switch": {
+    "sel": 4,
+    "rings": 1,
+    "hud": [
+     "frame-enemy-1"
+    ]
+   },
+   "blank_tap": {
+    "sel": -1,
+    "vis": false,
+    "hud": []
+   },
+   "detail_open_direct_canvas_click": {
+    "opened": true,
+    "before": 3,
+    "after": 3
+   },
+   "detail_open_real_tap_on_dim": {
+    "closed": true,
+    "sel_after": 3
+   },
+   "hand_pressed_after_close": 0,
+   "disabled_card": {
+    "detail": false,
+    "pressed": 0
+   },
+   "rapid": {
+    "sel": 1,
+    "rings": 1
+   },
+   "rotate": {
+    "sel": 2,
+    "hud": [
+     "frame-ally-2"
+    ]
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "ph844": {
+  "checks": {
+   "reach_points": [
+    [
+     350.60766851162896,
+     228
+    ],
+    [
+     175.05626595349963,
+     226
+    ],
+    [
+     528.7079715200013,
+     236
+    ],
+    [
+     453.83374971592923,
+     105
+    ],
+    [
+     546.717694147482,
+     105
+    ],
+    [
+     362.99732233229753,
+     103
+    ]
+   ],
+   "per_actor": [
+    {
+     "i": 0,
+     "pt": [
+      351,
+      228
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 0,
+     "ringOwner": 0,
+     "rings": 1,
+     "hud": [
+      "frame-ally-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 1,
+     "pt": [
+      175,
+      226
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 1,
+     "ringOwner": 1,
+     "rings": 1,
+     "hud": [
+      "frame-ally-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 2,
+     "pt": [
+      529,
+      236
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 2,
+     "ringOwner": 2,
+     "rings": 1,
+     "hud": [
+      "frame-ally-2"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 3,
+     "pt": [
+      454,
+      105
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 3,
+     "ringOwner": 3,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 4,
+     "pt": [
+      547,
+      105
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 4,
+     "ringOwner": 4,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 5,
+     "pt": [
+      363,
+      103
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 5,
+     "ringOwner": 5,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-2"
+     ],
+     "hud_match": true
+    }
+   ],
+   "retap_deselect": {
+    "sel": -1,
+    "rings": 0,
+    "hud": []
+   },
+   "switch": {
+    "sel": 4,
+    "rings": 1,
+    "hud": [
+     "frame-enemy-1"
+    ]
+   },
+   "blank_tap": {
+    "sel": -1,
+    "vis": false,
+    "hud": []
+   },
+   "detail_open_direct_canvas_click": {
+    "opened": true,
+    "before": 3,
+    "after": 3
+   },
+   "detail_open_real_tap_on_dim": {
+    "closed": true,
+    "sel_after": 3
+   },
+   "hand_pressed_after_close": 0,
+   "disabled_card": {
+    "detail": false,
+    "pressed": 0
+   },
+   "rapid": {
+    "sel": 1,
+    "rings": 1
+   },
+   "rotate": {
+    "sel": 2,
+    "hud": [
+     "frame-ally-2"
+    ]
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "ph667": {
+  "checks": {
+   "reach_points": [
+    [
+     264.8535274150279,
+     217
+    ],
+    [
+     96.05410187836505,
+     215
+    ],
+    [
+     436.10381876923196,
+     225
+    ],
+    [
+     364.1093747268549,
+     99
+    ],
+    [
+     453.42085975719425,
+     100
+    ],
+    [
+     276.76665608874765,
+     97
+    ]
+   ],
+   "per_actor": [
+    {
+     "i": 0,
+     "pt": [
+      265,
+      217
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 0,
+     "ringOwner": 0,
+     "rings": 1,
+     "hud": [
+      "frame-ally-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 1,
+     "pt": [
+      96,
+      215
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 1,
+     "ringOwner": 1,
+     "rings": 1,
+     "hud": [
+      "frame-ally-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 2,
+     "pt": [
+      436,
+      225
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 2,
+     "ringOwner": 2,
+     "rings": 1,
+     "hud": [
+      "frame-ally-2"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 3,
+     "pt": [
+      364,
+      99
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 3,
+     "ringOwner": 3,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 4,
+     "pt": [
+      453,
+      100
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 4,
+     "ringOwner": 4,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 5,
+     "pt": [
+      277,
+      97
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 5,
+     "ringOwner": 5,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-2"
+     ],
+     "hud_match": true
+    }
+   ],
+   "retap_deselect": {
+    "sel": -1,
+    "rings": 0,
+    "hud": []
+   },
+   "switch": {
+    "sel": 4,
+    "rings": 1,
+    "hud": [
+     "frame-enemy-1"
+    ]
+   },
+   "blank_tap": {
+    "sel": -1,
+    "vis": false,
+    "hud": []
+   },
+   "detail_open_direct_canvas_click": {
+    "opened": true,
+    "before": 3,
+    "after": 3
+   },
+   "detail_open_real_tap_on_dim": {
+    "closed": true,
+    "sel_after": 3
+   },
+   "hand_pressed_after_close": 0,
+   "disabled_card": {
+    "detail": false,
+    "pressed": 0
+   },
+   "rapid": {
+    "sel": 1,
+    "rings": 1
+   },
+   "rotate": {
+    "sel": 2,
+    "hud": [
+     "frame-ally-2"
+    ]
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "portrait390": {
+  "checks": {
+   "reach_points": [
+    [
+     148.21812917465334,
+     422
+    ],
+    [
+     32.77248929765705,
+     421
+    ],
+    [
+     263.9404570461119,
+     426
+    ],
+    [
+     222.41850023632998,
+     338
+    ],
+    [
+     302.32112334319413,
+     338
+    ],
+    [
+     143.92941225266583,
+     336
+    ]
+   ],
+   "per_actor": [
+    {
+     "i": 0,
+     "pt": [
+      148,
+      422
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 0,
+     "ringOwner": 0,
+     "rings": 1,
+     "hud": [
+      "frame-ally-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 1,
+     "pt": [
+      33,
+      421
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 1,
+     "ringOwner": 1,
+     "rings": 1,
+     "hud": [
+      "frame-ally-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 2,
+     "pt": [
+      264,
+      426
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 2,
+     "ringOwner": 2,
+     "rings": 1,
+     "hud": [
+      "frame-ally-2"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 3,
+     "pt": [
+      222,
+      338
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 3,
+     "ringOwner": 3,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-0"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 4,
+     "pt": [
+      302,
+      338
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 4,
+     "ringOwner": 4,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-1"
+     ],
+     "hud_match": true
+    },
+    {
+     "i": 5,
+     "pt": [
+      144,
+      336
+     ],
+     "top": "CANVAS#",
+     "reachable_head": true,
+     "tapped_at": "head",
+     "foot_top": "CANVAS#",
+     "sel": 5,
+     "ringOwner": 5,
+     "rings": 1,
+     "hud": [
+      "frame-enemy-2"
+     ],
+     "hud_match": true
+    }
+   ],
+   "retap_deselect": {
+    "sel": -1,
+    "rings": 0,
+    "hud": []
+   },
+   "switch": {
+    "sel": 4,
+    "rings": 1,
+    "hud": [
+     "frame-enemy-1"
+    ]
+   },
+   "blank_tap": {
+    "sel": -1,
+    "vis": false,
+    "hud": []
+   },
+   "detail_open_direct_canvas_click": {
+    "opened": true,
+    "before": 3,
+    "after": 3
+   },
+   "detail_open_real_tap_on_dim": {
+    "closed": true,
+    "sel_after": 3
+   },
+   "hand_pressed_after_close": 0,
+   "disabled_card": {
+    "detail": false,
+    "pressed": 0
+   },
+   "rapid": {
+    "sel": 1,
+    "rings": 1
+   },
+   "rotate": {
+    "sel": 2,
+    "hud": [
+     "frame-ally-2"
+    ]
+   }
+  },
+  "errors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+}

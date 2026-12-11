@@ -1,0 +1,81 @@
+{
+ "item": {
+  "frame_px": [
+   437,
+   592
+  ],
+  "window_bbox_px": [
+   27,
+   115,
+   408,
+   398
+  ],
+  "window_bbox_pct": {
+   "left": 6.18,
+   "top": 19.43,
+   "right": 6.64,
+   "bottom": 32.77
+  },
+  "window_px_prev_inscribed": [
+   34,
+   125,
+   406,
+   396
+  ],
+  "art_clip_mask": "art_clip_item.webp",
+  "window_mask": "window_mask_item.webp"
+ },
+ "spell": {
+  "frame_px": [
+   396,
+   597
+  ],
+  "window_bbox_px": [
+   32,
+   114,
+   366,
+   398
+  ],
+  "window_bbox_pct": {
+   "left": 8.08,
+   "top": 19.1,
+   "right": 7.58,
+   "bottom": 33.33
+  },
+  "window_px_prev_inscribed": [
+   33,
+   116,
+   364,
+   397
+  ],
+  "art_clip_mask": "art_clip_spell.webp",
+  "window_mask": "window_mask_spell.webp"
+ },
+ "quick": {
+  "frame_px": [
+   378,
+   596
+  ],
+  "window_bbox_px": [
+   31,
+   112,
+   352,
+   397
+  ],
+  "window_bbox_pct": {
+   "left": 8.2,
+   "top": 18.79,
+   "right": 6.88,
+   "bottom": 33.39
+  },
+  "window_px_prev_inscribed": [
+   32,
+   115,
+   350,
+   397
+  ],
+  "art_clip_mask": "art_clip_quick.webp",
+  "window_mask": "window_mask_quick.webp"
+ },
+ "_note": "窓は不規則な形(装飾を尊重)。絵はwindow_bbox_pxいっぱいに敷き、art_clip_*.webp をCSS mask-imageにして窓+2pxで切り抜き、枠(frame_*)を上に重ねる。"
+}

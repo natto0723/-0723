@@ -1,0 +1,690 @@
+{
+ "pc1280": {
+  "checks": {
+   "reachable_floor_points": 1018,
+   "ui_initial": {
+    "collapsed": true,
+    "btn_min_h": 40,
+    "btn_in_view": true
+   },
+   "select_a0": true,
+   "range_only_selected": [
+    true,
+    false,
+    false,
+    null,
+    null,
+    null
+   ],
+   "move": {
+    "in_range_a0": {
+     "dest": {
+      "x": -2.99500402118119,
+      "z": 2.223071989704483
+     },
+     "cur": {
+      "x": -2.99500402118119,
+      "z": 2.223071989704483
+     },
+     "busy": false,
+     "mid_x": -4.6,
+     "mid_between": false,
+     "sel": 0,
+     "ok": true
+    }
+   },
+   "follow": {
+    "ringOwner": 0,
+    "marker_x_diff": -4.5,
+    "marker_above_head": 6.8
+   },
+   "retarget": {
+    "reachable": true,
+    "dest": {
+     "x": -4.248801162009006,
+     "z": 0.244847297030665
+    },
+    "sel": 0
+   },
+   "overlap_reject": {
+    "at": [
+     -7.25,
+     2
+    ],
+    "sel_after": 0,
+    "reachable": true,
+    "unmoved": true,
+    "sel_kept": true
+   },
+   "outside_circle_deselect": {
+    "reachable": true,
+    "sel": -1
+   },
+   "enemy_side_reject": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": -1,
+    "sel_a2": true,
+    "reachable": true,
+    "unmoved": true,
+    "deselected": true
+   },
+   "boundary_inside": {
+    "reachable": true,
+    "dest": {
+     "x": -0.4879600905099899,
+     "z": -2.5476619556143696
+    },
+    "sel": 2
+   },
+   "region_a2_r10": {
+    "max_x": -0.39,
+    "min_x": -11.8,
+    "min_z": -3.8,
+    "max_z": 6.575,
+    "clipped": true
+   },
+   "enemy_select": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": -1,
+    "selected": true,
+    "no_range_shown": true,
+    "ground_tap_deselects": true,
+    "enemy_unmoved": true,
+    "reachable": true
+   },
+   "all_ranges": [
+    true,
+    true,
+    true,
+    null,
+    null,
+    null
+   ],
+   "shrink_no_force": {
+    "unmoved": true,
+    "cur_unmoved": true,
+    "moveOf": 0.5,
+    "readout_has_outside_note": false,
+    "readout": "味方を選ぶと、移動距離などを表示します。"
+   },
+   "persist": {
+    "a0": 0.5,
+    "a1": 4
+   },
+   "json": {
+    "export": {
+     "version": 1,
+     "move": {
+      "a0": 0.5,
+      "a1": 4,
+      "a2": 10,
+      "e0": 4,
+      "e1": 4,
+      "e2": 4
+     }
+    },
+    "after_import": [
+     7.25,
+     10,
+     10
+    ],
+    "msg": "2件を読み込みました(2件は無視)",
+    "bad_msg": "読み込めません: JSONの形式が正しくありません"
+   },
+   "pos_reset": {
+    "moved_before": true,
+    "all_home": true,
+    "settings_unchanged": true
+   },
+   "settings_reset": {
+    "first_click_label": "もう一度押して初期化",
+    "values": [
+     4,
+     4,
+     4
+    ],
+    "after_reload": [
+     4,
+     4,
+     4
+    ]
+   },
+   "detail_open": {
+    "open": true,
+    "tune_inert": true,
+    "unchanged_sel": -1,
+    "inert_restored": true
+   },
+   "rotate": {
+    "sel": 0,
+    "marker_x_diff": -2.8,
+    "range_visible": true
+   }
+  },
+  "errors": []
+ },
+ "ph844": {
+  "checks": {
+   "reachable_floor_points": 818,
+   "ui_initial": {
+    "collapsed": true,
+    "btn_min_h": 40,
+    "btn_in_view": true
+   },
+   "select_a0": true,
+   "range_only_selected": [
+    true,
+    false,
+    false,
+    null,
+    null,
+    null
+   ],
+   "move": {
+    "in_range_a0": {
+     "dest": {
+      "x": -6.497969310200164,
+      "z": 3.9957479111312093
+     },
+     "cur": {
+      "x": -6.497969310200164,
+      "z": 3.9957479111312093
+     },
+     "busy": false,
+     "mid_x": -4.6,
+     "mid_between": false,
+     "sel": 0,
+     "ok": true
+    }
+   },
+   "follow": {
+    "ringOwner": 0,
+    "marker_x_diff": -10.8,
+    "marker_above_head": 4.6
+   },
+   "retarget": {
+    "reachable": true,
+    "dest": {
+     "x": -4.243206099506494,
+     "z": 5.73966633190213
+    },
+    "sel": 0
+   },
+   "overlap_reject": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": -1,
+    "reachable": true,
+    "unmoved": true,
+    "sel_kept": false
+   },
+   "outside_circle_deselect": {
+    "reachable": true,
+    "sel": -1
+   },
+   "enemy_side_reject": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": 0,
+    "sel_a2": true,
+    "reachable": true,
+    "unmoved": true,
+    "deselected": false
+   },
+   "boundary_inside": {
+    "reachable": true,
+    "dest": {
+     "x": -0.7464415554304527,
+     "z": -0.4895539772482369
+    },
+    "sel": 2
+   },
+   "region_a2_r10": {
+    "max_x": -0.39,
+    "min_x": -11.8,
+    "min_z": -3.8,
+    "max_z": 6.575,
+    "clipped": true
+   },
+   "enemy_select": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": 0,
+    "selected": true,
+    "no_range_shown": true,
+    "ground_tap_deselects": false,
+    "enemy_unmoved": true,
+    "reachable": true
+   },
+   "all_ranges": [
+    true,
+    true,
+    true,
+    null,
+    null,
+    null
+   ],
+   "shrink_no_force": {
+    "unmoved": true,
+    "cur_unmoved": true,
+    "moveOf": 0.5,
+    "readout_has_outside_note": false,
+    "readout": "仮3\n開始位置からの距離: 5.19 / 最大 10.00\n最寄りの敵: 13.15(仮3)\n境界・壁で範囲が一部制限されています"
+   },
+   "persist": {
+    "a0": 0.5,
+    "a1": 4
+   },
+   "json": {
+    "export": {
+     "version": 1,
+     "move": {
+      "a0": 0.5,
+      "a1": 4,
+      "a2": 10,
+      "e0": 4,
+      "e1": 4,
+      "e2": 4
+     }
+    },
+    "after_import": [
+     7.25,
+     10,
+     10
+    ],
+    "msg": "2件を読み込みました(2件は無視)",
+    "bad_msg": "読み込めません: JSONの形式が正しくありません"
+   },
+   "pos_reset": {
+    "moved_before": false,
+    "all_home": true,
+    "settings_unchanged": true
+   },
+   "settings_reset": {
+    "first_click_label": "もう一度押して初期化",
+    "values": [
+     4,
+     4,
+     4
+    ],
+    "after_reload": [
+     4,
+     4,
+     4
+    ]
+   },
+   "detail_open": {
+    "open": true,
+    "tune_inert": true,
+    "unchanged_sel": -1,
+    "inert_restored": true
+   },
+   "rotate": {
+    "sel": 0,
+    "marker_x_diff": -1.5,
+    "range_visible": true
+   }
+  },
+  "errors": []
+ },
+ "ph667": {
+  "checks": {
+   "reachable_floor_points": 704,
+   "ui_initial": {
+    "collapsed": true,
+    "btn_min_h": 40,
+    "btn_in_view": true
+   },
+   "select_a0": true,
+   "range_only_selected": [
+    true,
+    false,
+    false,
+    null,
+    null,
+    null
+   ],
+   "move": {
+    "in_range_a0": {
+     "dest": {
+      "x": -6.49459814047975,
+      "z": 3.9939281452432382
+     },
+     "cur": {
+      "x": -6.49459814047975,
+      "z": 3.9939281452432382
+     },
+     "busy": false,
+     "mid_x": -4.6,
+     "mid_between": false,
+     "sel": 0,
+     "ok": true
+    }
+   },
+   "follow": {
+    "ringOwner": 0,
+    "marker_x_diff": -10.4,
+    "marker_above_head": 4.5
+   },
+   "retarget": {
+    "reachable": true,
+    "dest": {
+     "x": -7.495788685987675,
+     "z": 3.257849117650588
+    },
+    "sel": 0
+   },
+   "overlap_reject": {
+    "at": [
+     -8,
+     2
+    ],
+    "sel_after": 0,
+    "reachable": true,
+    "unmoved": true,
+    "sel_kept": true
+   },
+   "outside_circle_deselect": {
+    "reachable": true,
+    "sel": -1
+   },
+   "enemy_side_reject": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": -1,
+    "sel_a2": true,
+    "reachable": true,
+    "unmoved": true,
+    "deselected": true
+   },
+   "boundary_inside": {
+    "reachable": true,
+    "dest": {
+     "x": -0.516976385292967,
+     "z": -2.485241596396662
+    },
+    "sel": 2
+   },
+   "region_a2_r10": {
+    "max_x": -0.39,
+    "min_x": -11.8,
+    "min_z": -3.8,
+    "max_z": 6.575,
+    "clipped": true
+   },
+   "enemy_select": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": -1,
+    "selected": true,
+    "no_range_shown": true,
+    "ground_tap_deselects": true,
+    "enemy_unmoved": true,
+    "reachable": true
+   },
+   "all_ranges": [
+    true,
+    true,
+    true,
+    null,
+    null,
+    null
+   ],
+   "shrink_no_force": {
+    "unmoved": true,
+    "cur_unmoved": true,
+    "moveOf": 0.5,
+    "readout_has_outside_note": false,
+    "readout": "仮3\n開始位置からの距離: 5.19 / 最大 10.00\n最寄りの敵: 13.14(仮3)\n境界・壁で範囲が一部制限されています"
+   },
+   "persist": {
+    "a0": 0.5,
+    "a1": 4
+   },
+   "json": {
+    "export": {
+     "version": 1,
+     "move": {
+      "a0": 0.5,
+      "a1": 4,
+      "a2": 10,
+      "e0": 4,
+      "e1": 4,
+      "e2": 4
+     }
+    },
+    "after_import": [
+     7.25,
+     10,
+     10
+    ],
+    "msg": "2件を読み込みました(2件は無視)",
+    "bad_msg": "読み込めません: JSONの形式が正しくありません"
+   },
+   "pos_reset": {
+    "moved_before": false,
+    "all_home": true,
+    "settings_unchanged": true
+   },
+   "settings_reset": {
+    "first_click_label": "もう一度押して初期化",
+    "values": [
+     4,
+     4,
+     4
+    ],
+    "after_reload": [
+     4,
+     4,
+     4
+    ]
+   },
+   "detail_open": {
+    "open": false,
+    "tune_inert": false,
+    "unchanged_sel": -1,
+    "inert_restored": true
+   },
+   "rotate": {
+    "sel": 0,
+    "marker_x_diff": -1.5,
+    "range_visible": true
+   }
+  },
+  "errors": []
+ },
+ "portrait390": {
+  "checks": {
+   "reachable_floor_points": 1353,
+   "ui_initial": {
+    "collapsed": true,
+    "btn_min_h": 40,
+    "btn_in_view": true
+   },
+   "select_a0": true,
+   "range_only_selected": [
+    true,
+    false,
+    false,
+    null,
+    null,
+    null
+   ],
+   "move": {
+    "in_range_a0": {
+     "dest": {
+      "x": -5.257481310739472,
+      "z": 5.499431941069515
+     },
+     "cur": {
+      "x": -5.257481310739472,
+      "z": 5.499431941069515
+     },
+     "busy": false,
+     "mid_x": -5.07,
+     "mid_between": true,
+     "sel": 0,
+     "ok": true
+    }
+   },
+   "follow": {
+    "ringOwner": 0,
+    "marker_x_diff": -1.0,
+    "marker_above_head": 4.0
+   },
+   "retarget": {
+    "reachable": true,
+    "dest": {
+     "x": -4.2514367628105845,
+     "z": 5.736855190982968
+    },
+    "sel": 0
+   },
+   "overlap_reject": {
+    "at": [
+     -7,
+     1.25
+    ],
+    "sel_after": 0,
+    "reachable": true,
+    "unmoved": true,
+    "sel_kept": true
+   },
+   "outside_circle_deselect": {
+    "reachable": true,
+    "sel": -1
+   },
+   "enemy_side_reject": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": 0,
+    "sel_a2": true,
+    "reachable": true,
+    "unmoved": true,
+    "deselected": false
+   },
+   "boundary_inside": {
+    "reachable": true,
+    "dest": {
+     "x": -0.48523251445495497,
+     "z": -2.5392466312213706
+    },
+    "sel": 2
+   },
+   "region_a2_r10": {
+    "max_x": -0.39,
+    "min_x": -11.8,
+    "min_z": -3.8,
+    "max_z": 6.575,
+    "clipped": true
+   },
+   "enemy_select": {
+    "at": [
+     0,
+     0
+    ],
+    "sel_after": 0,
+    "selected": true,
+    "no_range_shown": true,
+    "ground_tap_deselects": false,
+    "enemy_unmoved": true,
+    "reachable": true
+   },
+   "all_ranges": [
+    true,
+    true,
+    true,
+    null,
+    null,
+    null
+   ],
+   "shrink_no_force": {
+    "unmoved": true,
+    "cur_unmoved": true,
+    "moveOf": 0.5,
+    "readout_has_outside_note": true,
+    "readout": "風野\n開始位置からの距離: 1.60 / 最大 0.50(範囲外・移動はしない)\n最寄りの敵: 11.50(仮3)"
+   },
+   "persist": {
+    "a0": 0.5,
+    "a1": 4
+   },
+   "json": {
+    "export": {
+     "version": 1,
+     "move": {
+      "a0": 0.5,
+      "a1": 4,
+      "a2": 10,
+      "e0": 4,
+      "e1": 4,
+      "e2": 4
+     }
+    },
+    "after_import": [
+     7.25,
+     10,
+     10
+    ],
+    "msg": "2件を読み込みました(2件は無視)",
+    "bad_msg": "読み込めません: JSONの形式が正しくありません"
+   },
+   "pos_reset": {
+    "moved_before": true,
+    "all_home": true,
+    "settings_unchanged": true
+   },
+   "settings_reset": {
+    "first_click_label": "もう一度押して初期化",
+    "values": [
+     4,
+     4,
+     4
+    ],
+    "after_reload": [
+     4,
+     4,
+     4
+    ]
+   },
+   "detail_open": {
+    "open": true,
+    "tune_inert": true,
+    "unchanged_sel": -1,
+    "inert_restored": true
+   },
+   "rotate": {
+    "sel": 0,
+    "marker_x_diff": -4.6,
+    "range_visible": true
+   }
+  },
+  "errors": []
+ },
+ "reduced_motion": {
+  "cur": {
+   "x": -2.3992775056083673,
+   "z": 2.192612005541296
+  },
+  "busy": false,
+  "errors": []
+ }
+}

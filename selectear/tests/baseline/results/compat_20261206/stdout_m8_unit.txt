@@ -1,0 +1,40 @@
+{
+ "boundary": {
+  "x_minus_0_40": true,
+  "x_minus_0_39": true,
+  "x_minus_0_38": false,
+  "x_0_21": false,
+  "x_plus_2": false
+ },
+ "wall": {
+  "z_max_ok": true,
+  "z_over": false,
+  "x_min_ok": true,
+  "x_over_wall": false
+ },
+ "circle": {
+  "on_edge": true,
+  "just_out": false,
+  "center": true
+ },
+ "zero_radius": {
+  "center": true,
+  "other": false
+ },
+ "overlap": {
+  "gap_1_19": true,
+  "gap_1_20": false,
+  "self_ignored": false,
+  "enemy_pos": true
+ },
+ "region_vertices_inRange": {
+  "checked": 931,
+  "bad": 0
+ },
+ "outside_ring_all_false": {
+  "checked": 156,
+  "bad": 0
+ },
+ "enemy_region_min_x": 0.8099999999999999
+}
+[]

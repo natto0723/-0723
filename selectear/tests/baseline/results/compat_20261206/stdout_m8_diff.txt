@@ -1,0 +1,4 @@
+pc1280 differing pixels: 0 max diff 0
+ph844 differing pixels: 0 max diff 0
+ph667 differing pixels: 0 max diff 0
+portrait390 differing pixels: 0 max diff 0

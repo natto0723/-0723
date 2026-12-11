@@ -1,0 +1,138 @@
+{
+ "ph844": {
+  "ally0": "stowed",
+  "ally0->ally1": "stowed",
+  "peek": "peek",
+  "peek+ally2": [
+   "peek",
+   2
+  ],
+  "ally->enemy3": [
+   "shown",
+   3
+  ],
+  "enemy3->enemy4": [
+   "shown",
+   4
+  ],
+  "enemy->ally0": [
+   "stowed",
+   0
+  ],
+  "ally0->enemy3": [
+   "shown",
+   3
+  ],
+  "picked_ok": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "ph667": {
+  "ally0": "stowed",
+  "ally0->ally1": "stowed",
+  "peek": "peek",
+  "peek+ally2": [
+   "peek",
+   2
+  ],
+  "ally->enemy3": [
+   "shown",
+   3
+  ],
+  "enemy3->enemy4": [
+   "shown",
+   4
+  ],
+  "enemy->ally0": [
+   "stowed",
+   0
+  ],
+  "ally0->enemy3": [
+   "shown",
+   3
+  ],
+  "picked_ok": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "pc1280": {
+  "ally0": "stowed",
+  "ally0->ally1": "stowed",
+  "peek": "peek",
+  "peek+ally2": [
+   "peek",
+   2
+  ],
+  "ally->enemy3": [
+   "shown",
+   3
+  ],
+  "enemy3->enemy4": [
+   "shown",
+   4
+  ],
+  "enemy->ally0": [
+   "stowed",
+   0
+  ],
+  "ally0->enemy3": [
+   "shown",
+   3
+  ],
+  "picked_ok": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "portrait390": {
+  "ally0": "stowed",
+  "ally0->ally1": "shown",
+  "peek": "shown",
+  "peek+ally2": [
+   "stowed",
+   2
+  ],
+  "ally->enemy3": [
+   "shown",
+   3
+  ],
+  "enemy3->enemy4": [
+   "shown",
+   4
+  ],
+  "enemy->ally0": [
+   "stowed",
+   0
+  ],
+  "ally0->enemy3": [
+   "shown",
+   3
+  ],
+  "picked_ok": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ }
+}
