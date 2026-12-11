@@ -51,6 +51,31 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 #board .mid .bk i { font-style: normal; color: var(--blue); text-shadow: 0 0 8px var(--blue); }
 #board .mid .bk.enemy { border-color: rgba(255, 47, 91, .5); } .mid .bk.ally { border-color: rgba(63, 182, 255, .5); }
 #board .mid .bk small { color: var(--muted); font-size: 10px; }
+/* special gauges / boss bar */
+.gstrip { display: none; flex-shrink: 0; } .gstrip.on { display: block; }
+.gs { --gc: #b05cff; display: flex; gap: 14px; align-items: center; padding: 6px 12px; border-radius: 12px; background: rgba(10, 8, 16, .88); border: 1px solid var(--gc); box-shadow: 0 0 14px color-mix(in srgb, var(--gc) 35%, transparent); }
+.gs .gb { flex: 1; min-width: 0; }
+.glabel { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 11px/1.3 var(--font-num); color: var(--gc); letter-spacing: .1em; white-space: nowrap; }
+.glabel b { font-size: 15px; color: #fff; text-shadow: 0 0 8px var(--gc); letter-spacing: .04em; }
+.gpips { --gc2: var(--gc); display: flex; gap: 3px; margin-top: 3px; }
+.gpips i { flex: 1; height: 9px; border-radius: 3px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); transition: background .25s, box-shadow .25s; }
+.gpips i.on { background: var(--gc2); border-color: transparent; box-shadow: 0 0 8px var(--gc2); }
+.gpips.full i.on { animation: gpFull .8s ease-in-out infinite alternate; }
+@keyframes gpFull { to { filter: brightness(1.6); box-shadow: 0 0 14px var(--gc2); } }
+.gs .full-t { color: #fff; text-shadow: 0 0 8px var(--gc); animation: gpFull .8s infinite alternate; }
+.bossbar { --gc: #c77bff; position: relative; padding: 6px 12px 8px; border-radius: 12px; background: linear-gradient(90deg, rgba(22, 0, 42, .94), rgba(48, 0, 70, .94) 60%, rgba(22, 0, 42, .94)); border: 1px solid rgba(176, 92, 255, .8); box-shadow: 0 0 22px rgba(176, 92, 255, .5), inset 0 0 18px rgba(176, 92, 255, .25); }
+.bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 1); }
+@keyframes bbIn { 0% { opacity: 0; transform: scaleX(.15); filter: blur(8px) brightness(3); } 60% { opacity: 1; filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+.bossbar .bt { display: flex; justify-content: space-between; align-items: baseline; font: 700 10px var(--font-num); color: #e3b8ff; letter-spacing: .22em; }
+.bossbar .bt b { font: 400 20px/1 var(--font-display); color: #fff; letter-spacing: .14em; text-shadow: 0 0 10px #b05cff, 0 0 22px #7a00ff; }
+.bossbar .bh { position: relative; height: 16px; margin-top: 4px; border-radius: 4px; background: #140a20; overflow: hidden; border: 1px solid rgba(227, 184, 255, .45); }
+.bossbar .bh i { position: absolute; inset: 0 auto 0 0; }
+.bossbar .bh .trl { background: #fff; transition: width .6s ease-in .35s; }
+.bossbar .bh .bar { background: linear-gradient(90deg, #4a0098, #b05cff 60%, #ff5fd0); box-shadow: 0 0 12px #b05cff; transition: width .2s; }
+.bossbar .bh span { position: relative; display: block; text-align: center; font: 700 12px/16px var(--font-num); color: #fff; text-shadow: 0 1px 3px #000; }
+.bossbar .gpips { margin-top: 5px; } .bossbar .kg-l { display: flex; justify-content: space-between; margin-top: 4px; font: 700 10px var(--font-num); color: #e3b8ff; letter-spacing: .12em; }
+#board .f .kgauge { display: flex; gap: 2px; margin-top: 3px; } #board .f .kgauge i { flex: 1; height: clamp(5px, calc(var(--cw) * .05), 8px); border-radius: 2px; background: rgba(255, 255, 255, .14); }
+#board .f .kgauge i.on { background: #c77bff; box-shadow: 0 0 6px #b05cff; } #board .f .kgauge.full i.on { animation: gpFull .8s infinite alternate; --gc2: #b05cff; }
 #board .mid .vs { font-family: var(--font-display); font-size: 16px; color: var(--muted); }
 
 /* character card on the board: the whole card art, never cropped */
@@ -533,6 +558,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
   </div>
   <div class="main">
     <div class="board xscope xfield" id="board">
+      <div class="gstrip" id="gstrip" aria-live="polite"></div>
       <div class="row" id="rowE"></div>
       <div class="mid"><span class="bk enemy" id="bankE"></span><span class="vs">VS</span><span class="bk ally" id="bankA"></span></div>
       <div class="row" id="rowA"></div>
@@ -672,11 +698,11 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
-  shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["sid", "alpha", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
+  shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
-    units: [{ bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
-    rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+3（七陰を先に倒すほど、覚醒は弱まる）", "シャドウ：毎ラウンド2回行動・状態異常無効・3以上のダメージを1軽減。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：カードの I AM ATOMIC の時、あなたの2人以上が生き残っていて全員に刻印があれば特殊敗北"] },
+    units: [{ bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
+    rules: ["3人 vs 3人（アルファ・シド・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+3（七陰を先に倒すほど、覚醒は弱まる）", "シャドウ：毎ラウンド2回行動・状態異常無効・3以上のダメージを1軽減。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：カードの I AM ATOMIC の時、あなたの2人以上が生き残っていて全員に刻印があれば特殊敗北"] },
   chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "kurukuru", intro: "chii", col: "#ff8ac8", allyLoseAt: 3,
     tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
@@ -1952,6 +1978,8 @@ function setHp(uid, hp, max, lie) {
   const pct = lie ? 100 : Math.max(0, Math.min(100, hp / max * 100));
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = lie ? "1京" : `${hp} / ${max}`;
+  const bb = document.querySelector("#gstrip .bossbar"), c = ch(uid);
+  if (bb && c && c.shadowMode) { bb.querySelector(".trl").style.width = pct + "%"; bb.querySelector(".bar").style.width = pct + "%"; bb.querySelector(".bh span").textContent = `${Math.max(0, Math.min(max, hp))} / ${max}`; }
 }
 const skipFx = () => true;   // the animation system is gone: banners and cut-ins are no longer queued
 
@@ -1969,7 +1997,7 @@ async function playFx() {
       const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); if (ckOn()) ckHeal(e); else sfx("heal"); await sleep(120);
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
       const p = centerOf(e.u); put("n-word", esc(e.t), { left: p.x + "px", top: (p.y - p.h * .25) + "px" }).style.setProperty("--c", e.c || "#fff"); await sleep(90);
-    } else if (e.k === "art") { const el = elOf(e.u); if (el) setArt(el, e.art); }
+    } else if (e.k === "art") { const el = elOf(e.u); if (el) setArt(el, e.art); renderStrip(); sizeCards(); }
     else if (e.k === "scene") { renderBoard(); await scene(e); }
     else if (e.k === "lost" && ckOn()) { renderBoard(); await sleep(160 + ckLost(e)); }
     else if (e.k === "lost") { if (sgOn()) { renderBoard(); await sleep(160 + sgLost(e)); } else { sfx("death"); renderBoard(); await sleep(160); } }
@@ -1990,7 +2018,7 @@ async function playFx() {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turnUid).side).cpu && UI.mode === "main";
 
-function render() { paintStVis(); paintHack(); if (!S) return; renderTop(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { paintStVis(); paintHack(); if (!S) return; renderTop(); renderStrip(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
@@ -2000,10 +2028,10 @@ function renderTop() {
   const nowEl = $("order").querySelector(".now"); if (nowEl) nowEl.scrollIntoView({ inline: "center", block: "nearest" });
 }
 function sizeCards() {
-  const b = $("board"), W = b.clientWidth, H = b.clientHeight;
+  const b = $("board"), W = b.clientWidth, gs = $("gstrip"), H = b.clientHeight - (gs && gs.classList.contains("on") ? gs.offsetHeight + 6 : 0);
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
     const n = Math.max(1, members(s).length), perRow = Math.min(n, 6), rows = Math.ceil(n / 6);
-    const byW = (W - (perRow - 1) * 8 - 4) / perRow;
+    const byW = (W - (perRow - 1) * 8 - 4 - (innerWidth < 900 ? 14 : 18)) / perRow;
     const rowPad = innerWidth < 900 ? 22 : 28;
     const byH = (((H - 34) / 2 - rowPad) / rows - (rows - 1) * 6) / 1.4;
     const cw = Math.max(54, Math.min(170, byW, byH));
@@ -2019,7 +2047,7 @@ function chipsOf(c) {
   if (downOf(c)) out.push(["bad", `ダウン${downOf(c)}`]); if (s.poison) out.push(["bad", "毒"]); if (s.panic) out.push(["bad", "パニック"]); if (s.restrain) out.push(["bad", s.sleep ? "眠り" : `拘束${s.restrain}`]);
   if (s.debt) out.push(["own", `借金${s.debt}`]); if (s.drunk) out.push(["own", `酔い${s.drunk}`]); if (s.patience) out.push(["own", `我慢${s.patience}`]); if (c.id === "kobukuda" || s.data) out.push(["own", `データ${s.data}`]);
   if (s.mark > 0) out.push(["bad", "影の刻印"]); if (s.bunshin) out.push(["good", "分身"]);
-  if (isKage(c)) out.push(["own", "陰" + "●".repeat(s.kage || 0) + "○".repeat(5 - (s.kage || 0))]); if (c.shadowMode) out.push(["own", "SHADOW MODE"]);
+  if (c.shadowMode) out.push(["own", "SHADOW MODE"]);
   if (c.brainwashed) out.push(["bad", c.flipped ? "洗脳：相手が操作中" : "洗脳中"]);
   if (s.home) out.push(["own", c.id === "ohashi" ? "夜逃中" : "帰宅中"]); if (c.abOff) out.push(["bad", "ability封印"]); if (c.lie) out.push(["own", "HP1京"]); if (c.jobs.length) out.push(["own", "ジョブ" + c.jobs.length]);
   return out;
@@ -2055,6 +2083,11 @@ function paintFighter(c, el) {
   const pct = lie ? 100 : Math.max(0, hp / mx * 100);
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`;
+  let kgEl = el.querySelector(".kgauge");
+  if (isKage(c) && !c.lost) {
+    if (!kgEl) { kgEl = document.createElement("div"); kgEl.className = "kgauge"; kgEl.title = "陰の実力者ゲージ"; el.querySelector(".hp").after(kgEl); }
+    const kv = c.s.kage || 0; kgEl.innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < kv ? "on" : ""}"></i>`).join(""); kgEl.classList.toggle("full", kv >= 5);
+  } else if (kgEl) kgEl.remove();
   el.querySelector(".chips").innerHTML = chipsOf(c).map(([kk, v]) => `<span class="chip ${kk}">${v}</span>`).join("");
   el.setAttribute("aria-label", `${fullName(c)} HP${c.hp}`);
 }
@@ -2067,10 +2100,36 @@ function renderBoard() {
   }
   sizeCards();
 }
+const pips = (n, max, cls = "") => `<div class="gpips ${n >= max ? "full" : ""} ${cls}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>`;
+function renderStrip() {
+  const g = $("gstrip"); if (!g) return; let html = "";
+  if (S.memory === "shadow") {
+    const kg = members(1).find(isKage);
+    const el = kg && elOf(kg.uid), shown = kg && kg.shadowMode && (!UI.playing || (el && (el.dataset.art || "").includes("f_shadow")));
+    if (kg && shown) {
+      const d = UI.playing && UI.disp && UI.disp[kg.uid], mx = d ? d.max : kg.max, hp = Math.max(0, Math.min(mx, d ? d.hp : kg.hp)), pct = Math.max(0, hp / mx * 100), kv = kg.s.kage || 0;
+      const first = !g.querySelector(".bossbar");
+      html = `<div class="bossbar${first ? " in" : ""}"><div class="bt"><span>SHADOW MODE ・ BOSS</span><b>SHADOW</b><span>陰の実力者</span></div>
+        <div class="bh"><i class="trl" style="width:${pct}%"></i><i class="bar" style="width:${pct}%"></i><span>${hp} / ${mx}</span></div>
+        <div class="kg-l"><span>陰の実力者ゲージ</span><span class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</span></div>${pips(kv, 5)}</div>`;
+      if (!first) { const bb = g.querySelector(".bossbar"); bb.querySelector(".trl").style.width = pct + "%"; bb.querySelector(".bar").style.width = pct + "%"; bb.querySelector(".bh span").textContent = `${hp} / ${mx}`;
+        bb.querySelector(".kg-l").outerHTML = `<div class="kg-l"><span>陰の実力者ゲージ</span><span class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</span></div>`; bb.querySelector(".gpips").outerHTML = pips(kv, 5); html = null; }
+    } else if (kg) {
+      const kv = kg.s.kage || 0;
+      html = `<div class="gs" style="--gc:#b05cff"><div class="gb"><div class="glabel"><span>陰の実力者ゲージ（シド）</span><b class="${kv >= 5 ? "full-t" : ""}">${kv} / 5</b></div>${pips(kv, 5)}</div></div>`;
+    }
+  } else if (S.memory === "chii") {
+    const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
+    html = `<div class="gs" style="--gc:#ff8ac8"><div class="gb" style="flex:2.2"><div class="glabel"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b></div>${pips(nk, NAKA_MAX)}</div>
+      <div class="gb" style="--gc:#ffd84a"><div class="glabel"><span>ダウン</span><b>${dn} / 3</b></div>${pips(dn, 3)}</div></div>`;
+  }
+  if (html !== null) g.innerHTML = html || "";
+  g.classList.toggle("on", !!g.innerHTML);
+}
 function renderBanks() {
   for (const [id, s] of [["bankA", 0], ["bankE", 1]]) {
     const sd = sideOf(s);
-    $(id).innerHTML = `${s === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>${s === 1 && S.memory === "chii" ? `ダウン ${members(1).filter(x => x.ko || x.lost).length}/3 ・ なかよし ${S.naka || 0}/${NAKA_MAX}` : s === 1 && S.memory === "shadow" ? "シャドウを倒せ" : `ロスト ${lostCount(s)}/${lostNeed(s)}`}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
+    $(id).innerHTML = `${s === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>${s === 1 && S.memory === "chii" ? "三体同時に倒せ" : s === 1 && S.memory === "shadow" ? "シャドウを倒せ" : `ロスト ${lostCount(s)}/${lostNeed(s)}`}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
   }
 }
 function abilityStatus(c) {
