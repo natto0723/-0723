@@ -673,7 +673,7 @@ const MEMORIES = {
     deckAdd: [["mobken", 3], ["hisomi", 2], ["kokuin", 3], ["kourin", 1], ["bunshin", 2], ["atomic", 2]],
     units: [{ bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
     rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+5（覚醒する前に倒せ）", "シャドウ：毎ラウンド2回行動・状態異常無効・3以上のダメージを1軽減。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：I AM ATOMICの時、あなたの全員に刻印があれば特殊敗北"] },
-  chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "relative", intro: "chii", col: "#ff8ac8", allyLoseAt: 3, allyHpPlus: 6,
+  chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "kurukuru", intro: "chii", col: "#ff8ac8", allyLoseAt: 3, allyHpPlus: 6,
     tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
     rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け", "草むしりの装備：あなたのキャラは最大HP+6", "勝利条件：同じラウンドのうちに3体ともダウンさせること", "ダウンした子は、ラウンドの終わりにHP半分でふっかつする（ダウンしなかった子のHPはそのまま）", "ちいかわ：仲間に装甲・1度だけダウンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：2回行動と妨害", "TRIO SYNC：なかよしゲージが6たまると「みんなで大騒ぎ！」（3体同時攻撃・強化・あなたの全員に状態異常）"] },
@@ -1897,7 +1897,8 @@ const TRACKS = [
   { id: "naraku", name: "奈落の徘徊者", src: "bgm_naraku.mp3" },
   { id: "tsukikage", name: "月影の囁き", src: "bgm_tsukikage.mp3" },
   { id: "saigo", name: "最後の鼓動", src: "bgm_saigo.mp3", hidden: true },        // シャドウガーデン
-  { id: "moonlight", name: "moonlight", src: "bgm_moonlight.mp3", hidden: true }  // シャドウ覚醒後
+  { id: "moonlight", name: "moonlight", src: "bgm_moonlight.mp3", hidden: true },  // シャドウ覚醒後
+  { id: "kurukuru", name: "Kuru kuru world", src: "bgm_kurukuru.mp3", hidden: true }  // ちいかわ
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
