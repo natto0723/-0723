@@ -409,6 +409,34 @@ html.specview #app.motion .act { max-height: 0; }
 .term .tin { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-top: 1px solid rgba(93, 255, 154, .35); }
 .term .tin label { color: #5dff9a; }
 .term .tin input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font: 16px ui-monospace, Menlo, Consolas, monospace; caret-color: #5dff9a; }
+/* シャドウガーデン: opening / awakening / I AM ATOMIC */
+.sgi { position: fixed; inset: 0; z-index: 300; background: #000; display: grid; place-items: center; overflow: hidden; transition: opacity .6s; }
+.sgi.out { opacity: 0; }
+.sgi-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.06); transition: opacity 1.6s ease, transform 11s linear; }
+.sgi.s1 .sgi-img { opacity: 1; transform: scale(1); }
+.sgi.s3 .sgi-img { opacity: 0; transition: opacity 1.5s ease; }
+.sgi-line { position: absolute; left: 0; right: 0; bottom: 12%; margin: 0; padding: 18px 6%; text-align: center; font: 400 clamp(18px, 4.2vw, 34px)/1.6 var(--font-display); color: #fff; text-shadow: 0 0 18px #b05cff, 0 2px 0 #000; background: linear-gradient(transparent, rgba(0, 0, 0, .75) 30%, rgba(0, 0, 0, .75) 70%, transparent); opacity: 0; transition: opacity 1.4s; }
+.sgi.s2 .sgi-line { opacity: 1; } .sgi.s3 .sgi-line { opacity: 0; }
+.sgi-warn { position: relative; margin: 0; padding: 0 16px; text-align: center; font: 400 clamp(26px, 7vw, 60px)/1.3 var(--font-display); color: #fff; letter-spacing: .12em; text-shadow: 0 0 20px #ff2f5b, 0 0 50px #8a0018; opacity: 0; transition: opacity 1s; }
+.sgi.s4 .sgi-warn { opacity: 1; }
+.sgi-skip { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); border: 1px solid rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .5); color: #ccc; border-radius: 99px; padding: 6px 14px; font: 700 12px var(--font-body); cursor: pointer; }
+.sgs { position: fixed; inset: 0; z-index: 250; background: #000; display: grid; place-items: center; overflow: hidden; animation: sgsIn .35s ease-out; transition: opacity .45s; }
+.sgs.out { opacity: 0; }
+@keyframes sgsIn { from { opacity: 0; } to { opacity: 1; } }
+.sgs.awaken .art { position: absolute; top: 6%; bottom: 6%; aspect-ratio: 5 / 7; max-width: 92vw; background: center / cover; border-radius: 14px; box-shadow: 0 0 60px rgba(255, 47, 91, .45); animation: sgsArt 2.9s ease-out both; }
+@keyframes sgsArt { 0% { opacity: 0; transform: scale(1.15); filter: brightness(0); } 35% { opacity: 1; filter: brightness(1); } 100% { transform: scale(1); } }
+.sgs.awaken .tx { position: relative; text-align: center; display: grid; gap: 4px; padding: 14px 30px; background: rgba(0, 0, 0, .7); animation: sgsTx .6s .8s both; }
+.sgs .tx small { font: 700 13px var(--font-num); letter-spacing: .4em; color: #ff5f7a; }
+.sgs .tx b { font: 400 clamp(40px, 11vw, 86px)/1 var(--font-display); color: #fff; text-shadow: 0 0 24px #b05cff; }
+.sgs .tx span { font-weight: 700; color: #d7b8ff; letter-spacing: .3em; }
+@keyframes sgsTx { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.sgs.atomic .eyes { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); display: flex; gap: clamp(40px, 12vw, 110px); animation: sgsEyes 3.3s ease-out both; }
+.sgs.atomic .eyes i { width: clamp(18px, 4vw, 34px); height: clamp(8px, 1.6vw, 14px); border-radius: 50%; background: #ff2f4a; box-shadow: 0 0 18px #ff2f4a, 0 0 50px #ff0020; }
+@keyframes sgsEyes { 0% { opacity: 0; } 20% { opacity: 1; } 55% { opacity: 1; } 80% { opacity: 0; } 100% { opacity: 0; } }
+.sgs.atomic .burst { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #e3b8ff 18%, #9b3dff 45%, rgba(90, 0, 200, 0) 70%); animation: sgsBurst 3.3s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes sgsBurst { 0%, 45% { transform: scale(0); opacity: 0; } 55% { opacity: 1; } 100% { transform: scale(160); opacity: .9; } }
+.sgs.atomic .atom { position: relative; font: 400 clamp(34px, 9vw, 80px)/1 var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 0 0 20px #b05cff, 0 0 50px #7a00ff; animation: sgsAtom 3.3s ease-out both; }
+@keyframes sgsAtom { 0%, 58% { opacity: 0; transform: scale(1.6); } 68% { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
 </style>
 </head>
 <body>
@@ -524,13 +552,29 @@ const CH = {
     sk: [{ n: "ハッキング", c: 2, tg: "allyAbility", t: "仲間1人のabilityを使う" }, { n: "陰の実力者", c: "auto", tg: "none", t: "データ3で正体を現し、次の脱獄で盗んだabilityをずっと使える" }] }
 };
 const IDS = Object.keys(CH);
-const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa"];
+// MEMORY シャドウガーデン: シド (MOB MODE) → シャドウ (SHADOW MODE, his second form after MOB HP 0), アルファ, ベータ
+Object.assign(CH, {
+  sid: { name: "シド", short: "シド", rank: "S", hp: 14, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/3で見逃される。狙われた・クイック・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
+    sk: [{ n: "スライムボディスーツ", c: 1, tg: "allyOther", t: "仲間1人に装甲1。ゲージ+1" }, { n: "前世の格闘術", c: 2, tg: "enemy", t: "敵1人に2ダメージ" }] },
+  shadow: { name: "シャドウ", short: "シャドウ", rank: "S", hp: 20, ab: { n: "魔力圧縮", k: "start", t: "ターン開始時、刻印のない敵1人に影の刻印。SHADOW MODE：パワー+1、攻撃は防御を無視" },
+    sk: [{ n: "スライムソード", c: 2, tg: "enemy", t: "敵1人に3ダメージ（影の刻印があれば+2）" }, { n: "アトミック・ヒール", c: 3, tg: "self", t: "自分のHP+4、状態異常を解除" }] },
+  alpha: { name: "アルファ", short: "アルファ", rank: "A", hp: 12, ab: { n: "七陰の指導", k: "start", t: "ターン開始時、ランダムな仲間1人にパワー+1（1ラウンド）" },
+    sk: [{ n: "七陰第一席の剣", c: 2, tg: "enemy", t: "敵1人に3ダメージ" }, { n: "組織運営", c: 0, tg: "none", t: "このターン◆+1、カードを1枚引く" }] },
+  beta: { name: "ベータ", short: "ベータ", rank: "A", hp: 11, ab: { n: "シャドウ様戦記", k: "start", t: "ターン開始時、シドの陰の実力者ゲージ+1" },
+    sk: [{ n: "スライムボウ", c: 1, tg: "enemy", t: "敵1人に1ダメージ＋影の刻印" }, { n: "情報収集", c: 2, tg: "enemy", t: "敵1人のバフを全部消し、ダウン1" }] }
+});
+const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
 const SIN = ["morooka", "yamanaka", "ushida", "fujikura", "ohashi", "kashima", "yanai"];
 const RANKDMG = { C: 5, B: 3, A: 2, S: 1 };
 const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
+  shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["sid", "alpha", "beta"], bossName: "シド", noHelp: true, bg: "bb_shadow", bgm: "saigo", intro: true, col: "#b05cff",
+    tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION",
+    deckAdd: [["mobken", 3], ["hisomi", 2], ["kokuin", 3], ["kourin", 1], ["bunshin", 2], ["atomic", 2]],
+    units: [{ bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
+    rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし", "シドはHP0になると第2形態シャドウとして覚醒（HP20・パワー+1・攻撃が防御無視）。覚醒する前にアルファとベータを倒せば勝ち", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：シャドウがゲージ5で「I AM ATOMIC」を使った時、あなたの全員に刻印があれば特殊敗北"] },
   anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_4", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・パニック・ダウン）が効かない", "HPが13を切るとスーパーアーマーが溶け、新skill［ニュークリア］（敵1人に20ダメージ・一撃でロスト）を使う"] },
@@ -610,6 +654,14 @@ const CARDS = {
 };
 const KIND_C = { "アクション": "#ff6b5a", "スペル": "#b05cff", "アイテム": "#f2c14e", "特別": "#3fd6ff" };
 const ITEMS = Object.keys(CARDS).filter(k => CARDS[k].k === "アイテム" && k !== "patocard");
+Object.assign(CARDS, {   // シャドウガーデンの山札だけに入る
+  mobken: { n: "モブ式剣術", k: "アイテム", c: 1, q: 0, tg: "enemy", t: "敵1人に1ダメージ。シドの陰の実力者ゲージ+1" },
+  hisomi: { n: "影潜み", k: "アイテム", c: 1, q: 0, tg: "ally", quick: true, t: "グループ1人を回避状態にする" },
+  kokuin: { n: "影の刻印", k: "スペル", c: 1, q: 0, tg: "enemy", t: "敵1人に影の刻印（2ラウンド）" },
+  kourin: { n: "シャドウ降臨", k: "スペル", c: 2, q: 0, tg: "none", t: "陰の実力者ゲージを最大にする（SHADOW MODE中だけ）" },
+  bunshin: { n: "影の分身", k: "アイテム", c: 1, q: 0, tg: "ally", quick: true, t: "グループ1人：次に受けるダメージを分身が受ける" },
+  atomic: { n: "I AM ATOMIC", k: "スペル", c: 3, q: 0, tg: "none", t: "SHADOW MODE・ゲージ5・刻印のある敵がいる時だけ。敵全員に3ダメージ（防御無視・刻印は+3）。敵全員に刻印があれば特殊勝利" }
+});
 
 /* ---------- combos (掛け声) ---------- */
 const COMBO_SAME = [
@@ -634,6 +686,7 @@ const COMBO_HIT = [
   ["sato", "hirabayashi", "", "悪く思うなよ。", "次は倍にして返すからな。"]
 ];
 const NANPA = { ushida: ["ないです。", "燃えません。"], yanai: ["彼氏いるんで。", "彼氏に言いつけるよ？"], fujikura: ["ムリ。", "ムリムリ。"], kashima: ["ご飯おごってくれるなら考える。", "その前に借金返しな？"], ogawa: ["推し以外興味ないので✌", "ごめんなさい✌"] };
+NANPA.alpha = ["興味ないわ。", "シャドウ様以外に興味はないの。"]; NANPA.beta = ["記録する価値もありません。", "シャドウ様戦記に書いておきますね。悪役として。"];
 const BOSO = ["まだいける。次は7が来る！", "ここで引いたら男じゃねえ！倍プッシュだ！", "全部賭けてやるよ！！ 人生ごとオールインだ！！", "取り立て…？ 待って、次で絶対取り返すから！！"];
 
 /* =====================================================================
@@ -689,6 +742,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
       applyUnit(b, u, true);
     });
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
+    if (M.deckAdd) { const d = S.sides[1].deck; for (const [cid, n] of M.deckAdd) for (let i = 0; i < n; i++) d.push(cid); S.sides[1].deck = shuffle(d); }
     if (M.loseAt) S.sides.forEach(sd => sd.loseAt = M.loseAt);
   }
   // 裏仕様: your own キングホスト / 超ヤン / 警察庁長官 (ids ending in "_m")
@@ -753,8 +807,8 @@ function power(c) {
 }
 function downOf(c) { return c.s.down.reduce((a, x) => a + x.n, 0); }
 function hasBuff(c) { const s = c.s; return s.powR.length > 0 || s.armor > 0 || s.ana > 0 || s.evade > 0 || s.inv > 0 || s.dash; }
-function debuffCount(c) { const s = c.s; return (s.down.length ? 1 : 0) + (s.poison > 0 ? 1 : 0) + (s.panic > 0 ? 1 : 0) + (s.restrain > 0 ? 1 : 0); }
-function clearDebuffs(c) { const n = debuffCount(c); c.s.down = []; c.s.poison = 0; c.s.panic = 0; c.s.restrain = 0; c.s.sleep = false; return n; }
+function debuffCount(c) { const s = c.s; return (s.down.length ? 1 : 0) + (s.poison > 0 ? 1 : 0) + (s.panic > 0 ? 1 : 0) + (s.restrain > 0 ? 1 : 0) + (s.mark > 0 ? 1 : 0); }
+function clearDebuffs(c) { const n = debuffCount(c); c.s.down = []; c.s.poison = 0; c.s.panic = 0; c.s.restrain = 0; c.s.sleep = false; c.s.mark = 0; return n; }
 function guardDebuff(src, c) {   // 全然効きません / 無敵の人 block debuffs from the other side
   if (src && src.side !== c.side && sideOf(c.side).kikanai) { sideOf(c.side).kikanai = false; fx("word", { u: c.uid, t: "全然効きません^^", c: "#5dff9a" }); log(`${nm(c)}：全然効きません^^`); return true; }
   if (c.s.inv > 0 && src && src.side !== c.side && Math.random() < .7) { fx("word", { u: c.uid, t: "無効", c: "#b05cff" }); return true; }
@@ -824,6 +878,12 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
     let total = 0; for (const x of aliveOf(tgt.side).filter(targetable)) total += damage(src, x, amount, { ...opt, aoe: true, single: false });
     return total;
   }
+  if (src && src.side !== tgt.side) {
+    if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
+    if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
+    if (tgt.id === "sid" && opt.single && Math.random() < 1 / 3) { fx("word", { u: tgt.uid, t: "モブなので見逃された", c: "#c9c6d6" }); log(`${nm(tgt)}はモブなので見逃された`); return 0; }
+    if (tgt.s.bunshin) { tgt.s.bunshin = 0; fx("word", { u: tgt.uid, t: "影の分身", c: "#b05cff" }); log(`${nm(tgt)}の分身が受けた`); return 0; }
+  }
   let n = amount;
   if (src && !opt.raw) n += power(src);
   n += downOf(tgt);
@@ -891,6 +951,7 @@ function meltArmor(c) {
   log(`${nm(c)}のスーパーアーマーが溶けた。ニュークリアを使えるようになった`, "e");
 }
 function lethal(c, src) {
+  if (c.id === "sid") { awaken(c); return; }
   if (c.id === "sato" && c.seiryoku && !c.abOff) {
     c.seiryoku = false;
     const ok = Math.random() < .5;
@@ -1033,6 +1094,9 @@ function runAuto(c, abId) {
     }
     case "ushida": { cut(); for (const x of allAlive()) if (x.uid !== c.uid && x.s.home <= 0) damage(c, x, 1, { raw: true }); break; }
     case "ohashi": { cut(); addDebt(c, 1, null, true); sideOf(c.side).temp += 2; fx("money", { side: c.side, n: 2, so: true }); break; }
+    case "shadow": { const es = aliveOf(foe(c.side)).filter(x => targetable(x) && !(x.s.mark > 0)); if (!es.length) break; const t = pick(es); cut(t.uid); mark(t, c); break; }
+    case "alpha": { const al = aliveOf(c.side).filter(x => x.uid !== c.uid); if (!al.length) break; const t = pick(al); cut(t.uid); addStatus(t, "powR", c, { n: 1, r: 1 }); break; }
+    case "beta": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); gauge(kg, 1); break; }
   }
   settle();
 }
@@ -1205,6 +1269,49 @@ const SKILL = {
   "kobukuda:0": (c, t) => { fx("st", { u: t.uid, t: "ハッキング", c: "#5dff9a", snd: "ice" }); const a = CH[t.id].ab; if (a.k === "start") runAuto(c, t.id); else if (a.k === "choose") S.pendingStolen = t.id; }
 };
 
+Object.assign(SKILL, {
+  "sid:0": (c, t) => { addStatus(t, "armor", c, { n: 1 }); gauge(c, 1); },
+  "sid:1": (c, t) => damage(c, t, 2, { single: true }),
+  "shadow:0": (c, t) => damage(c, t, 3 + (t.s.mark > 0 ? 2 : 0), { single: true }),
+  "shadow:1": c => { heal(c, 4); if (clearDebuffs(c)) fx("word", { u: c.uid, t: "状態異常を解除", c: "#5dff9a" }); },
+  "alpha:0": (c, t) => damage(c, t, 3, { single: true }),
+  "alpha:1": c => { sideOf(c.side).temp += 1; fx("money", { side: c.side, n: 1 }); draw(c.side, 1); },
+  "beta:0": (c, t) => { damage(c, t, 1, { single: true }); mark(t, c); },
+  "beta:1": (c, t) => { const x = t.s; x.powR = []; x.armor = 0; x.ana = 0; x.evade = 0; x.inv = 0; x.dash = false; fx("word", { u: t.uid, t: "バフを消した", c: "#9fdcff" }); addStatus(t, "down", c, { n: 1 }); }
+});
+/* ---------- シャドウガーデン: 陰の実力者ゲージ / 影の刻印 / 覚醒 / I AM ATOMIC ---------- */
+const isKage = c => !!c && (c.id === "sid" || c.id === "shadow");
+const kageOf = s => aliveOf(s).find(isKage);
+function gauge(c, n) {
+  if (!c || !alive(c)) return; const was = c.s.kage || 0; c.s.kage = Math.min(5, was + n);
+  if (c.s.kage !== was) fx("st", { u: c.uid, t: `陰の実力者 ${c.s.kage}/5`, c: "#b05cff" });
+}
+function mark(t, src) {
+  if (!alive(t)) return false;
+  if (guardDebuff(src, t)) return false;
+  t.s.mark = 2; fx("st", { u: t.uid, t: "影の刻印", c: "#b05cff" }); log(`${nm(t)}に影の刻印`, t.side === 0 ? "e" : "a");
+  return true;
+}
+function awaken(c) {   // MOB MODE のシドが HP0 → 第2形態シャドウ
+  c.id = "shadow"; c.shadowMode = true; c.lost = false;
+  c.max = c.maxBase = CH.shadow.hp; c.hp = c.max;
+  c.art = "img/f_shadow.webp"; c.bossName = "シャドウ"; c.bossShort = "シャドウ";
+  clearDebuffs(c); c.s.pow += 1; c.used = {}; c.abOff = false; c.skOff = [];
+  S.bgmLock = "moonlight";
+  fx("scene", { id: "awaken", u: c.uid }); fx("art", { u: c.uid, art: c.art }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
+  log("シドが倒れた……影の中から、シャドウが覚醒した（SHADOW MODE）", "e");
+  const sd = sideOf(c.side), i = sd.deck.indexOf("atomic"); if (i >= 0) { sd.deck.splice(i, 1); sd.hand.push(card("atomic")); }
+}
+function atomic(s, a) {
+  const kg = kageOf(s) || a, foes = aliveOf(foe(s));
+  const all = foes.length > 0 && foes.every(x => x.s.mark > 0);
+  fx("scene", { id: "atomic", u: kg.uid }); log("I AM ATOMIC", "e");
+  for (const x of foes) if (x.s.home <= 0) damage(kg, x, 3 + (x.s.mark > 0 ? 3 : 0), { pierce: true });
+  kg.s.kage = 0;
+  for (const x of allAlive()) x.s.mark = 0;
+  if (all && S.winner === null) { S.winner = s; S.special = "SHADOW DOMINION"; log("SHADOW DOMINION：影による完全支配", "e"); }
+}
+
 /* ---------- cards ---------- */
 function cardCost(s, k) { const d = CARDS[k.cid]; const base = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]].c : d.c; return costOf(s, base, "card:" + k.uid); }
 function cardTargets(s, k, actor) {
@@ -1223,6 +1330,8 @@ function cardTargets(s, k, actor) {
 function canPlay(s, k, actor) {
   const d = CARDS[k.cid];
   if (d.tg === "never") return false;
+  if (k.cid === "atomic") { const kg = kageOf(s); if (!kg || !kg.shadowMode || (kg.s.kage || 0) < 5 || !aliveOf(foe(s)).some(x => x.s.mark > 0)) return false; }
+  if (k.cid === "kourin") { const kg = kageOf(s); if (!kg || !kg.shadowMode || (kg.s.kage || 0) >= 5) return false; }
   if (!canPay(s, cardCost(s, k))) return false;
   if (d.tg === "event") return S.events.length > 0;
   if (d.tg === "hand") return sideOf(s).hand.length > 1;
@@ -1248,6 +1357,7 @@ function playCard(s, kUid, tgtUid, actor, opt) {
   if (t && t.side !== s) fx("lunge", { u: actor.uid });
   if (k.cid === "skillcard") { SKILL[skKey(k.sk[0], k.sk[1])](actor, t); settle(); return; }
   CARD_FX[k.cid](s, actor, t, opt);
+  const kg = kageOf(s); if (kg && (d.quick || (t && t.side === s))) gauge(kg, 1);   // クイック / 味方の補助 → ゲージ
   settle();
 }
 const CARD_FX = {
@@ -1309,6 +1419,15 @@ const CARD_FX = {
   enadori: (s, a, t) => { const r = rand(5); if (r === 0) addStatus(t, "powR", a, { n: 1 }); else if (r === 1) addStatus(t, "armor", a, { n: 1 }); else if (r === 2) addStatus(t, "ana", a, { n: 2 }); else if (r === 3) addStatus(t, "evade", a); else addStatus(t, "inv", a); }
 };
 
+Object.assign(CARD_FX, {
+  mobken: (s, a, t) => { damage(a, t, 1, { single: true }); gauge(kageOf(s), 1); },
+  hisomi: (s, a, t) => addStatus(t, "evade", a),
+  kokuin: (s, a, t) => mark(t, a),
+  kourin: s => { const kg = kageOf(s); if (kg) { kg.s.kage = 5; fx("st", { u: kg.uid, t: "陰の実力者 5/5", c: "#b05cff" }); } },
+  bunshin: (s, a, t) => { t.s.bunshin = 1; fx("st", { u: t.uid, t: "影の分身", c: "#b05cff" }); },
+  atomic: (s, a) => atomic(s, a)
+});
+
 /* ---------- events zone ---------- */
 function tickEvents() {
   for (const ev of [...S.events]) {
@@ -1357,6 +1476,7 @@ function endTurnState(c) {
   const sd = sideOf(c.side);
   sd.temp = 0; sd.credit = false; sd.free = null;
   c.s.powT = 0; c.stolen = null; c.iro = null; c.used = {}; c.memUsed = 0; c.abFired = [];
+  if (isKage(c)) gauge(c, 1);   // 自分のターンを終了した → ゲージ
   if (c.lie) { c.lie = false; O({ type: "fx", fx: "lieEnd", uid: c.uid }); log("諸岡の大嘘吐が終わった"); }   // lasts until the end of his first turn
   tickEvents();
   settle();
@@ -1368,6 +1488,7 @@ function endRound() {
     s.down = s.down.map(x => ({ ...x, r: x.r - 1 })).filter(x => x.r > 0);
     if (s.inv > 0) s.inv--; if (s.poison > 0) s.poison--; if (s.panic > 0) s.panic--; if (s.home > 0) s.home--; if (s.mitsu > 0) s.mitsu--; if (s.notbad > 0) s.notbad--;
     if (s.cover) { s.cover.r--; if (s.cover.r <= 0) s.cover = null; }
+    if (s.mark > 0) s.mark--;
   }
   for (const sd of S.sides) if (sd.zankure > 0) sd.zankure--;
 }
@@ -1403,10 +1524,12 @@ function evalFor(s) {
     if (c.lost) { v -= me * 16; continue; }
     v += me * (c.lie ? 8 : c.hp) * 1.2;
     v += me * (c.s.armor * 1.5 + c.s.ana * .8 + c.s.evade * 1.2 + c.s.inv * 1.5 + power(c) * .6 + (c.s.dash ? 2 : 0));
-    v -= me * (c.s.poison * 1 + c.s.panic * .8 + c.s.restrain * 2.5 + c.s.debt * 1.6 + downOf(c) * .6);
+    v -= me * (c.s.poison * 1 + c.s.panic * .8 + c.s.restrain * 2.5 + c.s.debt * 1.6 + downOf(c) * .6 + (c.s.mark > 0 ? 1.5 : 0));
+    if (isKage(c)) v += me * (c.s.kage || 0) * .7;
   }
   v += (lostCount(foe(s)) >= lostNeed(foe(s)) ? 200 : 0) - (lostCount(s) >= lostNeed(s) ? 200 : 0);
   v += moneyOf(s) * .15 + sideOf(s).hand.length * .3;
+  if (S.winner === s) v += 500; else if (S.winner === foe(s)) v -= 500;
   return v;
 }
 function cpuOptions(c) {
@@ -1573,7 +1696,9 @@ const TRACKS = [
   { id: "haguruma", name: "動き出す歯車", src: "bgm_haguruma.mp3" },
   { id: "cyber", name: "cyber", src: "bgm_cyber.mp3" },
   { id: "naraku", name: "奈落の徘徊者", src: "bgm_naraku.mp3" },
-  { id: "tsukikage", name: "月影の囁き", src: "bgm_tsukikage.mp3" }
+  { id: "tsukikage", name: "月影の囁き", src: "bgm_tsukikage.mp3" },
+  { id: "saigo", name: "最後の鼓動", src: "bgm_saigo.mp3", hidden: true },        // シャドウガーデン
+  { id: "moonlight", name: "moonlight", src: "bgm_moonlight.mp3", hidden: true }  // シャドウ覚醒後
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -1594,7 +1719,7 @@ function bgmPlay() {
 function renderST() {
   $("stName").textContent = (S && S.bgmLock ? "🔒 " : "") + trackOf(curTrack()).name;
   $("stBtn").classList.toggle("on", !BGM.paused);
-  $("stList").innerHTML = TRACKS.map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
+  $("stList").innerHTML = TRACKS.filter(t => !t.hidden || (S && S.bgmLock === t.id)).map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
   $("stList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { stTouched = true; PREF.track = b.dataset.tr; PREF.bgmOn = true; savePref(); BGM.src = trackOf(PREF.track).src; bgmPlay(); });
   $("stPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める";
   $("bgmVol").value = PREF.bgm;
@@ -1640,6 +1765,7 @@ async function playFx() {
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
       const p = centerOf(e.u); put("n-word", esc(e.t), { left: p.x + "px", top: (p.y - p.h * .25) + "px" }).style.setProperty("--c", e.c || "#fff"); await sleep(90);
     } else if (e.k === "art") { const el = elOf(e.u); if (el) setArt(el, e.art); }
+    else if (e.k === "scene") { renderBoard(); await scene(e); }
     else if (e.k === "lost") { sfx("death"); renderBoard(); await sleep(160); }
   }
   render();
@@ -1678,6 +1804,8 @@ function chipsOf(c) {
   if (s.cover) out.push(["good", "かばわれ"]); if (s.oshi) out.push(["good", "推し"]); if (s.mitsu) out.push(["good", "蜜"]); if (s.notbad) out.push(["good", "悪くない"]);
   if (downOf(c)) out.push(["bad", `ダウン${downOf(c)}`]); if (s.poison) out.push(["bad", "毒"]); if (s.panic) out.push(["bad", "パニック"]); if (s.restrain) out.push(["bad", s.sleep ? "眠り" : `拘束${s.restrain}`]);
   if (s.debt) out.push(["own", `借金${s.debt}`]); if (s.drunk) out.push(["own", `酔い${s.drunk}`]); if (s.patience) out.push(["own", `我慢${s.patience}`]); if (c.id === "kobukuda" || s.data) out.push(["own", `データ${s.data}`]);
+  if (s.mark > 0) out.push(["bad", "影の刻印"]); if (s.bunshin) out.push(["good", "分身"]);
+  if (isKage(c)) out.push(["own", "陰" + "●".repeat(s.kage || 0) + "○".repeat(5 - (s.kage || 0))]); if (c.shadowMode) out.push(["own", "SHADOW MODE"]);
   if (c.brainwashed) out.push(["bad", c.flipped ? "洗脳：相手が操作中" : "洗脳中"]);
   if (s.home) out.push(["own", c.id === "ohashi" ? "夜逃中" : "帰宅中"]); if (c.abOff) out.push(["bad", "ability封印"]); if (c.lie) out.push(["own", "HP1京"]); if (c.jobs.length) out.push(["own", "ジョブ" + c.jobs.length]);
   return out;
@@ -1948,11 +2076,11 @@ async function reactThen(actor, kind, tgtUid, go) {
     const want = (S.cpu === "hard" ? .8 : S.cpu === "normal" ? .45 : 0);
     let k = null;
     if (kind === "スペル") k = quick.find(x => x.cid === "ikan");
-    if (!k && t && t.side === other) k = quick.find(x => x.cid === "kikanai") || quick.find(x => x.cid === "smoke");
+    if (!k && t && t.side === other) k = quick.find(x => x.cid === "kikanai") || quick.find(x => x.cid === "smoke") || quick.find(x => x.cid === "bunshin") || quick.find(x => x.cid === "hisomi");
     if (k && Math.random() < want) {
       const reactor = aliveOf(other)[0];
       fx("banner", { t: "割り込み！", s: "QUICK", c: "#5dff9a" }); log("相手の割り込み！", "e");
-      playCard(other, k.uid, k.cid === "smoke" ? (t || reactor).uid : null, reactor);
+      playCard(other, k.uid, ["smoke", "hisomi", "bunshin"].includes(k.cid) ? (t || reactor).uid : null, reactor);
       await playFx();
     }
   }
@@ -2154,7 +2282,7 @@ function showResult() {
   sfx(cls === "win" ? "win" : "lose");
   const big = w === "draw" ? "DRAW" : S.auto ? (w === 0 ? "味方WIN" : "敵WIN") : w === me ? "WIN" : "LOSE";
   const m = document.createElement("div"); m.className = "result " + cls;
-  m.innerHTML = `${cls === "win" ? '<div class="rr"></div>' : ""}<div class="box"><div class="big">${big}</div><div class="en">${w === "draw" ? "引き分け" : cls === "win" ? "勝利" : "敗北"}</div><div class="btns">
+  m.innerHTML = `${cls === "win" ? '<div class="rr"></div>' : ""}<div class="box"><div class="big">${big}</div><div class="en">${w === "draw" ? "引き分け" : cls === "win" ? "勝利" : "敗北"}</div>${S.special ? `<div class="en" style="color:#d7b8ff">${esc(S.special)}</div>` : ""}<div class="btns">
     <button type="button" class="pri" data-r="again">もう一度</button>${S.dev ? '<button type="button" data-r="dev">開発者モードへ</button>' : ""}<button type="button" data-r="title">ガチャへ戻る</button><button type="button" data-r="board">盤面を見る</button></div></div>`;
   m.querySelector('[data-r="again"]').onclick = () => { m.remove(); again(); };
   m.querySelector('[data-r="title"]').onclick = () => goTitle();
@@ -2172,6 +2300,7 @@ async function start(ally, enemy, opt = {}) {
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
   $("tout").innerHTML = ""; $("term").hidden = true;
+  if (opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory) BGM.src = ""; bgmPlay();
   render();
   if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
@@ -2341,6 +2470,36 @@ $("hackBtn").onclick = openTerm;
 $("termX").onclick = closeTerm;
 $("tform").onsubmit = e => { e.preventDefault(); const v = $("tcmd").value; $("tcmd").value = ""; runHack(v); };
 $("tcmd").addEventListener("keydown", e => { if (e.key === "Escape") closeTerm(); e.stopPropagation(); });
+
+/* ---------- シャドウガーデン: the scenes (opening, awakening, I AM ATOMIC) ---------- */
+function shadowIntro() {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "sgi";
+    d.innerHTML = `<div class="sgi-img" style="background-image:url(img/bb_shadow.webp)"></div><p class="sgi-line">その程度で最強を語るな、<br>それは最強への冒涜だ</p><p class="sgi-warn">覚醒する前に倒せ</p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    let done = false; const T = [];
+    const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 600); };
+    const at = (ms, fn) => T.push(setTimeout(fn, ms));
+    at(60, () => d.classList.add("s1"));       // black → the picture fades in
+    at(1500, () => d.classList.add("s2"));     // the line
+    at(11000, () => d.classList.add("s3"));    // ~10 s, then everything fades out
+    at(12600, () => d.classList.add("s4"));    // black screen: 覚醒する前に倒せ
+    at(15600, end);
+    d.querySelector(".sgi-skip").onclick = end;
+  });
+}
+function scene(e) {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "sgs " + e.id;
+    if (e.id === "awaken") d.innerHTML = `<div class="art" style="background-image:url(img/f_shadow.webp)"></div><div class="tx"><small>SHADOW MODE</small><b>シャドウ</b><span>覚醒</span></div>`;
+    else d.innerHTML = `<div class="eyes"><i></i><i></i></div><div class="burst"></div><b class="atom">I AM ATOMIC</b>`;
+    document.body.append(d);
+    if (e.id === "awaken") bgmPlay();   // S.bgmLock is now moonlight
+    sfx(e.id === "atomic" ? "heavy" : "abil");
+    const ms = (e.id === "atomic" ? 3300 : 2900) / Math.min(PREF.speed, 2);
+    setTimeout(() => { d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 450); }, ms);
+  });
+}
 
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
