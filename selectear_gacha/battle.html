@@ -434,9 +434,46 @@ html.specview #app.motion .act { max-height: 0; }
 .sgs.atomic .eyes i { width: clamp(18px, 4vw, 34px); height: clamp(8px, 1.6vw, 14px); border-radius: 50%; background: #ff2f4a; box-shadow: 0 0 18px #ff2f4a, 0 0 50px #ff0020; }
 @keyframes sgsEyes { 0% { opacity: 0; } 20% { opacity: 1; } 55% { opacity: 1; } 80% { opacity: 0; } 100% { opacity: 0; } }
 .sgs.atomic .burst { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #e3b8ff 18%, #9b3dff 45%, rgba(90, 0, 200, 0) 70%); animation: sgsBurst 3.3s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes sgsBurst { 0%, 45% { transform: scale(0); opacity: 0; } 55% { opacity: 1; } 100% { transform: scale(160); opacity: .9; } }
+@keyframes sgsBurst { 0%, 45% { transform: scale(0); opacity: 0; } 55% { opacity: 1; } 75% { opacity: .85; } 100% { transform: scale(160); opacity: .15; } }
 .sgs.atomic .atom { position: relative; font: 400 clamp(34px, 9vw, 80px)/1 var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 0 0 20px #b05cff, 0 0 50px #7a00ff; animation: sgsAtom 3.3s ease-out both; }
 @keyframes sgsAtom { 0%, 58% { opacity: 0; transform: scale(1.6); } 68% { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+/* ---------- シャドウガーデン: 専用演出レイヤー ---------- */
+#sgfx { position: fixed; inset: 0; pointer-events: none; z-index: 200; display: none; overflow: hidden; }
+body.sg #sgfx { display: block; }
+#sgc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sg-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 48%, transparent 38%, rgba(26, 0, 40, .55) 72%, rgba(0, 0, 0, .92) 100%); opacity: calc(.25 + var(--dread, 0) * .75); transition: opacity 1.4s; }
+.sg-vig.red { background: radial-gradient(ellipse at 50% 48%, transparent 36%, rgba(60, 0, 12, .55) 70%, rgba(0, 0, 0, .94) 100%); }
+.sg-eyes { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); display: flex; gap: clamp(26px, 7vw, 60px); opacity: 0; }
+.sg-eyes i { width: clamp(12px, 2.6vw, 22px); height: clamp(5px, 1vw, 9px); border-radius: 50%; background: #ff2f4a; box-shadow: 0 0 14px #ff2f4a, 0 0 40px #ff0020; }
+.sg-eyes.on { animation: sgEyes 2.2s ease-in-out; }
+@keyframes sgEyes { 0% { opacity: 0; } 25% { opacity: .9; } 45% { opacity: .9; } 50% { opacity: 0; } 56% { opacity: .9; } 85% { opacity: .7; } 100% { opacity: 0; } }
+.sg-flash { position: absolute; inset: 0; background: var(--c, #fff); animation: sgFlash var(--d, .5s) ease-out forwards; mix-blend-mode: screen; }
+@keyframes sgFlash { from { opacity: var(--a, .6); } to { opacity: 0; } }
+.sg-slash { position: absolute; height: 4px; width: var(--w, 260px); margin-left: calc(var(--w, 260px) / -2); border-radius: 4px; background: linear-gradient(90deg, transparent, #fff 45%, var(--c) 60%, transparent); box-shadow: 0 0 18px var(--c), 0 0 40px var(--c); transform: rotate(var(--r)) scaleX(0); animation: sgSlash .5s cubic-bezier(.2, .9, .2, 1) forwards; }
+@keyframes sgSlash { 0% { transform: rotate(var(--r)) scaleX(0); opacity: 1; } 35% { transform: rotate(var(--r)) scaleX(1); opacity: 1; } 100% { transform: rotate(var(--r)) scaleX(1.1) scaleY(.2); opacity: 0; } }
+.sg-ring { position: absolute; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 3px solid var(--c); box-shadow: 0 0 20px var(--c), inset 0 0 20px var(--c); animation: sgRing var(--d, .7s) ease-out forwards; }
+@keyframes sgRing { from { transform: scale(.2); opacity: 1; } to { transform: scale(var(--s, 6)); opacity: 0; } }
+.sg-crack { position: absolute; inset: 0; width: 100%; height: 100%; animation: sgCrack var(--d, 1.6s) ease-in forwards; filter: drop-shadow(0 0 4px #c78cff) drop-shadow(0 0 10px #7a00ff); }
+@keyframes sgCrack { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: .85; } 100% { opacity: 0; } }
+.sg-text { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 18px 12px; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .78) 20%, rgba(0, 0, 0, .78) 80%, transparent); font: 400 clamp(22px, 6vw, 46px)/1.25 var(--font-display); color: #fff; letter-spacing: .14em; text-shadow: 0 0 18px var(--c, #ff2f5b), 0 0 46px var(--c, #ff2f5b); animation: sgText var(--d, 2.2s) ease-out forwards; }
+.sg-text.top { top: 18%; }
+.sg-text small { display: block; font: 700 12px var(--font-num); letter-spacing: .5em; color: var(--c, #ff2f5b); margin-bottom: 4px; }
+@keyframes sgText { 0% { opacity: 0; letter-spacing: .5em; filter: blur(6px); } 15% { opacity: 1; letter-spacing: .14em; filter: none; } 18% { transform: translate(-6px, -50%) skewX(-12deg); } 21% { transform: translate(4px, -50%); } 24% { transform: translateY(-50%); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.glitch { animation: sgGlitch .9s steps(2) 2; }
+@keyframes sgGlitch { 0% { transform: none; text-shadow: 0 0 20px #ff2f5b; } 20% { transform: translate(-5px, 2px) skewX(-15deg); text-shadow: 4px 0 #00e5ff, -4px 0 #ff2f5b; } 40% { transform: translate(5px, -2px); clip-path: inset(10% 0 45% 0); } 60% { transform: translate(-2px); clip-path: inset(55% 0 5% 0); text-shadow: -5px 0 #00e5ff, 5px 0 #ff2f5b; } 80% { transform: none; clip-path: none; } 100% { transform: none; } }
+body.sg.sh-s #app { animation: sgShakeS .32s linear; }
+body.sg.sh-l #app { animation: sgShakeL .75s linear; }
+body.sg.sh-x #app, body.sg.sh-x #bgl { animation: sgShakeL .5s linear infinite; }
+@keyframes sgShakeS { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 3px); } 45% { transform: translate(5px, -3px); } 70% { transform: translate(-3px, 2px); } }
+@keyframes sgShakeL { 0%, 100% { transform: none; } 10% { transform: translate(-14px, 6px) rotate(-.6deg); } 25% { transform: translate(12px, -8px) rotate(.5deg); } 40% { transform: translate(-10px, 5px); } 55% { transform: translate(8px, -4px) rotate(-.3deg); } 70% { transform: translate(-5px, 3px); } 85% { transform: translate(3px, -1px); } }
+body.sg #app { transition: filter .5s; }
+body.sg.sg-gray #app, body.sg.sg-gray #bgl { filter: grayscale(1) brightness(.55) contrast(1.2); }
+body.sg.sg-dark #app { filter: brightness(.35) saturate(.6); }
+body.sg.sg-red #bgl { filter: hue-rotate(-55deg) saturate(1.5) brightness(.75); }
+body.sg #board .f.recoil { animation: sgRecoil .45s ease-out; }
+@keyframes sgRecoil { 0% { filter: brightness(3) saturate(0); } 15% { transform: translate(-12px, 5px) rotate(-4deg); filter: brightness(1.6); } 35% { transform: translate(9px, -3px) rotate(2deg); } 60% { transform: translate(-4px); filter: none; } }
+.sgi.s4 .sgi-warn { animation: sgGlitch .9s steps(2) .2s 2; }
+@media (prefers-reduced-motion: reduce) { body.sg.sh-s #app, body.sg.sh-l #app, body.sg.sh-x #app, body.sg.sh-x #bgl { animation: none; } }
 </style>
 </head>
 <body>
@@ -482,6 +519,7 @@ html.specview #app.motion .act { max-height: 0; }
   </div>
 </aside>
 <div class="fxl" id="fx"></div>
+<div id="sgfx" aria-hidden="true"><canvas id="sgc"></canvas><div class="sg-vig" id="sgvig"></div><div class="sg-eyes" id="sgeyes"><i></i><i></i></div></div>
 <div class="term" id="term" hidden role="dialog" aria-label="端末">
   <div class="th"><span>kobukuda@selectear: ~</span><button type="button" id="termX" aria-label="閉じる">×</button></div>
   <div class="tout" id="tout" aria-live="polite"></div>
@@ -570,7 +608,7 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
-  shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["sid", "alpha", "beta"], bossName: "シド", noHelp: true, bg: "bb_shadow", bgm: "saigo", intro: true, col: "#b05cff",
+  shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["sid", "alpha", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION",
     deckAdd: [["mobken", 3], ["hisomi", 2], ["kokuin", 3], ["kourin", 1], ["bunshin", 2], ["atomic", 2]],
     units: [{ bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
@@ -1759,16 +1797,18 @@ async function playFx() {
     if (e.k === "dmg" || e.k === "heal") setHp(e.u, e.hp, e.max, e.lie);
     if (e.k === "dmg") {
       const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
-      retrig(elOf(e.u), "recoil"); sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140);
+      retrig(elOf(e.u), "recoil");
+      if (sgOn()) await sleep(140 + sgHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
     } else if (e.k === "heal" && e.n > 0) {
       const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); sfx("heal"); await sleep(120);
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
       const p = centerOf(e.u); put("n-word", esc(e.t), { left: p.x + "px", top: (p.y - p.h * .25) + "px" }).style.setProperty("--c", e.c || "#fff"); await sleep(90);
     } else if (e.k === "art") { const el = elOf(e.u); if (el) setArt(el, e.art); }
     else if (e.k === "scene") { renderBoard(); await scene(e); }
-    else if (e.k === "lost") { sfx("death"); renderBoard(); await sleep(160); }
+    else if (e.k === "lost") { if (sgOn()) { renderBoard(); await sleep(160 + sgLost(e)); } else { sfx("death"); renderBoard(); await sleep(160); } }
+    else if (e.k === "sgturn") { sgTurn(e); await sleep(500); }
   }
-  render();
+  render(); if (sgOn()) sgDread();
 }
 
 /* =====================================================================
@@ -2152,6 +2192,7 @@ async function doTurn(uid, extra = false) {
   sfx("turn");
   const mine = !sd.cpu;
   if (!skipFx()) { fx("banner", { t: mine ? (S.auto ? `${nm(c)}` : "あなたのターン") : "相手のターン", s: def(c).name, c: s === 0 ? "#3fb6ff" : "#ff2f5b", so: true }); O({ type: "turn", uid }); }
+  if (sgOn() && isKage(c)) fx("sgturn", { u: uid });
   await playFx();
   // 1 income: ◆3 every turn, +1 per round
   if (!extra) turnIncome(c);
@@ -2280,6 +2321,7 @@ function showResult() {
   const w = S.winner, me = 0;
   const cls = w === "draw" ? "draw" : (S.auto ? (w === 0 ? "win" : "lose") : w === me ? "win" : "lose");
   sfx(cls === "win" ? "win" : "lose");
+  if (sgOn()) { clearInterval(sgDread.hb); if (w === 1) { document.body.classList.add("sg-gray"); sgSe("ko"); sgText(S.special ? "影に、支配された" : "これが、陰の実力者", S.special || "DEFEAT", "#ff2f4a", 3.2, "top"); } else { document.body.classList.remove("sg-red"); sgSe("brk", .8); sgFlash("#fff", .7, 1.2); } }
   const big = w === "draw" ? "DRAW" : S.auto ? (w === 0 ? "味方WIN" : "敵WIN") : w === me ? "WIN" : "LOSE";
   const m = document.createElement("div"); m.className = "result " + cls;
   m.innerHTML = `${cls === "win" ? '<div class="rr"></div>' : ""}<div class="box"><div class="big">${big}</div><div class="en">${w === "draw" ? "引き分け" : cls === "win" ? "勝利" : "敗北"}</div>${S.special ? `<div class="en" style="color:#d7b8ff">${esc(S.special)}</div>` : ""}<div class="btns">
@@ -2300,8 +2342,10 @@ async function start(ally, enemy, opt = {}) {
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
   $("tout").innerHTML = ""; $("term").hidden = true;
-  if (opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
-  $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory) BGM.src = ""; bgmPlay();
+  sgSetup(opt.memory === "shadow");
+  const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
+  if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
+  $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
   if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
   else fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" });
@@ -2481,24 +2525,149 @@ function shadowIntro() {
     const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 600); };
     const at = (ms, fn) => T.push(setTimeout(fn, ms));
     at(60, () => d.classList.add("s1"));       // black → the picture fades in
-    at(1500, () => d.classList.add("s2"));     // the line
+    at(1500, () => { d.classList.add("s2"); sgSe("dark", .8); });     // the line
     at(11000, () => d.classList.add("s3"));    // ~10 s, then everything fades out
-    at(12600, () => d.classList.add("s4"));    // black screen: 覚醒する前に倒せ
+    at(12600, () => { d.classList.add("s4"); sgSe("glitch"); });    // black screen: 覚醒する前に倒せ
     at(15600, end);
     d.querySelector(".sgi-skip").onclick = end;
   });
 }
-function scene(e) {
-  return new Promise(res => {
+async function scene(e) {
+  if (e.id === "awaken") await sgAwakenPrelude(e);
+  await new Promise(res => {
     const d = document.createElement("div"); d.className = "sgs " + e.id;
     if (e.id === "awaken") d.innerHTML = `<div class="art" style="background-image:url(img/f_shadow.webp)"></div><div class="tx"><small>SHADOW MODE</small><b>シャドウ</b><span>覚醒</span></div>`;
     else d.innerHTML = `<div class="eyes"><i></i><i></i></div><div class="burst"></div><b class="atom">I AM ATOMIC</b>`;
     document.body.append(d);
     if (e.id === "awaken") bgmPlay();   // S.bgmLock is now moonlight
-    sfx(e.id === "atomic" ? "heavy" : "abil");
     const ms = (e.id === "atomic" ? 3300 : 2900) / Math.min(PREF.speed, 2);
+    if (e.id === "atomic") {
+      sgSe("dark"); sgSe("rise", .8);
+      setTimeout(() => { sgSe("boom"); sgSe("brk", .7); sgFlash("#fff", .95, .9); sgShake("l"); sgRing(innerWidth / 2, innerHeight / 2, "#b05cff", 18, 1.2); sgRing(innerWidth / 2, innerHeight / 2, "#fff", 12, .9); sgBurst(innerWidth / 2, innerHeight / 2, 120, ["#fff", "#e3b8ff", "#9b3dff"], 14); }, ms * .45);
+      setTimeout(() => { sgCrack(innerWidth / 2, innerHeight / 2, 14, 2.4); sgShake("l"); }, ms * .62);
+    } else { sgSe("brk"); sgSe("dark", .9); }
     setTimeout(() => { d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 450); }, ms);
   });
+  if (e.id === "awaken") { document.body.classList.add("sg-red"); $("sgvig").classList.add("red"); sgText("逃げられない", "SHADOW MODE", "#ff2f4a", 2.4); sgSe("glitch"); sgDread(); }
+}
+/* ---------- シャドウガーデン: 専用演出（会話でもらった効果音を低く・重く・残響つきに加工した sg_*.mp3） ---------- */
+const sgOn = () => !!(S && S.memory === "shadow");
+const SGSE = { slash: "sg_slash.mp3", hit: "sg_hit.mp3", boom: "sg_boom.mp3", ko: "sg_ko.mp3", glitch: "sg_glitch.mp3", dark: "sg_dark.mp3", brk: "sg_break.mp3", rise: "sg_rise.mp3" };
+const SGBUF = {};
+function sgSetup(on) {
+  document.body.classList.toggle("sg", on); document.body.classList.remove("sg-red", "sg-gray", "sg-dark", "sh-s", "sh-l", "sh-x");
+  $("sgvig").classList.remove("red"); $("sgvig").style.setProperty("--dread", 0);
+  if (!on) return;
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  sgParticles();
+}
+function sgSe(k, v = 1) {
+  const a = SGBUF[k]; if (!a || PREF.vol <= 0) return;
+  try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100 * v); const p = x.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+}
+const sgLayer = () => $("sgfx");
+function sgAdd(cls, style, life = 1600, html = "") { const d = document.createElement("div"); d.className = cls; if (html) d.innerHTML = html; for (const [k, v] of Object.entries(style || {})) k.startsWith("--") ? d.style.setProperty(k, v) : (d.style[k] = v); sgLayer().append(d); setTimeout(() => d.remove(), life); return d; }
+function sgFlash(c, a = .6, d = .5) { sgAdd("sg-flash", { "--c": c, "--a": a, "--d": d + "s" }, d * 1000 + 50); }
+function sgRing(x, y, c, s = 6, d = .7) { sgAdd("sg-ring", { left: x + "px", top: y + "px", "--c": c, "--s": s, "--d": d + "s" }, d * 1000 + 50); }
+function sgSlash(x, y, c, w) { sgAdd("sg-slash", { left: x + "px", top: y + "px", "--c": c, "--w": (w || 240) + "px", "--r": (Math.random() * 70 - 35 + (Math.random() < .5 ? 0 : 180)) + "deg" }, 560); }
+function sgShake(k) { const b = document.body; b.classList.remove("sh-s", "sh-l"); void b.offsetWidth; b.classList.add("sh-" + k); clearTimeout(sgShake.t); sgShake.t = setTimeout(() => b.classList.remove("sh-" + k), k === "l" ? 780 : 340); }
+function sgText(t, small, c = "#ff2f5b", d = 2.2, cls = "") { sgAdd("sg-text" + (cls ? " " + cls : ""), { "--c": c, "--d": d + "s" }, d * 1000 + 50, (small ? `<small>${esc(small)}</small>` : "") + esc(t)); }
+function sgCrack(x, y, n = 9, d = 1.6) {
+  const W = innerWidth, H = innerHeight, R = Math.hypot(W, H) * .6; let path = "";
+  for (let i = 0; i < n; i++) {
+    let a = Math.PI * 2 * i / n + Math.random() * .5, px = x, py = y; path += `M${px.toFixed(0)} ${py.toFixed(0)}`;
+    const steps = 6 + Math.floor(Math.random() * 5), len = R * (.35 + Math.random() * .65) / steps;
+    for (let j = 0; j < steps; j++) { a += (Math.random() - .5) * .9; px += Math.cos(a) * len; py += Math.sin(a) * len; path += `L${px.toFixed(0)} ${py.toFixed(0)}`;
+      if (Math.random() < .3) { const b = a + (Math.random() < .5 ? 1 : -1) * (.6 + Math.random() * .6); path += `M${px.toFixed(0)} ${py.toFixed(0)}l${(Math.cos(b) * len * .8).toFixed(0)} ${(Math.sin(b) * len * .8).toFixed(0)}M${px.toFixed(0)} ${py.toFixed(0)}`; } }
+  }
+  const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"); s.setAttribute("class", "sg-crack"); s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.style.setProperty("--d", d + "s");
+  s.innerHTML = `<path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="#d7b8ff" stroke-width="5" stroke-opacity=".25"/>`;
+  sgLayer().append(s); setTimeout(() => s.remove(), d * 1000 + 50);
+}
+/* particles: purple embers rising, ash falling, shards on impact */
+const SGP = { list: [], run: false, cv: null, cx: null, dpr: 1 };
+function sgParticles() {
+  SGP.cv = $("sgc"); SGP.cx = SGP.cv.getContext("2d"); SGP.list = [];
+  if (SGP.run) return; SGP.run = true;
+  const fit = () => { SGP.dpr = Math.min(1.5, devicePixelRatio || 1); SGP.cv.width = innerWidth * SGP.dpr; SGP.cv.height = innerHeight * SGP.dpr; };
+  fit(); addEventListener("resize", fit);
+  let last = performance.now();
+  const loop = now => {
+    if (!document.body.classList.contains("sg")) { SGP.run = false; SGP.cx.clearRect(0, 0, SGP.cv.width, SGP.cv.height); return; }
+    const dt = Math.min(50, now - last) / 16.7; last = now; const { cx, dpr } = SGP, W = innerWidth, H = innerHeight;
+    const dread = +$("sgvig").style.getPropertyValue("--dread") || 0, red = document.body.classList.contains("sg-red");
+    if (Math.random() < (.25 + dread * .5) * dt) SGP.list.push({ x: Math.random() * W, y: H + 10, vx: (Math.random() - .5) * .3, vy: -(.3 + Math.random() * .8), r: .8 + Math.random() * 2.2, life: 1, dec: .002 + Math.random() * .003, c: red && Math.random() < .5 ? "#ff3a55" : "#b46bff", glow: 1 });
+    if (Math.random() < (.12 + dread * .3) * dt) SGP.list.push({ x: Math.random() * W, y: -10, vx: (Math.random() - .3) * .5, vy: .4 + Math.random() * .6, r: 1 + Math.random() * 2, life: 1, dec: .002, c: "#1a1222", glow: 0 });
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    SGP.list = SGP.list.filter(p => p.life > 0 && p.y > -30 && p.y < H + 30);
+    for (const p of SGP.list) {
+      p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += p.g * dt; p.vx *= p.fr || 1; p.vy *= p.fr || 1; p.life -= p.dec * dt;
+      cx.globalAlpha = Math.max(0, Math.min(1, p.life)); cx.fillStyle = p.c;
+      if (p.glow) { cx.shadowColor = p.c; cx.shadowBlur = 8 * p.r; } else cx.shadowBlur = 0;
+      if (p.sh) { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a += p.va * dt); cx.fillRect(-p.r, -p.r * .35, p.r * 2, p.r * .7); cx.restore(); }
+      else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
+    }
+    cx.globalAlpha = 1; cx.shadowBlur = 0;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function sgBurst(x, y, n, cols, sp = 7) {
+  if (!SGP.run) return;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (.3 + Math.random()) * sp;
+    SGP.list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, g: .18, fr: .97, r: 1.5 + Math.random() * 4, life: 1, dec: .012 + Math.random() * .015, c: cols[i % cols.length], glow: 1, sh: Math.random() < .6, a: Math.random() * 6, va: (Math.random() - .5) * .4 }); }
+}
+/* dread: grows with the gauge, after awakening, and as your team falls */
+function sgDread() {
+  if (!sgOn()) return;
+  const k = aliveOf(1).find(isKage), mine = members(0), hp = mine.reduce((a, c) => a + (c.lost ? 0 : Math.max(0, c.hp)), 0), mx = mine.reduce((a, c) => a + c.max, 0) || 1;
+  let d = Math.max(k ? (k.s.kage || 0) / 5 * .8 : 0, 1 - hp / mx);
+  if (k && k.shadowMode) d = Math.max(d, .6);
+  $("sgvig").style.setProperty("--dread", d.toFixed(2));
+  clearInterval(sgDread.hb);
+  if (d >= .7 && S.winner === null) sgDread.hb = setInterval(() => { if (!sgOn() || S.winner !== null) return clearInterval(sgDread.hb); sfx("heartbeat"); }, 2600);
+}
+function sgHit(e) {
+  const t = ch(e.u); if (!t) return 0; const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
+  const col = mine ? "#ff2f4a" : "#c08cff";
+  sgSlash(p.x, p.y, col, Math.max(160, p.w * 2.2)); if (n >= 3) setTimeout(() => sgSlash(p.x, p.y, mine ? "#ff8a9c" : "#fff", Math.max(140, p.w * 1.8)), 70);
+  sgBurst(p.x, p.y, 10 + n * 6, mine ? ["#ff2f4a", "#fff", "#5a0010"] : ["#d7b8ff", "#fff", "#7a3dff"], 4 + n);
+  if (mine) {
+    sgFlash("#ff0024", Math.min(.55, .18 + n * .06), .45);
+    if (n >= 4) { sgSe("boom", .9); sgShake("l"); sgCrack(p.x, p.y, 8 + n, 1.4); sgRing(p.x, p.y, "#ff2f4a", 9, .8); return 260; }
+    sgSe("hit"); sgShake("s"); return 90;
+  }
+  sgSe(n >= 4 ? "hit" : "slash", .75); if (n >= 3) sgShake("s"); if (isKage(t)) sgRing(p.x, p.y, "#b05cff", 4, .5);
+  return n >= 4 ? 140 : 60;
+}
+function sgLost(e) {
+  const c = ch(e.u); if (!c) return 0; const p = centerOf(e.u);
+  if (c.side === 0) {
+    document.body.classList.add("sg-gray"); setTimeout(() => document.body.classList.remove("sg-gray"), 1500 / Math.min(PREF.speed, 2));
+    sgSe("ko"); sgShake("l"); sgCrack(p.x, p.y, 12, 1.8);
+    const left = aliveOf(0).length;
+    if (S.winner === null) sgText(left <= 1 ? "もう、誰も残っていない" : "仲間が影に呑まれた", `${def(c).name} LOST`, "#ff2f4a", 2.2);
+    return 900;
+  }
+  sgSe("dark", .9); sgBurst(p.x, p.y, 70, ["#b05cff", "#e3b8ff", "#2a0a40"], 6); sgRing(p.x, p.y, "#b05cff", 8, .9);
+  sgText(`${CH[c.id] ? CH[c.id].name : def(c).name} 撃破`, "SHADOW GARDEN", "#b05cff", 1.6);
+  return 500;
+}
+function sgTurn(e) {
+  const c = ch(e.u); if (!c) return;
+  const eyes = $("sgeyes"); eyes.classList.remove("on"); void eyes.offsetWidth; eyes.classList.add("on");
+  sgSe("dark", c.shadowMode ? .9 : .45);
+  if (c.shadowMode) { sgFlash("#3a0010", .5, .9); sgShake("s"); }
+}
+async function sgAwakenPrelude(e) {
+  const c = ch(e.u), p = c ? centerOf(e.u) : { x: innerWidth / 2, y: innerHeight / 2 }, sp = Math.min(PREF.speed, 2), B = document.body;
+  sgSe("rise"); sgText("……まだだ", "", "#b05cff", 1.6 / sp);
+  B.classList.add("sg-dark");
+  await new Promise(r => setTimeout(r, 700 / sp));
+  B.classList.add("sh-x");
+  for (let i = 0; i < 4; i++) { sgCrack(p.x + (Math.random() - .5) * 120, p.y + (Math.random() - .5) * 80, 5 + i * 3, 2.2); sgBurst(p.x, p.y, 20, ["#b05cff", "#ff2f4a"], 3 + i * 2); await new Promise(r => setTimeout(r, 330 / sp)); }
+  B.classList.remove("sh-x", "sg-dark");
+  sgFlash("#fff", 1, .7); sgSe("brk"); sgBurst(innerWidth / 2, innerHeight / 2, 140, ["#fff", "#d7b8ff", "#ff2f4a", "#14081f"], 16);
 }
 
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
