@@ -653,12 +653,12 @@ Object.assign(CH, {
 });
 /* MEMORY ちいかわ: 草むしりの原っぱの3人（IDSには入れない） */
 Object.assign(CH, {
-  usagi: { name: "うさぎ", short: "うさぎ", rank: "A", hp: 12, ab: { n: "ヤハ！", k: "start", t: "ターン開始時、ランダムで1つ：パワー+2（1ラウンド）／もう1回行動（1ラウンド1回）／ランダムな敵に2ダメージ" },
-    sk: [{ n: "ウラ！", c: 2, tg: "enemy", t: "敵1人に3ダメージ" }, { n: "ヤハ", c: 1, tg: "none", t: "ランダムな敵に1ダメージを3回" }, { n: "ハァ？", c: 1, tg: "enemy", t: "敵1人の装甲・回避・無敵を消す" }] },
-  chiikawa: { name: "ちいかわ", short: "ちいかわ", rank: "B", hp: 10, ab: { n: "泣いちゃった", k: "passive", t: "HPが半分以下になると泣く（ふっかつするたびに1回）：仲間全員のHP+2・装甲1" },
-    sk: [{ n: "さすまた", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "草むしり検定", c: 2, tg: "none", t: "カードを2枚引き、自分に装甲1" }] },
-  hachiware: { name: "ハチワレ", short: "ハチワレ", rank: "B", hp: 11, ab: { n: "なんとかなれーッ！", k: "start", t: "ターン開始時、仲間全員のHP+1" },
-    sk: [{ n: "ストレート", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "おともだち", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をハチワレが代わりに受ける。自分に装甲1" }, { n: "ギター", c: 2, tg: "none", t: "仲間全員のHP+2" }] }
+  usagi: { name: "うさぎ", short: "うさぎ", rank: "A", hp: 12, ab: { n: "ハイテンション！", k: "start", t: "アタッカー・妨害型。毎ラウンド2回行動。ターン開始時、ランダムな追加効果（パワー+1／敵1人に1ダメージ／◆+1）" },
+    sk: [{ n: "ウラ！", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋ランダムな追加効果（毒／ダウン1／もう1ダメージ）" }, { n: "ヤハ", c: 3, tg: "none", t: "ランダムな敵に1ダメージを2回" }, { n: "プルヤァ", c: 2, tg: "enemy", t: "敵1人の行動順を乱す：このラウンドの手番を最後に回す（もう動いた敵なら1ラウンド拘束）" }] },
+  chiikawa: { name: "ちいかわ", short: "ちいかわ", rank: "B", hp: 10, ab: { n: "ちいさな勇気", k: "start", t: "サポート・奇跡型。ターン開始時、仲間全員に装甲1（ピンチの仲間が多いほど+1）。1試合に1度だけ、仲間のダウンをHP1で防ぐ" },
+    sk: [{ n: "さすまた", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "草むしり検定", c: 2, tg: "none", t: "カードを2枚引き、自分に装甲1" }, { n: "がんばる", c: 2, tg: "allyOther", t: "仲間1人のHP+2。なかよしゲージ+1" }] },
+  hachiware: { name: "ハチワレ", short: "ハチワレ", rank: "B", hp: 11, ab: { n: "ひらめき！", k: "start", t: "分析・戦略型。ターン開始時、敵1人を解析（装甲・回避・無敵を消してダウン1）し、次の仲間の攻撃+2。1試合に1度だけ、あなたの状態異常を無効化する" },
+    sk: [{ n: "ストレート", c: 1, tg: "enemy", t: "敵1人に1ダメージ" }, { n: "おともだち", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をハチワレが代わりに受ける。自分に装甲1" }, { n: "作戦会議", c: 2, tg: "none", t: "なかよしゲージ+2、カードを1枚引く" }] }
 });
 const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
@@ -673,10 +673,10 @@ const MEMORIES = {
     deckAdd: [["mobken", 3], ["hisomi", 2], ["kokuin", 3], ["kourin", 1], ["bunshin", 2], ["atomic", 2]],
     units: [{ bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
     rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+5（覚醒する前に倒せ）", "シャドウ：毎ラウンド2回行動・状態異常無効・3以上のダメージを1軽減。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：I AM ATOMICの時、あなたの全員に刻印があれば特殊敗北"] },
-  chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "relative", intro: "chii", col: "#ff8ac8", allyLoseAt: 3,
-    tag: "三体同時撃破 ・ ふっかつ ・ ヤハ！",
+  chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "relative", intro: "chii", col: "#ff8ac8", allyLoseAt: 3, allyHpPlus: 6,
+    tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
-    rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け", "勝利条件：同じラウンドのうちに3体ともダウンさせること", "ダウンした子は、ラウンドの終わりにHP満タンでふっかつする", "ちいかわは泣くと仲間を回復。ハチワレは仲間をかばい、うさぎは何をするか分からない"] },
+    rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け", "草むしりの装備：あなたのキャラは最大HP+6", "勝利条件：同じラウンドのうちに3体ともダウンさせること", "ダウンした子は、ラウンドの終わりにHP半分でふっかつする（ダウンしなかった子のHPはそのまま）", "ちいかわ：仲間に装甲・1度だけダウンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：2回行動と妨害", "TRIO SYNC：なかよしゲージが6たまると「みんなで大騒ぎ！」（3体同時攻撃・強化・あなたの全員に状態異常）"] },
   anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_4", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・パニック・ダウン）が効かない", "HPが13を切るとスーパーアーマーが溶け、新skill［ニュークリア］（敵1人に20ダメージ・一撃でロスト）を使う"] },
@@ -846,7 +846,8 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
     if (M.deckAdd) { const d = S.sides[1].deck; for (const [cid, n] of M.deckAdd) for (let i = 0; i < n; i++) d.push(cid); S.sides[1].deck = shuffle(d); }
     if (M.loseAt) S.sides.forEach(sd => sd.loseAt = M.loseAt);
-    if (M.allyLoseAt) { S.sides[0].loseAt = M.allyLoseAt; S.sides[1].loseAt = 99; }   // シャドウガーデン: 勝ちはシャドウを倒した時だけ
+    if (M.allyLoseAt) { S.sides[0].loseAt = M.allyLoseAt; S.sides[1].loseAt = 99; }
+    if (M.allyHpPlus) for (const c of members(0)) { c.max += M.allyHpPlus; if (c.maxBase) c.maxBase += M.allyHpPlus; c.hp = c.max; }   // シャドウガーデン: 勝ちはシャドウを倒した時だけ
   }
   // 裏仕様: your own キングホスト / 超ヤン / 警察庁長官 (ids ending in "_m")
   (opt.ura || []).forEach((on, i) => { const b = members(0)[i]; if (on && b && URA[b.id]) applyUnit(b, URA[b.id], false); });
@@ -864,7 +865,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     }
     if (opt.hands && opt.hands[s]) for (const cid of opt.hands[s]) sd.hand.push(card(cid));
   }
-  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
+  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともダウンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
 
@@ -920,6 +921,7 @@ function guardDebuff(src, c) {   // 全然効きません / 無敵の人 block d
 function addStatus(c, key, src, opt = {}) {
   if (!alive(c)) return false;
   const bad = ["down", "poison", "panic", "restrain"].includes(key);
+  if (bad && S.memory === "chii" && c.side === 1 && src && src.side === 0 && !S.hachiBlock && members(1).some(x => x.id === "hachiware" && alive(x))) { S.hachiBlock = true; fx("word", { u: c.uid, t: "ひらめき！見切った", c: "#7fd0ff" }); log("ハチワレのひらめき：状態異常を無効化した", "e"); return false; }
   if (bad && c.slimeSuit) { fx("word", { u: c.uid, t: "スライムボディスーツ：無効", c: "#b05cff" }); log(`${nm(c)}には状態異常が効かない`); return false; }
   if (bad && c.superArmor) { fx("word", { u: c.uid, t: "スーパーアーマー：無効", c: "#ff2f5b" }); log(`${nm(c)}のスーパーアーマー：${({ down: "ダウン", poison: "毒", panic: "パニック", restrain: "拘束" })[key]}は効かない`); return false; }
   if (bad && guardDebuff(src, c)) return false;
@@ -990,6 +992,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   }
   let n = amount;
   if (src && !opt.raw) n += power(src);
+  if (src && S.memory === "chii" && src.side === 1 && tgt.side !== src.side && sideOf(1).hira) { sideOf(1).hira = false; n += 2; fx("word", { u: src.uid, t: "ひらめき！+2", c: "#7fd0ff" }); }
   n += downOf(tgt);
   n = Math.max(0, n);
   if (src && src.side !== tgt.side) {
@@ -1213,12 +1216,20 @@ function runAuto(c, abId) {
       const es = aliveOf(foe(c.side)).filter(x => targetable(x) && !(x.s.mark > 0)); if (!es.length) break; const t = pick(es); cut(t.uid); mark(t, c); break; }
     case "alpha": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); if (kg.shadowMode) addStatus(kg, "powR", c, { n: 1, r: 1 }); else addStatus(kg, "armor", c, { n: 1 }); break; }
     case "usagi": {
+      if (c.dashRound !== S.round) { c.dashRound = S.round; c.s.dash = true; }   // 毎ラウンド2回行動
       const r = rand(3); cut();
-      if (r === 0) addStatus(c, "powR", c, { n: 2, r: 1 });
-      else if (r === 1 && c.dashRound !== S.round) { c.dashRound = S.round; addStatus(c, "dash", c); }
-      else { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 2, { single: true }); }
-      fx("word", { u: c.uid, t: "ヤハ！", c: "#ffd84a" }); break; }
-    case "hachiware": { cut(); for (const x of aliveOf(c.side)) heal(x, 1); fx("word", { u: c.uid, t: "なんとかなれーッ！", c: "#7fd0ff" }); break; }
+      if (r === 0) addStatus(c, "powR", c, { n: 1, r: 1 });
+      else if (r === 1) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); }
+      else { sideOf(c.side).temp += 1; fx("money", { side: c.side, n: 1 }); }
+      fx("word", { u: c.uid, t: "ハイテンション！", c: "#ffd84a" }); break; }
+    case "chiikawa": {
+      cut(); const al = aliveOf(c.side), pinch = al.filter(x => x.hp <= x.max / 2).length + members(c.side).filter(x => x.ko).length;
+      const n = 1 + (pinch >= 2 ? 1 : 0); for (const x of al) addStatus(x, "armor", c, { n });
+      fx("word", { u: c.uid, t: "ちいさな勇気", c: "#ff8ac8" }); break; }
+    case "hachiware": {
+      cut(); const es = aliveOf(foe(c.side)).filter(targetable).sort((a, b) => (b.s.armor + b.s.evade + b.s.inv) - (a.s.armor + a.s.evade + a.s.inv) || b.hp - a.hp);
+      const t = es[0]; if (t) { t.s.armor = 0; t.s.evade = 0; t.s.inv = 0; addStatus(t, "down", c, { n: 1 }); fx("word", { u: t.uid, t: "解析された", c: "#7fd0ff" }); }
+      sideOf(c.side).hira = true; fx("word", { u: c.uid, t: "ひらめき！", c: "#7fd0ff" }); break; }
     case "beta": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); gauge(kg, 1); heal(kg, 1); break; }
   }
   settle();
@@ -1409,14 +1420,15 @@ Object.assign(SKILL, {
   "alpha:2": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; addStatus(c, "armor", c, { n: 1 }); fx("st", { u: t.uid, t: "七陰の護衛", c: "#b05cff" }); },
   "alpha:3": (c, t) => { addStatus(t, "armor", c, { n: 2 }); addStatus(t, "powR", c, { n: 1, r: 1 }); },
   "beta:0": (c, t) => { damage(c, t, 1, { single: true }); if (alive(t)) mark(t, c); },
-  "usagi:0": (c, t) => damage(c, t, 3, { single: true }),
-  "usagi:1": c => { for (let i = 0; i < 3; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); } },
-  "usagi:2": (c, t) => { t.s.armor = 0; t.s.evade = 0; t.s.inv = 0; fx("word", { u: t.uid, t: "ハァ？", c: "#ffd84a" }); },
+  "usagi:0": (c, t) => { damage(c, t, 2, { single: true }); if (!alive(t)) return; const r = rand(3); if (r === 0) addStatus(t, "poison", c); else if (r === 1) addStatus(t, "down", c, { n: 1 }); else damage(c, t, 1, { single: true, raw: true }); },
+  "usagi:1": c => { for (let i = 0; i < 2; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); } },
+  "usagi:2": (c, t) => { const i = S.queue.indexOf(t.uid); if (i >= 0) { S.queue.splice(i, 1); S.queue.push(t.uid); fx("word", { u: t.uid, t: "順番がぐちゃぐちゃ", c: "#ffd84a" }); log(`${nm(t)}の手番が最後に回された`, "e"); } else addStatus(t, "restrain", c, { n: 1 }); },
   "chiikawa:0": (c, t) => damage(c, t, 2, { single: true }),
   "chiikawa:1": c => { draw(c.side, 2); addStatus(c, "armor", c, { n: 1 }); },
-  "hachiware:0": (c, t) => damage(c, t, 2, { single: true }),
-  "hachiware:1": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; addStatus(c, "armor", c, { n: 1 }); fx("st", { u: t.uid, t: "おともだち", c: "#7fd0ff" }); },
-  "hachiware:2": c => { for (const x of aliveOf(c.side)) heal(x, 2); },
+  "chiikawa:2": (c, t) => { heal(t, 2); naka(1); },
+  "hachiware:0": (c, t) => damage(c, t, 1, { single: true }),
+  "hachiware:1": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; addStatus(c, "armor", c, { n: 1 }); fx("st", { u: t.uid, t: "おともだち", c: "#7fd0ff" }); naka(1); },
+  "hachiware:2": c => { naka(2); draw(c.side, 1); },
   "beta:2": c => { for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 1); },
   "beta:3": (c, t) => heal(t, 3),
   "beta:1": (c, t) => { const x = t.s; x.powR = []; x.armor = 0; x.ana = 0; x.evade = 0; x.inv = 0; x.dash = false; fx("word", { u: t.uid, t: "バフを消した", c: "#9fdcff" }); addStatus(t, "down", c, { n: 1 }); }
@@ -1446,6 +1458,8 @@ function awaken(c) {   // MOB MODE のシドが HP0 → 第2形態シャドウ
   const sd = sideOf(c.side), i = sd.deck.indexOf("atomic"); if (i >= 0) { sd.deck.splice(i, 1); sd.hand.push(card("atomic")); }
 }
 function chiiKO(c) {
+  const chi = members(1).find(x => x.id === "chiikawa" && alive(x) && !x.abOff);
+  if (chi && !S.chiiMiracle) { S.chiiMiracle = true; c.hp = 1; fx("heal", { u: c.uid, n: 0, hp: 1, max: c.max }); fx("word", { u: c.uid, t: "ちいさな勇気：踏んばった！", c: "#ff8ac8" }); log(`ちいかわの奇跡：${nm(c)}はHP1で踏んばった`, "e"); return; }
   c.ko = true; c.hp = 0; c.s.cover = null;
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
   fx("ckko", { u: c.uid }); log(`${nm(c)}はダウンした（ラウンドの終わりにふっかつ）`, "a");
@@ -1456,13 +1470,26 @@ function chiiKO(c) {
   }
 }
 function chiiRevive() {
-  for (const c of members(1)) if (c.ko && !c.lost) { c.ko = false; c.hp = c.max; c.cried = false; fx("ckrev", { u: c.uid }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); log(`${nm(c)}がふっかつした`, "e"); }
+  for (const c of members(1)) if (c.ko && !c.lost) { c.ko = false; c.hp = Math.ceil(c.max / 2); c.cried = false; fx("ckrev", { u: c.uid }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); log(`${nm(c)}がふっかつした`, "e"); }
 }
-function chiiCry() {   // ちいかわ：泣いちゃった
+const NAKA_MAX = 6;
+function naka(n) {   // TRIO SYNC：なかよしゲージ
+  if (S.memory !== "chii") return; const was = S.naka || 0; S.naka = Math.min(NAKA_MAX, was + n);
+  if (S.naka !== was) { const c = aliveOf(1).find(x => CHII.includes(x.id)); if (c) fx("st", { u: c.uid, t: `なかよし ${S.naka}/${NAKA_MAX}`, c: "#c9a4ff" }); }
+}
+function oosawagi(by) {   // みんなで大騒ぎ！
+  S.naka = 0; fx("ckparty", { u: by.uid }); log("TRIO SYNC：みんなで大騒ぎ！", "e");
+  const team = aliveOf(1).filter(x => CHII.includes(x.id));
+  for (const x of team) { addStatus(x, "powR", x, { n: 1, r: 1 }); addStatus(x, "armor", x, { n: 1 }); }
+  for (const x of team) { const es = aliveOf(0).filter(targetable); if (es.length) damage(x, pick(es), 2, { single: true }); }
+  for (const e of aliveOf(0)) { const r = rand(3); addStatus(e, r === 0 ? "poison" : r === 1 ? "panic" : "down", by, { n: 1 }); }
+}
+function chiiCry() {   // （旧：泣いちゃった）
+  return;
   const c = members(1).find(x => x.id === "chiikawa" && alive(x));
   if (!c || c.cried || c.hp > c.max / 2 || c.abOff) return;
   c.cried = true; fx("word", { u: c.uid, t: "泣いちゃった", c: "#9fdcff" }); log("ちいかわが泣いちゃった", "e");
-  for (const x of aliveOf(c.side)) { heal(x, 2); addStatus(x, "armor", c, { n: 1 }); }
+  for (const x of aliveOf(c.side)) heal(x, 1);
 }
 function sgHalf() {   // シャドウ：HPが半分を切ると本気
   const c = members(1).find(x => x.id === "shadow" && alive(x));
@@ -1645,6 +1672,7 @@ function endTurnState(c) {
   sd.temp = 0; sd.credit = false; sd.free = null;
   c.s.powT = 0; c.stolen = null; c.iro = null; c.used = {}; c.memUsed = 0; c.abFired = [];
   if (isKage(c)) gauge(c, 1);   // 自分のターンを終了した → ゲージ
+  if (S.memory === "chii" && CHII.includes(c.id)) naka(1);
   if (c.lie) { c.lie = false; O({ type: "fx", fx: "lieEnd", uid: c.uid }); log("諸岡の大嘘吐が終わった"); }   // lasts until the end of his first turn
   tickEvents();
   settle();
@@ -1945,6 +1973,7 @@ async function playFx() {
     else if (e.k === "ckrev") { renderBoard(); await sleep(ckRev(e)); }
     else if (e.k === "cktriple") { await sleep(ckTriple(e)); }
     else if (e.k === "ckturn") { ckTurn(e); await sleep(260); }
+    else if (e.k === "ckparty") { await sleep(ckParty(e)); }
   }
   render(); if (sgOn()) sgDread();
 }
@@ -2035,7 +2064,7 @@ function renderBoard() {
 function renderBanks() {
   for (const [id, s] of [["bankA", 0], ["bankE", 1]]) {
     const sd = sideOf(s);
-    $(id).innerHTML = `${s === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>${s === 1 && S.memory === "chii" ? `ダウン ${members(1).filter(x => x.ko || x.lost).length}/3` : s === 1 && S.memory === "shadow" ? "シャドウを倒せ" : `ロスト ${lostCount(s)}/${lostNeed(s)}`}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
+    $(id).innerHTML = `${s === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>${s === 1 && S.memory === "chii" ? `ダウン ${members(1).filter(x => x.ko || x.lost).length}/3 ・ なかよし ${S.naka || 0}/${NAKA_MAX}` : s === 1 && S.memory === "shadow" ? "シャドウを倒せ" : `ロスト ${lostCount(s)}/${lostNeed(s)}`}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
   }
 }
 function abilityStatus(c) {
@@ -2332,7 +2361,7 @@ async function doTurn(uid, extra = false) {
   const mine = !sd.cpu;
   if (!skipFx()) { fx("banner", { t: mine ? (S.auto ? `${nm(c)}` : "あなたのターン") : "相手のターン", s: def(c).name, c: s === 0 ? "#3fb6ff" : "#ff2f5b", so: true }); O({ type: "turn", uid }); }
   if (sgOn() && isKage(c)) fx("sgturn", { u: uid });
-  if (ckOn() && CHII.includes(c.id)) fx("ckturn", { u: uid });
+  if (ckOn() && CHII.includes(c.id)) { fx("ckturn", { u: uid }); if ((S.naka || 0) >= NAKA_MAX) oosawagi(c); }
   await playFx();
   // 1 income: ◆3 every turn, +1 per round
   if (!extra) turnIncome(c);
@@ -2883,6 +2912,7 @@ function ckTurn(e) { const c = ch(e.u); const el = elOf(e.u); if (el) retrig(el,
 function ckKO(e) { const c = ch(e.u); const p = centerOf(e.u); ckSe("ko"); cks("pshu"); ckOno(p.x, p.y, c && c.id === "chiikawa" ? "えーん…" : "きゅう…", "#7fa8ff"); ckBurst(p.x, p.y, 16, 4, ["#bcd7ff", "#fff"]); const down = members(1).filter(x => x.ko).length; if (S.winner === null && down < members(1).length) setTimeout(() => ckBig(`${down} / 3 ダウン`, "このラウンドのうちに！", "#7fa8ff", 1.3), 250); return 520; }
 function ckRev(e) { const p = centerOf(e.u); cks("pyon"); ckOno(p.x, p.y - p.h * .2, "ふっかつ！", "#ff5fa8"); ckBurst(p.x, p.y, 20, 5); return 380; }
 function ckTriple() { ckFlash("#fff", .95, .9); cks("fanfare"); ckSe("jingle", .9); ckBig("三体同時撃破！", "草むしり完了", "#ff5fa8", 2.4); for (let i = 0; i < 4; i++) setTimeout(() => ckBurst(innerWidth * (.2 + Math.random() * .6), innerHeight * (.3 + Math.random() * .3), 50, 10), i * 200); return 1600; }
+function ckParty() { ckFlash("#ffe6f4", .85, .7); cks("fanfare"); cks("dota"); ckSe("atk"); ckBig("みんなで大騒ぎ！", "TRIO SYNC", "#c9a4ff", 2); ckBounce(); for (const c of aliveOf(1)) { const el = elOf(c.uid); if (el) retrig(el, "ck-hop"); const p = centerOf(c.uid); ckBurst(p.x, p.y, 30, 8); } return 1300; }
 function ckLost(e) { const c = ch(e.u); if (!c || c.side !== 0) return 0; const p = centerOf(e.u); cks("pshu"); ckSe("hit2"); ckOno(p.x, p.y, "やられた〜", "#ff6b6b"); return 400; }
 function ckResult(w) { if (w === 0) return; setTimeout(() => ckBig("おうちに帰ろう…", "GAME OVER", "#7fa8ff", 2.6), 200); }
 function chiiIntro() {
