@@ -457,6 +457,10 @@ body.sg #sgfx { display: block; }
 @keyframes sgCrack { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: .85; } 100% { opacity: 0; } }
 .sg-text { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 18px 12px; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .78) 20%, rgba(0, 0, 0, .78) 80%, transparent); font: 400 clamp(22px, 6vw, 46px)/1.25 var(--font-display); color: #fff; letter-spacing: .14em; text-shadow: 0 0 18px var(--c, #ff2f5b), 0 0 46px var(--c, #ff2f5b); animation: sgText var(--d, 2.2s) ease-out forwards; }
 .sg-text.top { top: 18%; }
+.sg-atom { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; padding: 34px 0; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(12, 0, 30, .82), rgba(12, 0, 30, .4) 60%, transparent 80%); animation: sgAtomIn 1.5s cubic-bezier(.2, .8, .2, 1) forwards; }
+.sg-atom b { display: block; font: 400 clamp(56px, 17vw, 150px)/1 var(--font-display); color: #fff; letter-spacing: .06em; text-shadow: 0 0 18px #b05cff, 0 0 50px #7a00ff, 0 0 90px #b05cff; }
+.sg-atom small { display: block; margin-top: 6px; font: 700 clamp(12px, 3.2vw, 18px) var(--font-body); letter-spacing: .4em; color: #e3b8ff; }
+@keyframes sgAtomIn { 0% { opacity: 0; transform: translateY(-50%) scale(1.8); filter: blur(10px); } 18% { opacity: 1; transform: translateY(-50%) scale(1); filter: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%) scale(1.05); } }
 .sg-text small { display: block; font: 700 12px var(--font-num); letter-spacing: .5em; color: var(--c, #ff2f5b); margin-bottom: 4px; }
 @keyframes sgText { 0% { opacity: 0; letter-spacing: .5em; filter: blur(6px); } 15% { opacity: 1; letter-spacing: .14em; filter: none; } 18% { transform: translate(-6px, -50%) skewX(-12deg); } 21% { transform: translate(4px, -50%); } 24% { transform: translateY(-50%); } 80% { opacity: 1; } 100% { opacity: 0; } }
 .glitch { animation: sgGlitch .9s steps(2) 2; }
@@ -637,28 +641,28 @@ const CH = {
 const IDS = Object.keys(CH);
 // MEMORY シャドウガーデン: シド (MOB MODE) → シャドウ (SHADOW MODE, his second form after MOB HP 0), アルファ, ベータ
 Object.assign(CH, {
-  sid: { name: "シド", short: "シド", rank: "S", hp: 15, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/4で見逃される。1回で受けるダメージは最大4。狙われた・クイック・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
-    sk: [{ n: "スライムボディスーツ", c: 1, tg: "allyOther", t: "仲間1人に装甲2。ゲージ+1" }, { n: "前世の格闘術", c: 2, tg: "enemy", t: "敵1人に2ダメージ" },
+  sid: { name: "シド", short: "シド", rank: "S", hp: 9, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/6で見逃される。1回で受けるダメージは最大5。狙われた・クイック・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
+    sk: [{ n: "スライムボディスーツ", c: 2, tg: "allyOther", t: "仲間1人に回避（次の攻撃を1回かわす）。ゲージ+1" }, { n: "前世の格闘術", c: 2, tg: "enemy", t: "敵1人に2ダメージ" },
       { n: "モブ式剣術・乱", c: 2, tg: "none", t: "ランダムな敵に1ダメージを2回" }, { n: "陰の修行", c: 1, tg: "none", t: "ゲージ+2、カードを1枚引く" }] },
-  shadow: { name: "シャドウ", short: "シャドウ", rank: "S", hp: 18, ab: { n: "陰の実力者", k: "start", t: "毎ラウンド2回行動。ターン開始時、刻印のない敵1人に影の刻印。スライムボディスーツ（完全版）：状態異常無効、3以上のダメージを1軽減。SHADOW MODE：パワー+1・攻撃は防御無視。HPが半分を切ると本気を出し、I AM ATOMICを放つ（1回）" },
-    sk: [{ n: "スライムソード", c: 2, tg: "enemy", t: "敵1人に3ダメージ（影の刻印があれば+2）" }, { n: "アトミック・ヒール", c: 3, tg: "self", t: "自分のHP+5、状態異常を解除（1試合2回）" },
-      { n: "陰の舞踏", c: 3, tg: "none", t: "敵全員に2ダメージ（刻印があれば+1）" }, { n: "スライムワイヤー", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋1ラウンド拘束" },
-      { n: "アトミック・ブレード", c: 4, tg: "enemy", t: "敵1人に6ダメージ（防御無視）" }, { n: "魔力探知", c: 1, tg: "none", t: "敵全員の装甲・回避・無敵・かばうを消し、HPが最も多い敵に影の刻印" }] },
-  alpha: { name: "アルファ", short: "アルファ", rank: "A", hp: 13, ab: { n: "七陰の指導", k: "start", t: "ターン開始時、シドに装甲1／覚醒後のシャドウにはパワー+1（1ラウンド）。アルファがいる限り、シドの受けるダメージ-1" },
-    sk: [{ n: "七陰第一席の剣", c: 2, tg: "enemy", t: "敵1人に2ダメージ（HPが満タンの敵には+1）" }, { n: "組織運営", c: 0, tg: "none", t: "このターン◆+1、カードを1枚引く" },
-      { n: "七陰の護衛", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をアルファが代わりに受ける。アルファに装甲1" }, { n: "七陰の誇り", c: 2, tg: "allyOther", t: "仲間1人に装甲2・パワー+1（1ラウンド）" }] },
-  beta: { name: "ベータ", short: "ベータ", rank: "A", hp: 12, ab: { n: "シャドウ様戦記", k: "start", t: "ターン開始時、シドのゲージ+1・HP+1" },
-    sk: [{ n: "スライムボウ", c: 1, tg: "enemy", t: "敵1人に1ダメージ＋影の刻印" }, { n: "情報収集", c: 3, tg: "enemy", t: "敵1人のバフを全部消し、ダウン1" },
-      { n: "遠距離支援", c: 3, tg: "none", t: "敵全員に1ダメージ" }, { n: "戦記の加筆", c: 1, tg: "allyOther", t: "仲間1人のHP+3" }] }
+  shadow: { name: "シャドウ", short: "シャドウ", rank: "S", hp: 12, ab: { n: "陰の実力者", k: "start", t: "毎ラウンド2回行動。ターン開始時、刻印のない敵1人に影の刻印。スライムボディスーツ（完全版）：状態異常無効、3以上のダメージを1軽減。SHADOW MODE：攻撃は防御無視。HPが半分を切ると本気を出し、I AM ATOMICを放つ（1回）" },
+    sk: [{ n: "スライムソード", c: 2, tg: "enemy", t: "敵1人に2ダメージ（影の刻印があれば+2）" }, { n: "アトミック・ヒール", c: 3, tg: "self", t: "自分のHP+5、状態異常を解除（1試合2回）" },
+      { n: "陰の舞踏", c: 3, tg: "none", t: "敵全員に1ダメージ（刻印があれば+1）" }, { n: "スライムワイヤー", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋1ラウンド拘束" },
+      { n: "アトミック・ブレード", c: 4, tg: "enemy", t: "敵1人に5ダメージ（防御無視）" }, { n: "魔力探知", c: 1, tg: "none", t: "敵全員の装甲・回避・無敵・かばうを消し、HPが最も多い敵に影の刻印" }] },
+  alpha: { name: "アルファ", short: "アルファ", rank: "A", hp: 9, ab: { n: "七陰の指導", k: "start", t: "ターン開始時、シドの陰の実力者ゲージ+1／覚醒後のシャドウにはパワー+1（1ラウンド）" },
+    sk: [{ n: "七陰第一席の剣", c: 2, tg: "enemy", t: "敵1人に1ダメージ（HPが満タンの敵には+1）" }, { n: "組織運営", c: 0, tg: "none", t: "このターン◆+1、カードを1枚引く" },
+      { n: "七陰の護衛", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をアルファが代わりに受ける" }, { n: "七陰の誇り", c: 2, tg: "allyOther", t: "仲間1人のHP+1・パワー+1（1ラウンド）" }] },
+  beta: { name: "ベータ", short: "ベータ", rank: "A", hp: 8, ab: { n: "シャドウ様戦記", k: "start", t: "ターン開始時、シドのゲージ+1・HP+1" },
+    sk: [{ n: "スライムボウ", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋影の刻印" }, { n: "情報収集", c: 3, tg: "enemy", t: "敵1人のバフを全部消し、ダウン1" },
+      { n: "遠距離支援", c: 4, tg: "none", t: "敵全員に1ダメージ" }, { n: "戦記の加筆", c: 2, tg: "allyOther", t: "仲間1人のHP+2" }] }
 });
 /* MEMORY ちいかわ: 草むしりの原っぱの3人（IDSには入れない） */
 Object.assign(CH, {
-  usagi: { name: "うさぎ", short: "うさぎ", rank: "A", hp: 12, ab: { n: "ハイテンション！", k: "start", t: "アタッカー・妨害型。毎ラウンド2回行動。ターン開始時、ランダムな追加効果（パワー+1／敵1人に1ダメージ／◆+1）" },
-    sk: [{ n: "ウラ！", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋ランダムな追加効果（毒／ダウン1／もう1ダメージ）" }, { n: "ヤハ", c: 3, tg: "none", t: "ランダムな敵に1ダメージを2回" }, { n: "プルヤァ", c: 2, tg: "enemy", t: "敵1人の行動順を乱す：このラウンドの手番を最後に回す（もう動いた敵なら1ラウンド拘束）" }] },
-  chiikawa: { name: "ちいかわ", short: "ちいかわ", rank: "B", hp: 10, ab: { n: "ちいさな勇気", k: "start", t: "サポート・奇跡型。ターン開始時、仲間全員に装甲1（ピンチの仲間が多いほど+1）。1試合に1度だけ、仲間のダウンをHP1で防ぐ" },
-    sk: [{ n: "さすまた", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "草むしり検定", c: 2, tg: "none", t: "カードを2枚引き、自分に装甲1" }, { n: "がんばる", c: 2, tg: "allyOther", t: "仲間1人のHP+2。なかよしゲージ+1" }] },
-  hachiware: { name: "ハチワレ", short: "ハチワレ", rank: "B", hp: 11, ab: { n: "ひらめき！", k: "start", t: "分析・戦略型。ターン開始時、敵1人を解析（装甲・回避・無敵を消してダウン1）し、次の仲間の攻撃+2。1試合に1度だけ、あなたの状態異常を無効化する" },
-    sk: [{ n: "ストレート", c: 1, tg: "enemy", t: "敵1人に1ダメージ" }, { n: "おともだち", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をハチワレが代わりに受ける。自分に装甲1" }, { n: "作戦会議", c: 2, tg: "none", t: "なかよしゲージ+2、カードを1枚引く" }] }
+  usagi: { name: "うさぎ", short: "うさぎ", rank: "A", hp: 8, ab: { n: "ハイテンション！", k: "start", t: "アタッカー・妨害型。先制：毎ラウンド必ず最初に動く。ターン開始時、ランダムな追加効果（パワー+1／敵1人に1ダメージ／◆+1）" },
+    sk: [{ n: "ウラ！", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋ランダムな追加効果（毒／ダウン1／もう1ダメージ）" }, { n: "ヤハ", c: 3, tg: "none", t: "ランダムな敵に1ダメージを2回" }, { n: "プルヤァ", c: 2, tg: "enemy", t: "敵1人の行動順を乱す：このラウンドの手番を最後に回す（もう動いた敵なら1ラウンド拘束）" }] },
+  chiikawa: { name: "ちいかわ", short: "ちいかわ", rank: "B", hp: 7, ab: { n: "ちいさな勇気", k: "start", t: "サポート・奇跡型。ターン開始時、いちばん弱っている仲間1人に小さなシールド（次に受けるダメージ-1、重ならない。ピンチの仲間が多いと-2）。1試合に1度だけ、仲間のダウンをHP1で防ぐ" },
+    sk: [{ n: "さすまた", c: 1, tg: "enemy", t: "敵1人に1ダメージ" }, { n: "草むしり検定", c: 1, tg: "none", t: "カードを2枚引く" }, { n: "がんばる", c: 2, tg: "allyOther", t: "仲間1人のHP+2。なかよしゲージ+1" }] },
+  hachiware: { name: "ハチワレ", short: "ハチワレ", rank: "B", hp: 8, ab: { n: "ひらめき！", k: "start", t: "分析・戦略型。ターン開始時、敵1人を解析（装甲・回避・無敵を消す）し、次の仲間の攻撃+1。1試合に1度だけ、あなたの状態異常を無効化する" },
+    sk: [{ n: "ストレート", c: 1, tg: "enemy", t: "敵1人に1ダメージ" }, { n: "おともだち", c: 2, tg: "allyOther", t: "1ラウンド、仲間1人への攻撃をハチワレが代わりに受ける。なかよしゲージ+1" }, { n: "作戦会議", c: 2, tg: "none", t: "なかよしゲージ+2、カードを1枚引く" }] }
 });
 const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
@@ -670,13 +674,13 @@ const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 const MEMORIES = {
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["sid", "alpha", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
-    deckAdd: [["mobken", 3], ["hisomi", 2], ["kokuin", 3], ["kourin", 1], ["bunshin", 2], ["atomic", 2]],
+    deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
     units: [{ bossName: "シド", bossShort: "シド", art: "img/f_sid.webp" }, { bossName: "アルファ", bossShort: "アルファ", art: "img/f_alpha.webp" }, { bossName: "ベータ", bossShort: "ベータ", art: "img/f_beta.webp" }],
-    rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+5（覚醒する前に倒せ）", "シャドウ：毎ラウンド2回行動・状態異常無効・3以上のダメージを1軽減。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：I AM ATOMICの時、あなたの全員に刻印があれば特殊敗北"] },
-  chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "kurukuru", intro: "chii", col: "#ff8ac8", allyLoseAt: 3, allyHpPlus: 6,
+    rules: ["3人 vs 3人（シド・アルファ・ベータ）／ヘルプなし。あなたは全滅で負け", "勝利条件：覚醒したシャドウを倒すこと。アルファ・ベータを倒しても勝ちにならない", "シドはHP0で第2形態シャドウに覚醒。覚醒した時に生き残っている七陰1人につき、シャドウのHP+3（七陰を先に倒すほど、覚醒は弱まる）", "シャドウ：毎ラウンド2回行動・状態異常無効・3以上のダメージを1軽減。HPが半分を切ると I AM ATOMIC", "影の刻印：2ラウンド残る。状態異常の解除で消せる", "SHADOW DOMINION：カードの I AM ATOMIC の時、あなたの2人以上が生き残っていて全員に刻印があれば特殊敗北"] },
+  chii: { name: "ちいかわ", sub: "草むしりの原っぱ", boss: "chiikawa", enemy: ["usagi", "chiikawa", "hachiware"], bossName: "ちいかわ", noHelp: true, bg: "bb_chii_bg", bgm: "kurukuru", intro: "chii", col: "#ff8ac8", allyLoseAt: 3,
     tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
-    rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け", "草むしりの装備：あなたのキャラは最大HP+6", "勝利条件：同じラウンドのうちに3体ともダウンさせること", "ダウンした子は、ラウンドの終わりにHP半分でふっかつする（ダウンしなかった子のHPはそのまま）", "ちいかわ：仲間に装甲・1度だけダウンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：2回行動と妨害", "TRIO SYNC：なかよしゲージが6たまると「みんなで大騒ぎ！」（3体同時攻撃・強化・あなたの全員に状態異常）"] },
+    rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け",  "勝利条件：同じラウンドのうちに3体ともダウンさせること", "ダウンした子は、ラウンドの終わりにHP1/3でふっかつする（ダウンしなかった子のHPはそのまま）", "ちいかわ：仲間に小さなシールド・1度だけダウンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：先制と妨害", "TRIO SYNC：なかよしゲージが8たまると「みんなで大騒ぎ！」（3体同時攻撃・パワー+1・あなたの全員に状態異常）"] },
   anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_4", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・パニック・ダウン）が効かない", "HPが13を切るとスーパーアーマーが溶け、新skill［ニュークリア］（敵1人に20ダメージ・一撃でロスト）を使う"] },
@@ -871,7 +875,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
 
 /* ---------- turn order ---------- */
 function buildOrder() {
-  const list = allAlive().map(c => ({ uid: c.uid, k: c.max + Math.random() * .5 }));
+  const list = allAlive().map(c => ({ uid: c.uid, k: (c.id === "usagi" ? -1 : c.max) + Math.random() * .5 }));   // うさぎ：先制
   return list.sort((a, b) => a.k - b.k).map(x => x.uid);
 }
 function upcoming() {   // for the order strip: rest of this round, then the next round
@@ -987,17 +991,18 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   if (src && src.side !== tgt.side) {
     if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
     if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
-    if (tgt.id === "sid" && opt.single && Math.random() < 1 / 4) { fx("word", { u: tgt.uid, t: "モブなので見逃された", c: "#c9c6d6" }); log(`${nm(tgt)}はモブなので見逃された`); return 0; }
+    if (tgt.id === "sid" && opt.single && Math.random() < 1 / 6) { fx("word", { u: tgt.uid, t: "モブなので見逃された", c: "#c9c6d6" }); log(`${nm(tgt)}はモブなので見逃された`); return 0; }
     if (tgt.s.bunshin) { tgt.s.bunshin = 0; fx("word", { u: tgt.uid, t: "影の分身", c: "#b05cff" }); log(`${nm(tgt)}の分身が受けた`); return 0; }
   }
   let n = amount;
   if (src && !opt.raw) n += power(src);
-  if (src && S.memory === "chii" && src.side === 1 && tgt.side !== src.side && sideOf(1).hira) { sideOf(1).hira = false; n += 2; fx("word", { u: src.uid, t: "ひらめき！+2", c: "#7fd0ff" }); }
+  if (src && S.memory === "chii" && src.side === 1 && tgt.side !== src.side && sideOf(1).hira) { sideOf(1).hira = false; n += 1; fx("word", { u: src.uid, t: "ひらめき！+1", c: "#7fd0ff" }); }
   n += downOf(tgt);
   n = Math.max(0, n);
   if (src && src.side !== tgt.side) {
-    if (tgt.id === "sid") { n = Math.min(n, 4); if (n > 1 && aliveOf(tgt.side).some(x => x.id === "alpha")) n -= 1; }   // モブの擬態: 1回最大4 / アルファの護衛
+    if (tgt.id === "sid") { n = Math.min(n, 5); }   // モブの擬態: 1回最大5
     if (tgt.id === "shadow" && n >= 3) n -= 1;                  // スライムボディスーツ（完全版）
+    if (tgt.s.ckShield > 0 && n > 0) { n = Math.max(0, n - tgt.s.ckShield); tgt.s.ckShield = 0; fx("word", { u: tgt.uid, t: "シールド", c: "#ff8ac8" }); }   // ちいかわ：小さなシールド
   }
   // who actually takes it
   if (!opt.pierce && src && src.side !== tgt.side) {
@@ -1191,7 +1196,7 @@ function runAuto(c, abId) {
     }
     case "kashima": {
       cut(); const room = c.max - c.hp, over = Math.max(0, 2 - room);
-      const grow = Math.min(over, 3 - c.eaten); if (grow > 0) { c.max += grow; c.eaten += grow; }
+      const grow = Math.min(over, 3 - c.eaten, c.boss ? 99 : 13 - c.max); if (grow > 0) { c.max += grow; c.eaten += grow; }
       heal(c, 2); break;
     }
     case "chou": {
@@ -1214,9 +1219,8 @@ function runAuto(c, abId) {
     case "shadow": {
       if (c.dashRound !== S.round) { c.dashRound = S.round; c.s.dash = true; }   // 毎ラウンド2回行動
       const es = aliveOf(foe(c.side)).filter(x => targetable(x) && !(x.s.mark > 0)); if (!es.length) break; const t = pick(es); cut(t.uid); mark(t, c); break; }
-    case "alpha": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); if (kg.shadowMode) addStatus(kg, "powR", c, { n: 1, r: 1 }); else addStatus(kg, "armor", c, { n: 1 }); break; }
+    case "alpha": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); if (kg.shadowMode) addStatus(kg, "powR", c, { n: 1, r: 1 }); else gauge(kg, 1); break; }
     case "usagi": {
-      if (c.dashRound !== S.round) { c.dashRound = S.round; c.s.dash = true; }   // 毎ラウンド2回行動
       const r = rand(3); cut();
       if (r === 0) addStatus(c, "powR", c, { n: 1, r: 1 });
       else if (r === 1) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); }
@@ -1224,11 +1228,11 @@ function runAuto(c, abId) {
       fx("word", { u: c.uid, t: "ハイテンション！", c: "#ffd84a" }); break; }
     case "chiikawa": {
       cut(); const al = aliveOf(c.side), pinch = al.filter(x => x.hp <= x.max / 2).length + members(c.side).filter(x => x.ko).length;
-      const n = 1 + (pinch >= 2 ? 1 : 0); for (const x of al) addStatus(x, "armor", c, { n });
+      const n = 1 + (pinch >= 2 ? 1 : 0); for (const x of al.filter(y => !(y.s.ckShield > 0)).sort((a, b) => a.hp / a.max - b.hp / b.max).slice(0, 1)) { x.s.ckShield = Math.max(x.s.ckShield || 0, n); fx("st", { u: x.uid, t: `シールド${n}`, c: "#ff8ac8" }); }
       fx("word", { u: c.uid, t: "ちいさな勇気", c: "#ff8ac8" }); break; }
     case "hachiware": {
       cut(); const es = aliveOf(foe(c.side)).filter(targetable).sort((a, b) => (b.s.armor + b.s.evade + b.s.inv) - (a.s.armor + a.s.evade + a.s.inv) || b.hp - a.hp);
-      const t = es[0]; if (t) { t.s.armor = 0; t.s.evade = 0; t.s.inv = 0; addStatus(t, "down", c, { n: 1 }); fx("word", { u: t.uid, t: "解析された", c: "#7fd0ff" }); }
+      const t = es[0]; if (t) { t.s.armor = 0; t.s.evade = 0; t.s.inv = 0; fx("word", { u: t.uid, t: "解析された", c: "#7fd0ff" }); }
       sideOf(c.side).hira = true; fx("word", { u: c.uid, t: "ひらめき！", c: "#7fd0ff" }); break; }
     case "beta": { const kg = kageOf(c.side); if (!kg) break; cut(kg.uid); gauge(kg, 1); heal(kg, 1); break; }
   }
@@ -1405,32 +1409,32 @@ const SKILL = {
 };
 
 Object.assign(SKILL, {
-  "sid:0": (c, t) => { addStatus(t, "armor", c, { n: 2 }); gauge(c, 1); },
+  "sid:0": (c, t) => { addStatus(t, "evade", c); gauge(c, 1); },
   "sid:1": (c, t) => damage(c, t, 2, { single: true }),
   "sid:2": c => { for (let i = 0; i < 2; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); } },
   "sid:3": c => { gauge(c, 2); draw(c.side, 1); },
-  "shadow:0": (c, t) => damage(c, t, 3 + (t.s.mark > 0 ? 2 : 0), { single: true }),
-  "shadow:1": c => { c.healN = (c.healN || 0) + 1; heal(c, 5); if (clearDebuffs(c)) fx("word", { u: c.uid, t: "状態異常を解除", c: "#5dff9a" }); },
-  "shadow:2": c => { for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 2 + (x.s.mark > 0 ? 1 : 0)); },
+  "shadow:0": (c, t) => damage(c, t, 2 + (t.s.mark > 0 ? 2 : 0), { single: true }),
+  "shadow:1": c => { fx("sgatom", { u: c.uid, s: "アトミック・ヒール" }); c.healN = (c.healN || 0) + 1; heal(c, 5); if (clearDebuffs(c)) fx("word", { u: c.uid, t: "状態異常を解除", c: "#5dff9a" }); },
+  "shadow:2": c => { for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 1 + (x.s.mark > 0 ? 1 : 0)); },
   "shadow:3": (c, t) => { damage(c, t, 1, { single: true }); if (alive(t)) addStatus(t, "restrain", c, { n: 1 }); },
-  "shadow:4": (c, t) => damage(c, t, 6, { single: true, pierce: true }),
+  "shadow:4": (c, t) => { fx("sgatom", { u: c.uid, s: "アトミック・ブレード" }); damage(c, t, 5, { single: true, pierce: true }); },
   "shadow:5": c => { const es = aliveOf(foe(c.side)); for (const x of es) { x.s.armor = 0; x.s.evade = 0; x.s.inv = 0; x.s.cover = null; } fx("word", { u: c.uid, t: "魔力探知", c: "#b05cff" }); const t = es.filter(targetable).sort((a, b) => b.hp - a.hp)[0]; if (t) mark(t, c); },
-  "alpha:0": (c, t) => damage(c, t, 2 + (t.hp >= t.max ? 1 : 0), { single: true }),
+  "alpha:0": (c, t) => damage(c, t, 1 + (t.hp >= t.max ? 1 : 0), { single: true }),
   "alpha:1": c => { sideOf(c.side).temp += 1; fx("money", { side: c.side, n: 1 }); draw(c.side, 1); },
-  "alpha:2": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; addStatus(c, "armor", c, { n: 1 }); fx("st", { u: t.uid, t: "七陰の護衛", c: "#b05cff" }); },
-  "alpha:3": (c, t) => { addStatus(t, "armor", c, { n: 2 }); addStatus(t, "powR", c, { n: 1, r: 1 }); },
+  "alpha:2": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "七陰の護衛", c: "#b05cff" }); },
+  "alpha:3": (c, t) => { heal(t, 1); addStatus(t, "powR", c, { n: 1, r: 1 }); },
   "beta:0": (c, t) => { damage(c, t, 1, { single: true }); if (alive(t)) mark(t, c); },
-  "usagi:0": (c, t) => { damage(c, t, 2, { single: true }); if (!alive(t)) return; const r = rand(3); if (r === 0) addStatus(t, "poison", c); else if (r === 1) addStatus(t, "down", c, { n: 1 }); else damage(c, t, 1, { single: true, raw: true }); },
+  "usagi:0": (c, t) => { damage(c, t, 1, { single: true }); if (!alive(t)) return; const r = rand(3); if (r === 0) addStatus(t, "poison", c); else if (r === 1) addStatus(t, "down", c, { n: 1 }); else damage(c, t, 1, { single: true, raw: true }); },
   "usagi:1": c => { for (let i = 0; i < 2; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 1, { single: true }); } },
   "usagi:2": (c, t) => { const i = S.queue.indexOf(t.uid); if (i >= 0) { S.queue.splice(i, 1); S.queue.push(t.uid); fx("word", { u: t.uid, t: "順番がぐちゃぐちゃ", c: "#ffd84a" }); log(`${nm(t)}の手番が最後に回された`, "e"); } else addStatus(t, "restrain", c, { n: 1 }); },
-  "chiikawa:0": (c, t) => damage(c, t, 2, { single: true }),
-  "chiikawa:1": c => { draw(c.side, 2); addStatus(c, "armor", c, { n: 1 }); },
+  "chiikawa:0": (c, t) => damage(c, t, 1, { single: true }),
+  "chiikawa:1": c => { draw(c.side, 2); },
   "chiikawa:2": (c, t) => { heal(t, 2); naka(1); },
   "hachiware:0": (c, t) => damage(c, t, 1, { single: true }),
-  "hachiware:1": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; addStatus(c, "armor", c, { n: 1 }); fx("st", { u: t.uid, t: "おともだち", c: "#7fd0ff" }); naka(1); },
+  "hachiware:1": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "おともだち", c: "#7fd0ff" }); naka(1); },
   "hachiware:2": c => { naka(2); draw(c.side, 1); },
   "beta:2": c => { for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 1); },
-  "beta:3": (c, t) => heal(t, 3),
+  "beta:3": (c, t) => heal(t, 2),
   "beta:1": (c, t) => { const x = t.s; x.powR = []; x.armor = 0; x.ana = 0; x.evade = 0; x.inv = 0; x.dash = false; fx("word", { u: t.uid, t: "バフを消した", c: "#9fdcff" }); addStatus(t, "down", c, { n: 1 }); }
 });
 /* ---------- シャドウガーデン: 陰の実力者ゲージ / 影の刻印 / 覚醒 / I AM ATOMIC ---------- */
@@ -1449,9 +1453,9 @@ function mark(t, src) {
 function awaken(c) {   // MOB MODE のシドが HP0 → 第2形態シャドウ
   c.id = "shadow"; c.shadowMode = true; c.lost = false;
   const loyal = aliveOf(c.side).filter(x => x.uid !== c.uid).length;   // 生き残った七陰
-  c.max = c.maxBase = CH.shadow.hp + loyal * 5; c.hp = c.max; c.slimeSuit = true; c.healN = 0;
+  c.max = c.maxBase = CH.shadow.hp + loyal * 3; c.hp = c.max; c.slimeSuit = true; c.healN = 0;
   c.art = "img/f_shadow.webp"; c.bossName = "シャドウ"; c.bossShort = "シャドウ";
-  clearDebuffs(c); c.s.pow += 1; c.used = {}; c.abOff = false; c.skOff = [];
+  clearDebuffs(c); c.used = {}; c.abOff = false; c.skOff = [];
   S.bgmLock = "moonlight";
   fx("scene", { id: "awaken", u: c.uid }); fx("art", { u: c.uid, art: c.art }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
   log(`シドが倒れた……影の中から、シャドウが覚醒した（SHADOW MODE・HP${c.max}${loyal ? `・七陰${loyal}人の忠誠` : "・不完全覚醒"}）`, "e");
@@ -1470,9 +1474,9 @@ function chiiKO(c) {
   }
 }
 function chiiRevive() {
-  for (const c of members(1)) if (c.ko && !c.lost) { c.ko = false; c.hp = Math.ceil(c.max / 2); c.cried = false; fx("ckrev", { u: c.uid }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); log(`${nm(c)}がふっかつした`, "e"); }
+  for (const c of members(1)) if (c.ko && !c.lost) { c.ko = false; c.hp = Math.ceil(c.max / 3); c.cried = false; fx("ckrev", { u: c.uid }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); log(`${nm(c)}がふっかつした`, "e"); }
 }
-const NAKA_MAX = 6;
+const NAKA_MAX = 8;
 function naka(n) {   // TRIO SYNC：なかよしゲージ
   if (S.memory !== "chii") return; const was = S.naka || 0; S.naka = Math.min(NAKA_MAX, was + n);
   if (S.naka !== was) { const c = aliveOf(1).find(x => CHII.includes(x.id)); if (c) fx("st", { u: c.uid, t: `なかよし ${S.naka}/${NAKA_MAX}`, c: "#c9a4ff" }); }
@@ -1480,8 +1484,8 @@ function naka(n) {   // TRIO SYNC：なかよしゲージ
 function oosawagi(by) {   // みんなで大騒ぎ！
   S.naka = 0; fx("ckparty", { u: by.uid }); log("TRIO SYNC：みんなで大騒ぎ！", "e");
   const team = aliveOf(1).filter(x => CHII.includes(x.id));
-  for (const x of team) { addStatus(x, "powR", x, { n: 1, r: 1 }); addStatus(x, "armor", x, { n: 1 }); }
-  for (const x of team) { const es = aliveOf(0).filter(targetable); if (es.length) damage(x, pick(es), 2, { single: true }); }
+  for (const x of team) addStatus(x, "powR", x, { n: 1, r: 1 });
+  for (const x of team) { const es = aliveOf(0).filter(targetable); if (es.length) damage(x, pick(es), 1, { single: true }); }
   for (const e of aliveOf(0)) { const r = rand(3); addStatus(e, r === 0 ? "poison" : r === 1 ? "panic" : "down", by, { n: 1 }); }
 }
 function chiiCry() {   // （旧：泣いちゃった）
@@ -1495,16 +1499,16 @@ function sgHalf() {   // シャドウ：HPが半分を切ると本気
   const c = members(1).find(x => x.id === "shadow" && alive(x));
   if (!c || c.halfDone || c.hp > c.max / 2 || S.winner !== null) return;
   c.halfDone = true; log("シャドウ「……少し、本気を出そうか」", "e"); fx("word", { u: c.uid, t: "本気", c: "#ff2f4a" });
-  c.s.kage = 5; atomic(c.side, c);
+  c.s.kage = 5; atomic(c.side, c, true);
 }
-function atomic(s, a) {
+function atomic(s, a, auto) {
   const kg = kageOf(s) || a, foes = aliveOf(foe(s));
-  const all = foes.length > 0 && foes.every(x => x.s.mark > 0);
-  fx("scene", { id: "atomic", u: kg.uid }); log("I AM ATOMIC", "e");
-  for (const x of foes) if (x.s.home <= 0) damage(kg, x, 3 + (x.s.mark > 0 ? 3 : 0), { pierce: true });
+  const all = foes.length >= 2 && foes.every(x => x.s.mark > 0);
+  fx("sgatom", { u: kg.uid, s: "I AM ATOMIC" }); fx("scene", { id: "atomic", u: kg.uid }); log("I AM ATOMIC", "e");
+  for (const x of foes) if (x.s.home <= 0) damage(kg, x, 2 + (x.s.mark > 0 ? 2 : 0), { pierce: true });
   kg.s.kage = 0;
   for (const x of allAlive()) x.s.mark = 0;
-  if (all && S.winner === null) { S.winner = s; S.special = "SHADOW DOMINION"; log("SHADOW DOMINION：影による完全支配", "e"); }
+  if (all && !auto && S.winner === null) { S.winner = s; S.special = "SHADOW DOMINION"; log("SHADOW DOMINION：影による完全支配", "e"); }
 }
 
 /* ---------- cards ---------- */
@@ -1641,7 +1645,7 @@ function tickEvents() {
 // ◆ income: every turn ◆3, +1 for each round (round 1 = 3, round 2 = 4, ...)
 const turnIncomeOf = () => 2 + Math.max(1, S.round || 1);
 function turnIncome(c) {
-  const sd = sideOf(c.side), inc = turnIncomeOf() + (S.memory === "shadow" && c.side === 1 && members(1).some(x => x.id === "shadow" && alive(x)) ? 1 : 0);   // シャドウガーデンの資金
+  const sd = sideOf(c.side), inc = turnIncomeOf();
   sd.money += inc;
   log(`${sd.name}：収入 ◆+${inc}`);
   fx("money", { side: c.side, n: inc, u: c.uid });
@@ -1718,13 +1722,13 @@ function evalFor(s) {
   let v = 0;
   for (const c of Object.values(S.c)) {
     const me = c.side === s ? 1 : -1;
-    if (c.ko) { const down = members(c.side).filter(x => x.ko).length; v -= me * (5 + down * 4); continue; }   // ダウン：同時に倒れている数ほど価値が高い
+    if (c.ko) { const down = members(c.side).filter(x => x.ko).length; v += me * (Math.ceil(c.max / 3) * 1.2 - (down - 1) * 7); continue; }   // ダウン：1体だけならすぐふっかつ。同時に倒れている数ほど価値が高い
     if (c.lost) { v -= me * 16; continue; }
     v += me * (c.lie ? 8 : c.hp) * 1.2;
     v += me * (c.s.armor * 1.5 + c.s.ana * .8 + c.s.evade * 1.2 + c.s.inv * 1.5 + power(c) * .6 + (c.s.dash ? 2 : 0));
     v -= me * (c.s.poison * 1 + c.s.panic * .8 + c.s.restrain * 2.5 + c.s.debt * 1.6 + downOf(c) * .6 + (c.s.mark > 0 ? 1.5 : 0));
     if (isKage(c)) v += me * (c.s.kage || 0) * .7;
-    if (c.id === "sid") v += me * (CH.shadow.hp + 5 * aliveOf(c.side).filter(x => x.uid !== c.uid).length) * 1.2 + 8;   // 第2形態が控えている（倒して覚醒させるのは前進）
+    if (c.id === "sid") v += me * (CH.shadow.hp + 3 * aliveOf(c.side).filter(x => x.uid !== c.uid).length) * 1.2 + 8;   // 第2形態が控えている（倒して覚醒させるのは前進）
   }
   v += (lostCount(foe(s)) >= lostNeed(foe(s)) ? 200 : 0) - (lostCount(s) >= lostNeed(s) ? 200 : 0);
   v += moneyOf(s) * .15 + sideOf(s).hand.length * .3;
@@ -1970,6 +1974,7 @@ async function playFx() {
     else if (e.k === "lost" && ckOn()) { renderBoard(); await sleep(160 + ckLost(e)); }
     else if (e.k === "lost") { if (sgOn()) { renderBoard(); await sleep(160 + sgLost(e)); } else { sfx("death"); renderBoard(); await sleep(160); } }
     else if (e.k === "sgturn") { sgTurn(e); await sleep(500); }
+    else if (e.k === "sgatom") { sgAtom(e); await sleep(900); }
     else if (e.k === "ckko") { renderBoard(); await sleep(ckKO(e)); }
     else if (e.k === "ckrev") { renderBoard(); await sleep(ckRev(e)); }
     else if (e.k === "cktriple") { await sleep(ckTriple(e)); }
@@ -2007,7 +2012,7 @@ function sizeCards() {
 }
 function chipsOf(c) {
   const s = c.s, out = [];
-  if (c.ko) out.push(["bad", "ダウン（ふっかつ待ち）"]);
+  if (c.ko) out.push(["bad", "ダウン（ふっかつ待ち）"]); if (s.ckShield) out.push(["good", `シールド${s.ckShield}`]);
   const p = power(c); if (p > 0) out.push(["good", `パワー${p}`]); if (p < 0) out.push(["bad", `パワー${p}`]);
   if (s.armor) out.push(["good", `装甲${s.armor}`]); if (s.ana) out.push(["good", `分析${s.ana}`]); if (s.evade) out.push(["good", "回避"]); if (s.inv) out.push(["good", "無敵"]); if (s.dash) out.push(["good", "疾走"]);
   if (s.cover) out.push(["good", "かばわれ"]); if (s.oshi) out.push(["good", "推し"]); if (s.mitsu) out.push(["good", "蜜"]); if (s.notbad) out.push(["good", "悪くない"]);
@@ -2692,7 +2697,7 @@ $("tcmd").addEventListener("keydown", e => { if (e.key === "Escape") closeTerm()
 function shadowIntro() {
   return new Promise(res => {
     const d = document.createElement("div"); d.className = "sgi";
-    d.innerHTML = `<div class="sgi-img" style="background-image:url(img/bb_shadow.webp)"></div><p class="sgi-line">その程度で最強を語るな、<br>それは最強への冒涜だ</p><p class="sgi-warn">覚醒する前に倒せ</p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    d.innerHTML = `<div class="sgi-img" style="background-image:url(img/bb_shadow.webp)"></div><p class="sgi-line">その程度で最強を語るな、<br>それは最強への冒涜だ</p><p class="sgi-warn">覚醒したシャドウを倒せ</p><button type="button" class="sgi-skip">スキップ ›</button>`;
     document.body.append(d);
     let done = false; const T = [];
     const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 600); };
@@ -2700,7 +2705,7 @@ function shadowIntro() {
     at(60, () => d.classList.add("s1"));       // black → the picture fades in
     at(1500, () => { d.classList.add("s2"); sgSe("dark", .8); });     // the line
     at(11000, () => d.classList.add("s3"));    // ~10 s, then everything fades out
-    at(12600, () => { d.classList.add("s4"); sgSe("glitch"); });    // black screen: 覚醒する前に倒せ
+    at(12600, () => { d.classList.add("s4"); sgSe("glitch"); });    // black screen: 覚醒したシャドウを倒せ
     at(15600, end);
     d.querySelector(".sgi-skip").onclick = end;
   });
@@ -2831,6 +2836,11 @@ function sgTurn(e) {
   const eyes = $("sgeyes"); eyes.classList.remove("on"); void eyes.offsetWidth; eyes.classList.add("on");
   sgSe("dark", c.shadowMode ? .9 : .45);
   if (c.shadowMode) { sgFlash("#3a0010", .5, .9); sgShake("s"); }
+}
+function sgAtom(e) {   // アトミック系：画面に「Atomic」
+  const c = ch(e.u), p = c ? centerOf(e.u) : { x: innerWidth / 2, y: innerHeight / 2 };
+  sgAdd("sg-atom", {}, 1500, `<b>Atomic</b><small>${esc(e.s || "")}</small>`);
+  sgFlash("#b05cff", .45, .6); sgRing(p.x, p.y, "#e3b8ff", 10, .9); sgBurst(p.x, p.y, 50, ["#fff", "#e3b8ff", "#9b3dff"], 9); sgSe("rise", .6); sgShake("s");
 }
 async function sgAwakenPrelude(e) {
   const c = ch(e.u), p = c ? centerOf(e.u) : { x: innerWidth / 2, y: innerHeight / 2 }, sp = Math.min(PREF.speed, 2), B = document.body;
