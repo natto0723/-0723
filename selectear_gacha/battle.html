@@ -1358,6 +1358,19 @@ Object.assign(CH, {
     sk: [{ n: "命令よ", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "道連れの薔薇", c: 2, tg: "none", t: "味方1人と敵全員に1ダメージ" }, { n: "跪きなさい", c: 2, tg: "enemy", t: "敵1人を1ラウンド拘束" },
       { n: "茨の玉座", c: 1, tg: "none", t: "味方全員に装甲1" }, { n: "女王の癇癪", c: 3, tg: "none", t: "自分以外の場の全員（味方も）に2ダメージ" }] }
 });
+/* スキル数のルール：普通のキャラは2つ、メモリーキャラは4つ。多い分は CH[id].spare（カスタムのスキル入れ替え用データ）へ */
+CH.wholo.sk.push({ n: "ミラーシールド", c: 1, tg: "none", t: "仲間全員に装甲1" }, { n: "スプーフィング", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋弱体化1" });
+CH.usagi.sk.push({ n: "ハァ？", c: 2, tg: "none", t: "ランダムな敵1人に毒" });
+CH.chiikawa.sk.push({ n: "討伐", c: 2, tg: "enemy", t: "敵1人に2ダメージ" });
+CH.hachiware.sk.push({ n: "ひらめきパンチ", c: 2, tg: "enemy", t: "敵1人に1ダメージ、カードを1枚引く" });
+// メモリー姿（超ヤン・キングホスト・警察庁長官）の追加skill：本来の2つ＋この2つ＝4つ
+Object.assign(CH, {
+  chou_m: { name: "超ヤン", short: "超ヤン", rank: "S", hp: 12, ab: null, sk: [{ n: "龍炎爆砕", c: 3, tg: "enemy", t: "敵1人に2ダメージ＋毒" }, { n: "マフィアの掟", c: 1, tg: "none", t: "自分に装甲2" }] },
+  ohashi_m: { name: "キングホスト", short: "キングホスト", rank: "S", hp: 10, ab: null, sk: [{ n: "シャンパンタワー", c: 2, tg: "none", t: "敵全員に1ダメージ、借金のある敵には+1" }, { n: "指名", c: 1, tg: "enemy", t: "敵1人を混乱させる" }] },
+  hirabayashi_m: { name: "警察庁長官", short: "警察庁長官", rank: "S", hp: 10, ab: null, sk: [{ n: "全能", c: 0, tg: "none", t: "このターン、全キャラのskillから選んで使えるようになる（開くのはコスト0、使うskillはそれぞれのコスト）" }, { n: "検挙", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋1ラウンド拘束" }] }
+});
+for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? 2 : 4; if (/_m$/.test(id)) continue; if (CH[id].sk.length > lim) CH[id].spare = CH[id].sk.splice(lim); }
+const memSk = c => (c.ura || c.boss) && CH[c.id + "_m"] ? c.id + "_m" : null;   // a memory form's extra skills
 const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
 const SIN = ["morooka", "yamanaka", "ushida", "fujikura", "ohashi", "kashima", "yanai"];
@@ -1385,7 +1398,7 @@ const MEMORIES = {
     rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け",  "勝利条件：同じラウンドのうちに3体ともスタンさせること", "スタンした子は、ラウンドの終わりにHP1/3でふっかつする（スタンしなかった子のHPはそのまま）", "ちいかわ：仲間に小さなシールド・1度だけスタンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：先制と妨害", "TRIO SYNC：なかよしゲージが8たまると「みんなで大騒ぎ！」（3体同時攻撃・パワー+1・あなたの全員に状態異常）"] },
   anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
-    rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
+    rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
   love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホスト[大橋 央玲]の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
   pride: { name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
@@ -1404,7 +1417,7 @@ const URA = {
   chou: { bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }
 };
 function applyUnit(b, u, boss) {
-  Object.assign(b, { boss, ura: !boss, aoe: !!u.aoe, skillAoe: !!u.skillAoe, ryuenPlus: !!u.ryuenPlus, brainwash: u.brainwash || false, renko2: !!u.renko2, allSkills: !!u.allSkills, freeAbility: !!u.freeAbility, art: u.art, bossName: u.bossName, bossShort: u.bossShort, superArmor: !!u.superArmor, noCounter: !!u.noCounter, meltArt: u.meltArt || null, nuke: false });
+  Object.assign(b, { boss, ura: !boss, aoe: !!u.aoe, skillAoe: !!u.skillAoe, ryuenPlus: !!u.ryuenPlus, brainwash: u.brainwash || false, renko2: !!u.renko2, allSkills: !!u.allSkills, freeAbility: !!u.freeAbility, art: u.art, bossName: u.bossName, bossShort: u.bossShort, superArmor: !!u.superArmor, noCounter: !!u.noCounter, meltArt: u.meltArt || null });
   b.max = b.maxBase = b.hp = CH[b.id].hp * (u.hpMul || 1);
 }
 
@@ -1592,6 +1605,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
       const b = members(1)[i]; if (!b) return;
       applyUnit(b, u, true);
     });
+    if (M.enemyHp) for (const c of members(1)) { c.max = c.maxBase = c.hp = Math.max(1, Math.round(c.max * M.enemyHp)); }   // 難易度調整（中=オート勝率4割／高=2.5割）
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
     if (M.helpOnly !== undefined) S.sides.forEach((sd, i) => sd.help = i === M.helpOnly);
     if (M.deckAdd) { const d = S.sides[1].deck; for (const [cid, n] of M.deckAdd) for (let i = 0; i < n; i++) d.push(cid); S.sides[1].deck = shuffle(d); }
@@ -1966,7 +1980,7 @@ function runAuto(c, abId) {
       const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) break;
       const lo = Math.min(...es.map(x => x.hp)), t = pick(es.filter(x => x.hp === lo));
       cut(t.uid); O({ type: "fx", fx: "ryuen", uid: c.uid, to: t.uid }); fx("snd", { s: "fire", so: true });
-      const plus = c.ryuenPlus ? Math.max(0, c.max - c.hp) : 0; if (plus) fx("word", { u: c.uid, t: `龍炎 +${plus}`, c: "#ff2f5b" });
+      const plus = c.ryuenPlus ? Math.ceil(Math.max(0, c.max - c.hp) / 4) : 0; if (plus) fx("word", { u: c.uid, t: `龍炎 +${plus}`, c: "#ff2f5b" });
       damage(c, t, 2 + plus);
       if (t.lost) { sideOf(c.side).temp += 3; fx("money", { side: c.side, n: 3, u: c.uid }); }
       break;
@@ -2063,13 +2077,12 @@ function skillList(c) {
   add(c.id, "");
   for (const j of c.jobs) add(j, "ジョブ");
   if (c.stolen) add(c.stolen, c.stolenVia || "盗んだ");
-  if (c.allSkills) for (const id of IDS) add(id, "メモリー");
+  { const m = memSk(c); if (m) add(m, "メモリー"); }
+  if (c.allSkills && c.omni) for (const id of IDS) add(id, "全能");   // 警察庁長官：［全能］を開いたターンだけ
   if (c.iro) add(c.iro, "色恋");
-  if (c.nuke) out.push({ id: "nuke", i: 0, d: NUKE, via: "" });
   if (c.id === "morooka" && !c.abOff) for (const x of Object.values(S.c)) if (x.lost && !x.returned && x.side === c.side && x.id !== "morooka") add(x.id, "降霊");
   const seen = new Set(); return out.filter(x => { const k = x.id + ":" + x.i; if (seen.has(k)) return false; seen.add(k); return true; });
 }
-const NUKE = { n: "ニュークリア", c: 5, tg: "enemy", t: "敵1人に20ダメージ。一撃でロストさせる（超ヤンのアーマー融解後）" };
 const skKey = (id, i) => id + ":" + i;
 function usesLeft(c, key) { return 1 - (c.used[key] || 0); }
 function canUseSkill(c, sk) {
@@ -2110,7 +2123,7 @@ function useSkill(c, sk, tgtUid) {
   log(`${nm(c)}の[skill]${sk.d.n}${t && t !== c ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
   if (t && t.side !== c.side) fx("lunge", { u: c.uid });
   if (sk.via === "メモリー") c.memUsed = (c.memUsed || 0) + 1;
-  S.skillAoe = !!c.skillAoe && sk.id !== "nuke";   // ニュークリア is a single target
+  S.skillAoe = !!c.skillAoe;
   try { SKILL[key](c, t); } finally { S.skillAoe = false; }
   settle();
 }
@@ -2120,6 +2133,17 @@ const SKILL = {
   "kuroichigo:2": (c, t) => addStatus(t, "restrain", c, { n: 1 }),
   "kuroichigo:3": c => { for (const a of aliveOf(c.side)) addStatus(a, "armor", c, { n: 1 }); },
   "kuroichigo:4": c => { for (const a of aliveOf(c.side).filter(x => x.uid !== c.uid)) hurt(a, 2, c); for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 2); },
+  "wholo:2": c => { for (const a of aliveOf(c.side)) addStatus(a, "armor", c, { n: 1 }); },
+  "wholo:3": (c, t) => { damage(c, t, 1, { single: true }); addStatus(t, "down", c, { n: 1 }); },
+  "usagi:3": c => { const ts = aliveOf(foe(c.side)).filter(targetable); if (ts.length) addStatus(pick(ts), "poison", c); },
+  "chiikawa:3": (c, t) => damage(c, t, 2, { single: true }),
+  "hachiware:3": (c, t) => { damage(c, t, 1, { single: true }); draw(c.side, 1); },
+  "chou_m:0": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "poison", c); },
+  "chou_m:1": c => addStatus(c, "armor", c, { n: 2 }),
+  "ohashi_m:0": c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, (t.s.debt || 0) > 0 ? 2 : 1); },
+  "ohashi_m:1": (c, t) => addStatus(t, "panic", c, { n: 1 }),
+  "hirabayashi_m:0": c => { c.omni = true; fx("word", { u: c.uid, t: "全能：解放", c: "#a98bff" }); log(`${nm(c)}の［全能］：このターン、全キャラのskillを使える`, c.side === 0 ? "a" : "e"); },
+  "hirabayashi_m:1": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "restrain", c, { n: 1 }); },
   "wither:0": (c, t) => { damage(c, t, 1, { single: true }); wData(1, c); },
   "wither:1": c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) addStatus(t, "poison", c); },
   "wither:2": (c, t) => { addStatus(t, "restrain", c, { n: 1 }); fx("word", { u: t.uid, t: "フリーズ", c: "#4ce39a" }); },
@@ -2133,12 +2157,6 @@ const SKILL = {
   "sakayori:0": (c, t) => { heal(c, 1); if (restrainBy(c, t)) addStatus(c, "down", null, { n: 1 }); },
   "sakayori:1": (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, 4, { single: true }); damage(null, c, 3, { pierce: true, raw: true }); },
   "sato:0": (c, t) => { if (t.noCounter) { fx("word", { u: t.uid, t: "反撃無効", c: "#ff2f5b" }); log(`${nm(t)}には報いが効かない`); return; } damage(c, t, Math.max(0, c.max - c.hp), { single: true }); },
-  // 超ヤン（アーマー融解後）：ニュークリア
-  "nuke:0": (c, t) => {
-    fx("redout", {}); fx("snd", { s: "heavy" });
-    damage(c, t, 20, { single: true, raw: true, pierce: true });
-    if (alive(t)) { fx("word", { u: t.uid, t: "一撃でロスト", c: "#ff2f5b", so: true }); lose(t, { src: c }); }
-  },
   "sato:1": (c, t) => { t.s.cover = { by: c.uid, r: 1, reflect: true }; fx("shield", { u: t.uid, c: "#ffe45c" }); fx("st", { u: t.uid, t: "キャリー", c: "#ffe45c" }); },
   "nishida:0": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "タイミー", c: "#3fb6ff" }); if (c.s.debt) { c.s.debt = 0; fx("snd", { s: "register" }); fx("word", { u: c.uid, t: "借金返済", c: "#ffe45c" }); } c.s.restrain = Math.max(c.s.restrain, 1); },
   "nishida:1": c => { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) return; const t = pick(es); fx("roul", { t: "ルッキズムルーレット", opts: es.map(nm), res: es.indexOf(t), so: true }); O({ type: "fx", fx: "lookism", uid: c.uid, to: t.uid, text: CH[t.id].rank }); damage(c, t, RANKDMG[CH[t.id].rank]); },
@@ -2460,7 +2478,7 @@ function phaseStatus(c) {
 function endTurnState(c) {
   const sd = sideOf(c.side);
   sd.temp = 0; sd.credit = false; sd.free = null;
-  c.s.powT = 0; c.stolen = null; c.iro = null; c.used = {}; c.memUsed = 0; c.abFired = [];
+  c.s.powT = 0; c.stolen = null; c.iro = null; c.omni = false; c.used = {}; c.memUsed = 0; c.abFired = [];
   if (isKage(c)) gauge(c, 1);   // 自分のターンを終了した → ゲージ
   if (S.memory === "chii" && CHII.includes(c.id)) naka(1);
   if (c.lie) { c.lie = false; O({ type: "fx", fx: "lieEnd", uid: c.uid }); log("諸岡の大嘘吐が終わった"); }   // lasts until the end of his first turn

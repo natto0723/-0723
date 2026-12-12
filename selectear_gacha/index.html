@@ -1116,7 +1116,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   /* ---------- MEMORY ---------- */
   const MEMS = [
     { id: "anger", world: "wrath", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", bg: "img/bb_m_anger.webp", bgm: "奈落の徘徊者",
-      rules: ["3人 vs 超ヤン1人（HP3倍＝36）", "skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：拘束・毒・混乱・弱体化が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
+      rules: ["3人 vs 超ヤン1人（HP3倍＝36）", "skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：拘束・毒・混乱・弱体化が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
     { id: "kuro", world: "wrath", name: "黒苺", sub: "わがまま王女の薔薇園", boss: "黒苺・藤倉・鹿島", art: "img/f_kuroichigo.webp", bg: "img/bb_m_rose.webp", bgm: "Graceful Ordeal", hard: true, secret: true,
       rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+5%、仲間がロストすると+100%（最大999%）。全員が攻撃にそのパーセントを上乗せ", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
     { id: "love", world: "lust", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "キングホスト[大橋 央玲]・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_m_love.webp", bgm: "月影の囁き",
