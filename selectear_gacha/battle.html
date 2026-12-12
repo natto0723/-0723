@@ -1752,6 +1752,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
     return total;
   }
   if (src && tgt.side !== src.side && amount > 0 && kuroSide(src.side) && kpOf(src.side) > 0) amount = Math.round(amount * (1 + kpOf(src.side) / 100));   // 黒苺のいるグループ：共有パーセントを上乗せ
+  if (src && src.side === 1 && tgt.side === 0 && amount > 0 && S.memory && MEMORIES[S.memory].enemyDmg) amount = Math.max(1, Math.round(amount * MEMORIES[S.memory].enemyDmg));   // 難易度調整：メモリー側の与ダメージ倍率
   if (src && src.side !== tgt.side) {
     if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
     if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
