@@ -414,6 +414,47 @@ body.flat #board .f .art { transform: none; }
 @keyframes ciTxtR { 0%, 10% { transform: translate(40%, -50%) skewY(7deg); opacity: 0; } 30% { transform: translate(0, -50%) skewY(7deg); opacity: 1; } 82% { opacity: 1; } 100% { transform: translate(-10%, -50%) skewY(7deg); opacity: 0; } }
 @keyframes ciTxtL { 0%, 10% { transform: translate(-40%, -50%) skewY(7deg); opacity: 0; } 30% { transform: translate(0, -50%) skewY(7deg); opacity: 1; } 82% { opacity: 1; } 100% { transform: translate(10%, -50%) skewY(7deg); opacity: 0; } }
 @keyframes ciKo { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-7deg) scale(1.8); } 25% { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+/* ---------- 舞台レイアウト ---------- */
+.stagefloor, .bhud { display: none; }
+body.stage .stagefloor { display: block; position: absolute; inset: -8px -10px; z-index: 0; pointer-events: none; overflow: hidden; border-radius: 18px; }
+body.stage #board > *:not(.stagefloor):not(.hackbtn) { position: relative; z-index: 1; }
+.sf-grid { position: absolute; left: -40%; right: -40%; top: 47%; height: 90%; transform-origin: 50% 0; transform: perspective(380px) rotateX(64deg);
+  background: linear-gradient(rgba(159, 216, 255, .16) 1px, transparent 1px) 0 0 / 100% 34px, linear-gradient(90deg, rgba(159, 216, 255, .13) 1px, transparent 1px) 50% 0 / 46px 100%;
+  -webkit-mask: linear-gradient(transparent, #000 18%, #000 70%, transparent); mask: linear-gradient(transparent, #000 18%, #000 70%, transparent); animation: sfGrid 6s linear infinite; }
+@keyframes sfGrid { to { background-position: 0 34px, 50% 0; } }
+.sf-glowE { position: absolute; left: 0; right: 0; top: 0; height: 50%; background: radial-gradient(ellipse 70% 60% at 50% 75%, rgba(255, 47, 91, .16), transparent 70%); }
+.sf-glowA { position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: radial-gradient(ellipse 80% 70% at 50% 60%, rgba(63, 182, 255, .17), transparent 72%), linear-gradient(transparent, rgba(4, 3, 10, .45)); }
+.sf-fog { position: absolute; left: -20%; right: -20%; top: 40%; height: 18%; background: radial-gradient(ellipse 30% 50% at 30% 50%, rgba(220, 210, 255, .10), transparent 70%), radial-gradient(ellipse 35% 50% at 72% 50%, rgba(220, 210, 255, .08), transparent 70%); filter: blur(6px); animation: sfFog 14s ease-in-out infinite alternate; }
+@keyframes sfFog { to { transform: translateX(8%); } }
+/* rows: no boxes, no labels */
+body.stage #board .row { background: none !important; border: 0 !important; box-shadow: none !important; padding: 4px 4px 2px !important; }
+body.stage #board .row::before { display: none !important; }
+body.stage #board #rowE { transform: perspective(900px) rotateX(9deg); transform-origin: 50% 100%; }
+body.stage #rowE .f:not(.turn):not(.tgt):not(.sel):not(.flashw) .art { filter: brightness(.84) saturate(.92); }
+/* pedestals under each card */
+#board .f .ped { display: none; }
+body.stage #board .f .ped { display: block; position: absolute; z-index: 0; left: -14%; width: 128%; top: calc(var(--cw) * 1.4 - var(--cw) * .1); height: calc(var(--cw) * .26); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--sc) 70%, #fff) 0%, color-mix(in srgb, var(--sc) 55%, transparent) 22%, transparent 68%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sc) 45%, transparent) inset; opacity: .75; transition: opacity .3s, transform .3s; }
+body.stage #board .f.lost .ped { opacity: .12; }
+/* the battle line in the middle */
+body.stage #board .mid { height: 14px; gap: 0; }
+body.stage #board .mid .vs { display: none; }
+body.stage #board .mid::before { content: ""; position: absolute; left: 2%; right: 2%; top: 50%; height: 2px; transform: translateY(-50%); background: linear-gradient(90deg, transparent, #ff2f5b 18%, #fff 50%, #3fb6ff 82%, transparent); box-shadow: 0 0 10px rgba(255, 255, 255, .6), 0 0 22px rgba(176, 92, 255, .5); animation: sfLine 3s ease-in-out infinite; }
+body.stage #board .mid::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; transform: translate(-50%, -50%) rotate(45deg); background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px #b05cff; }
+@keyframes sfLine { 50% { opacity: .55; } }
+/* the ◆ / ロスト / 状態 at the edges */
+body.stage .bhud { display: flex; align-items: center; gap: 6px; height: 24px; font: 700 12px var(--font-num); color: var(--silver); }
+body.stage .bhudE { justify-content: flex-start; } body.stage .bhudA { justify-content: flex-end; }
+body.stage .bhud .bk { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: rgba(10, 8, 16, .75); border: 1px solid var(--line); white-space: nowrap; }
+body.stage .bhud .bk em { font: 700 15px var(--font-num); font-style: normal; color: #fff; } body.stage .bhud .bk i { font-style: normal; color: var(--blue); text-shadow: 0 0 8px var(--blue); }
+body.stage .bhud .bk small { color: var(--muted); font-size: 10px; }
+body.stage .bhud .bk.enemy { border-color: rgba(255, 47, 91, .5); } body.stage .bhud .bk.ally { border-color: rgba(63, 182, 255, .5); }
+/* the spotlight on whoever is acting (instead of the TURN tag) */
+body.stage #board .f.turn::before { content: ""; position: absolute; z-index: 0; left: -30%; width: 160%; top: calc(var(--cw) * -1.1); height: calc(var(--cw) * 2.55); transform: none; padding: 0; border-radius: 0; background: linear-gradient(rgba(255, 246, 210, 0), rgba(255, 246, 210, .26) 55%, rgba(255, 246, 210, .42)); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); pointer-events: none; animation: sfSpot 2.4s ease-in-out infinite; }
+body.stage #board .f.boss.turn::before { top: calc(var(--cw) * -1.1); }
+body.stage #board .f.turn .ped { opacity: 1; transform: scale(1.12); background: radial-gradient(ellipse at 50% 50%, #fff 0%, #fff4c0 16%, color-mix(in srgb, var(--sc) 60%, transparent) 34%, transparent 70%); }
+body.stage #board .f.turn .art { border-color: #fff4c0; }
+@keyframes sfSpot { 50% { opacity: .7; } }
 /* statuses live outside the art: mini icons under the card + the 状態一覧 panel */
 #board .f .chips { display: none; }
 #board .f .sticons { display: flex; flex-wrap: nowrap; justify-content: center; gap: 2px; height: 15px; margin-top: 3px; overflow: hidden; }
@@ -614,10 +655,13 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
   </div>
   <div class="main">
     <div class="board xscope xfield" id="board">
+      <div class="stagefloor" aria-hidden="true"><i class="sf-glowE"></i><i class="sf-grid"></i><i class="sf-glowA"></i><i class="sf-fog"></i></div>
       <div class="gstrip" id="gstrip" aria-live="polite"></div>
+      <div class="bhud bhudE" id="bhudE"></div>
       <div class="row" id="rowE"></div>
       <div class="mid"><span class="bk enemy" id="bankE"></span><button type="button" class="stlist-btn" id="stListBtn" aria-label="状態一覧"><i></i>状態</button><span class="vs">VS</span><span class="bk ally" id="bankA"></span></div>
       <div class="row" id="rowA"></div>
+      <div class="bhud bhudA" id="bhudA"></div>
       <button type="button" class="hackbtn" id="hackBtn" hidden aria-label="…">&gt;_</button>
     </div>
     <div class="dock">
@@ -644,7 +688,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
   <div class="dbody">
     <label for="vol">音量 <span id="volv"></span></label><input type="range" id="vol" min="0" max="100" step="5">
     <label>速さ</label><div class="seg" id="spdSeg"><button type="button" data-v="1">1倍</button><button type="button" data-v="2">2倍</button><button type="button" data-v="3">3倍</button></div>
-    <label>演出</label><div class="seg" id="fxSeg"><button type="button" data-k="tilt">カードの立体感</button></div>
+    <label>演出</label><div class="seg" id="fxSeg"><button type="button" data-k="stage">舞台レイアウト</button><button type="button" data-k="tilt">カードの立体感</button></div>
     <label>背景</label><div id="bgSet"></div>
     <button type="button" class="wide" id="toTitle">タイトル（ガチャ）へ戻る</button>
     <button type="button" class="wide danger" id="surrender">降参する</button>
@@ -2098,7 +2142,7 @@ async function playFx() {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turnUid).side).cpu && UI.mode === "main";
 
-function render() { paintStVis(); paintHack(); if (!S) return; renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
@@ -2112,9 +2156,10 @@ function sizeCards() {
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
     const n = Math.max(1, members(s).length), perRow = Math.min(n, 6), rows = Math.ceil(n / 6);
     const byW = (W - (perRow - 1) * 8 - 4 - (innerWidth < 900 ? 14 : 18)) / perRow;
-    const rowPad = innerWidth < 900 ? 22 : 28;
-    const byH = (((H - 34) / 2 - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
-    const cw = Math.max(54, Math.min(170, byW, byH));
+    const st = document.body.classList.contains("stage");
+    const rowPad = st ? 14 : innerWidth < 900 ? 22 : 28, share = st ? (s === 1 ? .43 : .57) : .5, hudH = st ? 28 : 0;
+    const byH = (((H - 34 - hudH) * share - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
+    const cw = Math.max(54, Math.min(170, byW * (st && s === 1 ? .86 : 1), byH));
     $(row).style.setProperty("--cw", cw + "px");
   }
 }
@@ -2203,6 +2248,7 @@ function fighterEl(c) {
     el.innerHTML = `<div class="art por photo" style="background-image:url(${imgC(c)})"><span class="sd">${c.side === 0 ? "味" : "敵"}</span>${c.boss || c.ura ? '<span class="mem">MEMORY</span>' : ""}
       <div class="info">${c.boss || c.ura ? '<div class="memtag">MEMORY</div>' : ""}<div class="nm">${esc(fullName(c))}</div><div class="hp"><div class="trail"></div><div class="bar"></div><span></span></div><div class="chips"></div></div></div>`;
     el.dataset.art = imgC(c);
+    const ped = document.createElement("i"); ped.className = "ped"; ped.setAttribute("aria-hidden", "true"); el.prepend(ped);
   }
   if (!UI.playing && el.dataset.art !== imgC(c)) setArt(el, imgC(c));   // e.g. 超ヤン's armor melted (during playback the "art" event switches it)
   return el;
@@ -2269,6 +2315,16 @@ function renderStrip() {
   }
   if (html !== null) g.innerHTML = html || "";
   g.classList.toggle("on", !!g.innerHTML);
+}
+/* 舞台レイアウト (stage): no row boxes, a floor with pedestals, the enemy further back, a glowing battle line in the middle;
+   the ◆ / ロスト / 状態 move to the edges. 設定 → 演出 → 舞台レイアウト switches back to the old boxes. */
+function layoutStage() {
+  const on = PREF.stage !== false, b = document.body;
+  if (b.classList.contains("stage") === on && b.dataset.stageDone) return;
+  b.classList.toggle("stage", on); b.dataset.stageDone = "1";
+  const mid = document.querySelector("#board .mid"), vs = mid.querySelector(".vs");
+  if (on) { $("bhudE").append($("bankE")); $("bhudA").append($("stListBtn"), $("bankA")); }
+  else { mid.insertBefore($("bankE"), vs); mid.insertBefore($("stListBtn"), vs); mid.append($("bankA")); }
 }
 function renderBanks() {
   for (const [id, s] of [["bankA", 0], ["bankE", 1]]) {
@@ -2407,7 +2463,7 @@ function renderSettings() {
 $("vol").oninput = () => { PREF.vol = +$("vol").value; $("volv").textContent = PREF.vol; ac(); savePref(); window.__setVol && window.__setVol(); };
 $("vol").onchange = () => sfx("turn");
 document.querySelectorAll("#spdSeg button").forEach(b => b.onclick = () => { PREF.speed = +b.dataset.v; savePref(); renderSettings(); });
-document.querySelectorAll("#fxSeg button").forEach(b => b.onclick = () => { PREF[b.dataset.k] = PREF[b.dataset.k] === false; savePref(); renderSettings(); sfx("click"); });
+document.querySelectorAll("#fxSeg button").forEach(b => b.onclick = () => { PREF[b.dataset.k] = PREF[b.dataset.k] === false; savePref(); renderSettings(); sfx("click"); if (S) render(); });
 $("toTitle").onclick = () => goTitle();
 $("surrender").onclick = () => { if (!S || S.winner !== null) return; closeDrawer(); S.winner = 1; log("降参した", "e"); UI.mode = null; if (UI.resolve) { const r = UI.resolve; UI.resolve = null; r("end"); } };
 function goTitle() { if (window.parent !== window) parent.postMessage({ selectear: "battleBack" }, "*"); else location.href = "index.html"; }
