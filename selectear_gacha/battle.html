@@ -1397,7 +1397,7 @@ Object.assign(CH, {
 Object.assign(CH, {
   null: { name: "null-ヌル-", short: "ヌル", rank: "S", hp: 16, ab: { n: "天使・調整", k: "start", t: "ターン開始時（調整）：自分の側でHPの割合が一番低い仲間を2回復。（天使）ヌルの攻撃は、与えた分の最大HPを奪う" },
     sk: [{ n: "パワーハラスメント", c: 1, tg: "none", t: "最大HPを好きなだけ犠牲にして（最大3）、その分ずっとパワー+（犠牲にした分）" }, { n: "平均化", c: 2, tg: "none", t: "場の全員の最大HP・今のHP・パワーを平均にそろえる" },
-      { n: "天使の代償", c: 2, tg: "enemy", t: "敵1人に2ダメージ。与えたダメージの分だけ、相手の最大HPを吸収する" }, { n: "天使の一撃", c: 4, tg: "enemy", t: "自分の最大HPを1にする代わりに、敵1人を確実にロストさせる" }] },
+      { n: "天使の代償", c: 2, tg: "enemy", t: "敵1人に2ダメージ。与えたダメージの分だけ、相手の最大HPを吸収する" }, { n: "天使の一撃", c: 4, tg: "enemy", t: "チャージ式：HPが30たまると使える。自分の最大HPを1にする代わりに、敵1人を確実にロストさせる" }] },
   boku: { name: "ボク", short: "ボク", rank: "A", hp: 9, ab: { n: "ちいさな祈り", k: "start", t: "気弱なサポーター。ターン開始時、仲間1人に装甲1。ボクの攻撃は、与えた分だけ仲間を癒す（吸収）" },
     sk: [{ n: "聖なるファインダー", c: 1, tg: "ally", t: "仲間1人を2回復" }, { n: "残像のフラッシュ", c: 1, tg: "enemy", t: "敵1人を混乱させる" },
       { n: "鼓動の讃美歌", c: 2, tg: "none", t: "仲間全員を1回復し、このラウンド パワー+1" }, { n: "封印の一枚", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] },
@@ -1420,7 +1420,6 @@ for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? 2 : 4; if (/_
 const memSk = c => (c.ura || c.boss) && CH[c.id + "_m"] ? c.id + "_m" : null;   // a memory form's extra skills
 const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
-const nullFemale = c => FEMALE.includes(c.id) || ["kuroichigo", "boku", "uru", "null", "usagi", "chiikawa", "hachiware"].includes(c.id);   // ヌルの魅了が効かないキャラ
 const SIN = ["morooka", "yamanaka", "ushida", "fujikura", "ohashi", "kashima", "yanai"];
 const RANKDMG = { C: 5, B: 3, A: 2, S: 1 };
 const img = id => `img/f_${id}.webp`;
@@ -1436,9 +1435,9 @@ const MEMORIES = {
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
     rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる（キャラは1ラウンドで元に戻る。奪われた技はウィザーが使い続ける）", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
   null: { hardHp: 1.5, hardDmg: 1.5, hardArmor: true, enemyHp: 0.65, enemyDmg: 0.5, name: "null-ヌル-", sub: "黄金と天使の銀行", boss: "null", enemy: ["boku", "null", "uru"], bossName: "null-ヌル-", noHelp: true, loseAt: 3, bg: "bb_m_heaven", bgm: "nemesis", intro: "null", col: "#8fb8ff",
-    tag: "全滅で決着 ・ 幻惑と魅了 ・ 天使・調整",
+    tag: "全滅で決着 ・ 幻惑 ・ 天使・調整",
     units: [{ bossName: "ボク", bossShort: "ボク", art: "img/f_boku.webp" }, { bossName: "null-ヌル-", bossShort: "ヌル", art: "img/f_null.webp" }, { bossName: "ウル", bossShort: "ウル", art: "img/f_uru.webp" }],
-    rules: ["3人 vs 3人（ボク・null-ヌル-・ウル）／ヘルプなし・復活あり。全滅させた方の勝ち", "ステージ効果［幻惑と魅了］：あなたが引いたカードは、使うまで何か分からない", "ステージ効果［幻惑と魅了］：あなたの男性キャラの攻撃は1/2で外れる", "ヌル［調整］：パワーハラスメント（最大HPを削ってパワーに）・平均化（全員の最大HP・HP・パワーを平均に）", "ヌル［天使］：天使の代償（与えたダメージ分の最大HPを吸収）・天使の一撃（自分の最大HPを1にして1人を確実にロスト）"] },
+    rules: ["3人 vs 3人（ボク・null-ヌル-・ウル）／ヘルプなし・復活あり。全滅させた方の勝ち", "ステージ効果［幻惑］：あなたが引いたカードは、使うまで何か分からない（コストだけ見える）", "ヌル側の攻撃は、すべて吸収か最大HPごと削る", "ヌル［調整］：パワーハラスメント（最大HPを削ってパワーに）・平均化（全員の最大HP・HP・パワーを平均に）", "ヌル［天使］：天使の代償（与えたダメージ分の最大HPを吸収）・天使の一撃（チャージ式：HP30で使える。自分の最大HPを1にして1人を確実にロスト）"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -1805,7 +1804,6 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
     let total = 0; for (const x of aliveOf(tgt.side).filter(targetable)) total += damage(src, x, amount, { ...opt, aoe: true, single: false });
     return total;
   }
-  if (src && S.memory === "null" && src.side === 0 && tgt.side === 1 && amount > 0 && !nullFemale(src) && rand(2) === 0) { fx("word", { u: tgt.uid, t: "MISS（魅了）", c: "#ff9ad5" }); log(`${nm(src)}の攻撃は魅了されて外れた`); return 0; }   // ステージ効果：男性キャラの攻撃は1/2で外れる
   if (src && tgt.side !== src.side && amount > 0 && kuroSide(src.side) && kpOf(src.side) > 0) amount = Math.round(amount * (1 + kpOf(src.side) / 100));   // 黒苺のいるグループ：共有パーセントを上乗せ
   if (src && src.side !== tgt.side) {
     if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
@@ -2151,6 +2149,7 @@ function canUseSkill(c, sk) {
   const used = c.used[key] || 0;
   if (used >= 1) return false;
   if (key === "shadow:1" && (c.healN || 0) >= 2) return false;
+  if (key === "null:3" && c.hp < NULL_CHARGE) return false;   // 天使の一撃：チャージ式（HP30で使える）
   const cost = costOf(c.side, sk.d.c, "sk:" + c.uid + ":" + key);
   if (!canPay(c.side, cost)) return false;
   return skillTargets(c, sk.d.tg, sk).length > 0 || ["none", "self"].includes(sk.d.tg);
@@ -3020,6 +3019,7 @@ function statusList(c) {
   if (s.mark > 0) add("刻", "#a23be0", "影の刻印", "", `あと${s.mark}R`, "acc_dn", "影の刻印を刻まれ、狙われている");
   if (c.brainwashed) add("洗", "#e0559a", c.flipped ? "魅了：相手が操作中" : "魅了中", "", "", "charm", "魅了され、相手に操られている");
   if (c.id === "wither") { const d = (S.wd || [0, 0])[c.side] || 0; add("D", "#2bb673", `データ ${d}/${W_DATA}`, d, `${W_DATA}で完全ハック`, "", `ウィザーの特殊ゲージ。${W_DATA}たまると相手1人を1ラウンド完全ハックする`); o[o.length - 1].gauge = true; }
+  if (c.id === "null") add("✦", "#fff2a8", `天使の一撃 チャージ ${Math.min(c.hp, NULL_CHARGE)}/${NULL_CHARGE}`, Math.min(c.hp, NULL_CHARGE), "HP30で使える", "", "天使の一撃のチャージ（今のHP）。HPが30になると天使の一撃が使える"); if (c.id === "null") o[o.length - 1].gauge = true;
   if (c.id === "kuroichigo") { const k = kpOf(c.side); add("%", "#d6245a", `わがまま ${k}%`, k, "最大999%", "", "黒苺の特殊ゲージ（グループで共有）。1ダメージ受けるごとに+5%、仲間がロストすると+100%。グループ全員の攻撃に上乗せ"); o[o.length - 1].gauge = true; }
   if (c.hacked) add("H", B, "完全ハック", "", "1ラウンド", "seal", "ウィザーにability・skill・ジョブを奪われた（1ラウンドで戻る）");
   else if (S.memory === "wither" && c.side === 0) add("封", B, "エンヴィー・スクエア", "", "この戦いの間", "seal", "フィールドの効果：abilityを使えない");
@@ -4065,6 +4065,7 @@ function krIntro() {   // 5 s: わがまま王女を分からせろ
 }
 /* null-ヌル-：メロい天使（羽根・光輪・きらめき） */
 const nlOn = () => !!(S && S.memory === "null");
+const NULL_CHARGE = 30;
 // ヌル：最大HPを奪う／ボク：仲間を癒す（吸収）／ウル：最大HPごと削る（聖痕）
 function nlDrain(src, tgt, d) {
   const cut = n => { const k = Math.min(n, Math.max(0, tgt.max - 1)); if (k > 0) { tgt.max -= k; if (tgt.maxBase) tgt.maxBase = Math.max(1, tgt.maxBase - k); tgt.hp = Math.min(tgt.hp, tgt.max); } return k; };
