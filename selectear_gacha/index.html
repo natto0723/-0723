@@ -751,6 +751,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     kobukuda: { name: "ウィザー", short: "ウィザー", img: "img/f_wither.webp", style: "ハッカー（完全掌握）", role: "ハッカー", toId: "wither", hp: 16, abil: "完全掌握：データ5で相手1人のability・skill・ジョブを奪う" },
     ushida: { name: "黒苺", short: "黒苺", img: "img/f_kuroichigo.webp", style: "わがまま王女（巻き込み）", role: "わがまま王女", toId: "kuroichigo", hp: 14, abil: "わがまま王女：味方1人を巻き込んで1ダメージ", needClear: "kuro" }   // 黒苺メモリーを倒すと、牛田5連打で使える   // 秘密：小福田を5連打
   };
+  // 移行：HARD追加前（調整前＝今のHARDと同じ強さ）のクリア記録は、1度だけHARDのクリアとして引き継ぐ
+  if (!store.get("selectearMemMig1", false)) { const h = new Set(store.get("selectearMemClearHard", [])); for (const m of store.get("selectearMemClear", [])) h.add(m); store.set("selectearMemClearHard", [...h]); store.set("selectearMemMig1", true); }
   const teamId = (id, on) => on ? (URA[id].toId || id + "_m") : id;
   const ura = new Set();
   const view = r => ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : URA[r.id].hp || r.hp } : r;
@@ -759,7 +761,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const now = Date.now();
     tapRun = tapRun.id === id && now - tapRun.t < 1200 ? { id, n: tapRun.n + 1, t: now } : { id, n: 1, t: now };
     if (tapRun.n < 5 || !URA[id]) return false;
-    if (URA[id].needClear && !ura.has(id) && !store.get("selectearMemClear", []).includes(URA[id].needClear)) return false;   // まだメモリーを倒していない
+    if (URA[id].needClear && !ura.has(id) && !store.get("selectearMemClearHard", []).includes(URA[id].needClear)) return false;   // メモリー解放はHARDモードでクリアした時だけ（STANDARDでは解放なし）
     tapRun = { id: null, n: 0, t: 0 };
     if (ura.has(id)) { ura.delete(id); toast(`元に戻した：${ROSTER.find(r => r.id === id).name}`); }
     else { ura.add(id); toast(`裏仕様：${URA[id].name}`); }
@@ -1123,6 +1125,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const MEMS = [
     { id: "anger", world: "wrath", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", bg: "img/bb_m_anger.webp", bgm: "奈落の徘徊者",
       rules: ["3人 vs 超ヤン1人（HP22）", "skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：拘束・毒・混乱・弱体化が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
+    { id: "null", world: "greed", name: "null-ヌル-", sub: "黄金と天使の銀行", boss: "null-ヌル-・ボク・ウル", art: "img/f_null.webp", bg: "img/bb_m_heaven.webp", bgm: "Nemesis", hard: true, secret: true,
+      rules: ["3人 vs 3人（ボク・null-ヌル-・ウル）／ヘルプなし・復活あり。全滅させた方の勝ち", "ステージ効果［幻惑と魅了］：あなたが引いたカードは使うまで分からない。男性キャラの攻撃は1/2で外れる", "ヌル［調整］：パワーハラスメント（最大HPを削ってパワーに）・平均化（全員の最大HP・HP・パワーを平均に）", "ヌル［天使］：天使の代償（与えたダメージ分の最大HPを吸収）・天使の一撃（自分の最大HPを1にして1人を確実にロスト）", "ボク：気弱なサポーター／ウル：強気なアタッカー"] },
     { id: "kuro", world: "wrath", name: "黒苺", sub: "わがまま王女の薔薇園", boss: "黒苺・藤倉・鹿島", art: "img/f_kuroichigo.webp", bg: "img/bb_m_rose.webp", bgm: "Graceful Ordeal", hard: true, secret: true,
       rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+5%、仲間がロストすると+100%（最大999%）。全員が攻撃にそのパーセントを上乗せ", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
     { id: "love", world: "lust", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "キングホスト[大橋 央玲]・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_m_love.webp", bgm: "月影の囁き",
@@ -1165,7 +1169,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     { const box = $("memWorlds"), on = box.querySelector('[aria-pressed="true"]'); if (on) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft) box.scrollLeft = l - 8; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 8; } }
     $("memWorldHead").innerHTML = `<b style="color:${W.c}">${W.n}</b><small>${W.s}</small>`;
     if (!inW.length) { $("memList").innerHTML = `<div class="memempty" style="--wc:${W.c}">このワールドのメモリーは準備中</div>`; }
-    else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨（調整前の強さ＋敵強化）</div>` : ""}</div></button>`).join("");
+    else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨・クリアでメモリー解放（調整前の強さ＋敵強化）</div>` : `<div class="hardnote" style="color:var(--dim)">STANDARD：クリアしてもメモリー解放なし</div>`}</div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem;
       const m = MEMS.find(x => x.id === memSel);
       if (m.secret && !memSeen.has(m.id)) { memSeen.add(m.id); store.set("selectearMemSeen", [...memSeen]); se("reveal"); buzz([20, 40, 80]); flash(); toast(`情報開示：${m.name}`); }

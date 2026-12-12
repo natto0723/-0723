@@ -724,6 +724,33 @@ body.kr.sh-s #app { animation: sgShakeS .32s linear; } body.kr.sh-l #app { anima
 @keyframes krBurst { from { transform: translate(0, 0) rotate(var(--r)); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + 360deg)); opacity: 0; } }
 .kr-slash { position: absolute; width: 220px; height: 5px; margin-left: -110px; background: linear-gradient(90deg, transparent, #fff 40%, #ff2f6a 60%, transparent); box-shadow: 0 0 18px #ff2f6a; transform: rotate(var(--r)) scaleX(0); animation: sgSlash .5s cubic-bezier(.2, .9, .2, 1) forwards; }
 .kri .wzi-img { filter: drop-shadow(0 0 30px #ff2f6a); }
+body.nl #sgfx { display: block; } body.nl #sgc, body.nl #sgvig, body.nl #sgeyes, body.nl #wzc { display: none; }
+body.nl.sh-s #app { animation: sgShakeS .32s linear; } body.nl.sh-l #app { animation: sgShakeL .75s linear; }
+.nl-feather { position: absolute; top: -24px; width: 12px; height: 26px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: linear-gradient(90deg, #fff 45%, #dfe8ff 50%, #fff 55%); box-shadow: 0 0 10px rgba(255, 255, 255, .9), 0 0 18px rgba(143, 184, 255, .6); opacity: .85; animation: krFall var(--d, 7s) linear forwards; }
+.nl-ring { position: absolute; width: 140px; height: 46px; margin: -23px 0 0 -70px; border-radius: 50%; border: 3px solid #fff2a8; box-shadow: 0 0 18px #fff2a8, inset 0 0 12px #8fb8ff; animation: nlRing .65s ease-out forwards; }
+@keyframes nlRing { from { transform: scale(.3) rotate(-12deg); opacity: 1; } to { transform: scale(1.5) rotate(-12deg); opacity: 0; } }
+.nl-spark { position: absolute; width: 10px; height: 10px; margin: -5px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 6px #fff2a8); animation: nlSpark .85s ease-out forwards; }
+@keyframes nlSpark { from { transform: translate(0, 0) scale(1.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+.nli { background: radial-gradient(circle at 50% 40%, #1a2a5c, #05030c 75%); }
+.nli .nl-feather { z-index: 2; }
+.nli-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.08); transition: opacity 1.4s, transform 6s ease-out, filter 1s; }
+.nli.s1 .nli-img { opacity: 1; transform: scale(1); }
+.nli.s4 .nli-img, .nli.s4 .nli-say, .nli.s4 .nli-halo { opacity: 0 !important; transition: opacity 1s; }
+.nli-halo { position: absolute; left: 50%; top: 16%; width: min(60vw, 520px); aspect-ratio: 4 / 1; transform: translateX(-50%); border-radius: 50%; border: 4px solid #fff2a8; box-shadow: 0 0 30px #fff2a8, 0 0 70px #8fb8ff, inset 0 0 20px #fff; opacity: 0; transition: opacity .8s; }
+.nli.s2 .nli-halo { opacity: .9; animation: nlHalo 3s ease-in-out infinite; }
+@keyframes nlHalo { 50% { transform: translateX(-50%) translateY(-8px); } }
+.nli-say { position: absolute; left: 0; right: 0; bottom: 12%; margin: 0; text-align: center; color: #fff; z-index: 3; }
+.nli-say small { display: block; font: 700 clamp(11px, 1.8vw, 15px) var(--font-body); letter-spacing: .4em; color: #cfe0ff; margin-bottom: 8px; opacity: 0; transition: opacity .6s; }
+.nli.s1 .nli-say small { opacity: 1; }
+.nli-say .a, .nli-say .b { display: block; font: 900 clamp(36px, 9vw, 96px)/1.15 var(--font-display); letter-spacing: .06em; text-shadow: 0 0 18px #8fb8ff, 0 0 50px #3a4fd8, 3px 3px 0 #1b1440; opacity: 0; transform: scale(1.6); }
+.nli.s2 .nli-say .a { opacity: 1; transform: none; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), opacity .2s; }
+.nli-say .b { font-size: clamp(22px, 5vw, 52px); color: #ffd6f0; text-shadow: 0 0 16px #ff8ad5; transform: translateY(16px); }
+.nli.s3 .nli-say .b { opacity: 1; transform: none; transition: all .5s; }
+.nli.s3 .nli-say .a { transform: scale(.92); opacity: .75; transition: all .5s; }
+.nli-kneel { position: absolute; margin: 0; font: 900 clamp(44px, 12vw, 128px)/1 var(--font-display); letter-spacing: .3em; color: #fff; text-shadow: 0 0 24px #fff2a8, 0 0 70px #8fb8ff, 0 0 120px #fff; opacity: 0; transform: scale(1.25); filter: blur(8px); z-index: 4; }
+.nli.s5 .nli-kneel { opacity: 1; transform: none; filter: none; transition: all 1.1s cubic-bezier(.2, .8, .2, 1); }
+.card.k-hid { background: repeating-linear-gradient(135deg, rgba(143, 184, 255, .18) 0 8px, rgba(255, 154, 213, .14) 8px 16px), #120c2a; }
+.card.k-hid b { letter-spacing: .3em; }
 .kri .wzi-t { text-shadow: 0 0 20px #ff2f6a, 0 0 60px #8a0020, 3px 0 #ff9ab0, -3px 0 #5a0018; }
 .kri .wzi-t small { color: #ffb3c4; }
 .kri.s1 .wzi-img { animation: none; opacity: .5; transition: opacity 1.5s; }
@@ -1358,6 +1385,18 @@ Object.assign(CH, {
     sk: [{ n: "命令よ", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "道連れの薔薇", c: 2, tg: "none", t: "味方1人と敵全員に1ダメージ" }, { n: "跪きなさい", c: 2, tg: "enemy", t: "敵1人を1ラウンド拘束" },
       { n: "茨の玉座", c: 1, tg: "none", t: "味方全員に装甲1" }, { n: "女王の癇癪", c: 3, tg: "none", t: "自分以外の場の全員（味方も）に2ダメージ" }] }
 });
+// MEMORY［null-ヌル-］（ゴールド・バンク）：天使・調整のヌルと、ボク・ウル
+Object.assign(CH, {
+  null: { name: "null-ヌル-", short: "ヌル", rank: "S", hp: 16, ab: { n: "天使・調整", k: "start", t: "ターン開始時（調整）：自分の側でHPの割合が一番低い仲間を2回復。（天使）その輪は、誰の味方でもない" },
+    sk: [{ n: "パワーハラスメント", c: 1, tg: "none", t: "最大HPを好きなだけ犠牲にして（最大3）、その分ずっとパワー+（犠牲にした分）" }, { n: "平均化", c: 2, tg: "none", t: "場の全員の最大HP・今のHP・パワーを平均にそろえる" },
+      { n: "天使の代償", c: 2, tg: "enemy", t: "敵1人に2ダメージ。与えたダメージの分だけ、相手の最大HPを吸収する" }, { n: "天使の一撃", c: 4, tg: "enemy", t: "自分の最大HPを1にする代わりに、敵1人を確実にロストさせる" }] },
+  boku: { name: "ボク", short: "ボク", rank: "A", hp: 9, ab: { n: "ご、ごめんなさい…", k: "start", t: "気弱なサポーター。ターン開始時、仲間1人に装甲1" },
+    sk: [{ n: "撮ってもいい…？", c: 1, tg: "ally", t: "仲間1人を2回復" }, { n: "ピンボケ", c: 1, tg: "enemy", t: "敵1人を混乱させる" },
+      { n: "ハートビート", c: 2, tg: "none", t: "仲間全員を1回復し、このラウンド パワー+1" }, { n: "シャッターチャンス", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] },
+  uru: { name: "ウル", short: "ウル", rank: "A", hp: 10, ab: { n: "メロいでしょ？", k: "start", t: "強気なアタッカー。ターン開始時、このラウンド パワー+1" },
+    sk: [{ n: "ピースサイン", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "とろけて♡", c: 2, tg: "enemy", t: "敵1人に3ダメージ＋毒" },
+      { n: "ジョーカー", c: 2, tg: "none", t: "ランダムな敵1人に1〜4ダメージ" }, { n: "ウルの番", c: 3, tg: "enemy", t: "敵1人に4ダメージ。相手のHPが半分以下なら+2" }] }
+});
 /* スキル数のルール：普通のキャラは2つ、メモリーキャラは4つ。多い分は CH[id].spare（カスタムのスキル入れ替え用データ）へ */
 CH.wholo.sk.push({ n: "ミラーシールド", c: 1, tg: "none", t: "仲間全員に装甲1" }, { n: "スプーフィング", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋弱体化1" });
 CH.usagi.sk.push({ n: "ハァ？", c: 2, tg: "none", t: "ランダムな敵1人に毒" });
@@ -1373,6 +1412,7 @@ for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? 2 : 4; if (/_
 const memSk = c => (c.ura || c.boss) && CH[c.id + "_m"] ? c.id + "_m" : null;   // a memory form's extra skills
 const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
+const nullFemale = c => FEMALE.includes(c.id) || ["kuroichigo", "boku", "uru", "null", "usagi", "chiikawa", "hachiware"].includes(c.id);   // ヌルの魅了が効かないキャラ
 const SIN = ["morooka", "yamanaka", "ushida", "fujikura", "ohashi", "kashima", "yanai"];
 const RANKDMG = { C: 5, B: 3, A: 2, S: 1 };
 const img = id => `img/f_${id}.webp`;
@@ -1387,6 +1427,10 @@ const MEMORIES = {
     tag: "フィールド：ability使用不可 ・ データ5で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
     rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる（キャラは1ラウンドで元に戻る。奪われた技はウィザーが使い続ける）", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
+  null: { hardHp: 1.5, hardDmg: 1.5, hardArmor: true, enemyHp: 0.65, enemyDmg: 0.45, name: "null-ヌル-", sub: "黄金と天使の銀行", boss: "null", enemy: ["boku", "null", "uru"], bossName: "null-ヌル-", noHelp: true, loseAt: 3, bg: "bb_m_heaven", bgm: "nemesis", intro: "null", col: "#8fb8ff",
+    tag: "全滅で決着 ・ 幻惑と魅了 ・ 天使・調整",
+    units: [{ bossName: "ボク", bossShort: "ボク", art: "img/f_boku.webp" }, { bossName: "null-ヌル-", bossShort: "ヌル", art: "img/f_null.webp" }, { bossName: "ウル", bossShort: "ウル", art: "img/f_uru.webp" }],
+    rules: ["3人 vs 3人（ボク・null-ヌル-・ウル）／ヘルプなし・復活あり。全滅させた方の勝ち", "ステージ効果［幻惑と魅了］：あなたが引いたカードは、使うまで何か分からない", "ステージ効果［幻惑と魅了］：あなたの男性キャラの攻撃は1/2で外れる", "ヌル［調整］：パワーハラスメント（最大HPを削ってパワーに）・平均化（全員の最大HP・HP・パワーを平均に）", "ヌル［天使］：天使の代償（与えたダメージ分の最大HPを吸収）・天使の一撃（自分の最大HPを1にして1人を確実にロスト）"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -1633,7 +1677,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (opt.hands && opt.hands[s]) for (const cid of opt.hands[s]) sd.hand.push(card(cid));
   }
   for (let i = 0; i < (S.eqHand || 0) && S.sides[0].deck.length; i++) S.sides[0].hand.push(card(S.sides[0].deck.shift()));
-  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
+  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
 
@@ -1753,6 +1797,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
     let total = 0; for (const x of aliveOf(tgt.side).filter(targetable)) total += damage(src, x, amount, { ...opt, aoe: true, single: false });
     return total;
   }
+  if (src && S.memory === "null" && src.side === 0 && tgt.side === 1 && amount > 0 && !nullFemale(src) && rand(2) === 0) { fx("word", { u: tgt.uid, t: "MISS（魅了）", c: "#ff9ad5" }); log(`${nm(src)}の攻撃は魅了されて外れた`); return 0; }   // ステージ効果：男性キャラの攻撃は1/2で外れる
   if (src && tgt.side !== src.side && amount > 0 && kuroSide(src.side) && kpOf(src.side) > 0) amount = Math.round(amount * (1 + kpOf(src.side) / 100));   // 黒苺のいるグループ：共有パーセントを上乗せ
   if (src && src.side !== tgt.side) {
     if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
@@ -1957,6 +2002,9 @@ function runAuto(c, abId) {
     case "kuroichigo": { cut(); const al = aliveOf(c.side).filter(x => x.uid !== c.uid); const t = al.length ? pick(al) : c; fx("word", { u: t.uid, t: "巻き込まれた", c: "#ff2f6a" }); hurt(t, 1, c); log(`黒苺のわがまま：${nm(t)}を巻き込んだ`, "e"); break; }
     case "wither": { cut(); wData(1, c); if (wzOn() && c.side === 1) wRoot(c); wDevMaybe(c); break; }
     case "wholo": { if (wzOn() && c.side === 1) wRoot(c); break; }
+    case "null": { const al = aliveOf(c.side).filter(x => x.hp < x.max); if (al.length) { const t = al.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; cut(t.uid); heal(t, 2, c); } break; }
+    case "boku": { const al = aliveOf(c.side); if (al.length) { const t = al.sort((a, b) => a.s.armor - b.s.armor || a.hp - b.hp)[0]; cut(t.uid); addStatus(t, "armor", c, { n: 1 }); } break; }
+    case "uru": { cut(); addStatus(c, "powR", c, { n: 1 }); break; }
     case "morooka": {
       const got = Object.values(S.c).filter(x => x.lost && !x.returned && x.side === c.side && x.id !== "morooka");
       if (got.length) { cut(got[0].uid); log(`諸岡は${got.map(nm).join("・")}の力を降ろした`); }
@@ -2136,6 +2184,21 @@ const SKILL = {
   "kuroichigo:2": (c, t) => addStatus(t, "restrain", c, { n: 1 }),
   "kuroichigo:3": c => { for (const a of aliveOf(c.side)) addStatus(a, "armor", c, { n: 1 }); },
   "kuroichigo:4": c => { for (const a of aliveOf(c.side).filter(x => x.uid !== c.uid)) hurt(a, 2, c); for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 2); },
+  "null:0": c => { const n = Math.min(3, c.max - 1); if (n <= 0) return; c.max -= n; if (c.maxBase) c.maxBase = Math.max(1, c.maxBase - n); c.hp = Math.min(c.hp, c.max); c.s.pow += n; fx("dmg", { u: c.uid, n: 0, hp: c.hp, max: c.max }); fx("st", { u: c.uid, t: `最大HP−${n} → パワー+${n}`, c: "#8fb8ff", snd: "power" }); log(`${nm(c)}のパワーハラスメント：最大HP−${n}、パワー+${n}`, c.side === 0 ? "a" : "e"); },
+  "null:1": c => { const all = allAlive(); if (all.length < 2) return; const av = k => Math.max(1, Math.round(all.reduce((a, x) => a + k(x), 0) / all.length));
+    const mx = av(x => x.max), hp = Math.min(mx, av(x => x.hp)), pw = Math.round(all.reduce((a, x) => a + x.s.pow, 0) / all.length);
+    for (const x of all) { x.max = mx; if (x.maxBase) x.maxBase = mx; x.hp = Math.min(mx, hp); x.s.pow = pw; fx("heal", { u: x.uid, n: 0, hp: x.hp, max: x.max }); }
+    fx("word", { u: c.uid, t: "平均化", c: "#8fb8ff", so: true }); log(`${nm(c)}の平均化：全員 最大HP${mx}・HP${hp}・パワー${pw}`, c.side === 0 ? "a" : "e"); },
+  "null:2": (c, t) => { const d = damage(c, t, 2, { single: true }); if (d > 0) { const n = Math.min(d, Math.max(0, t.max - 1)); t.max -= n; if (t.maxBase) t.maxBase = Math.max(1, t.maxBase - n); t.hp = Math.min(t.hp, t.max); c.max += d; c.hp += d; fx("heal", { u: c.uid, n: d, hp: c.hp, max: c.max }); fx("st", { u: c.uid, t: `最大HP+${d}（吸収）`, c: "#fff2a8" }); } },
+  "null:3": (c, t) => { c.max = 1; if (c.maxBase) c.maxBase = 1; c.hp = 1; fx("dmg", { u: c.uid, n: 0, hp: 1, max: 1 }); fx("cut", { u: c.uid, t: "天使の一撃", s: "最大HP1と引き換えに", c: "#fff2a8", so: true }); fx("redout", {}); if (alive(t)) { fx("word", { u: t.uid, t: "天に召された", c: "#fff2a8", so: true }); log(`${nm(c)}の天使の一撃：${nm(t)}をロストさせた`, c.side === 0 ? "a" : "e"); lose(t, { src: c }); } },
+  "boku:0": (c, t) => heal(t, 2, c),
+  "boku:1": (c, t) => addStatus(t, "panic", c, { n: 1 }),
+  "boku:2": c => { for (const a of aliveOf(c.side)) { heal(a, 1, c); addStatus(a, "powR", c, { n: 1 }); } },
+  "boku:3": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "down", c, { n: 1 }); },
+  "uru:0": (c, t) => damage(c, t, 2, { single: true }),
+  "uru:1": (c, t) => { damage(c, t, 3, { single: true }); addStatus(t, "poison", c); },
+  "uru:2": c => { const ts = aliveOf(foe(c.side)).filter(targetable); if (ts.length) damage(c, pick(ts), 1 + rand(4), { single: true }); },
+  "uru:3": (c, t) => damage(c, t, t.hp * 2 <= t.max ? 6 : 4, { single: true }),
   "wholo:2": c => { for (const a of aliveOf(c.side)) addStatus(a, "armor", c, { n: 1 }); },
   "wholo:3": (c, t) => { damage(c, t, 1, { single: true }); addStatus(t, "down", c, { n: 1 }); },
   "usagi:3": c => { const ts = aliveOf(foe(c.side)).filter(targetable); if (ts.length) addStatus(pick(ts), "poison", c); },
@@ -2725,7 +2788,8 @@ const TRACKS = [
   { id: "moonlight", name: "moonlight", src: "bgm_moonlight.mp3", hidden: true },  // シャドウ覚醒後
   { id: "kurukuru", name: "Kuru kuru world", src: "bgm_kurukuru.mp3", hidden: true },  // ちいかわ
   { id: "strife", name: "Unwanted strife", src: "bgm_strife.mp3", hidden: true },  // ウィザー
-  { id: "ordeal", name: "Graceful Ordeal", src: "bgm_ordeal.mp3", hidden: true }  // 黒苺
+  { id: "ordeal", name: "Graceful Ordeal", src: "bgm_ordeal.mp3", hidden: true },  // 黒苺
+  { id: "nemesis", name: "Nemesis", src: "bgm_nemesis.mp3", hidden: true }  // null-ヌル-
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -2822,7 +2886,7 @@ async function playFx() {
     if (e.k === "dmg") {
       const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
       retrig(elOf(e.u), "recoil");
-      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (krOn()) await sleep(140 + krHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
+      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (krOn()) await sleep(140 + krHit(e)); else if (nlOn()) await sleep(140 + nlHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
     } else if (e.k === "heal" && e.n > 0) {
       const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); if (ckOn()) ckHeal(e); else sfx("heal"); await sleep(120);
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
@@ -3226,6 +3290,7 @@ function cardHTML(k, s, i) {
   const sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null;
   const cost = cardCost(s, k), base = sk ? sk.c : d.c;
   const ok = humanTurn() && c && c.side === s && canPlay(s, k, c);
+  if (S.memory === "null" && s === 0) return `<button type="button" class="card k-hid${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:#8fb8ff"><span class="kind">幻惑</span><b>？？？</b><p>使うまで何のカードか分からない</p></button>`;   // ステージ効果［幻惑と魅了］
   return `<button type="button" class="card ${({ "アクション": "k-act", "スペル": "k-spell", "アイテム": "k-item", "特別": "k-sp", "トラップ": "k-trap" })[d.k] || ""}${d.quick ? " quick" : ""}${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
     ${costTag(cost, cost === 0 && base > 0, "cost")}<span class="kind">${d.k}</span>${d.quick ? '<span class="q">TRAP</span>' : ""}
     <b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${rich(sk ? sk.t : d.t)}</p></button>`;
@@ -3250,7 +3315,7 @@ function markFocus() {
 }
 function showPeek(b) {
   if (matchMedia("(hover: none)").matches) return;
-  const s = viewSide(), k = sideOf(s).hand.find(x => x.uid === b.dataset.k); if (!k) return;
+  const s = viewSide(), k = sideOf(s).hand.find(x => x.uid === b.dataset.k); if (!k) return; if (S.memory === "null" && s === 0) return;   // 幻惑：中身は見えない
   const d = CARDS[k.cid], sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null, p = $("peek"), r = b.getBoundingClientRect();
   p.style.setProperty("--kc", KIND_C[d.k]);
   p.innerHTML = `<b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${rich(sk ? sk.t : d.t)}</p><small>${d.k}・${costTag(cardCost(s, k))}${d.quick ? "・トラップ（相手のターンにも使える）" : ""}</small>`;
@@ -3651,11 +3716,12 @@ async function start(ally, enemy, opt = {}) {
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
   $("tout").innerHTML = ""; $("term").hidden = true;
-  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro");
+  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null");
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
   if (intro && MEMORIES[opt.memory].intro === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "wither") { BGM.src = ""; bgmPlay(); await wzIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "kuro") { BGM.src = ""; bgmPlay(); await krIntro(); }
+  else if (intro && MEMORIES[opt.memory].intro === "null") { BGM.src = ""; bgmPlay(); await nlIntro(); }
   else if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
@@ -3982,6 +4048,43 @@ function krIntro() {   // 5 s: わがまま王女を分からせろ
     at(2200, () => { d.classList.add("s2"); sgSe("brk", .8); });
     at(4500, () => d.classList.add("s3"));
     at(5100, end);
+    d.querySelector(".sgi-skip").onclick = end;
+  });
+}
+/* null-ヌル-：メロい天使（羽根・光輪・きらめき） */
+const nlOn = () => !!(S && S.memory === "null");
+function nlSetup(on) {
+  document.body.classList.toggle("nl", on);
+  if (!on) return;
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  nlFeathers();
+}
+function nlFeathers() {
+  if (nlFeathers.t) return;
+  nlFeathers.t = setInterval(() => { if (!document.body.classList.contains("nl")) { clearInterval(nlFeathers.t); nlFeathers.t = 0; return; }
+    sgAdd("nl-feather", { left: Math.random() * 100 + "vw", "--dx": (Math.random() * 24 - 12) + "vw", "--d": (6 + Math.random() * 5) + "s", "--r": Math.random() * 360 + "deg" }, 11500); }, 800);
+}
+function nlHit(e) {
+  const t = ch(e.u); if (!t) return 0; const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
+  sgAdd("nl-ring", { left: p.x + "px", top: p.y + "px" }, 700);
+  for (let i = 0; i < 3 + n; i++) sgAdd("nl-spark", { left: p.x + "px", top: p.y + "px", "--dx": (Math.random() * 180 - 90) + "px", "--dy": (Math.random() * 180 - 90) + "px" }, 900);
+  if (mine && n >= 4) { sgSe("boom", .7); sgShake("l"); sgFlash("#fff6c8", .55, .5); return 220; }
+  sgSe(mine ? "hit" : "slash", .6); if (mine) sgShake("s"); return 80;
+}
+function nlIntro() {   // 10 s：オレのターンッ！なんてね笑 → 天使に跪け
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "wzi nli";
+    d.innerHTML = `<div class="nli-img" style="background-image:url(img/null_intro.webp)"></div><div class="nli-halo"></div><p class="nli-say"><small>MEMORY ・ null-ヌル-</small><span class="a">オレのターンッ！</span><span class="b">なんてね笑</span></p><p class="nli-kneel">天使に跪け</p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const fe = setInterval(() => { const f = document.createElement("i"); f.className = "nl-feather"; f.style.left = Math.random() * 100 + "vw"; f.style.setProperty("--dx", (Math.random() * 20 - 10) + "vw"); f.style.setProperty("--d", (4 + Math.random() * 3) + "s"); f.style.setProperty("--r", Math.random() * 360 + "deg"); d.append(f); setTimeout(() => f.remove(), 7000); }, 180);
+    const end = () => { if (done) return; done = true; clearInterval(fe); T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
+    at(200, () => { d.classList.add("s1"); sgSe("rise", .7); });
+    at(1600, () => { d.classList.add("s2"); sgSe("slash", .8); sgFlash("#ffffff", .5, .35); });
+    at(4000, () => { d.classList.add("s3"); sfx("revive"); });
+    at(6600, () => d.classList.add("s4"));   // フェードアウト
+    at(7600, () => { d.classList.add("s5"); sgSe("brk", .8); sgFlash("#fff2a8", .6, .45); });
+    at(10000, end);
     d.querySelector(".sgi-skip").onclick = end;
   });
 }
