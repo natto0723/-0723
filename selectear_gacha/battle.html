@@ -1008,7 +1008,7 @@ body.mat #board .f .sticons { margin-top: calc(var(--hh) * .55 + 6px); }
 @media (prefers-reduced-motion: reduce) { .xo, .xo * { animation-duration: 1ms !important; } #app.xo-shake { animation: none; } }
 
 /* ---------- result screen (VICTORY / DEFEAT) ---------- */
-.result.rs { z-index: 200; display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; padding: 18px; place-items: stretch; text-align: left; background: radial-gradient(ellipse at 30% 40%, rgba(140, 40, 220, .35), rgba(6, 3, 12, .95) 70%); }
+.result.rs { z-index: 200; display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; padding: max(18px, calc((100vh - 600px) / 2)) max(18px, calc((100vw - 1040px) / 2)); place-items: stretch; text-align: left; background: radial-gradient(ellipse at 40% 45%, rgba(70, 20, 120, .82), rgba(6, 3, 12, .94) 65%); }
 .result.rs.lose, .result.rs.draw { background: radial-gradient(ellipse at 70% 20%, rgba(160, 10, 40, .35), rgba(4, 2, 6, .96) 70%); }
 .rs-hero { position: relative; overflow: hidden; border: 2px solid #c35bff; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); box-shadow: inset 0 0 60px rgba(195, 91, 255, .5); animation: rsHero .7s cubic-bezier(.2, .9, .2, 1) both; }
 .lose .rs-hero, .draw .rs-hero { border-color: #ff2f5b; box-shadow: inset 0 0 60px rgba(255, 47, 91, .45); }
@@ -1028,31 +1028,23 @@ body.mat #board .f .sticons { margin-top: calc(var(--hh) * .55 + 6px); }
 .rs-title { position: absolute; z-index: 4; left: 4%; right: 8%; bottom: 8%; display: grid; justify-items: center; transform: rotate(-4deg); }
 .rs-crown { width: 90px; height: 60px; margin-bottom: -14px; background: linear-gradient(#fff, #f3c6ff); -webkit-mask: url(img/ui/i_crown.webp) center / contain no-repeat; mask: url(img/ui/i_crown.webp) center / contain no-repeat; filter: drop-shadow(0 0 10px #d63cff); animation: rsCrown .9s cubic-bezier(.2, 1.4, .3, 1) .55s both; }
 .lose .rs-crown, .draw .rs-crown { background: linear-gradient(#fff, #9a8a90); filter: drop-shadow(0 0 10px #ff2f5b); }
-.rs-title b { position: relative; font: 400 clamp(56px, 9vw, 128px)/1 var(--font-display); letter-spacing: .04em; font-style: italic; color: transparent; background: linear-gradient(180deg, #fff 20%, #f1d4ff 45%, #b56bff 60%, #fff 75%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px rgba(255, 255, 255, .7); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 22px #c35bff); animation: rsBig .8s cubic-bezier(.2, 1.4, .3, 1) .35s both; }
+.rs-title b { position: relative; font: 400 clamp(52px, 7vw, 104px)/1 var(--font-display); letter-spacing: .04em; font-style: italic; color: transparent; background: linear-gradient(180deg, #fff 20%, #f1d4ff 45%, #b56bff 60%, #fff 75%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px rgba(255, 255, 255, .7); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 22px #c35bff); animation: rsBig .8s cubic-bezier(.2, 1.4, .3, 1) .35s both; }
 .lose .rs-title b { background-image: linear-gradient(180deg, #fff 15%, #c9c3c6 45%, #7a0a1e 62%, #ff2f5b 80%); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 20px #ff2f5b); }
 .draw .rs-title b { background-image: linear-gradient(180deg, #fff, #c9c6d6 60%, #6d6a7a); filter: drop-shadow(0 0 16px #aaa); }
 .rs-title small { margin-top: 4px; padding: 0 40px; font: 800 15px var(--font-body); letter-spacing: .5em; color: #fff; background: linear-gradient(90deg, transparent, rgba(195, 91, 255, .5), transparent); animation: fadeIn .4s ease .9s both; }
 .lose .rs-title small { background: linear-gradient(90deg, transparent, rgba(255, 47, 91, .5), transparent); }
 .rs-title em { margin-top: 4px; font: 700 13px var(--font-body); font-style: normal; color: #d7b8ff; }
-.rs-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.rs-side { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 0; overflow-y: auto; }
 .rs-side section { position: relative; padding: 12px 16px; border: 1.5px solid rgba(195, 91, 255, .6); background: linear-gradient(160deg, rgba(60, 14, 90, .55), rgba(10, 4, 18, .9)); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); animation: rsIn .55s cubic-bezier(.2, .9, .2, 1) both; }
 .lose .rs-side section, .draw .rs-side section { border-color: rgba(255, 47, 91, .55); background: linear-gradient(160deg, rgba(70, 6, 20, .5), rgba(8, 2, 6, .92)); }
-.rs-res { animation-delay: .5s !important; } .rs-mvp { animation-delay: .7s !important; }
+.rs-res { animation-delay: .5s !important; }
 .rs-side h3 { margin: 0 0 6px; font: 900 italic 15px var(--font-num); letter-spacing: .1em; color: #fff; text-shadow: 0 0 8px #c35bff; }
 .rs-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .rs-side li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .1); font: 700 13px var(--font-body); color: #e8e2f2; }
 .rs-side li i { width: 16px; height: 16px; background: #e3c4ff; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
 .rs-side li b { font: 700 italic 22px var(--font-num); color: #fff; letter-spacing: .04em; }
-.rs-mvp { display: grid; grid-template-columns: 34% 1fr; gap: 12px; border-color: rgba(242, 193, 78, .75) !important; }
-.rs-mvpart { border-radius: 4px; background: center 15% / cover; min-height: 150px; box-shadow: 0 0 16px rgba(242, 193, 78, .45); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); }
-.lose .rs-mvpart { filter: grayscale(.7); }
-.rs-mvph { display: grid; margin-bottom: 4px; }
-.rs-mvph b { font: 400 italic 38px/1 var(--font-display); color: transparent; background: linear-gradient(180deg, #fff5c8, #f2c14e 55%, #8a5a0a); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 8px rgba(242, 193, 78, .7)); }
-.rs-mvph small { font: 700 italic 9px var(--font-num); letter-spacing: .2em; color: #f2c14e; } .rs-mvph em { font: 800 13px var(--font-body); font-style: normal; color: #fff; margin-top: 2px; }
-.rs-mvp li b { font-size: 17px; } .rs-mvp li { font-size: 12px; padding: 2px 4px; }
-.rs-quote { grid-column: 1 / -1; margin: 2px 0 0; padding: 6px 10px; text-align: center; font: 700 13px var(--font-body); color: #fff; border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .45); }
-.rs-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; animation: rsIn .5s cubic-bezier(.2, .9, .2, 1) .9s both; }
-.rs-btns button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; transform: skewX(-12deg); border: 2px solid #c35bff; background: linear-gradient(100deg, rgba(195, 91, 255, .3), #0c0614 60%); color: #fff; font: 800 14px var(--font-body); box-shadow: 0 0 12px rgba(195, 91, 255, .4); cursor: pointer; }
+.rs-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; animation: rsIn .5s cubic-bezier(.2, .9, .2, 1) .9s both; }
+.rs-btns button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; white-space: nowrap; transform: skewX(-12deg); border: 2px solid #c35bff; background: linear-gradient(100deg, rgba(195, 91, 255, .3), #0c0614 60%); color: #fff; font: 800 14px var(--font-body); box-shadow: 0 0 12px rgba(195, 91, 255, .4); cursor: pointer; }
 .rs-btns button > * , .rs-btns button { font-style: normal; }
 .rs-btns button i { width: 18px; height: 18px; background: #fff; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
 .rs-btns button.pri { border-color: #fff; background: linear-gradient(100deg, #c35bff, #6a1fb0); box-shadow: 0 0 20px #c35bff; }
@@ -1080,6 +1072,25 @@ body.rs-collapse::after { content: ""; position: fixed; inset: 0; z-index: 84; p
 /* PC mat: the status chip has a fixed place under each card, with the room always kept, so a card never moves when a status comes or goes */
 body.wide #board .f { padding-bottom: 44px; }
 body.wide #board .f .sticons { position: absolute; z-index: 3; left: 50%; top: calc(100% - 29px); transform: translateX(-50%); margin: 0 !important; }
+
+/* MEMORY boss bar (boss HP + the memory's gauges). PC: floats in the free strip at the top of the screen; phone: above the enemy row */
+.bossbar { --gc: #c77bff; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "t h" "g g"; column-gap: 12px; row-gap: 4px; align-items: center; padding: 5px 12px; border-radius: 12px;
+  background: linear-gradient(90deg, rgba(14, 4, 24, .95), color-mix(in srgb, var(--gc) 22%, rgba(14, 4, 24, .95)) 60%, rgba(14, 4, 24, .95)); border: 1px solid color-mix(in srgb, var(--gc) 80%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--gc) 45%, transparent), inset 0 0 14px color-mix(in srgb, var(--gc) 22%, transparent); }
+.bossbar .bt { grid-area: t; display: flex; gap: 7px; align-items: center; letter-spacing: 0; }
+.bossbar .bt small { font: 900 italic 9px var(--font-num); letter-spacing: .2em; color: #fff; background: var(--gc); padding: 1px 5px; border-radius: 3px; align-self: center; }
+.bossbar .bt b { font: 400 18px/1 var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 0 0 10px var(--gc); white-space: nowrap; }
+.bossbar .bh { grid-area: h; margin-top: 0; height: 18px; }
+.bossbar .bh .bar { background: linear-gradient(90deg, color-mix(in srgb, var(--gc) 45%, #000), var(--gc) 60%, color-mix(in srgb, var(--gc) 40%, #fff)); box-shadow: 0 0 12px var(--gc); }
+.bossbar .bh span { font-size: 13px; line-height: 18px; }
+.bossbar .bgs { grid-area: g; display: flex; gap: 12px; }
+.bossbar .bgz { flex: 1; display: grid; grid-template-columns: auto auto 1fr; column-gap: 8px; align-items: center; font: 700 9px var(--font-num); letter-spacing: .1em; color: color-mix(in srgb, var(--gc) 55%, #fff); }
+.bossbar .bgz b { font: 800 11px var(--font-num); color: #fff; } .bossbar .bgz .gpips { margin-top: 0; } .bossbar .bgz .gpips i { height: 7px; }
+.bossbar .full-t { color: #fff; text-shadow: 0 0 8px var(--gc); animation: gpFull .8s infinite alternate; }
+.bossbar.down { filter: grayscale(.8) brightness(.8); }
+body.wide > .gstrip { position: fixed; z-index: 40; top: 6px; left: 50%; transform: translateX(-50%); width: min(44vw, 680px); pointer-events: none; }
+body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 1); }
+/* the boss's HP is shown in the bar, so its card shows none */
+#board .f.isboss .hp, #board .f.isboss .info::before { visibility: hidden !important; }
 </style>
 </head>
 <body>
@@ -2552,8 +2563,8 @@ function setHp(uid, hp, max, lie) {
   const pct = lie ? 100 : Math.max(0, Math.min(100, hp / max * 100));
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = lie ? "1京" : `${hp} / ${max}`;
-  const bb = document.querySelector("#gstrip .bossbar"), c = ch(uid);
-  if (bb && c && c.shadowMode) { bb.querySelector(".trl").style.width = pct + "%"; bb.querySelector(".bar").style.width = pct + "%"; bb.querySelector(".bh span").textContent = `${Math.max(0, Math.min(max, hp))} / ${max}`; }
+  const bb = document.querySelector("#gstrip .bossbar"), c = ch(uid), bo = bossOf();
+  if (bb && c && bo && bo.uid === c.uid) { bb.querySelector(".trl").style.width = pct + "%"; bb.querySelector(".bar").style.width = pct + "%"; bb.querySelector(".bh span").textContent = `${Math.max(0, Math.min(max, hp))} / ${max}`; }
 }
 const skipFx = () => true;   // the animation system is gone: banners and cut-ins are no longer queued
 
@@ -2657,7 +2668,7 @@ function placeEmblem() {
   else pm.removeAttribute("style");
 }
 function sizeCards() {
-  const b = $("board"), W = b.clientWidth, gs = $("gstrip"), H = b.clientHeight - (gs && gs.classList.contains("on") ? gs.offsetHeight + 6 : 0);
+  const b = $("board"), W = b.clientWidth, gs = $("gstrip"), H = b.clientHeight - (gs && gs.classList.contains("on") && gs.parentNode === b ? gs.offsetHeight + 6 : 0);
   let mw = 0; const sizes = [];
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
     const n = Math.max(1, members(s).length), perRow = Math.min(n, 6), rows = Math.ceil(n / 6);
@@ -2799,7 +2810,7 @@ function paintFighter(c, el) {
   k.toggle("tgt", tg); k.toggle("allyT", tg && c.side === 0); k.toggle("enemyT", tg && c.side === 1); k.toggle("dim", !!UI.targets && !tg);
   k.toggle("sel", UI.detail === c.uid && !UI.targets); k.toggle("mt", !!S.motion && UI.mtgt === c.uid);
   // lasting looks of the old effects follow the rules state
-  k.toggle("boss", !!c.boss); k.toggle("uraF", !!c.ura);
+  k.toggle("boss", !!c.boss); k.toggle("uraF", !!c.ura); { const bo = bossOf(); k.toggle("isboss", !!bo && bo.uid === c.uid); }
   k.toggle("poisoned", c.s.poison > 0); k.toggle("restrained", c.s.restrain > 0); k.toggle("ghost", c.returned);
   if (!(c.s.restrain > 0)) el.querySelectorAll(".fx.chains").forEach(x => x.remove());
   if (!c.lost) k.remove("gone");
@@ -2807,11 +2818,7 @@ function paintFighter(c, el) {
   const pct = lie ? 100 : Math.max(0, hp / mx * 100);
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`;
-  let kgEl = el.querySelector(".kgauge");
-  if (isKage(c) && !c.lost) {
-    if (!kgEl) { kgEl = document.createElement("div"); kgEl.className = "kgauge"; kgEl.title = "陰の実力者ゲージ"; el.querySelector(".hp").after(kgEl); }
-    const kv = c.s.kage || 0; kgEl.innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < kv ? "on" : ""}"></i>`).join(""); kgEl.classList.toggle("full", kv >= 5);
-  } else if (kgEl) kgEl.remove();
+  el.querySelector(".kgauge")?.remove();   // the special gauges live in the boss bar at the top
   let si = el.querySelector(".sticons"); if (!si) { si = document.createElement("div"); si.className = "sticons"; el.querySelector(".art").after(si); }
   const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE"), fit = Math.max(2, Math.floor((parseFloat(getComputedStyle(el).width) || 100) / (document.body.classList.contains("wide") ? 24 : 17)));
   si.innerHTML = (sl.length > fit ? sl.slice(0, fit - 1) : sl).map(stIcon).join("") + (sl.length > fit ? `<span class="sti more">+${sl.length - fit + 1}</span>` : "");
@@ -2828,30 +2835,29 @@ function renderBoard() {
   sizeCards();
 }
 const pips = (n, max, cls = "") => `<div class="gpips ${n >= max ? "full" : ""} ${cls}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>`;
+/* MEMORY: the boss's HP (and the memory's own gauges) sit in one bar at the top of the screen, not on the cards */
+const bossOf = () => { if (!S || !S.memory) return null; const M = MEMORIES[S.memory], E = members(1); return E.find(c => c.id === M.boss) || (S.memory === "shadow" && E.find(isKage)) || E.find(c => c.boss) || null; };
 function renderStrip() {
-  const g = $("gstrip"); if (!g) return; let html = "";
-  if (S.memory === "shadow") {
-    const kg = members(1).find(isKage);
-    const el = kg && elOf(kg.uid), shown = kg && kg.shadowMode && (!UI.playing || (el && (el.dataset.art || "").includes("f_shadow")));
-    if (kg && shown) {
-      const d = UI.playing && UI.disp && UI.disp[kg.uid], mx = d ? d.max : kg.max, hp = Math.max(0, Math.min(mx, d ? d.hp : kg.hp)), pct = Math.max(0, hp / mx * 100), kv = kg.s.kage || 0;
-      const first = !g.querySelector(".bossbar");
-      html = `<div class="bossbar${first ? " in" : ""}"><div class="bt"><span>SHADOW MODE ・ BOSS</span><b>SHADOW</b><span>陰の実力者</span></div>
-        <div class="bh"><i class="trl" style="width:${pct}%"></i><i class="bar" style="width:${pct}%"></i><span>${hp} / ${mx}</span></div>
-        <div class="kg-l"><span>陰の実力者ゲージ</span><span class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</span></div>${pips(kv, 5)}</div>`;
-      if (!first) { const bb = g.querySelector(".bossbar"); bb.querySelector(".trl").style.width = pct + "%"; bb.querySelector(".bar").style.width = pct + "%"; bb.querySelector(".bh span").textContent = `${hp} / ${mx}`;
-        bb.querySelector(".kg-l").outerHTML = `<div class="kg-l"><span>陰の実力者ゲージ</span><span class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</span></div>`; bb.querySelector(".gpips").outerHTML = pips(kv, 5); html = null; }
-    } else if (kg) {
-      const kv = kg.s.kage || 0;
-      html = `<div class="gs" style="--gc:#b05cff"><div class="gb"><div class="glabel"><span>陰の実力者ゲージ（シド）</span><b class="${kv >= 5 ? "full-t" : ""}">${kv} / 5</b></div>${pips(kv, 5)}</div></div>`;
-    }
-  } else if (S.memory === "chii") {
-    const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
-    html = `<div class="gs" style="--gc:#ff8ac8"><div class="gb" style="flex:2.2"><div class="glabel"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b></div>${pips(nk, NAKA_MAX)}</div>
-      <div class="gb" style="--gc:#ffd84a"><div class="glabel"><span>スタン</span><b>${dn} / 3</b></div>${pips(dn, 3)}</div></div>`;
-  }
-  if (html !== null) g.innerHTML = html || "";
-  g.classList.toggle("on", !!g.innerHTML);
+  const g = $("gstrip"); if (!g) return;
+  const c = bossOf(); if (!c) { g.innerHTML = ""; g.classList.remove("on"); return; }
+  const M = MEMORIES[S.memory], el = elOf(c.uid);
+  // during an animation: the board as already shown (シャドウ appears in the bar when his art has changed)
+  const shadowShown = c.shadowMode && (!UI.playing || (el && (el.dataset.art || "").includes("f_shadow")));
+  const d = UI.playing && UI.disp && UI.disp[c.uid], mx = d ? d.max : c.max, hp = Math.max(0, Math.min(mx, d ? d.hp : c.hp)), pct = mx ? hp / mx * 100 : 0;
+  const name = S.memory === "shadow" ? (shadowShown ? "SHADOW" : "シド") : (c.bossShort || nm(c)), tag = S.memory === "shadow" ? (shadowShown ? "SHADOW MODE" : "MOB MODE") : "BOSS";
+  const col = S.memory === "shadow" ? "#b05cff" : M.col || "#ff2f5b";
+  let gauges = "";
+  if (S.memory === "shadow") { const kv = c.s.kage || 0; gauges = `<div class="bgz"><span>陰の実力者ゲージ</span><b class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</b>${pips(kv, 5)}</div>`; }
+  else if (S.memory === "chii") { const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
+    gauges = `<div class="bgz"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b>${pips(nk, NAKA_MAX)}</div><div class="bgz" style="--gc:#ffd84a;flex:.55"><span>スタン</span><b>${dn} / 3</b>${pips(dn, 3)}</div>`; }
+  const key = c.uid + ":" + (shadowShown ? "S" : "M");
+  const html = `<div class="bossbar${g.dataset.k !== key ? " in" : ""}${hp <= 0 ? " down" : ""}" style="--gc:${col}"><div class="bt"><small>${tag}</small><b>${esc(name)}</b></div>
+    <div class="bh"><i class="trl" style="width:${pct}%"></i><i class="bar" style="width:${pct}%"></i><span>${hp} / ${mx}</span></div>${gauges ? `<div class="bgs">${gauges}</div>` : ""}</div>`;
+  if (g.dataset.k === key && g.firstElementChild) {   // same boss: update in place so the bar slides instead of re-appearing
+    const bb = g.firstElementChild; bb.querySelector(".trl").style.width = pct + "%"; bb.querySelector(".bar").style.width = pct + "%"; bb.querySelector(".bh span").textContent = `${hp} / ${mx}`;
+    bb.classList.toggle("down", hp <= 0); const t = document.createElement("div"); t.innerHTML = gauges; const old = bb.querySelector(".bgs"); if (old) old.innerHTML = t.innerHTML;
+  } else { g.innerHTML = html; g.dataset.k = key; }
+  g.classList.add("on");
 }
 /* 舞台レイアウト (stage): no row boxes, a floor with pedestals, the enemy further back, a glowing battle line in the middle;
    the ◆ / ロスト / 状態 move to the edges. 設定 → 演出 → 舞台レイアウト switches back to the old boxes. */
@@ -2859,6 +2865,7 @@ const layoutOf = () => PREF.layout || (PREF.stage === false ? "box" : "mat");   
 function layoutStage() {
   const L = layoutOf(), on = L !== "box", b = document.body;
   b.classList.toggle("wide", L === "mat" && innerWidth >= 900);   // PC: field across the centre, action bar + hand underneath
+  { const gs = $("gstrip"), bd = $("board"); if (gs && bd) { if (b.classList.contains("wide")) { if (gs.parentNode !== b) b.append(gs); } else if (gs.parentNode !== bd) bd.insertBefore(gs, $("bhudE")); } }   // PC: the boss bar floats at the top, so the mat never shrinks
   if (b.dataset.layout === L) return;
   b.dataset.layout = L; b.classList.toggle("stage", L === "stage"); b.classList.toggle("mat", L === "mat"); b.classList.toggle("edge", on);
   const mid = document.querySelector("#board .mid"), vs = mid.querySelector(".vs");
@@ -3378,11 +3385,7 @@ function showResult() {
   // numbers for the panels (your side = side 0)
   const team = members(0).filter(c => !c.flipped || c.homeSide === 0);
   const sum = k => team.reduce((t, c) => t + stOf(c)[k], 0);
-  const score = c => stOf(c).dmg + stOf(c).kills * 4 + stOf(c).sup * 2 + (c.lost ? 0 : 3);
-  const mvp = team.slice().sort((x, y) => score(y) - score(x))[0];
-  const ms = mvp ? stOf(mvp) : { dmg: 0, kills: 0, sup: 0, taken: 0 };
   const win = cls === "win", big = w === "draw" ? "DRAW" : win ? "VICTORY" : "DEFEAT", jp = w === "draw" ? "引き分け" : win ? "戦闘勝利" : "戦闘敗北";
-  const quote = pick(win ? ["…まあ、当然の結果でしょ？", "次も、勝つ。", "このくらい、余裕。", "……悪くない勝ち方だ。"] : w === "draw" ? ["……決着は、次だ。"] : ["……まだ、終わりじゃない……", "次は、負けない。", "……こんなところで、終われない。"]);
   const row = (ic, l, v) => `<li><i style="--ic:url(img/ui/i_${ic}.webp)"></i><span>${l}</span><b>${v}</b></li>`;
   const two = n => String(n).padStart(2, "0");
   const m = document.createElement("div"); m.className = "result rs " + cls;
@@ -3392,8 +3395,6 @@ function showResult() {
     <div class="rs-side">
       <section class="rs-res"><h3>BATTLE RESULT</h3><ul>
         ${row("hourglass", win ? "クリアラウンド" : "経過ラウンド", two(S.round || 1))}${row("swords", "総ダメージ", sum("dmg").toLocaleString())}${row("shield", "被ダメージ", sum("taken").toLocaleString())}${row("skull", "撃破数", two(sum("kills")))}${row("cards", "使ったカード", two(S.cards || 0))}</ul></section>
-      ${mvp ? `<section class="rs-mvp"><div class="rs-mvpart" style="background-image:url(${imgC(mvp)})"></div><div class="rs-mvpin"><div class="rs-mvph"><b>MVP</b><small>MOST VALUABLE PLAYER</small><em>${esc(fullName(mvp))}</em></div><ul>
-        ${row("swords", "与ダメージ", ms.dmg)}${row("skull", "撃破数", ms.kills)}${row("heart", "支援回数", ms.sup)}${row("shield", "被ダメージ", ms.taken)}</ul></div><p class="rs-quote">「${quote}」</p></section>` : ""}
       <div class="rs-btns">${win ? `<button type="button" data-r="home"><i style="--ic:url(img/ui/i_crown.webp)"></i>ホームへ</button><button type="button" class="pri" data-r="again"><i style="--ic:url(img/ui/i_pulse.webp)"></i>再挑戦</button>`
         : `<button type="button" class="pri" data-r="again"><i style="--ic:url(img/ui/i_pulse.webp)"></i>再挑戦</button><button type="button" data-r="team"><i style="--ic:url(img/ui/i_cards.webp)"></i>編成を見直す</button><button type="button" data-r="home"><i style="--ic:url(img/ui/i_crown.webp)"></i>ホームへ</button>`}
         ${S.dev ? '<button type="button" data-r="dev"><i style="--ic:url(img/ui/i_gear.webp)"></i>開発者モード</button>' : ""}<button type="button" class="sub" data-r="board">盤面を見る</button></div>
