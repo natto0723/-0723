@@ -758,8 +758,8 @@ body.wide .playmat { transform: none; inset: auto; }
 body.wide .pm-e, body.wide .pm-a { display: none; }
 body.wide #board .row { border-radius: 16px; margin: 0 auto; flex: none; width: min(100%, var(--mw, 100%)); align-items: center; }   /* the boxes hug the cards */
 body.wide .bhud { width: min(100% - 28px, var(--mw, 100%) - 28px); align-self: center; margin-left: auto !important; margin-right: auto !important; }
-body.wide #board #rowE { padding: 60px 8px 14px !important; background: linear-gradient(180deg, rgba(255, 47, 91, .26), rgba(255, 47, 91, .1) 55%, rgba(150, 80, 220, .14)) !important; border: 1px solid rgba(255, 90, 140, .45) !important; border-bottom-color: rgba(170, 110, 255, .35) !important; }
-body.wide #board #rowA { padding: 14px 8px 34px !important; background: linear-gradient(0deg, rgba(63, 182, 255, .26), rgba(63, 182, 255, .1) 55%, rgba(150, 80, 220, .14)) !important; border: 1px solid rgba(90, 180, 255, .45) !important; border-top-color: rgba(170, 110, 255, .35) !important; }
+body.wide #board #rowE { padding: 40px 8px 10px !important; background: linear-gradient(180deg, rgba(255, 47, 91, .26), rgba(255, 47, 91, .1) 55%, rgba(150, 80, 220, .14)) !important; border: 1px solid rgba(255, 90, 140, .45) !important; border-bottom-color: rgba(170, 110, 255, .35) !important; }
+body.wide #board #rowA { padding: 10px 8px 30px !important; background: linear-gradient(0deg, rgba(63, 182, 255, .26), rgba(63, 182, 255, .1) 55%, rgba(150, 80, 220, .14)) !important; border: 1px solid rgba(90, 180, 255, .45) !important; border-top-color: rgba(170, 110, 255, .35) !important; }
 body.wide #board .mid { background: linear-gradient(90deg, transparent, rgba(150, 80, 220, .16) 15%, rgba(150, 80, 220, .16) 85%, transparent); }
 /* the outer mat frame: stronger world colour */
 body.wide .playmat { border: 2px solid color-mix(in srgb, var(--wc, #b05cff) 85%, #fff) !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 22px color-mix(in srgb, var(--wc, #b05cff) 60%, transparent), 0 0 60px color-mix(in srgb, var(--wc, #b05cff) 25%, transparent), inset 0 0 0 5px rgba(0, 0, 0, .35), inset 0 0 0 6px color-mix(in srgb, var(--wc, #b05cff) 40%, transparent), inset 0 0 40px rgba(0, 0, 0, .45) !important; }
@@ -771,7 +771,7 @@ body.wide .bhudE::before { content: "相手 ENEMY"; color: #ff8aa0; } body.wide 
 body.wide .stlist-btn { display: none !important; }
 body.wide .bhudA { justify-content: flex-start !important; flex-direction: row-reverse; }   /* row-reverse: starts from the right */
 body.wide .bhudA::before { margin: 0 0 0 4px; }
-body.wide #board .mid { height: 34px; }
+body.wide #board .mid { height: 16px; }
 #pmEmblem { display: none !important; }
 body.wide .pm-emblem::after { content: "VS"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px var(--font-num); letter-spacing: .12em; color: #fff; text-shadow: 0 0 10px var(--wc, #b05cff); transform: scaleY(1.16); }
 /* ♪ in the HUD (battle soundtrack picker) */
@@ -865,6 +865,28 @@ body.wide .cmds { padding: 0 12px 0 10px; gap: 9px; }
 #board .f .info::before { content: ""; position: absolute; z-index: 3; left: -2px; bottom: 0; width: clamp(20px, calc(var(--cw) * .17), 30px); aspect-ratio: 1; background: url(img/ui/heart_blue.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(63, 182, 255, .7)); }
 #board .f.enemy .info::before { background-image: url(img/ui/heart_red.webp); filter: drop-shadow(0 0 4px rgba(255, 47, 91, .7)); }
 #board .f .hp { margin-left: clamp(13px, calc(var(--cw) * .11), 20px); border-color: rgba(255, 255, 255, .35); box-shadow: 0 0 6px rgba(0, 0, 0, .6); }
+
+/* turn order: finished actors stay recognisable, the round's first actor is tagged */
+.order .o.done { opacity: .62; filter: grayscale(.55) brightness(.8); }
+.order .o.done::after { content: "✓"; position: absolute; right: -3px; top: -4px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font: 900 9px/1 var(--font-num); color: #0a0810; background: #cfd6e4; }
+.order .o.first::before { content: "1st"; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); padding: 0 4px; border-radius: 4px; font: 900 8px/12px var(--font-num); letter-spacing: .04em; color: #0a0810; background: var(--yellow); box-shadow: 0 0 6px rgba(255, 228, 92, .7); z-index: 2; }
+.order { padding-bottom: 8px; }
+.ntip { position: fixed; z-index: 99; pointer-events: none; padding: 3px 12px; font: 900 12px var(--font-body); font-style: italic; color: #fff; white-space: nowrap; background: linear-gradient(90deg, rgba(255, 79, 216, .9), rgba(120, 40, 200, .9)); border: 1.5px solid #fff; transform: skewX(-12deg); box-shadow: 0 0 12px rgba(255, 79, 216, .6); }
+/* cards on the mat: a little crisper */
+body.mat #board .f .art { filter: saturate(1.1) contrast(1.06); image-rendering: auto; }
+/* statuses on the mat: bigger icons on a dark plate */
+body.wide #board .f .sticons { height: auto; gap: 3px; margin-top: 5px; overflow: visible; }
+body.wide #board .f .sticons:not(:empty) { padding: 3px 6px; border-radius: 8px; background: rgba(6, 4, 12, .82); border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 2px 8px rgba(0, 0, 0, .6); width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+body.wide #board .sticons .sti.img { width: 28px; height: 28px; }
+body.wide #board .sticons .sti:not(.img) { min-width: 22px; height: 22px; font-size: 11px; border-radius: 6px; }
+#board .f .sticons .sti.img img { filter: drop-shadow(0 0 4px var(--ic)) brightness(1.15); }
+/* HP: a pop gauge — slanted, outlined, glossy, striped, chunky numbers */
+#board .f .hp { transform: skewX(-14deg); border-radius: 4px; border: 2px solid #fff; box-shadow: 0 0 0 2px #0a0810, 0 0 10px var(--sc, #3fb6ff); background: #120b1e; overflow: hidden; height: clamp(15px, calc(var(--cw) * .13), 22px); }
+#board .f .hp .bar { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 45%), repeating-linear-gradient(115deg, rgba(255, 255, 255, .14) 0 4px, transparent 4px 9px), linear-gradient(90deg, #2a7dff, #3fe0ff) !important; box-shadow: 2px 0 6px rgba(63, 224, 255, .8); }
+#board .f.enemy .hp .bar { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 45%), repeating-linear-gradient(115deg, rgba(255, 255, 255, .14) 0 4px, transparent 4px 9px), linear-gradient(90deg, #ff2f6b, #ff6ad5) !important; box-shadow: 2px 0 6px rgba(255, 79, 216, .8); }
+#board .f .hp .trail { background: #fff4a8; }
+#board .f .hp span { transform: skewX(14deg); color: #fff !important; font: 900 italic clamp(11px, calc(var(--cw) * .1), 15px)/clamp(11px, calc(var(--cw) * .12), 18px) var(--font-num); letter-spacing: .06em; -webkit-text-stroke: 3px #0a0810; paint-order: stroke fill; text-shadow: 0 0 6px rgba(0, 0, 0, .8); }
+#board .f .info::before { width: clamp(24px, calc(var(--cw) * .2), 36px); left: -6px; bottom: -3px; }
 </style>
 </head>
 <body>
@@ -897,6 +919,7 @@ body.wide .cmds { padding: 0 12px 0 10px; gap: 9px; }
 </div>
 <div id="bgl" aria-hidden="true"></div>
 <div class="scrim" id="scrim" hidden></div>
+<div class="ntip" id="nTip" hidden></div>
 <div class="stdet" id="stDet" hidden role="dialog" aria-label="状態の詳細"></div>
 <div class="stpanel" id="stPanel" hidden role="dialog" aria-label="状態一覧"><div class="sth"><b>状態一覧</b><small>R = ラウンド ・ T = ターン</small><button type="button" id="stClose">閉じる</button></div><div class="stbody" id="stBody"></div></div>
 <div class="hud" id="hud">
@@ -904,7 +927,7 @@ body.wide .cmds { padding: 0 12px 0 10px; gap: 9px; }
     <button class="iconbtn" id="menuBtn" type="button" aria-label="ログと詳細"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="iconbtn" id="setBtn" type="button" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
-<button type="button" class="stbtn stfix" id="stBtn" aria-label="サウンドトラック"><span class="eq"><i></i><i></i><i></i></span><span id="stName">BGM</span></button>
+<button type="button" class="stbtn stfix" id="stBtn" hidden aria-label="サウンドトラック"><span class="eq"><i></i><i></i><i></i></span><span id="stName">BGM</span></button>
 <aside class="drawer" id="menu" aria-label="ログと詳細">
   <h2>メニュー <button type="button" data-close>閉じる</button></h2>
   <div class="tabs" role="tablist"><button type="button" data-tab="log" aria-selected="true">ログ</button><button type="button" data-tab="det" aria-selected="false">詳細</button><button type="button" data-tab="dev" aria-selected="false" id="devTab" hidden>開発</button></div>
@@ -2289,7 +2312,7 @@ function renderST() {
   $("bgmVol").value = PREF.bgm;
 }
 BGM.addEventListener("play", renderST); BGM.addEventListener("pause", renderST); renderST();
-function paintStVis() { const hide = !!(S && !S.dev && !S.motion); $("stBtn").hidden = hide; if (hide && !$("stPop").classList.contains("top")) $("stPop").hidden = true; }   // ♪ only in developer mode / motion
+function paintStVis() { $("stBtn").hidden = true; if (!$("stPop").classList.contains("top")) $("stPop").hidden = true; }   // the old bottom-right ♪ sat on the intro skip buttons; the HUD ♪ replaces it   // ♪ only in developer mode / motion
 $("stBtn").onclick = () => { sfx("click"); $("stPop").classList.remove("top"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
 $("bgmBtn").onclick = () => { sfx("click"); $("stPop").classList.add("top"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
 $("stPopClose").onclick = () => { $("stPop").hidden = true; };
@@ -2378,8 +2401,9 @@ function renderTop() {
   $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
   const done = S.done;
-  const face = (u, cls) => { const c = ch(u); if (!c) return ""; const sc = c.side === 0 ? "#3fb6ff" : "#ff2f5b"; return `<span class="o ${cls}" style="--c:${sc};background-image:url(${imgC(c)})" title="${esc(def(c).name)}"><i>${c.side === 0 ? "味" : "敵"}</i></span>`; };
-  $("order").innerHTML = done.slice(-3).map(u => face(u, "done")).join("") + (now ? face(now, "now") : "") + rest.map(u => face(u, "")).join("");
+  const first = done[0] || now;
+  const face = (u, cls) => { const c = ch(u); if (!c) return ""; const sc = c.side === 0 ? "#3fb6ff" : "#ff2f5b"; return `<span class="o ${cls}${u === first && cls ? " first" : ""}" style="--c:${sc};background-image:url(${imgC(c)})" data-nm="${esc(fullName(c))}"><i>${c.side === 0 ? "味" : "敵"}</i></span>`; };
+  $("order").innerHTML = done.map(u => face(u, "done")).join("") + (now ? face(now, "now") : "") + rest.map(u => face(u, "")).join("");
   const nowEl = $("order").querySelector(".now"); if (nowEl) nowEl.scrollIntoView({ inline: "center", block: "nearest" });
 }
 // the mat's centre emblem sits in the gap between the two rows of slots and never overlaps a card
@@ -2406,18 +2430,20 @@ function placeEmblem() {
 }
 function sizeCards() {
   const b = $("board"), W = b.clientWidth, gs = $("gstrip"), H = b.clientHeight - (gs && gs.classList.contains("on") ? gs.offsetHeight + 6 : 0);
-  let mw = 0;
+  let mw = 0; const sizes = [];
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
     const n = Math.max(1, members(s).length), perRow = Math.min(n, 6), rows = Math.ceil(n / 6);
     const gapW = document.body.classList.contains("mat") ? 20 + 4 : 8;   // the mat's slots stick out 9px each side
     const B = document.body, st = B.classList.contains("stage"), mt = B.classList.contains("mat"), ed = st || mt, wd = B.classList.contains("wide");
     const byW = (W - (perRow - 1) * gapW - 4 - (innerWidth < 900 ? 14 : 18) - (wd ? 40 : 0)) / perRow;
-    const rowPad = wd ? (s === 1 ? 74 : 48) : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
+    const rowPad = wd ? (s === 1 ? 54 : 44) : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
     const byH = (((H - 34 - hudH) * share - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
-    const cw = Math.max(54, Math.min(wd ? 220 : 170, byW * (wd ? 1 : st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
+    const cw = Math.max(54, Math.min(wd ? 250 : 170, byW * (wd ? 1 : st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
+    if (wd) { sizes.push([row, cw, perRow]); continue; }
     $(row).style.setProperty("--cw", cw + "px");
     if (wd) mw = Math.max(mw, perRow * cw + (perRow - 1) * gapW + 70);
   }
+  if (sizes.length) { const cw = Math.min(...sizes.map(x => x[1])); for (const [row, , pr] of sizes) { $(row).style.setProperty("--cw", cw + "px"); mw = Math.max(mw, pr * cw + (pr - 1) * 24 + 70); } }   // PC: enemy and ally cards are the same size
   b.style.setProperty("--mw", `${Math.min(W, Math.max(mw, W * .6))}px`);
   placeEmblem(); fitLog(); clearTimeout(sizeCards.t); sizeCards.t = setTimeout(() => { placeEmblem(); fitLog(); }, 420);   // again once the width transition settles
 }
@@ -2523,7 +2549,7 @@ function fighterEl(c) {
   let el = elOf(c.uid);
   if (!el) {
     el = document.createElement("article");
-    el.className = "f xf " + (c.side === 0 ? "ally" : "enemy"); el.dataset.u = c.uid; el.tabIndex = 0; el.setAttribute("role", "button");
+    el.className = "f xf " + (c.side === 0 ? "ally" : "enemy"); el.dataset.u = c.uid; el.dataset.nm = fullName(c); el.tabIndex = 0; el.setAttribute("role", "button");
     el.style.setProperty("--tc", SIDE_C(c.side)); el.style.setProperty("--sc", c.side === 0 ? "#3fb6ff" : "#ff2f5b");
     el.innerHTML = `<div class="art por photo" style="background-image:url(${imgC(c)})"><span class="sd">${c.side === 0 ? "味" : "敵"}</span>${c.boss || c.ura ? '<span class="mem">MEMORY</span>' : ""}
       <div class="info">${c.boss || c.ura ? '<div class="memtag">MEMORY</div>' : ""}<div class="nm">${esc(fullName(c))}</div><div class="hp"><div class="trail"></div><div class="bar"></div><span></span></div><div class="chips"></div></div></div>`;
@@ -2643,6 +2669,14 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
   const hp = act.querySelector("[data-help]"); if (hp) hp.onclick = () => { UI.cmd = "menu"; onHelp(); };
   const eb = $("endBtn"); if (eb) eb.onclick = () => { sfx("click"); cancelTarget(); finishMain(); };
 }
+// names on hover (turn order icons, cards on the mat)
+(() => { const tip = $("nTip"); if (!matchMedia("(hover: hover)").matches) return;
+  document.addEventListener("mouseover", e => { const el = e.target.closest("[data-nm]"); if (!el) { tip.hidden = true; return; }
+    tip.textContent = el.dataset.nm; tip.hidden = false; const r = el.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + "px";
+    tip.style.top = (el.classList.contains("o") ? r.bottom + 8 : Math.max(6, r.top - tip.offsetHeight - 6)) + "px"; });
+  document.addEventListener("mouseleave", () => { tip.hidden = true; });
+})();
 function applyFolds() { const lo = PREF.logOpen !== false, ho = PREF.handOpen !== false;
   $("blog").classList.toggle("shut", !lo); $("blogFold").setAttribute("aria-expanded", String(lo));
   document.querySelector(".handwrap").classList.toggle("shut", !ho); $("handFold").setAttribute("aria-expanded", String(ho)); }
