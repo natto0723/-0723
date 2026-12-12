@@ -1379,11 +1379,11 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
-  kuro: { enemyHp: 0.85, name: "黒苺", sub: "わがまま王女の薔薇園", boss: "kuroichigo", enemy: ["fujikura", "kuroichigo", "kashima"], bossName: "黒苺", noHelp: true, loseAt: 2, bg: "bb_m_rose", bgm: "ordeal", intro: "kuro", col: "#ff2f6a",
+  kuro: { enemyHp: 0.85, enemyDmg: 0.75, name: "黒苺", sub: "わがまま王女の薔薇園", boss: "kuroichigo", enemy: ["fujikura", "kuroichigo", "kashima"], bossName: "黒苺", noHelp: true, loseAt: 2, bg: "bb_m_rose", bgm: "ordeal", intro: "kuro", col: "#ff2f6a",
     tag: "先に2体倒した方の勝ち ・ 受けるほど強くなる共有パーセント",
     units: [{ bossName: "藤倉 琉海", bossShort: "藤倉" }, { bossName: "黒苺", bossShort: "黒苺", art: "img/f_kuroichigo.webp" }, { bossName: "鹿島 咲恵", bossShort: "鹿島" }],
     rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+5%、仲間がロストすると+100%（最大999%）。藤倉・鹿島・黒苺の全員が、攻撃にそのパーセントを上乗せする", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
-  wither: { enemyHp: 0.6, enemyDmg: 0.6, name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", helpOnly: 0, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
+  wither: { enemyHp: 0.6, enemyDmg: 0.5, name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", helpOnly: 0, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
     tag: "フィールド：ability使用不可 ・ データ5で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
     rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる（キャラは1ラウンドで元に戻る。奪われた技はウィザーが使い続ける）", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
@@ -1396,12 +1396,12 @@ const MEMORIES = {
     tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
     rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け",  "勝利条件：同じラウンドのうちに3体ともスタンさせること", "スタンした子は、ラウンドの終わりにHP1/3でふっかつする（スタンしなかった子のHPはそのまま）", "ちいかわ：仲間に小さなシールド・1度だけスタンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：先制と妨害", "TRIO SYNC：なかよしゲージが8たまると「みんなで大騒ぎ！」（3体同時攻撃・パワー+1・あなたの全員に状態異常）"] },
-  anger: { enemyHp: 0.6, name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP22 ・ skill全体攻撃 ・ 反撃無効",
+  anger: { enemyHp: 0.6, enemyDmg: 0.8, name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP22 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは22（メモリー用に強化）。skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
   love: { enemyHp: 0.65, name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホスト[大橋 央玲]の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { enemyHp: 0.65, enemyDmg: 0.4, name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
+  pride: { enemyHp: 0.65, enemyDmg: 0.33, name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
     units: [
       { bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
       { bossName: "警察庁長官[平林 頼生]", bossShort: "警察庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
