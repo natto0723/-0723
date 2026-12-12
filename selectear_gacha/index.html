@@ -449,6 +449,50 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .holos.four { gap: clamp(8px, 3vw, 56px); }
 .holos.four .holo { width: min(21vw, 27vh, 230px); }
 @media (max-width: 600px) { .holos.four { flex-wrap: wrap; align-content: center; row-gap: 34px; } .holos.four .holo { width: min(40vw, 22vh); } .holos.four .holo .lab small { font-size: 9.5px; } .holos.four .holo .lab b { font-size: 13px; letter-spacing: .12em; } }
+
+/* ---------- MEMORY fighter select ---------- */
+#memsel { background: #07050c; }
+#memsel .mbg { position: absolute; inset: -30px; background: center / cover; filter: blur(6px) brightness(.35) saturate(1.3); }
+#memsel::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(255, 255, 255, .03) 70px 72px), radial-gradient(ellipse at 50% 100%, rgba(255, 47, 91, .25), transparent 60%); pointer-events: none; }
+.ms-vs { position: absolute; z-index: 3; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%) skewX(-12deg); display: flex; align-items: center; gap: 12px; padding: 6px 22px 6px 10px; background: linear-gradient(90deg, rgba(255, 47, 91, .55), rgba(10, 4, 10, .85)); border: 1.5px solid #ff2f5b; box-shadow: 0 0 18px rgba(255, 47, 91, .45); white-space: nowrap; max-width: 94vw; }
+.ms-vs .v { font: 900 italic 26px var(--font-latin); color: #fff; text-shadow: 0 0 12px #ff2f5b; }
+.ms-vs img { width: 44px; height: 44px; object-fit: cover; object-position: center 18%; border-radius: 4px; border: 1.5px solid #fff; }
+.ms-vs .t { display: grid; overflow: hidden; } .ms-vs small { font: 700 10px var(--font-body); color: #ffc2cf; } .ms-vs b { font: 900 14px var(--font-body); color: #fff; overflow: hidden; text-overflow: ellipsis; }
+.ms-grid { position: absolute; z-index: 2; top: calc(130px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(960px, 96vw); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ms-tile { position: relative; width: clamp(56px, 7.4vw, 84px); aspect-ratio: 1; padding: 0; border: 2px solid rgba(255, 255, 255, .18); background: #120d1c; overflow: hidden; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: transform .12s, border-color .12s, box-shadow .12s; }
+.ms-tile img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; filter: saturate(.9) brightness(.85); transition: filter .12s; }
+.ms-tile span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 3px; font: 800 10px var(--font-body); color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .9)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms-tile i { position: absolute; top: 3px; right: 3px; min-width: 18px; padding: 0 4px; font: 900 11px/18px var(--font-latin); font-style: normal; color: #0a0612; background: var(--tc); border-radius: 9px; box-shadow: 0 0 8px var(--tc); }
+.ms-tile:hover, .ms-tile:focus-visible { transform: translateY(-3px) scale(1.06); border-color: var(--tc); box-shadow: 0 0 16px var(--tc); outline: none; z-index: 1; }
+.ms-tile:hover img, .ms-tile[aria-pressed="true"] img { filter: none; }
+.ms-tile[aria-pressed="true"] { border-color: var(--tc); }
+.ms-tile.ura { border-color: #ffd84a; }
+.ms-slots { position: absolute; z-index: 2; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(1100px, 98vw); height: clamp(170px, 36vh, 330px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 1.4vw, 18px); }
+.ms-slot { position: relative; padding: 0; border: 0; overflow: hidden; background: linear-gradient(180deg, #1a1426, #0a0712); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); cursor: default; }
+.ms-slot.on { cursor: pointer; background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 45%, #0a0712), #0a0712 80%); }
+.ms-slot::after { content: ""; position: absolute; inset: 0; clip-path: inherit; box-shadow: inset 0 0 0 3px var(--tc), inset 0 -60px 60px -30px color-mix(in srgb, var(--tc) 60%, transparent); pointer-events: none; }
+.ms-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.ms-slot .no { position: absolute; top: 4px; left: 14%; font: 900 italic clamp(28px, 4vw, 52px)/1 var(--font-latin); color: #fff; -webkit-text-stroke: 1.5px var(--tc); text-shadow: 0 0 12px var(--tc); z-index: 1; }
+.ms-slot .q { position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(50px, 8vw, 110px) var(--font-latin); color: rgba(255, 255, 255, .08); }
+.ms-slot .nm { position: absolute; left: 6%; right: 6%; bottom: 8px; display: grid; justify-items: center; text-align: center; z-index: 1; padding: 4px 4px; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .8) 20%, rgba(0, 0, 0, .8) 80%, transparent); }
+.ms-slot .nm small { font: 700 10px var(--font-body); color: var(--tc); } .ms-slot .nm b { font: 900 clamp(12px, 1.6vw, 18px) var(--font-body); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ms-slot:not(.on) .nm b { color: rgba(255, 255, 255, .45); font-size: 12px; }
+.ms-slot.on:hover::after { box-shadow: inset 0 0 0 3px #fff, inset 0 -60px 60px -30px color-mix(in srgb, var(--tc) 60%, transparent); }
+.ms-slot.pop { animation: msPop .45s cubic-bezier(.2, 1.4, .3, 1); }
+@keyframes msPop { 0% { transform: translateY(30px) scale(.92); filter: brightness(3); } 100% { transform: none; filter: none; } }
+.ms-chal { position: absolute; z-index: 10; inset: 0; border: 0; padding: 0; background: rgba(4, 2, 8, .45); display: grid; place-items: center; cursor: pointer; }
+.ms-chal[hidden] { display: none; }
+.ms-chal .band { width: 120%; display: grid; justify-items: center; padding: clamp(10px, 2vh, 22px) 0; transform: rotate(-6deg); background: linear-gradient(90deg, transparent, rgba(255, 47, 91, .9) 15%, #b0102c 50%, rgba(255, 47, 91, .9) 85%, transparent); border-top: 3px solid #fff; border-bottom: 3px solid #fff; box-shadow: 0 0 40px #ff2f5b; }
+.ms-chal b { font: 900 italic clamp(52px, 11vw, 150px)/1 var(--font-latin); letter-spacing: .06em; color: #fff; -webkit-text-stroke: 2px #4a0010; paint-order: stroke fill; text-shadow: 6px 6px 0 #4a0010, 0 0 30px #fff; }
+.ms-chal small { margin-top: 4px; font: 800 13px var(--font-body); color: #ffe1e8; letter-spacing: .2em; }
+.ms-chal.in { animation: fadeIn .2s ease both; }
+.ms-chal.in .band { animation: msBand .55s cubic-bezier(.2, 1.3, .3, 1) both; }
+.ms-chal.in b { animation: msWord .6s cubic-bezier(.2, 1.4, .3, 1) .12s both; }
+.ms-chal .band { animation: msPulse 1.6s ease-in-out .7s infinite; }
+@keyframes msBand { 0% { transform: rotate(-6deg) scaleY(0); } 100% { transform: rotate(-6deg) scaleY(1); } }
+@keyframes msWord { 0% { transform: scale(2.4); opacity: 0; filter: blur(6px); } 100% { transform: none; opacity: 1; filter: none; } }
+@keyframes msPulse { 50% { box-shadow: 0 0 70px #ff2f5b; } }
+@media (max-width: 600px) { #memsel .place small { display: none; } .ms-chal b { font-size: 40px; } .ms-grid { top: calc(134px + env(safe-area-inset-top, 0px)); gap: 4px; } .ms-vs { top: calc(64px + env(safe-area-inset-top, 0px)); padding-right: 12px; } .ms-vs b { font-size: 12px; max-width: 58vw; } .ms-slots { height: 28vh; } }
 </style>
 
 <!-- HOLOGRAM SELECT -->
@@ -499,16 +543,30 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     <div class="memworlds" id="memWorlds" role="tablist" aria-label="ワールド"></div>
     <div class="memworldhead" id="memWorldHead"></div>
     <div class="memlist" id="memList"></div>
-    <div class="opt on" id="memTeam">
+    <div class="opt on" id="memTeam" hidden>
       <h4 id="memTeamTitle">挑むメンバーを3人選ぶ（全キャラから）</h4>
       <div class="slots" id="memSlots"></div>
       <div class="roster" id="memRoster"></div>
     </div>
   </div>
   <div class="drawbar">
-    <button class="draw" type="button" id="memGo" style="--k:255, 47, 91"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span><span class="en">Challenge</span><br><span class="jp">このメンバーで挑む</span></span></button>
+    <button class="draw" type="button" id="memGo" style="--k:255, 47, 91"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span><span class="en">Select</span><br><span class="jp">メンバーを選ぶ</span></span></button>
     <span class="note" id="memNote"></span>
   </div>
+</section>
+
+<!-- MEMORY: fighter select (fighting-game style; the same member may be picked more than once) -->
+<section class="scene" id="memsel" aria-label="メンバー選択">
+  <div class="bgimg mbg" id="msBg"></div>
+  <div class="topbar">
+    <button class="btn-s" type="button" id="msBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
+    <div class="place"><b>SELECT FIGHTERS</b><small>挑むメンバーを3人（同じキャラも選べる）</small></div>
+    <span style="width:74px"></span>
+  </div>
+  <div class="ms-vs" id="msVs"></div>
+  <div class="ms-grid" id="msGrid"></div>
+  <div class="ms-slots" id="msSlots"></div>
+  <button type="button" class="ms-chal" id="msChal" hidden><span class="band"><b>CHALLENGE!</b><small>タップで挑む ・ 枠をタップで選び直し</small></span></button>
 </section>
 
 <!-- MENU -->
@@ -709,7 +767,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory"; if (id === "memory") closePops(); } catch {} if (id === "holo") se("open"); if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
+  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") se("open"); if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
 
   /* =========================================================
      MENU
@@ -1071,7 +1129,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     { const Wb = WORLDS.find(w => w.id === memWorld); $("memBg").style.backgroundImage = `url(${A(M.world === memWorld ? M.bg : (Wb && Wb.bg) || M.bg)})`; }
     const W = WORLDS.find(w => w.id === memWorld) || WORLDS[0], inW = MEMS.filter(m => m.world === W.id);
     $("memWorlds").innerHTML = WORLDS.map((w, i) => { const n = MEMS.filter(m => m.world === w.id).length; return `<button type="button" class="mw${w.id === "collab" ? " collab" : ""}" data-mw="${w.id}" aria-pressed="${w.id === memWorld}" style="--wc:${w.c}${w.bg ? `;--wbg:url(${A(w.bg)})` : ""}"><span class="no">${w.id === "collab" ? "COLLAB" : "WORLD " + (i + 1)}</span><b>${w.n}</b><small>${n ? n + " MEMORY" : "準備中"}</small></button>`; }).join("");
-    $("memWorlds").querySelectorAll("[data-mw]").forEach(b => b.onclick = () => { memWorld = b.dataset.mw; const f = MEMS.find(m => m.world === memWorld); if (f) memSel = f.id; se("tap"); paintMemory(); });
+    $("memWorlds").querySelectorAll("[data-mw]").forEach(b => b.onclick = () => { memWorld = b.dataset.mw; const f = MEMS.find(m => m.world === memWorld); if (f) memSel = f.id; se("switch"); paintMemory(); });
     { const box = $("memWorlds"), on = box.querySelector('[aria-pressed="true"]'); if (on) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft) box.scrollLeft = l - 8; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 8; } }
     $("memWorldHead").innerHTML = `<b style="color:${W.c}">${W.n}</b><small>${W.s}</small>`;
     if (!inW.length) { $("memList").innerHTML = `<div class="memempty" style="--wc:${W.c}">このワールドのメモリーは準備中</div>`; }
@@ -1081,11 +1139,33 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });
     $("memRoster").innerHTML = ROSTER.map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
     $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id)) { if (i < 0) { if (memTeam.length >= 3) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
-    $("memGo").disabled = memTeam.length !== 3 || M.world !== memWorld;
-    $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : memTeam.length === 3 ? `${M.name}：${M.boss}に挑む` : `あと${3 - memTeam.length}人選ぶ`;
+    $("memGo").disabled = M.world !== memWorld;
+    $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : `${M.name}：${M.boss}`;
   }
   $("memBack").addEventListener("click", () => { se("tap"); show("holo"); });
-  $("memGo").addEventListener("click", () => { if (memTeam.length !== 3) return; se("decide"); openBattle(`memory=${memSel}&team=${memTeam.map(id => ura.has(id) ? id + "_m" : id).join(",")}`, "memory"); });
+  $("memGo").addEventListener("click", () => { if ($("memGo").disabled) return; se("decide"); buzz(30); flash(); openSel(); });
+  /* fighter select */
+  function openSel() { const M = MEMS.find(m => m.id === memSel); $("msBg").style.backgroundImage = `url(${A(M.bg)})`; paintSel(); show("memsel"); }
+  function paintSel() {
+    const M = MEMS.find(m => m.id === memSel), full = memTeam.length === 3;
+    $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
+    $("msGrid").innerHTML = ROSTER.map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${n > 1 ? "×" + n : "✓"}</i>` : ""}</button>`; }).join("");
+    $("msSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0);
+      return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}</span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
+        : `<div class="ms-slot" style="--tc:#5a5470"><span class="no">${i + 1}</span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");
+    $("msGrid").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
+      const id = b.dataset.pk;
+      if (uraTap(id)) { paintSel(); return; }   // 裏仕様（5連打）はそのまま
+      if (memTeam.length >= 3) memTeam[2] = id; else memTeam.push(id);
+      se(memTeam.length === 3 ? "attr" : "decide"); buzz(20); paintSel();
+      const sl = $("msSlots").querySelectorAll(".ms-slot")[Math.min(memTeam.length, 3) - 1]; if (sl) retrig(sl, "pop");
+    });
+    $("msSlots").querySelectorAll("[data-sl]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.sl, 1); se("tap"); paintSel(); });
+    const ch = $("msChal"), was = !ch.hidden; ch.hidden = !full;
+    if (full && !was) { retrig(ch, "in"); setTimeout(() => se("cutin"), 120); buzz([30, 30, 80]); }
+  }
+  $("msChal").addEventListener("click", () => { if (memTeam.length !== 3) return; se("gamestart"); buzz([30, 30, 60]); flash(); setTimeout(() => openBattle(`memory=${memSel}&team=${memTeam.map(id => ura.has(id) ? id + "_m" : id).join(",")}`, "memsel"), 380); });
+  $("msBack").addEventListener("click", () => { se("tap"); show("memory"); paintMemory(); });
 
   addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("menu").classList.contains("on")) show("holo"); else if (!$("holo").classList.contains("on")) toResult(); });
 })();
