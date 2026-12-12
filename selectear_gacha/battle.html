@@ -685,6 +685,43 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
 .cki-skip { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); border: 2px solid #fff; background: rgba(255, 127, 184, .85); color: #fff; border-radius: 99px; padding: 6px 16px; font: 800 12px var(--font-body); cursor: pointer; z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) { body.sg.sh-s #app, body.sg.sh-l #app, body.sg.sh-x #app, body.sg.sh-x #bgl { animation: none; } }
+
+/* ---------- PC wide layout (mat, ≥900px): the field fills the centre, the action bar + hand sit under it ---------- */
+body.wide .main { flex-direction: column; gap: 6px; }
+body.wide .dock { width: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; align-content: start; }
+body.wide .act { width: min(1180px, 100%); max-height: 132px; min-height: 56px; padding: 6px 8px; }
+body.wide .act .who { width: 40px; height: 56px; }
+body.wide .act .mid2 { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 14px; row-gap: 5px; }
+body.wide .act .grps { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+body.wide .act .grp .gl { width: auto; }
+body.wide .endbtn { min-height: 56px; }
+body.wide .handwrap { width: min(1180px, 100%); margin-bottom: -64px; z-index: 4; }   /* the hand peeks up from the bottom edge; hover brings a card fully into view */
+body.wide .handhead { padding: 0 6px; }
+body.wide .hand { scroll-snap-type: none; padding: 70px 8px 2px; margin-top: -62px; gap: 10px; }
+body.wide .hand > :first-child { margin-left: auto; } body.wide .hand > :last-child { margin-right: auto; }
+body.wide .card { width: 112px; height: 144px; transform: none; opacity: 1; box-shadow: 0 4px 10px rgba(0, 0, 0, .45); }
+body.wide .card b { font-size: 13px; } body.wide .card p { font-size: 10px; }
+body.wide .card:hover { transform: translateY(-62px); box-shadow: 0 10px 20px rgba(0, 0, 0, .5), 0 0 16px color-mix(in srgb, var(--kc) 70%, transparent); z-index: 2; }
+body.wide .card.no:hover { transform: translateY(-62px); }
+/* the mat lies flat; each side gets its own box with a heading (enemy on top edge, ally on bottom edge) */
+body.wide .playmat { transform: none; inset: 0; }
+body.wide .pm-e, body.wide .pm-a { display: none; }
+body.wide #board .row { border-radius: 16px; margin: 0 8px; flex: 1 1 0; min-height: 0; align-items: center; }   /* the two boxes share the whole field */
+body.wide #board #rowE { padding: 34px 8px 14px !important; background: linear-gradient(180deg, rgba(255, 47, 91, .1), rgba(255, 47, 91, .02) 60%) !important; border: 1px solid rgba(255, 47, 91, .3) !important; }
+body.wide #board #rowA { padding: 14px 8px 34px !important; background: linear-gradient(0deg, rgba(63, 182, 255, .1), rgba(63, 182, 255, .02) 60%) !important; border: 1px solid rgba(63, 182, 255, .3) !important; }
+body.wide #board #rowE::before, body.wide #board #rowA::before { display: none; }
+body.wide .bhud { position: relative; z-index: 3; height: 26px; margin: 0 22px; justify-content: flex-start !important; }
+body.wide .bhudE { margin-bottom: -32px; } body.wide .bhudA { margin-top: -32px; }
+body.wide .bhud::before { font: 700 12px var(--font-num); letter-spacing: .16em; margin-right: 4px; }
+body.wide .bhudE::before { content: "相手 ENEMY"; color: #ff8aa0; } body.wide .bhudA::before { content: "味方 ALLY"; color: #9fd8ff; }
+body.wide .bhudA .stlist-btn { order: 3; margin-left: auto; }
+body.wide #board .mid { height: 34px; }
+body.wide .pm-emblem::after { content: "VS"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px var(--font-num); letter-spacing: .12em; color: #fff; text-shadow: 0 0 10px var(--wc, #b05cff); transform: scaleY(1.16); }
+/* ♪ in the HUD (battle soundtrack picker) */
+.hud .bgmbtn svg { width: 20px; height: 20px; }
+.hud .bgmbtn.on { box-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 12px rgba(176, 92, 255, .55); border-color: rgba(176, 92, 255, .7); color: #e3c9ff; }
+.stpop.top { top: calc(var(--top) + 56px); bottom: auto !important; align-content: start; }
+.top { padding-right: 150px; }
 </style>
 </head>
 <body>
@@ -717,6 +754,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
 <div class="scrim" id="scrim" hidden></div>
 <div class="stpanel" id="stPanel" hidden role="dialog" aria-label="状態一覧"><div class="sth"><b>状態一覧</b><small>R = ラウンド ・ T = ターン</small><button type="button" id="stClose">閉じる</button></div><div class="stbody" id="stBody"></div></div>
 <div class="hud" id="hud">
+    <button class="iconbtn bgmbtn" id="bgmBtn" type="button" aria-label="サウンドトラック"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
     <button class="iconbtn" id="menuBtn" type="button" aria-label="ログと詳細"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="iconbtn" id="setBtn" type="button" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
@@ -748,7 +786,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
 </div>
 <div class="peek" id="peek" hidden></div>
 <div class="stpop" id="stPop" hidden role="dialog" aria-label="サウンドトラック">
-  <h3>SOUNDTRACK <button type="button" id="stClose">閉じる</button></h3>
+  <h3>SOUNDTRACK <button type="button" id="stPopClose">閉じる</button></h3>
   <div id="stList" style="display:grid;gap:6px"></div>
   <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>BGM</span><input type="range" id="bgmVol" min="0" max="100" step="5"></div>
 </div>
@@ -2098,16 +2136,17 @@ function bgmPlay() {
 }
 function renderST() {
   $("stName").textContent = (S && S.bgmLock ? "🔒 " : "") + trackOf(curTrack()).name;
-  $("stBtn").classList.toggle("on", !BGM.paused);
+  $("stBtn").classList.toggle("on", !BGM.paused); $("bgmBtn").classList.toggle("on", !BGM.paused);
   $("stList").innerHTML = TRACKS.filter(t => !t.hidden || (S && S.bgmLock === t.id)).map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
   $("stList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { stTouched = true; PREF.track = b.dataset.tr; PREF.bgmOn = true; savePref(); BGM.src = trackOf(PREF.track).src; bgmPlay(); });
   $("stPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める";
   $("bgmVol").value = PREF.bgm;
 }
 BGM.addEventListener("play", renderST); BGM.addEventListener("pause", renderST); renderST();
-function paintStVis() { const hide = !!(S && !S.dev && !S.motion); $("stBtn").hidden = hide; if (hide) $("stPop").hidden = true; }   // ♪ only in developer mode / motion
-$("stBtn").onclick = () => { sfx("click"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
-$("stClose").onclick = () => { $("stPop").hidden = true; };
+function paintStVis() { const hide = !!(S && !S.dev && !S.motion); $("stBtn").hidden = hide; if (hide && !$("stPop").classList.contains("top")) $("stPop").hidden = true; }   // ♪ only in developer mode / motion
+$("stBtn").onclick = () => { sfx("click"); $("stPop").classList.remove("top"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
+$("bgmBtn").onclick = () => { sfx("click"); $("stPop").classList.add("top"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
+$("stPopClose").onclick = () => { $("stPop").hidden = true; };
 $("stPlay").onclick = () => { if (BGM.paused) { PREF.bgmOn = true; bgmPlay(); } else { PREF.bgmOn = false; BGM.pause(); } savePref(); renderST(); };
 $("bgmVol").oninput = () => { PREF.bgm = +$("bgmVol").value; bgmVolume(); savePref(); };
 // browsers start audio only after a tap inside the page
@@ -2213,11 +2252,11 @@ function sizeCards() {
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
     const n = Math.max(1, members(s).length), perRow = Math.min(n, 6), rows = Math.ceil(n / 6);
     const gapW = document.body.classList.contains("mat") ? 20 + 4 : 8;   // the mat's slots stick out 9px each side
-    const byW = (W - (perRow - 1) * gapW - 4 - (innerWidth < 900 ? 14 : 18)) / perRow;
-    const B = document.body, st = B.classList.contains("stage"), mt = B.classList.contains("mat"), ed = st || mt;
-    const rowPad = mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = ed ? 28 : 0;
+    const B = document.body, st = B.classList.contains("stage"), mt = B.classList.contains("mat"), ed = st || mt, wd = B.classList.contains("wide");
+    const byW = (W - (perRow - 1) * gapW - 4 - (innerWidth < 900 ? 14 : 18) - (wd ? 40 : 0)) / perRow;
+    const rowPad = wd ? 58 : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
     const byH = (((H - 34 - hudH) * share - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
-    const cw = Math.max(54, Math.min(170, byW * (st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
+    const cw = Math.max(54, Math.min(wd ? 190 : 170, byW * (wd ? 1 : st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
     $(row).style.setProperty("--cw", cw + "px");
   }
   placeEmblem(); clearTimeout(sizeCards.t); sizeCards.t = setTimeout(placeEmblem, 420);   // again once the width transition settles
@@ -2380,6 +2419,7 @@ function renderStrip() {
 const layoutOf = () => PREF.layout || (PREF.stage === false ? "box" : "mat");   // mat (default) / stage / box
 function layoutStage() {
   const L = layoutOf(), on = L !== "box", b = document.body;
+  b.classList.toggle("wide", L === "mat" && innerWidth >= 900);   // PC: field across the centre, action bar + hand underneath
   if (b.dataset.layout === L) return;
   b.dataset.layout = L; b.classList.toggle("stage", L === "stage"); b.classList.toggle("mat", L === "mat"); b.classList.toggle("edge", on);
   const mid = document.querySelector("#board .mid"), vs = mid.querySelector(".vs");
@@ -2474,7 +2514,7 @@ function showPeek(b) {
   const d = CARDS[k.cid], sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null, p = $("peek"), r = b.getBoundingClientRect();
   p.style.setProperty("--kc", KIND_C[d.k]);
   p.innerHTML = `<b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p><small>${d.k}・◆${cardCost(s, k)}${d.quick ? "・クイック（相手のターンにも使える）" : ""}</small>`;
-  p.hidden = false; const w = 180; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; p.style.top = Math.max(8, r.top - p.offsetHeight - 10) + "px";
+  p.hidden = false; const w = 180, lift = document.body.classList.contains("wide") ? 62 : 0; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; p.style.top = Math.max(8, r.top - lift - p.offsetHeight - 10) + "px";   // wide: the card is rising 62px as it is hovered
 }
 const hidePeek = () => { $("peek").hidden = true; };
 // mouse wheel over the hand → browse the cards one by one
@@ -2862,7 +2902,7 @@ function again() {
   const enemy = shuffle(IDS.filter(id => !LAST.ally.includes(id))).slice(0, 3);
   start(LAST.ally, enemy, LAST.opt);
 }
-addEventListener("resize", () => S && sizeCards());
+addEventListener("resize", () => { if (S) { layoutStage(); sizeCards(); } });
 document.addEventListener("pointerdown", () => ac(), { capture: true });
 
 /* =====================================================================
