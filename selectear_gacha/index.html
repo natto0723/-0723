@@ -104,8 +104,9 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .memc h3 { margin: 2px 0; font: 900 clamp(18px, 4.6vw, 24px)/1.2 var(--font-body); }
 .memc .boss { font: 700 13px var(--font-body); color: #ffd0d8; }
 .memc ul { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--ice); }
-.memmode { display: flex; flex-shrink: 0; border: 1.5px solid rgba(255, 255, 255, .25); border-radius: 999px; overflow: hidden; background: rgba(10, 8, 20, .6); }
-.memmode button { font: 900 12px var(--font-num); letter-spacing: .12em; color: rgba(255, 255, 255, .55); padding: 8px 12px; background: none; border: 0; cursor: pointer; }
+.memheadrow { flex-shrink: 0; width: min(960px, 100%); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; } .memheadrow .memworldhead { width: auto; margin: 0; min-width: 0; }
+.memmode { display: flex; flex-shrink: 0; margin-left: auto; border: 1.5px solid rgba(255, 255, 255, .25); border-radius: 999px; overflow: hidden; background: rgba(10, 8, 20, .6); }
+.memmode button { font: 900 11px var(--font-num); letter-spacing: .1em; color: rgba(255, 255, 255, .55); padding: 6px 10px; background: none; border: 0; cursor: pointer; }
 .memmode button[aria-pressed="true"][data-mm="std"] { color: #fff; background: rgba(76, 227, 154, .35); }
 .memmode button[aria-pressed="true"][data-mm="hard"] { color: #fff; background: linear-gradient(90deg, #ff2f5b, #b05cff); text-shadow: 0 0 8px rgba(255, 47, 91, .8); }
 .memc .hardnote { margin-top: 4px; font: 800 11px var(--font-body); color: #ff6f8e; }
@@ -554,7 +555,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   </div>
   <div class="wrap">
     <div class="memworlds" id="memWorlds" role="tablist" aria-label="ワールド"></div>
-    <div class="memworldhead" id="memWorldHead"></div>
+    <div class="memheadrow"><div class="memworldhead" id="memWorldHead"></div><div class="memmode" id="memMode" role="group" aria-label="難易度モード"><button type="button" data-mm="std">STANDARD</button><button type="button" data-mm="hard">HARD</button></div></div>
     <div class="memlist" id="memList"></div>
     <div class="opt on" id="memTeam" hidden>
       <h4 id="memTeamTitle">挑むメンバーを3人選ぶ（全キャラから）</h4>
@@ -563,7 +564,6 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     </div>
   </div>
   <div class="drawbar">
-    <div class="memmode" id="memMode" role="group" aria-label="難易度モード"><button type="button" data-mm="std">STANDARD</button><button type="button" data-mm="hard">HARD</button></div>
     <button class="draw" type="button" id="memGo" style="--k:255, 47, 91"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span><span class="en">Select</span><br><span class="jp">メンバーを選ぶ</span></span></button>
     <span class="note" id="memNote"></span>
   </div>
@@ -1165,7 +1165,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     { const box = $("memWorlds"), on = box.querySelector('[aria-pressed="true"]'); if (on) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft) box.scrollLeft = l - 8; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 8; } }
     $("memWorldHead").innerHTML = `<b style="color:${W.c}">${W.n}</b><small>${W.s}</small>`;
     if (!inW.length) { $("memList").innerHTML = `<div class="memempty" style="--wc:${W.c}">このワールドのメモリーは準備中</div>`; }
-    else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨（HP・ダメージの補正なし）</div>` : ""}</div></button>`).join("");
+    else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨（調整前の強さ＋敵強化）</div>` : ""}</div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem;
       const m = MEMS.find(x => x.id === memSel);
       if (m.secret && !memSeen.has(m.id)) { memSeen.add(m.id); store.set("selectearMemSeen", [...memSeen]); se("reveal"); buzz([20, 40, 80]); flash(); toast(`情報開示：${m.name}`); }

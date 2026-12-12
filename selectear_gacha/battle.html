@@ -1379,7 +1379,7 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
-  kuro: { hardHp: 1.7, hardDmg: 1.6, enemyHp: 0.85, enemyDmg: 0.75, name: "黒苺", sub: "わがまま王女の薔薇園", boss: "kuroichigo", enemy: ["fujikura", "kuroichigo", "kashima"], bossName: "黒苺", noHelp: true, loseAt: 2, bg: "bb_m_rose", bgm: "ordeal", intro: "kuro", col: "#ff2f6a",
+  kuro: { hardHp: 1.8, hardDmg: 1.7, enemyHp: 0.85, enemyDmg: 0.75, name: "黒苺", sub: "わがまま王女の薔薇園", boss: "kuroichigo", enemy: ["fujikura", "kuroichigo", "kashima"], bossName: "黒苺", noHelp: true, loseAt: 2, bg: "bb_m_rose", bgm: "ordeal", intro: "kuro", col: "#ff2f6a",
     tag: "先に2体倒した方の勝ち ・ 受けるほど強くなる共有パーセント",
     units: [{ bossName: "藤倉 琉海", bossShort: "藤倉" }, { bossName: "黒苺", bossShort: "黒苺", art: "img/f_kuroichigo.webp" }, { bossName: "鹿島 咲恵", bossShort: "鹿島" }],
     rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+5%、仲間がロストすると+100%（最大999%）。藤倉・鹿島・黒苺の全員が、攻撃にそのパーセントを上乗せする", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
