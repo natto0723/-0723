@@ -1605,6 +1605,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
       const b = members(1)[i]; if (!b) return;
       applyUnit(b, u, true);
     });
+    if (S.hard && M.hardArmor) for (const c of members(1)) c.superArmor = true;   // HARD：状態異常（拘束・毒・混乱・弱体化）が効かない
     if (S.hard && M.hardHp) for (const c of members(1)) { c.max = c.maxBase = c.hp = Math.max(1, Math.round(c.max * M.hardHp)); }   // HARD：メモリーカードを使っても 中<45%／高<25%
     if (M.enemyHp && !S.hard) for (const c of members(1)) { c.max = c.maxBase = c.hp = Math.max(1, Math.round(c.max * M.enemyHp)); }   // 難易度調整（中=オート勝率4割／高=2.5割）
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
@@ -1827,7 +1828,7 @@ function hurt(tgt, n, src, opt = {}) {
     if (tgt.retal[src.uid] >= 2 && tgt.hp > 0) { tgt.retal[src.uid] = 0; fx("cut", { u: tgt.uid, t: "報復", s: "2倍返し", c: "#ffe45c", so: true }); O({ type: "fx", fx: "forgive", uid: tgt.uid, to: src.uid }); log(`${nm(tgt)}の報復！`); hurt(src, n * 2, tgt); }
   }
   // スーパーアーマー: melts once HP drops under 13 → new card art and skill ニュークリア
-  if (tgt.superArmor && tgt.hp > 0 && tgt.hp < 13) meltArmor(tgt);
+  if (tgt.superArmor && tgt.meltArt && tgt.hp > 0 && tgt.hp < 13) meltArmor(tgt);   // 融解は超ヤンだけ
   if (tgt.hp <= 0) lethal(tgt, src);
   return n;
 }
