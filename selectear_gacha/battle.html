@@ -918,7 +918,7 @@ body.wide #board .sticons .sti:not(.img) { min-width: 22px; height: 22px; font-s
 .card.set .q { background: #fff; }
 .card.set::before { content: "伏せ中"; position: absolute; left: 6px; top: 10px; font: 900 9px var(--font-body); color: #3dffb0; letter-spacing: .1em; }
 
-/* own cut-in art (風野): the whole banner flies in, the move name stamps below it */
+/* own cut-in art (案内人): the whole banner flies in, the move name stamps below it */
 .ci-own { flex-direction: column; justify-content: center; gap: 0; }
 .ci-own::before { background: radial-gradient(ellipse at 50% 50%, rgba(120, 20, 160, .45), rgba(4, 2, 10, .7) 70%); }
 .ci-ownart { position: relative; width: min(96vw, 1100px); animation: ciOwnIn var(--d) cubic-bezier(.2, .9, .2, 1) both; }
@@ -1113,6 +1113,14 @@ body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 
 .custom .cname span small { font-size: 11px; color: #9feeff; margin-left: 4px; }
 .custom .clist s { position: absolute; top: 3px; right: 3px; text-decoration: none; font: 800 9px var(--font-body); padding: 0 4px; border-radius: 3px; background: #f2c14e; color: #1a1204; }
 @media (max-width: 720px) { .custom .eqslots { grid-template-columns: 1fr; } }
+
+.custom .cartw { position: sticky; top: 0; display: grid; gap: 8px; }
+.custom .cartw .cart { position: static; }
+.custom .cart.stand { background-size: contain; background-position: center bottom; background-repeat: no-repeat; background-color: rgba(10, 4, 22, .85); }
+.custom .clook { display: flex; gap: 6px; justify-content: center; }
+.custom .clook button { padding: 5px 12px; border: 1.5px solid rgba(63, 224, 255, .45); border-radius: 4px; background: rgba(63, 224, 255, .08); color: #cfefff; font: 800 12px var(--font-body); transform: skewX(-10deg); cursor: pointer; }
+.custom .clook button[aria-pressed="true"] { border-color: #fff; background: rgba(63, 224, 255, .3); color: #fff; box-shadow: 0 0 10px #3fe0ff; }
+@media (max-width: 720px) { .custom .cartw { position: static; max-width: 200px; } }
 </style>
 </head>
 <body>
@@ -1221,7 +1229,7 @@ const CH = {
     sk: [{ n: "のしかかり", c: 2, tg: "enemy", t: "敵1人に自分のHPの1/3（切り上げ）ダメージ" }, { n: "ブチ切れツッコミ", c: 1, tg: "any", t: "誰か1人に2ダメージ（仲間なら1で正気に戻す）" }] },
   chou: { name: "チョウ・ヤン", short: "ヤン", rank: "A", hp: 12, ab: { n: "龍炎", k: "start", t: "HPがいちばん低い敵に2ダメージ。その敵がロストしたら◆+3" },
     sk: [{ n: "鉄拳制裁", c: 2, tg: "enemy", t: "敵1人に3ダメージ（拘束中なら5）" }, { n: "落とし前", c: 3, tg: "enemy", t: "借金+1と2ダメージ（借金があれば借金×2で清算）" }] },
-  kazano: { name: "風野 桐嗚", short: "風野", rank: "B", hp: 11, ab: { n: "乞食", k: "start", t: "アイテムを2枚引く（HP3以下なら3枚）。手札の上限+2" },
+  kazano: { name: "案内人", short: "案内人", rank: "B", hp: 11, ab: { n: "乞食", k: "start", t: "アイテムを2枚引く（HP3以下なら3枚）。手札の上限+2" },
     sk: [{ n: "イカサマルーレット", c: 2, tg: "none", t: "罪の重い敵に1〜3ダメージ。1/3で自分にも同じダメージ" }, { n: "無敵の人", c: 3, tg: "self", t: "1ラウンド、ダメージとデバフを70%で防ぐ" }],
     sp: "イカサマルーレット（ロスト時）：罪のいちばん重い敵のabilityを、HPが全回復するまで封じる" },
   hirabayashi: { name: "平林 頼生", short: "平林", rank: "B", hp: 10, ab: { n: "計画", k: "choose", tg: "job", t: "3枚のジョブから1枚選び、グループの誰かに付ける（ジョブ＝そのキャラのskill）" },
@@ -1743,7 +1751,7 @@ function lose(c, opt = {}) {
       fx("roul", { t: "イカサマルーレット", opts: es.map(nm), res: es.indexOf(t), so: true }); t.abOff = true;
       O({ type: "roulette", style: "wheel", title: "イカサマルーレット", choices: es.map(x => def(x).name), weights: es.map(x => x === t ? 98 : 1), result: es.indexOf(t), caption: "abilityを封印！" });
       O({ type: "fx", fx: "sealed", uid: t.uid });
-      fx("st", { u: t.uid, t: "封印", c: "#b05cff", snd: "chain", so: true }); log(`風野のイカサマルーレット：${nm(t)}のabilityを封じた`);
+      fx("st", { u: t.uid, t: "封印", c: "#b05cff", snd: "chain", so: true }); log(`案内人のイカサマルーレット：${nm(t)}のabilityを封じた`);
     }
   }
   if (c.id === "sakayori") {
@@ -2635,7 +2643,7 @@ async function cutin(e) {
   if (PREF.cutin === false || !S) return;
   const c = ch(e.u); if (!c) return;
   let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "combo" ? "combo" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
-  // a character's own cut-in art (風野 only for now): plays for the ability, and later for combo finishers (fx("cut", { kind: "combo", ... }))
+  // a character's own cut-in art (案内人 only for now): plays for the ability, and later for combo finishers (fx("cut", { kind: "combo", ... }))
   const own = OWN_CUT[c.id] && (kind === "ability" || kind === "combo");
   if (!CUTIN_ON && !own) return;   // the general cut-ins stay off; only the own art plays
   if (kind === "skill" && !e.big) return;
@@ -3914,6 +3922,8 @@ const EQ_SVG = {
   x: '<path d="M12 7a6 6 0 110 12 6 6 0 010-12zm0 2.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM9 2h6l-1.5 4h-3z"/>'
 };
 const eqIcon = (slot, r) => `<i class="eqi" style="--rc:${r ? EQ_RC[r] : "rgba(255,255,255,.35)"}"><svg viewBox="0 0 24 24">${EQ_SVG[slot]}</svg></i>`;
+const LOOKS = { kazano: [["カード", null], ["立ち絵", "img/stand_kazano.webp"], ["後ろ姿", "img/extra/back_kazano.webp"]] };
+let cuLook = 0;
 function openCustom(sel, pick) {
   S = null; $("app").hidden = true; closeDrawer(); applyBg();
   let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
@@ -3928,7 +3938,8 @@ function openCustom(sel, pick) {
   const cnt = id => eqOf(id).filter(Boolean).length;
   el.innerHTML = `<header><button type="button" class="cback" id="cuBack">◀ 戻る</button><h1><span>CUSTOM</span><small>キャラの装備・アビリティ・スキル</small></h1><i></i></header>
     <div class="cbody"><nav class="clist">${ids.map(id => `<button type="button" data-cu="${id}" aria-pressed="${id === cur}"><img src="${img(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span><em>${CH[id].rank}</em>${cnt(id) ? `<s>装備${cnt(id)}</s>` : ""}</button>`).join("")}</nav>
-    <article class="cdet"><div class="cart" style="background-image:url(${img(cur)})"></div><div class="cinfo">
+    <article class="cdet"><div class="cartw">${(() => { const L = LOOKS[cur], i = L ? Math.min(cuLook, L.length - 1) : 0, u = L && L[i][1];
+      return `<div class="cart${u ? " stand" : ""}" style="background-image:url(${u || img(cur)})"></div>${L ? `<div class="clook">${L.map(([l], j) => `<button type="button" data-look="${j}" aria-pressed="${j === i}">${l}</button>`).join("")}</div>` : ""}`; })()}</div><div class="cinfo">
       <div class="cname"><em>RANK ${d.rank}</em><h2>${esc(d.name)}</h2><span>HP ${hpNow}${tot.hp ? `<small>（${d.hp}${tot.hp > 0 ? "+" : ""}${tot.hp}）</small>` : ""}</span></div>
       <section class="ceq"><h3><i>EQUIPMENT</i>装備<small>バトル開始時に反映 ・ 開発中は全部使える</small>${eq.some(Boolean) ? '<button type="button" class="eqclr" id="eqClr">全部外す</button>' : ""}</h3>
         <div class="eqslots">${slots}</div>${picker}<p class="eqsum">${sum ? "合計：" + esc(sum) : "まだ何も装備していません"}</p></section>
@@ -3938,7 +3949,8 @@ function openCustom(sel, pick) {
       <div class="csoon">スキル入れ替え・スキルツリー：準備中</div>
     </div></article></div>`;
   const keep = fn => { const y = el.querySelector(".clist").scrollTop, z = el.querySelector(".cdet").scrollTop; fn(); el.querySelector(".clist").scrollTop = y; el.querySelector(".cdet").scrollTop = z; };
-  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("menu"); const y = el.querySelector(".clist").scrollTop; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("menu"); cuLook = 0; const y = el.querySelector(".clist").scrollTop; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  el.querySelectorAll("[data-look]").forEach(b => b.onclick = () => { sfx("menu"); cuLook = +b.dataset.look; keep(() => openCustom(cur, pick)); });
   el.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => { sfx("menu"); keep(() => openCustom(cur, pick === b.dataset.slot ? null : b.dataset.slot)); });
   el.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
     const all = eqLoad(), v = all[cur] || {}; if (b.dataset.eq) v[pick] = b.dataset.eq; else delete v[pick];
