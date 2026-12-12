@@ -3530,7 +3530,7 @@ async function cpuMain(c) {
   for (const x of aliveOf(c.side)) while (x.s.debt > 0 && moneyOf(c.side) >= 4) { pay(c.side, 1, null); x.s.debt--; log(`${nm(x)}の借金を返した`); }
 }
 function brainwash(c) {
-  const pool = aliveOf(1 - c.side).filter(x => targetable(x) && !x.brainwashed);
+  const pool = aliveOf(1 - c.side).filter(x => targetable(x) && !x.brainwashed && !(S.hard && x.boss));   // HARD：メモリーのボスは洗脳されない
   if (!pool.length) return;
   const t = pick(pool); t.brainwashed = true;
   fx("cut", { u: c.uid, t: "洗脳", s: "第二ability", c: "#ff6ec8", so: true }); O({ type: "fx", fx: "ability", uid: c.uid, pid: PID.ohashi, to: t.uid });
@@ -3540,7 +3540,7 @@ function brainwash(c) {
 }
 // キングホスト[大橋 央玲]（警察庁長官）：洗脳したキャラのabilityとskillをこのターン使う
 async function brainwashUse(c) {
-  const pool = aliveOf(1 - c.side).filter(x => targetable(x));
+  const pool = aliveOf(1 - c.side).filter(x => targetable(x) && !(S.hard && x.boss));
   if (!pool.length) return;
   const t = pick(pool); t.brainwashed = true; c.stolen = t.id; c.stolenVia = "洗脳";
   fx("cut", { u: c.uid, t: "洗脳", s: `${def(t).name}のabilityとskillを使う`, c: "#ff6ec8", so: true }); O({ type: "fx", fx: "ability", uid: c.uid, pid: PID.ohashi, to: t.uid });
