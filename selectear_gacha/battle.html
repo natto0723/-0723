@@ -1346,7 +1346,7 @@ const MEMORIES = {
   wither: { name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", helpOnly: 0, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
     tag: "フィールド：ability使用不可 ・ データ3で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
-    rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない", "データが3たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
+    rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが3たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -1499,7 +1499,7 @@ function newChar(id, side, mods = {}) {
   const uid = "u" + (S.seq++);
   const max = mods.max ?? CH[id].hp;
   const c = { uid, id, side, max, hp: Math.min(mods.hp ?? max, max), maxBase: max, lost: false, returned: false,
-    s: { pow: mods.pow || 0, powT: 0, powR: [], down: [], armor: mods.armor || 0, ana: 0, evade: 0, inv: 0, cover: null, poison: 0, panic: 0, restrain: 0, sleep: false, dash: false, home: 0,
+    s: { pow: mods.pow || 0, powT: 0, powR: [], down: [], armor: Math.min(3, mods.armor || 0), ana: 0, evade: 0, inv: 0, cover: null, poison: 0, panic: 0, restrain: 0, sleep: false, dash: false, home: 0,
       patience: 0, data: 0, debt: 0, drunk: 0, oshi: false, mitsu: 0, notbad: 0, ...(mods.st || {}) },
     jobs: [], used: {}, stolen: null, perm: null, revealed: false, seiryoku: true, yonige: true, lie: false, lieEnd: false, abOff: false, skOff: [], retal: {}, hitBy: {}, eaten: 0, skipOnce: false, iro: null };
   S.c[uid] = c; S.sides[side].uids.push(uid);
@@ -1516,7 +1516,7 @@ const EQUIP = {
   w_pipe: { s: "w", n: "鉄パイプ", r: "SR", e: { pow: 1 }, t: "パワー+1（与えるダメージ+1）" },
   w_katana: { s: "w", n: "妖刀「影縫」", r: "SSR", e: { pow: 2, hp: -3 }, t: "パワー+2・最大HP-3" },
   w_dice: { s: "w", n: "イカサマダイス", r: "SR", e: { money: 2 }, t: "バトル開始時 ◆+2" },
-  a_jacket: { s: "a", n: "防刃ジャケット", r: "R", e: { armor: 1 }, t: "開始時 装甲1（最初に受けるダメージ-1）" },
+  a_jacket: { s: "a", n: "防刃ジャケット", r: "R", e: { armor: 1 }, t: "開始時 装甲1（ダメージを1肩代わり）" },
   a_suit: { s: "a", n: "特注スーツ", r: "SR", e: { hp: 2 }, t: "最大HP+2" },
   a_coat: { s: "a", n: "軍用ロングコート", r: "SSR", e: { hp: 3, armor: 1 }, t: "最大HP+3・開始時 装甲1" },
   a_hood: { s: "a", n: "情報屋のフード", r: "SR", e: { ana: 2 }, t: "開始時 分析2（ダメージを合計2まで吸収）" },
@@ -1537,7 +1537,7 @@ function applyEquip() {   // your side only, once at the start of a battle
     const ids = eqOf(c.id).filter(Boolean); if (!ids.length) continue;
     const t = eqTotal(c.id);
     if (t.hp) { c.max = Math.max(1, c.max + t.hp); c.maxBase = Math.max(1, (c.maxBase || c.max) + t.hp); c.hp = c.max; }
-    c.s.pow += t.pow; c.s.armor += t.armor; c.s.ana += t.ana; if (t.evade) c.s.evade = 1;
+    c.s.pow += t.pow; c.s.armor = Math.min(ARMOR_MAX, c.s.armor + t.armor); c.s.ana += t.ana; if (t.evade) c.s.evade = 1;
     sd.money += t.money; S.eqHand = (S.eqHand || 0) + t.hand;   // extra cards: dealt with the opening hand
     c.equip = ids;
     log(`${nm(c)}の装備：${ids.map(e => EQUIP[e].n).join("・")}（${eqSumText(t)}）`, "a");
@@ -1624,6 +1624,7 @@ function pay(s, cost, payer, freeKey) {
 }
 
 /* ---------- statuses ---------- */
+const ARMOR_MAX = 3;   // 装甲は3より上にならない
 const buffKeys = ["powR", "armor", "ana", "evade", "inv", "dash"];
 function power(c) {
   let p = c.s.pow + c.s.powT + c.s.drunk + c.s.powR.reduce((a, x) => a + x.n, 0) - c.s.down.reduce((a, x) => a + x.n, 0);
@@ -1654,7 +1655,7 @@ function addStatus(c, key, src, opt = {}) {
     case "down": s.down.push({ n: opt.n || 1, r: 1 }); fx("st", { key, u: c.uid, t: `弱体化${opt.n || 1}`, c: "#b05cff", snd: "poison" }); break;
     case "powR": s.powR.push({ n: opt.n || 1, r: opt.r || 1 }); fx("st", { key, u: c.uid, t: `パワー+${opt.n || 1}`, c: "#ffe45c", snd: "power" }); break;
     case "powT": s.powT += opt.n || 1; fx("st", { key, u: c.uid, t: `パワー+${opt.n || 1}`, c: "#ffe45c", snd: "power" }); break;
-    case "armor": s.armor += opt.n || 1; fx("shield", { u: c.uid, c: "#3fb6ff" }); fx("st", { key, u: c.uid, t: `装甲+${opt.n || 1}`, c: "#3fb6ff" }); break;
+    case "armor": s.armor = Math.min(ARMOR_MAX, s.armor + (opt.n || 1)); fx("shield", { u: c.uid, c: "#3fb6ff" }); fx("st", { key, u: c.uid, t: `装甲${s.armor}${s.armor >= ARMOR_MAX ? "（最大）" : ""}`, c: "#3fb6ff" }); break;
     case "ana": s.ana += opt.n || 1; fx("shield", { u: c.uid, c: "#9fdcff" }); fx("st", { key, u: c.uid, t: `分析${s.ana}`, c: "#9fdcff" }); break;
     case "evade": s.evade = 1; fx("st", { key, u: c.uid, t: "回避", c: "#ffe45c", snd: "evade" }); break;
     case "inv": s.inv = Math.max(s.inv, 1); fx("shield", { u: c.uid, c: "#b05cff" }); fx("st", { key, u: c.uid, t: "無敵の人", c: "#b05cff" }); break;
@@ -1743,7 +1744,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   }
   if (!opt.pierce) {
     if (tgt.s.ana > 0) { const a = Math.min(tgt.s.ana, n); tgt.s.ana -= a; n -= a; if (a) { fx("shield", { u: tgt.uid, c: "#9fdcff" }); fx("snd", { s: tgt.s.ana === 0 ? "shatter" : "guard" }); } }
-    if (tgt.s.armor > 0 && n > 0) { n = Math.max(0, n - tgt.s.armor); fx("shield", { u: tgt.uid, c: "#3fb6ff" }); fx("snd", { s: "guard" }); fx("word", { u: tgt.uid, t: `装甲 −${tgt.s.armor}`, c: "#3fb6ff" }); }
+    if (tgt.s.armor > 0 && n > 0) { const a = Math.min(tgt.s.armor, n); tgt.s.armor -= a; n -= a; fx("shield", { u: tgt.uid, c: "#3fb6ff" }); fx("snd", { s: tgt.s.armor === 0 ? "shatter" : "guard" }); fx("word", { u: tgt.uid, t: `装甲 −${a}${tgt.s.armor ? `（残り${tgt.s.armor}）` : "（消滅）"}`, c: "#3fb6ff" }); }   // 装甲：受けたダメージの分だけ削れる（最大3）
   }
   return hurt(tgt, n, src, opt);
 }
@@ -2863,7 +2864,7 @@ function statusList(c) {
   if (s.pow) add("P", G, `パワー+${s.pow}`, s.pow, "ずっと", "atk_up", `与えるダメージ+${s.pow}`);
   if (pr) add("P", G, `パワー+${pr}`, pr, `あと${Math.max(...s.powR.map(x => x.r))}R`, "atk_up", `与えるダメージ+${pr}`);
   if (s.powT) add("P", G, `パワー+${s.powT}`, s.powT, "このターン", "atk_up", `このターンの間、与えるダメージ+${s.powT}`);
-  if (s.armor) add("装", "#2f7fd6", `装甲${s.armor}`, s.armor, "ダメージを受けるまで", "def_up", `受けるダメージ−${s.armor}。ダメージを受けると外れる`);
+  if (s.armor) add("装", "#2f7fd6", `装甲${s.armor}`, s.armor, "削れるまで", "def_up", `受けたダメージを装甲${s.armor}で肩代わりする（受けた分だけ減る）。最大3`);
   if (s.ckShield) add("盾", "#e0559a", `シールド${s.ckShield}`, s.ckShield, "次に受けるダメージ", "shield", `次に受けるダメージを${s.ckShield}減らす`);
   if (s.ana) add("析", "#3c9fc8", `分析${s.ana}`, s.ana, "", "barrier", `ダメージを${s.ana}まで吸収するバリア`);
   if (s.evade) add("避", "#c9a41f", "回避", "", "次の攻撃1回", "spd_up", "次の攻撃を1回かわす");
@@ -3424,6 +3425,7 @@ async function doTurn(uid, extra = false) {
   if (c.s.home > 0) { fx("word", { u: uid, t: "帰宅中", c: "#c9c6d6" }); await playFx(); return endTurn(c); }
   // 6 automatic ability + attribute
   if (!extra) {
+    if (wzOn() && c.side === 1 && (c.id === "wither" || c.id === "wholo")) wPickAbility(c);   // ウィザー側：毎ターン、あなたのキャラのabilityから1つ選んで使う
     for (const ab of abilityList(c)) if (CH[ab].ab.k === "start") { runAuto(c, ab); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c); }
     if (c.brainwash === "control") { brainwash(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c); }
     if (c.brainwash === "use") { await brainwashUse(c); if (S.winner !== null || !alive(c)) return endTurn(c); }
@@ -3619,7 +3621,7 @@ function openDevSetup() {
         <label>HP（今）<input type="number" data-m="hp" value="${m.hp ?? ""}" placeholder="${CH[selId].hp}" min="1" max="99"></label>
         <label>最大HP<input type="number" data-m="max" value="${m.max ?? ""}" placeholder="${CH[selId].hp}" min="1" max="99"></label>
         <label>パワー（ずっと）<input type="number" data-m="pow" value="${m.pow ?? ""}" placeholder="0" min="-9" max="9"></label>
-        <label>装甲<input type="number" data-m="armor" value="${m.armor ?? ""}" placeholder="0" min="0" max="9"></label>
+        <label>装甲<input type="number" data-m="armor" value="${m.armor ?? ""}" placeholder="0" min="0" max="3"></label>
         <label>分析<input type="number" data-st="ana" value="${st.ana ?? ""}" placeholder="0" min="0" max="9"></label>
         <label>借金<input type="number" data-st="debt" value="${st.debt ?? ""}" placeholder="0" min="0" max="2"></label>
         <label>酔い<input type="number" data-st="drunk" value="${st.drunk ?? ""}" placeholder="0" min="0" max="3"></label>
@@ -3679,7 +3681,7 @@ function renderDevPanel(body) {
     else if (v === "healall") for (const x of allAlive()) x.hp = x.max;
     else if (c) {
       if (v === "hp-") c.hp = Math.max(1, c.hp - 1); if (v === "hp+") c.hp = Math.min(c.max, c.hp + 1); if (v === "full") c.hp = c.max;
-      if (v === "pow-") c.s.pow--; if (v === "pow+") c.s.pow++; if (v === "arm-") c.s.armor = Math.max(0, c.s.armor - 1); if (v === "arm+") c.s.armor++;
+      if (v === "pow-") c.s.pow--; if (v === "pow+") c.s.pow++; if (v === "arm-") c.s.armor = Math.max(0, c.s.armor - 1); if (v === "arm+") c.s.armor = Math.min(ARMOR_MAX, c.s.armor + 1);
       if (v === "debt-") c.s.debt = Math.max(0, c.s.debt - 1); if (v === "debt+") { c.s.debt++; settle(); }
       if (v === "clear") { clearDebuffs(c); c.s.powR = []; c.s.armor = 0; c.s.ana = 0; c.s.evade = 0; c.s.inv = 0; c.s.dash = false; }
       if (v === "lost") { lose(c, { noSpecial: true }); checkWin(); } if (v === "revive" && c.lost) { c.lost = false; c.returned = false; c.hp = c.max; }
@@ -3821,6 +3823,18 @@ function wDev(c, key, from) {
   key = key && WDEV[key] ? key : pick(keys); if (!key) return;
   S.wDev = S.wDev || [false, false]; S.wDev[s] = true;
   wCmd(c, key);
+}
+/* ウィザー・ホログラム: each turn, pick one of your characters' abilities to use (CPU judgment) */
+function wPickAbility(c) {
+  c.perm = null;
+  const ids = [...new Set(members(0).filter(x => !x.lost).map(x => x.id))].filter(id => CH[id].ab && ["start", "choose"].includes(CH[id].ab.k) && id !== c.id);
+  if (!ids.length) return;
+  // prefer an ability that has something to act on (a choose-ability needs targets)
+  const ok = ids.filter(id => CH[id].ab.k === "start" || chooseTargets(c, id).length);
+  const id = pick(ok.length ? ok : ids);
+  c.perm = id;
+  fx("wzroot", { u: c.uid, cmd: `load_ability --from ${id}`, t: `${CH[id].ab.n}をコピー` });
+  log(`${nm(c)}は${CH[id].name}のability［${CH[id].ab.n}］を選んだ`, "e");
 }
 /* root: every turn of a hologram / ウィザー, one small command */
 const WROOT = [
