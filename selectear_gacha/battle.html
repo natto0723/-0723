@@ -2121,7 +2121,7 @@ function playCard(s, kUid, tgtUid, actor, opt) {
   sd.hand.splice(i, 1);
   if (d.quick) {   // trap: set face down now (paid now), fires by itself on the other side's turn; the other side never sees it
     (sd.traps = sd.traps || []).push({ uid: k.uid, cid: k.cid });
-    if (!sd.cpu) { fx("banner", { t: "TRAP SET", s: d.n, c: "#3dffb0" }); log(`${nm(actor)}：トラップ「${d.n}」を伏せた`, "a"); }
+    if (!sd.cpu) { if (!S.sim) sfx("menu"); fx("banner", { t: "TRAP SET", s: d.n, c: "#3dffb0" }); log(`${nm(actor)}：トラップ「${d.n}」を伏せた`, "a"); }
     settle(); return;
   }
   const t = tgtUid ? ch(tgtUid) : null;
@@ -2447,7 +2447,15 @@ const SEFILE = {
   buff: "se_b_power.mp3",
   barrier: "se_b_barrier.mp3",   // 氷魔法1（バリア系）
   barrierUp: "se_b_barrier.mp3",
-  ice: "se_b_ice.mp3"            // 氷魔法で凍結
+  ice: "se_b_ice.mp3",           // 氷魔法で凍結
+  // UI sounds shared with the gacha / hologram side, so menus sound the same everywhere
+  click: "se_tap.mp3",           // ボタン・タップ
+  menu: "se_switch.mp3",         // コマンドを開く・畳む・トラップを伏せる（カードを返す音）
+  decide: "se_decide.mp3",       // ターン終了・決定
+  start: "se_gamestart.mp3",     // BATTLE START
+  victory: "se_confirm.mp3",     // VICTORY
+  defeat: "se_b_shatter.mp3",    // DEFEAT（盤面が崩れる）
+  trap: "se_b_skill.mp3"         // トラップ発動（居合）
 };
 const SEBUF = {};
 const SE_AVAILABLE = Object.values(SEFILE);   // files added to the page (names from SEFILE); the rest use the synthesised sounds
@@ -2456,6 +2464,8 @@ function playFile(k) { const a = SEBUF[k]; if (!a || PREF.vol <= 0) return false
 SFX.crit = SFX.crit || (() => { SFX.hitL(); tone(1800, .2, "square", .05, 600); });
 SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
 SFX.cutin = SFX.cutin || (() => SFX.abil());
+// fallbacks when a UI file is missing
+SFX.victory = SFX.victory || (() => SFX.win()); SFX.menu = SFX.menu || (() => SFX.click()); SFX.decide = SFX.decide || (() => SFX.turn()); SFX.start = SFX.start || (() => SFX.turn()); SFX.trap = SFX.trap || (() => SFX.click());
 SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
 const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
 // the old effect engine's own sounds use the files too when present
@@ -2878,11 +2888,11 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
       <button type="button" class="cm end" id="endBtn"><span class="jp">ターン終了</span><span class="en">TURN END</span></button>`;
   }
   act.innerHTML = cmdHead(c, mine) + `<div class="cmds">${h}</div>`;
-  act.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => { sfx("click"); UI.cmd = b.dataset.cmd; renderDock(); });
+  act.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => { sfx(b.dataset.cmd === "menu" ? "click" : "menu"); UI.cmd = b.dataset.cmd; renderDock(); });
   act.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { UI.cmd = "menu"; onSkill(b.dataset.sk); });
   const rp = act.querySelector("[data-repay]"); if (rp) rp.onclick = () => { UI.cmd = "menu"; onRepay(); };
   const hp = act.querySelector("[data-help]"); if (hp) hp.onclick = () => { UI.cmd = "menu"; onHelp(); };
-  const eb = $("endBtn"); if (eb) eb.onclick = () => { sfx("click"); cancelTarget(); finishMain(); };
+  const eb = $("endBtn"); if (eb) eb.onclick = () => { sfx("decide"); cancelTarget(); finishMain(); };
 }
 // names on hover (turn order icons, cards on the mat)
 (() => { const tip = $("nTip"); if (!matchMedia("(hover: hover)").matches) return;
@@ -2895,8 +2905,8 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
 function applyFolds() { const lo = PREF.logOpen !== false, ho = PREF.handOpen !== false;
   $("blog").classList.toggle("shut", !lo); $("blogFold").setAttribute("aria-expanded", String(lo));
   document.querySelector(".handwrap").classList.toggle("shut", !ho); $("handFold").setAttribute("aria-expanded", String(ho)); }
-$("blogFold").onclick = () => { PREF.logOpen = PREF.logOpen === false; savePref(); applyFolds(); sfx("click"); if (S) sizeCards(); };
-$("handFold").onclick = () => { if (!document.body.classList.contains("wide")) return; PREF.handOpen = PREF.handOpen === false; savePref(); applyFolds(); sfx("click"); if (S) sizeCards(); };
+$("blogFold").onclick = () => { PREF.logOpen = PREF.logOpen === false; savePref(); applyFolds(); sfx("menu"); if (S) sizeCards(); };
+$("handFold").onclick = () => { if (!document.body.classList.contains("wide")) return; PREF.handOpen = PREF.handOpen === false; savePref(); applyFolds(); sfx("menu"); if (S) sizeCards(); };
 applyFolds();
 function renderBLog() {
   if (!document.body.classList.contains("wide")) return;
@@ -2969,7 +2979,7 @@ function renderDock() {
   act.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => onSkill(b.dataset.sk));
   const rp = act.querySelector("[data-repay]"); if (rp) rp.onclick = () => onRepay();
   const hp = act.querySelector("[data-help]"); if (hp) hp.onclick = () => onHelp();
-  $("endBtn").onclick = () => { sfx("click"); cancelTarget(); finishMain(); };
+  $("endBtn").onclick = () => { sfx("decide"); cancelTarget(); finishMain(); };
 }
 // description text: "◆3" / "◆+1" become the diamond badge with the number inside, a bare "◆" a small empty diamond
 const rich = t => esc(t).replace(/◆([+\-]?\d+)?/g, (_, n) => `<span class="cd in${n ? "" : " e"}"><i></i>${n ? `<b>${n}</b>` : ""}</span>`);
@@ -3159,7 +3169,7 @@ async function springTrap(actor, kind, tgtUid) {
   const [x, t] = hit, s = foe(actor.side), sd = sideOf(s), d = CARDS[x.cid];
   sd.traps = sd.traps.filter(y => y !== x);
   const reactor = t || aliveOf(s)[0];
-  fx("banner", { t: "TRAP発動！", s: d.n, c: "#3dffb0" }); fx("cast", { side: s, cid: x.cid, name: d.n, by: nm(reactor), cost: 0 });
+  sfx("trap"); fx("banner", { t: "TRAP発動！", s: d.n, c: "#3dffb0" }); fx("cast", { side: s, cid: x.cid, name: d.n, by: nm(reactor), cost: 0 });
   log(`トラップ発動：「${d.n}」${t ? " → " + nm(t) : ""}`, s === 0 ? "a" : "e");
   CARD_FX[x.cid](s, reactor, t);
   const kg = kageOf(s); if (kg) gauge(kg, 1);
@@ -3355,7 +3365,7 @@ async function runGame() {
 function showResult() {
   const w = S.winner, me = 0;
   const cls = w === "draw" ? "draw" : (S.auto ? (w === 0 ? "win" : "lose") : w === me ? "win" : "lose");
-  sfx(cls === "win" ? "win" : "lose");
+  sfx(cls === "win" ? "victory" : "lose"); if (cls !== "win" && !sgOn() && !ckOn()) setTimeout(() => sfx("defeat"), 250);
   if (ckOn()) ckResult(w);
   if (sgOn()) { clearInterval(sgDread.hb); if (w === 1) { document.body.classList.add("sg-gray"); sgSe("ko"); sgText(S.special ? "影に、支配された" : "これが、陰の実力者", S.special || "DEFEAT", "#ff2f4a", 3.2, "top"); } else { document.body.classList.remove("sg-red"); sgSe("brk", .8); sgFlash("#fff", .7, 1.2); } }
   // numbers for the panels (your side = side 0)
@@ -3407,7 +3417,7 @@ async function start(ally, enemy, opt = {}) {
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
   if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
-  else fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" });
+  else { fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" }); sfx("start"); }
   matchStart(); settle();
   await runGame();
 }
@@ -3842,7 +3852,7 @@ function openCustom(sel) {
       ${d.sp ? `<section class="csp"><h3><i>SPECIAL</i></h3><p>${rich(d.sp)}</p></section>` : ""}
       <div class="csoon">装備・スキルツリー：準備中</div>
     </div></article></div>`;
-  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("click"); const y = el.querySelector(".clist").scrollTop; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("menu"); const y = el.querySelector(".clist").scrollTop; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
   $("cuBack").onclick = () => { sfx("click"); goTitle(); };
 }
 

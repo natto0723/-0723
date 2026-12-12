@@ -987,7 +987,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in");
   }
   function closeBattle() { const L = $("battleLayer"); L.hidden = true; $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
-  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); }   // result screen → ホームへ (the hologram select) if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } });
+  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } });
   $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => m.id + (m.ura ? "_m" : "")).join(","), "result"); });
   $("redraw").addEventListener("click", () => { if ($("redraw").disabled) return; mode = lastMode; paintMode(); $("drawBtn").click(); });
   $("toMenu").addEventListener("click", () => { se("tap"); show("menu"); });
