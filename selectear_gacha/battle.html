@@ -1396,7 +1396,7 @@ const MEMORIES = {
     tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
     rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け",  "勝利条件：同じラウンドのうちに3体ともスタンさせること", "スタンした子は、ラウンドの終わりにHP1/3でふっかつする（スタンしなかった子のHPはそのまま）", "ちいかわ：仲間に小さなシールド・1度だけスタンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：先制と妨害", "TRIO SYNC：なかよしゲージが8たまると「みんなで大騒ぎ！」（3体同時攻撃・パワー+1・あなたの全員に状態異常）"] },
-  anger: { hardHp: 1.35, hardDmg: 1.3, enemyHp: 0.6, enemyDmg: 0.95, name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP22 ・ skill全体攻撃 ・ 反撃無効",
+  anger: { hardHp: 1.3, hardDmg: 1.5, enemyHp: 0.6, enemyDmg: 0.95, name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP22 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは22（メモリー用に強化）。skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
   love: { hardHp: 2.3, hardDmg: 1.3, hardArmor: true, enemyHp: 0.65, name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
@@ -3870,10 +3870,10 @@ const WDEV = {
       b.max = b.maxBase = b.hp = 10; Object.assign(b, { cutBoss: true, summoned: true }); S.sides[s].size++;
       return `${b.bossName || CH[id].name}（HP10）を召喚`;
     } },
-  random_team: { cmd: "./randomize_team --target enemy --force", n: "ランダムチーム", t: s => wSideTxt(s, "相手のキャラ1人を入れ替えた", "あなたのキャラ1人を入れ替えた"), ok: s => aliveOf(foe(s)).some(x => x.id !== "wither"),
+  random_team: { cmd: "./randomize_team --target enemy --force", n: "ランダムチーム", t: s => wSideTxt(s, "相手のキャラ1人を入れ替えた", "あなたのキャラ1人を入れ替えた"), ok: s => aliveOf(foe(s)).some(x => x.id !== "wither" && !(S.memory && x.boss)),
     run: s => {
       const used = new Set(Object.values(S.c).map(x => x.id)), pool = shuffle(IDS.filter(id => !used.has(id) && CH[id].sk && CH[id].sk.length)); const out = [];
-      for (const c of shuffle(aliveOf(foe(s)).filter(x => x.id !== "wither")).slice(0, 1)) {   // 1人だけ入れ替える
+      for (const c of shuffle(aliveOf(foe(s)).filter(x => x.id !== "wither" && !(S.memory && x.boss))).slice(0, 1)) {   // メモリーのボスは入れ替えられない   // 1人だけ入れ替える
         const id = pool.shift(); if (!id) break; const r = c.hp / c.max, old = def(c).name;
         Object.assign(c, { id, max: CH[id].hp, maxBase: CH[id].hp, jobs: [], used: {}, skOff: [], stolen: null, perm: null, art: null, abFired: [], boss: false, bossName: null, bossShort: null });
         c.hp = Math.max(1, Math.round(CH[id].hp * r)); elOf(c.uid)?.remove(); out.push(`${old}→${CH[id].name}`);
