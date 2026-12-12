@@ -965,6 +965,117 @@ body.mat #board .f .sticons { margin-top: calc(var(--hh) * .55 + 6px); }
 
 /* ◆ badges: centre the number on its cap height, not on the font's line box (Chakra Petch sits high) */
 .cd > b { display: block !important; margin: 0 !important; padding: 0 !important; line-height: 1 !important; }   /* .peek b / .card b etc. must not leak in (their margin pushed the number up) */
+
+/* own cut-in (2.6s, flashy): flash + letterbox + spinning burst, the banner slams in with colour ghosts, a glint, the move name stamps, then it all slices away */
+.xo { position: fixed; inset: 0; z-index: 86; pointer-events: none; overflow: hidden; display: grid; place-items: center; --dir: 1; background: radial-gradient(ellipse at 50% 50%, rgba(110, 10, 150, .55), rgba(4, 0, 10, .82) 70%); animation: xoBg var(--d) ease both; }
+.xo.from-r { --dir: -1; }
+.xo-burst { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; background: repeating-conic-gradient(from 0deg, rgba(255, 120, 255, .28) 0 1.2deg, transparent 1.2deg 7deg); mask: radial-gradient(circle, transparent 8%, #000 30%); -webkit-mask: radial-gradient(circle, transparent 8%, #000 30%); animation: xoSpin var(--d) linear both; }
+.xo-bars { position: absolute; inset: 0; }
+.xo-bars::before, .xo-bars::after { content: ""; position: absolute; left: -5%; right: -5%; height: 13vh; background: #000; border-bottom: 2px solid #d63cff; box-shadow: 0 0 20px #d63cff; }
+.xo-bars::before { top: 0; transform: translateY(-100%) skewY(-2deg); animation: xoBarT var(--d) cubic-bezier(.2, .9, .2, 1) both; }
+.xo-bars::after { bottom: 0; border-bottom: 0; border-top: 2px solid #d63cff; transform: translateY(100%) skewY(-2deg); animation: xoBarB var(--d) cubic-bezier(.2, .9, .2, 1) both; }
+.xo-slash { position: absolute; left: -20%; right: -20%; top: 50%; height: 3px; background: linear-gradient(90deg, transparent, #fff 40%, #ff7bff 60%, transparent); box-shadow: 0 0 18px #ff7bff, 0 0 40px #d63cff; transform: rotate(-14deg) scaleX(0); animation: xoSlash var(--d) ease-out both; }
+.xo-art { position: relative; width: min(100vw, 1240px); animation: xoArt var(--d) cubic-bezier(.16, .9, .25, 1) both; }
+.xo-art img { display: block; width: 100%; }
+.xo-art .mn { position: relative; filter: drop-shadow(0 0 26px rgba(214, 60, 255, .85)); }
+.xo-art .g1, .xo-art .g2 { position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0; }
+.xo-art .g1 { filter: sepia(1) saturate(8) hue-rotate(270deg) brightness(1.2); animation: xoG1 var(--d) ease both; }
+.xo-art .g2 { filter: sepia(1) saturate(8) hue-rotate(140deg) brightness(1.2); animation: xoG2 var(--d) ease both; }
+.xo-glint { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .75) 50%, transparent 60%); background-size: 250% 100%; mix-blend-mode: overlay; -webkit-mask: var(--src) center / 100% 100%; mask: var(--src) center / 100% 100%; animation: xoGlint var(--d) ease-in-out both; }
+.xo-txt { position: absolute; left: 0; right: 0; bottom: 14vh; display: grid; justify-items: center; transform: skewX(-12deg); animation: xoTxt var(--d) cubic-bezier(.2, 1.4, .3, 1) both; }
+.xo-txt small { font: 900 italic clamp(12px, 1.6vw, 18px) var(--font-num); letter-spacing: .6em; color: #ffb8ff; text-shadow: 0 0 10px #d63cff; }
+.xo-txt b { font: 900 clamp(40px, 7.5vw, 96px)/1.05 var(--font-body); color: #fff; -webkit-text-stroke: 3px #2a0638; paint-order: stroke fill; text-shadow: 4px 0 0 #ff3ea5, -4px 0 0 #3efff0, 0 0 30px #d63cff; letter-spacing: .04em; }
+.xo-txt em { margin-top: 4px; font: 800 clamp(12px, 1.4vw, 16px) var(--font-body); font-style: normal; color: rgba(255, 255, 255, .85); letter-spacing: .2em; }
+.xo-flash { position: absolute; inset: 0; background: #fff; mix-blend-mode: screen; animation: xoFlash var(--d) linear both; }
+#app.xo-shake { animation: xoShake 2.6s linear both; }
+@keyframes xoBg { 0% { opacity: 0; } 4%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes xoSpin { 0% { opacity: 0; transform: rotate(0) scale(.6); } 6% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; transform: rotate(40deg) scale(1.15); } }
+@keyframes xoBarT { 0% { transform: translateY(-100%) skewY(-2deg); } 8%, 88% { transform: translateY(0) skewY(-2deg); } 100% { transform: translateY(-100%) skewY(-2deg); } }
+@keyframes xoBarB { 0% { transform: translateY(100%) skewY(-2deg); } 8%, 88% { transform: translateY(0) skewY(-2deg); } 100% { transform: translateY(100%) skewY(-2deg); } }
+@keyframes xoSlash { 0% { transform: rotate(-14deg) scaleX(0); opacity: 1; } 9% { transform: rotate(-14deg) scaleX(1); opacity: 1; } 16% { transform: rotate(-14deg) scaleX(1) scaleY(.2); opacity: 0; } 100% { opacity: 0; } }
+@keyframes xoArt { 0% { transform: translateX(calc(var(--dir) * -130%)) skewX(calc(var(--dir) * -24deg)) scale(1.15); filter: blur(10px) brightness(2.5); clip-path: inset(0 0 0 0); }
+  11% { transform: translateX(calc(var(--dir) * 5%)) skewX(calc(var(--dir) * -6deg)) scale(1.02); filter: blur(0) brightness(1.6); }
+  16% { transform: translateX(0) skewX(0) scale(1); filter: brightness(1); }
+  84% { transform: translateX(calc(var(--dir) * -1.5%)) scale(1.07); clip-path: inset(0 0 0 0); filter: brightness(1); }
+  92% { transform: translateX(calc(var(--dir) * 2%)) scale(1.08); clip-path: inset(0 0 0 0); filter: brightness(1.8); }
+  100% { transform: translateX(calc(var(--dir) * 40%)) skewX(calc(var(--dir) * 20deg)) scale(1.1); clip-path: inset(48% 0 48% 0); filter: brightness(3); } }
+@keyframes xoG1 { 0%, 9% { opacity: 0; transform: translate(0, 0); } 13% { opacity: .9; transform: translate(-16px, 4px); } 24% { opacity: 0; transform: translate(-4px, 0); } 86% { opacity: 0; } 90% { opacity: .8; transform: translate(-22px, -6px); } 100% { opacity: 0; } }
+@keyframes xoG2 { 0%, 9% { opacity: 0; transform: translate(0, 0); } 13% { opacity: .9; transform: translate(16px, -4px); } 24% { opacity: 0; transform: translate(4px, 0); } 86% { opacity: 0; } 90% { opacity: .8; transform: translate(22px, 6px); } 100% { opacity: 0; } }
+@keyframes xoGlint { 0%, 30% { background-position: 120% 0; } 48% { background-position: -20% 0; } 100% { background-position: -20% 0; } }
+@keyframes xoTxt { 0%, 24% { opacity: 0; transform: skewX(-12deg) scale(2.6); filter: blur(6px); } 30% { opacity: 1; transform: skewX(-12deg) scale(.94); filter: blur(0); } 34% { transform: skewX(-12deg) scale(1); } 86% { opacity: 1; transform: skewX(-12deg) scale(1.03); } 100% { opacity: 0; transform: skewX(-12deg) scale(1.03) translateX(calc(var(--dir) * 40%)); } }
+@keyframes xoFlash { 0% { opacity: .95; } 5% { opacity: 0; } 11% { opacity: 0; } 12% { opacity: .7; } 15% { opacity: 0; } 27% { opacity: 0; } 28% { opacity: .55; } 32%, 89% { opacity: 0; } 91% { opacity: .5; } 100% { opacity: 0; } }
+@keyframes xoShake { 0%, 10% { transform: none; } 11% { transform: translate(-12px, 6px); } 13% { transform: translate(10px, -8px); } 15% { transform: translate(-6px, 4px); } 17%, 27% { transform: none; } 28% { transform: translate(8px, 6px); } 30% { transform: translate(-6px, -4px); } 32%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .xo, .xo * { animation-duration: 1ms !important; } #app.xo-shake { animation: none; } }
+
+/* ---------- result screen (VICTORY / DEFEAT) ---------- */
+.result.rs { z-index: 200; display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; padding: 18px; place-items: stretch; text-align: left; background: radial-gradient(ellipse at 30% 40%, rgba(140, 40, 220, .35), rgba(6, 3, 12, .95) 70%); }
+.result.rs.lose, .result.rs.draw { background: radial-gradient(ellipse at 70% 20%, rgba(160, 10, 40, .35), rgba(4, 2, 6, .96) 70%); }
+.rs-hero { position: relative; overflow: hidden; border: 2px solid #c35bff; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); box-shadow: inset 0 0 60px rgba(195, 91, 255, .5); animation: rsHero .7s cubic-bezier(.2, .9, .2, 1) both; }
+.lose .rs-hero, .draw .rs-hero { border-color: #ff2f5b; box-shadow: inset 0 0 60px rgba(255, 47, 91, .45); }
+.rs-arts { position: absolute; inset: 0; display: flex; }
+.rs-arts i { flex: 1; margin: 0 -6%; background: center 18% / cover; clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); filter: saturate(1.15) contrast(1.05); animation: rsArt .8s cubic-bezier(.2, .9, .2, 1) both; animation-delay: calc(.12s + var(--i) * .1s); }
+.rs-arts i:nth-child(2) { flex: 1.25; z-index: 1; }
+.lose .rs-arts i, .draw .rs-arts i { filter: grayscale(.85) brightness(.6) sepia(.3) hue-rotate(-30deg); }
+.rs-hero::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(120, 30, 200, .25), transparent 30%, rgba(40, 0, 70, .75) 75%, rgba(10, 0, 20, .95)), repeating-linear-gradient(115deg, transparent 0 60px, rgba(214, 60, 255, .12) 60px 64px); mix-blend-mode: normal; }
+.lose .rs-hero::before, .draw .rs-hero::before { background: linear-gradient(180deg, rgba(60, 0, 10, .35), transparent 30%, rgba(40, 0, 8, .8) 75%, rgba(8, 0, 2, .96)), repeating-linear-gradient(115deg, transparent 0 60px, rgba(255, 47, 91, .1) 60px 64px); }
+.rs-moon { display: none; }
+.lose .rs-moon, .draw .rs-moon { display: block; position: absolute; z-index: 1; right: 8%; top: -12%; width: 38%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #ff5a6e, #b0102c 55%, #4a0010 80%); box-shadow: 0 0 80px #ff2f5b; opacity: .7; mix-blend-mode: screen; }
+.draw .rs-moon { filter: grayscale(1); }
+.rs-slash { position: absolute; z-index: 3; inset: 0; background: linear-gradient(160deg, transparent 46%, rgba(255, 255, 255, .9) 48%, transparent 50%); mix-blend-mode: overlay; animation: rsSlash .9s ease-out .2s both; }
+.rs-brand { position: absolute; z-index: 4; left: 22px; top: 16px; display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; }
+.rs-brand i { grid-row: 1 / span 2; width: 46px; height: 34px; background: #fff; -webkit-mask: url(img/ui/i_crown.webp) center / contain no-repeat; mask: url(img/ui/i_crown.webp) center / contain no-repeat; filter: drop-shadow(0 0 6px #d63cff); }
+.rs-brand b { font: 900 italic 22px var(--font-num); letter-spacing: .06em; color: #fff; text-shadow: 0 0 10px #d63cff; } .rs-brand small { font: 700 italic 10px var(--font-num); letter-spacing: .3em; color: #e3c4ff; }
+.rs-title { position: absolute; z-index: 4; left: 4%; right: 8%; bottom: 8%; display: grid; justify-items: center; transform: rotate(-4deg); }
+.rs-crown { width: 90px; height: 60px; margin-bottom: -14px; background: linear-gradient(#fff, #f3c6ff); -webkit-mask: url(img/ui/i_crown.webp) center / contain no-repeat; mask: url(img/ui/i_crown.webp) center / contain no-repeat; filter: drop-shadow(0 0 10px #d63cff); animation: rsCrown .9s cubic-bezier(.2, 1.4, .3, 1) .55s both; }
+.lose .rs-crown, .draw .rs-crown { background: linear-gradient(#fff, #9a8a90); filter: drop-shadow(0 0 10px #ff2f5b); }
+.rs-title b { position: relative; font: 400 clamp(56px, 9vw, 128px)/1 var(--font-display); letter-spacing: .04em; font-style: italic; color: transparent; background: linear-gradient(180deg, #fff 20%, #f1d4ff 45%, #b56bff 60%, #fff 75%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px rgba(255, 255, 255, .7); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 22px #c35bff); animation: rsBig .8s cubic-bezier(.2, 1.4, .3, 1) .35s both; }
+.lose .rs-title b { background-image: linear-gradient(180deg, #fff 15%, #c9c3c6 45%, #7a0a1e 62%, #ff2f5b 80%); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 20px #ff2f5b); }
+.draw .rs-title b { background-image: linear-gradient(180deg, #fff, #c9c6d6 60%, #6d6a7a); filter: drop-shadow(0 0 16px #aaa); }
+.rs-title small { margin-top: 4px; padding: 0 40px; font: 800 15px var(--font-body); letter-spacing: .5em; color: #fff; background: linear-gradient(90deg, transparent, rgba(195, 91, 255, .5), transparent); animation: fadeIn .4s ease .9s both; }
+.lose .rs-title small { background: linear-gradient(90deg, transparent, rgba(255, 47, 91, .5), transparent); }
+.rs-title em { margin-top: 4px; font: 700 13px var(--font-body); font-style: normal; color: #d7b8ff; }
+.rs-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.rs-side section { position: relative; padding: 12px 16px; border: 1.5px solid rgba(195, 91, 255, .6); background: linear-gradient(160deg, rgba(60, 14, 90, .55), rgba(10, 4, 18, .9)); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); animation: rsIn .55s cubic-bezier(.2, .9, .2, 1) both; }
+.lose .rs-side section, .draw .rs-side section { border-color: rgba(255, 47, 91, .55); background: linear-gradient(160deg, rgba(70, 6, 20, .5), rgba(8, 2, 6, .92)); }
+.rs-res { animation-delay: .5s !important; } .rs-mvp { animation-delay: .7s !important; }
+.rs-side h3 { margin: 0 0 6px; font: 900 italic 15px var(--font-num); letter-spacing: .1em; color: #fff; text-shadow: 0 0 8px #c35bff; }
+.rs-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rs-side li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .1); font: 700 13px var(--font-body); color: #e8e2f2; }
+.rs-side li i { width: 16px; height: 16px; background: #e3c4ff; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.rs-side li b { font: 700 italic 22px var(--font-num); color: #fff; letter-spacing: .04em; }
+.rs-mvp { display: grid; grid-template-columns: 34% 1fr; gap: 12px; border-color: rgba(242, 193, 78, .75) !important; }
+.rs-mvpart { border-radius: 4px; background: center 15% / cover; min-height: 150px; box-shadow: 0 0 16px rgba(242, 193, 78, .45); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); }
+.lose .rs-mvpart { filter: grayscale(.7); }
+.rs-mvph { display: grid; margin-bottom: 4px; }
+.rs-mvph b { font: 400 italic 38px/1 var(--font-display); color: transparent; background: linear-gradient(180deg, #fff5c8, #f2c14e 55%, #8a5a0a); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 8px rgba(242, 193, 78, .7)); }
+.rs-mvph small { font: 700 italic 9px var(--font-num); letter-spacing: .2em; color: #f2c14e; } .rs-mvph em { font: 800 13px var(--font-body); font-style: normal; color: #fff; margin-top: 2px; }
+.rs-mvp li b { font-size: 17px; } .rs-mvp li { font-size: 12px; padding: 2px 4px; }
+.rs-quote { grid-column: 1 / -1; margin: 2px 0 0; padding: 6px 10px; text-align: center; font: 700 13px var(--font-body); color: #fff; border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .45); }
+.rs-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; animation: rsIn .5s cubic-bezier(.2, .9, .2, 1) .9s both; }
+.rs-btns button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; transform: skewX(-12deg); border: 2px solid #c35bff; background: linear-gradient(100deg, rgba(195, 91, 255, .3), #0c0614 60%); color: #fff; font: 800 14px var(--font-body); box-shadow: 0 0 12px rgba(195, 91, 255, .4); cursor: pointer; }
+.rs-btns button > * , .rs-btns button { font-style: normal; }
+.rs-btns button i { width: 18px; height: 18px; background: #fff; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.rs-btns button.pri { border-color: #fff; background: linear-gradient(100deg, #c35bff, #6a1fb0); box-shadow: 0 0 20px #c35bff; }
+.lose .rs-btns button, .draw .rs-btns button { border-color: #ff2f5b; background: linear-gradient(100deg, rgba(255, 47, 91, .25), #0c0408 60%); box-shadow: 0 0 12px rgba(255, 47, 91, .35); }
+.lose .rs-btns button.pri, .draw .rs-btns button.pri { border-color: #fff; background: linear-gradient(100deg, #ff2f5b, #7a0a1e); }
+.rs-btns button.sub { grid-column: 1 / -1; padding: 6px; font-size: 12px; border-width: 1px; opacity: .8; box-shadow: none; }
+.rs-btns button:hover { filter: brightness(1.25); }
+.win.rs::after { content: ""; position: fixed; inset: 0; background: #fff; pointer-events: none; animation: rsFlash .6s ease-out both; }
+/* defeat: the board crumbles before the panel comes in */
+body.rs-collapse #board .f { animation: rsFall 1.1s cubic-bezier(.5, 0, .9, .5) both; }
+body.rs-collapse #board .f:nth-child(2n) { animation-delay: .08s; } body.rs-collapse #board .f:nth-child(3n) { animation-delay: .16s; }
+body.rs-collapse #board { animation: rsShake .5s linear both; }
+body.rs-collapse::after { content: ""; position: fixed; inset: 0; z-index: 84; pointer-events: none; background: radial-gradient(ellipse, transparent 30%, rgba(120, 0, 20, .6)), repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 2px, transparent 2px 4px); animation: fadeIn .9s ease both; }
+@keyframes rsFall { 0% { transform: none; filter: none; } 25% { transform: rotate(-3deg) translateY(4px); filter: grayscale(1) brightness(.8); } 100% { transform: rotate(14deg) translateY(70vh); filter: grayscale(1) brightness(.3); opacity: 0; } }
+@keyframes rsShake { 0%, 100% { transform: none; } 20% { transform: translate(-8px, 4px); } 40% { transform: translate(7px, -5px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } }
+@keyframes rsHero { 0% { transform: translateX(-12%) skewX(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes rsArt { 0% { transform: translateY(14%) scale(1.15); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes rsSlash { 0% { transform: translateX(-60%); opacity: 1; } 100% { transform: translateX(60%); opacity: 0; } }
+@keyframes rsBig { 0% { transform: scale(2.6); opacity: 0; filter: blur(8px); } 60% { transform: scale(.95); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes rsCrown { 0% { transform: translateY(-40px) scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes rsIn { 0% { transform: translateX(40px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes rsFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+@media (max-width: 899px) { .result.rs { grid-template-columns: 1fr; grid-template-rows: minmax(240px, 42vh) auto; overflow-y: auto; padding: 10px; gap: 10px; } .rs-side { overflow: visible; } .rs-hero { clip-path: none; } .rs-title b { font-size: clamp(44px, 14vw, 80px); } }
 </style>
 </head>
 <body>
@@ -1488,12 +1599,14 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   }
   return hurt(tgt, n, src, opt);
 }
+// per-character battle stats for the result screen (与ダメージ・被ダメージ・撃破・支援)
+const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
   if (n <= 0) { fx("word", { u: tgt.uid, t: "0", c: "#c9c6d6" }); return 0; }
-  tgt.hp -= n;
+  { const real = Math.min(n, Math.max(0, tgt.hp)); tgt.hp -= n; if (src && src.side !== tgt.side) stOf(src).dmg += real; stOf(tgt).taken += real; }
   if (tgt.s.restrain > 0 && tgt.s.sleep) { tgt.s.restrain = 0; tgt.s.sleep = false; fx("word", { u: tgt.uid, t: "起きた", c: "#ffe45c" }); }
   fx("dmg", { u: tgt.uid, n, hp: Math.max(0, tgt.hp), max: tgt.max, src: src && src.uid, via: opt.via });
   log(`${src ? nm(src) + "→" : ""}${nm(tgt)}に${n}ダメージ`, tgt.side === 0 ? "e" : "a");
@@ -1542,7 +1655,7 @@ function lose(c, opt = {}) {
   if (S.memory === "chii" && CHII.includes(c.id) && !opt.final) { chiiKO(c); return; }
   c.hp = 0; c.lost = true; c.s.oshi = false; c.s.cover = null;
   if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
-  { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
+  { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side) stOf(k).kills++; if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
   // 我慢: a member of the group was lost
@@ -1799,6 +1912,7 @@ function useSkill(c, sk, tgtUid) {
   pay(c.side, cost, c, freeKey);
   c.used[key] = used + 1;
   const t = tgtUid ? ch(tgtUid) : null;
+  if (t && t.side === c.side) stOf(c).sup++;
   fx("cut", { u: c.uid, t: sk.d.n, s: (sk.via ? sk.via + "の" : "") + "skill", c: "#ffe45c", so: true, kind: "skill", big: sk.d.c >= 3 || /アトミック/.test(sk.d.n) });
   O({ type: "fx", fx: "skill", uid: c.uid, to: t && t !== c ? t.uid : (t ? t.uid : undefined), text: sk.d.n });
   log(`${nm(c)}の[skill]${sk.d.n}${t && t !== c ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
@@ -2011,6 +2125,8 @@ function playCard(s, kUid, tgtUid, actor, opt) {
     settle(); return;
   }
   const t = tgtUid ? ch(tgtUid) : null;
+  if (t && t.side === s && actor) stOf(actor).sup++;
+  S.cards = (S.cards || 0) + (s === 0 ? 1 : 0);
   const name = k.cid === "skillcard" ? `${CH[k.sk[0]].sk[k.sk[1]].n}（偽造）` : d.n;
   // 誠に遺憾です: the other side nullifies this spell
   if (d.k === "スペル" && sideOf(foe(s)).nullSpell) {
@@ -2324,7 +2440,8 @@ const SEFILE = {
   skillcut: "se_b_skill.mp3",
   shatter: "se_b_shatter.mp3",   // ガラスが割れる1（シールド割れ）
   barrierBreak: "se_b_shatter.mp3",
-  abil: "se_b_ability.mp3",      // 敵ユニット出現（ability）
+  abil: "se_b_ability.mp3",
+  cutin: "se_b_cutin.mp3",       // 金属タイトル表示（キャラ専用カットイン）      // 敵ユニット出現（ability）
   power: "se_b_power.mp3",       // 火炎魔法1（パワーアップ系）
   powerUp: "se_b_power.mp3",
   buff: "se_b_power.mp3",
@@ -2338,6 +2455,7 @@ for (const [k, f] of Object.entries(SEFILE)) { if (!SE_AVAILABLE.includes(f)) co
 function playFile(k) { const a = SEBUF[k]; if (!a || PREF.vol <= 0) return false; try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100); const p = x.play(); if (p && p.catch) p.catch(() => {}); return true; } catch { return false; } }
 SFX.crit = SFX.crit || (() => { SFX.hitL(); tone(1800, .2, "square", .05, 600); });
 SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
+SFX.cutin = SFX.cutin || (() => SFX.abil());
 SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
 const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
 // the old effect engine's own sounds use the files too when present
@@ -2431,22 +2549,31 @@ const CUTSEEN = new Set(), CUTIN_ON = false;   // カットインは一旦停止
 async function cutin(e) {
   if (PREF.cutin === false || !S) return;
   const c = ch(e.u); if (!c) return;
-  let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
-  const own = OWN_CUT[c.id] && kind !== "ko" && kind !== "boss";   // test: a character's own cut-in art (風野 only for now), shown for every skill too
-  if (!CUTIN_ON && !own) return;   // the general cut-ins stay off; only 風野's own one plays
-  if (kind === "skill" && !e.big && !own) return;
+  let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "combo" ? "combo" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
+  // a character's own cut-in art (風野 only for now): plays for the ability, and later for combo finishers (fx("cut", { kind: "combo", ... }))
+  const own = OWN_CUT[c.id] && (kind === "ability" || kind === "combo");
+  if (!CUTIN_ON && !own) return;   // the general cut-ins stay off; only the own art plays
+  if (kind === "skill" && !e.big) return;
   if (kind === "ability") { const key = c.uid + ":" + e.t; if (CUTSEEN.has(key)) return; CUTSEEN.add(key); }
   const v = e.v && ch(e.v), side = c.side, col = side === 0 ? "#3fb6ff" : "#ff2f5b";
-  const T = { skill: [e.t, "SKILL"], ability: [e.t, "ABILITY"], special: [e.t, e.s || "SPECIAL"], ko: [v ? `${fullName(v)} 撃破` : "撃破", "K.O."], boss: [fullName(c), "MEMORY BOSS"] }[kind];
-  const dur = { skill: 900, ability: 680, special: 900, ko: 950, boss: 1350 }[kind] / PREF.speed;
+  const T = { combo: [e.t, "COMBO"], skill: [e.t, "SKILL"], ability: [e.t, "ABILITY"], special: [e.t, e.s || "SPECIAL"], ko: [v ? `${fullName(v)} 撃破` : "撃破", "K.O."], boss: [fullName(c), "MEMORY BOSS"] }[kind];
+  const dur = { skill: 900, ability: 680, special: 900, ko: 950, boss: 1350, combo: 900 }[kind] / PREF.speed;
   const d = document.createElement("div");
   d.className = `ci ci-${kind} ${side === 0 ? "from-l" : "from-r"}`; d.style.setProperty("--c", kind === "boss" ? "#ff2f5b" : col); d.style.setProperty("--d", dur + "ms");
   d.innerHTML = `<div class="ci-band"><i class="ci-lines"></i><div class="ci-art" style="background-image:url(${imgC(c)})"></div><div class="ci-txt"><small>${esc(T[1])}</small><b>${esc(T[0])}</b>${kind === "ko" || kind === "boss" ? "" : `<em>${esc(fullName(c))}</em>`}</div></div>`;
-  if (own) { d.className += " ci-own"; d.style.setProperty("--d", (dur * 1.5) + "ms"); d.innerHTML = `<div class="ci-ownart"><img src="${OWN_CUT[c.id]}" alt=""></div><div class="ci-txt"><small>${esc(T[1])}</small><b>${esc(T[0])}</b><em>${esc(fullName(c))}</em></div>`; }
+  const ownDur = 2600 / Math.min(PREF.speed || 1, 1.25);   // timed to the 2.3s title SE
+  if (own) {
+    const src = OWN_CUT[c.id];
+    d.className = `xo ${side === 0 ? "from-l" : "from-r"}`; d.style.setProperty("--d", ownDur + "ms");
+    d.innerHTML = `<i class="xo-burst"></i><i class="xo-bars"></i><i class="xo-slash"></i>
+      <div class="xo-art"><img class="g1" src="${src}" alt=""><img class="g2" src="${src}" alt=""><img class="mn" src="${src}" alt=""><i class="xo-glint" style="--src:url(${src})"></i></div>
+      <div class="xo-txt"><small>${esc(T[1])}</small><b>${esc(T[0])}</b><em>${esc(fullName(c))}</em></div><i class="xo-flash"></i>`;
+    $("app").classList.remove("xo-shake"); void $("app").offsetWidth; $("app").classList.add("xo-shake");
+  }
   document.body.appendChild(d);
-  try { sfx(kind === "ko" ? "crit" : kind === "boss" ? "charge" : "abil"); } catch {}
-  await new Promise(r => setTimeout(r, own ? dur * 1.5 : dur));
-  d.remove();
+  try { sfx(own ? "cutin" : kind === "ko" ? "crit" : kind === "boss" ? "charge" : "abil"); } catch {}
+  await new Promise(r => setTimeout(r, own ? ownDur : dur));
+  d.remove(); if (own) $("app").classList.remove("xo-shake");
 }
 async function playFx() {
   const list = S.fx; S.fx = [];
@@ -3231,15 +3358,36 @@ function showResult() {
   sfx(cls === "win" ? "win" : "lose");
   if (ckOn()) ckResult(w);
   if (sgOn()) { clearInterval(sgDread.hb); if (w === 1) { document.body.classList.add("sg-gray"); sgSe("ko"); sgText(S.special ? "影に、支配された" : "これが、陰の実力者", S.special || "DEFEAT", "#ff2f4a", 3.2, "top"); } else { document.body.classList.remove("sg-red"); sgSe("brk", .8); sgFlash("#fff", .7, 1.2); } }
-  const big = w === "draw" ? "DRAW" : S.auto ? (w === 0 ? "味方WIN" : "敵WIN") : w === me ? "WIN" : "LOSE";
-  const m = document.createElement("div"); m.className = "result " + cls;
-  m.innerHTML = `${cls === "win" ? '<div class="rr"></div>' : ""}<div class="box"><div class="big">${big}</div><div class="en">${w === "draw" ? "引き分け" : cls === "win" ? "勝利" : "敗北"}</div>${S.special ? `<div class="en" style="color:#d7b8ff">${esc(S.special)}</div>` : ""}<div class="btns">
-    <button type="button" class="pri" data-r="again">もう一度</button>${S.dev ? '<button type="button" data-r="dev">開発者モードへ</button>' : ""}<button type="button" data-r="title">ガチャへ戻る</button><button type="button" data-r="board">盤面を見る</button></div></div>`;
-  m.querySelector('[data-r="again"]').onclick = () => { m.remove(); again(); };
-  m.querySelector('[data-r="title"]').onclick = () => goTitle();
-  m.querySelector('[data-r="board"]').onclick = () => m.remove();
-  const d = m.querySelector('[data-r="dev"]'); if (d) d.onclick = () => { m.remove(); openDevSetup(); };
-  document.body.append(m);
+  // numbers for the panels (your side = side 0)
+  const team = members(0).filter(c => !c.flipped || c.homeSide === 0);
+  const sum = k => team.reduce((t, c) => t + stOf(c)[k], 0);
+  const score = c => stOf(c).dmg + stOf(c).kills * 4 + stOf(c).sup * 2 + (c.lost ? 0 : 3);
+  const mvp = team.slice().sort((x, y) => score(y) - score(x))[0];
+  const ms = mvp ? stOf(mvp) : { dmg: 0, kills: 0, sup: 0, taken: 0 };
+  const win = cls === "win", big = w === "draw" ? "DRAW" : win ? "VICTORY" : "DEFEAT", jp = w === "draw" ? "引き分け" : win ? "戦闘勝利" : "戦闘敗北";
+  const quote = pick(win ? ["…まあ、当然の結果でしょ？", "次も、勝つ。", "このくらい、余裕。", "……悪くない勝ち方だ。"] : w === "draw" ? ["……決着は、次だ。"] : ["……まだ、終わりじゃない……", "次は、負けない。", "……こんなところで、終われない。"]);
+  const row = (ic, l, v) => `<li><i style="--ic:url(img/ui/i_${ic}.webp)"></i><span>${l}</span><b>${v}</b></li>`;
+  const two = n => String(n).padStart(2, "0");
+  const m = document.createElement("div"); m.className = "result rs " + cls;
+  m.innerHTML = `<div class="rs-hero"><div class="rs-arts">${team.slice(0, 3).map((c, i) => `<i style="background-image:url(${imgC(c)});--i:${i}"></i>`).join("")}</div><i class="rs-moon"></i><i class="rs-slash"></i>
+      <div class="rs-brand"><i></i><b>SELECTEAR</b><small>BATTLE RESULT</small></div>
+      <div class="rs-title"><i class="rs-crown"></i><b data-t="${big}">${big}</b><small>${jp}</small>${S.special ? `<em>${esc(S.special)}</em>` : ""}</div></div>
+    <div class="rs-side">
+      <section class="rs-res"><h3>BATTLE RESULT</h3><ul>
+        ${row("hourglass", win ? "クリアラウンド" : "経過ラウンド", two(S.round || 1))}${row("swords", "総ダメージ", sum("dmg").toLocaleString())}${row("shield", "被ダメージ", sum("taken").toLocaleString())}${row("skull", "撃破数", two(sum("kills")))}${row("cards", "使ったカード", two(S.cards || 0))}</ul></section>
+      ${mvp ? `<section class="rs-mvp"><div class="rs-mvpart" style="background-image:url(${imgC(mvp)})"></div><div class="rs-mvpin"><div class="rs-mvph"><b>MVP</b><small>MOST VALUABLE PLAYER</small><em>${esc(fullName(mvp))}</em></div><ul>
+        ${row("swords", "与ダメージ", ms.dmg)}${row("skull", "撃破数", ms.kills)}${row("heart", "支援回数", ms.sup)}${row("shield", "被ダメージ", ms.taken)}</ul></div><p class="rs-quote">「${quote}」</p></section>` : ""}
+      <div class="rs-btns">${win ? `<button type="button" data-r="home"><i style="--ic:url(img/ui/i_crown.webp)"></i>ホームへ</button><button type="button" class="pri" data-r="again"><i style="--ic:url(img/ui/i_pulse.webp)"></i>再挑戦</button>`
+        : `<button type="button" class="pri" data-r="again"><i style="--ic:url(img/ui/i_pulse.webp)"></i>再挑戦</button><button type="button" data-r="team"><i style="--ic:url(img/ui/i_cards.webp)"></i>編成を見直す</button><button type="button" data-r="home"><i style="--ic:url(img/ui/i_crown.webp)"></i>ホームへ</button>`}
+        ${S.dev ? '<button type="button" data-r="dev"><i style="--ic:url(img/ui/i_gear.webp)"></i>開発者モード</button>' : ""}<button type="button" class="sub" data-r="board">盤面を見る</button></div>
+    </div>`;
+  m.querySelector('[data-r="again"]').onclick = () => { sfx("click"); m.remove(); document.body.classList.remove("rs-collapse"); again(); };
+  m.querySelector('[data-r="home"]').onclick = () => { sfx("click"); if (window.parent !== window) parent.postMessage({ selectear: "battleHome" }, "*"); else location.href = "index.html"; };
+  const tm = m.querySelector('[data-r="team"]'); if (tm) tm.onclick = () => { sfx("click"); if (S.dev) { m.remove(); document.body.classList.remove("rs-collapse"); openDevSetup(); } else goTitle(); };
+  m.querySelector('[data-r="board"]').onclick = () => { m.remove(); document.body.classList.remove("rs-collapse"); };
+  const d = m.querySelector('[data-r="dev"]'); if (d) d.onclick = () => { m.remove(); document.body.classList.remove("rs-collapse"); openDevSetup(); };
+  if (win) document.body.append(m);
+  else { document.body.classList.add("rs-collapse"); setTimeout(() => document.body.append(m), 1150); }   // defeat: the board crumbles first
 }
 
 /* ---------- start ---------- */
