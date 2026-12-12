@@ -460,10 +460,8 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .ms-vs .t { display: grid; overflow: hidden; } .ms-vs small { font: 700 10px var(--font-body); color: #ffc2cf; } .ms-vs b { font: 900 14px var(--font-body); color: #fff; overflow: hidden; text-overflow: ellipsis; }
 .ms-grid { position: absolute; z-index: 2; top: calc(130px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(960px, 96vw); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ms-tile { position: relative; width: clamp(56px, 7.4vw, 84px); aspect-ratio: 1; padding: 0; border: 2px solid rgba(255, 255, 255, .18); background: #120d1c; overflow: hidden; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: transform .12s, border-color .12s, box-shadow .12s; }
-.memc.masked img, .wlock img { filter: brightness(0) !important; }
+.memc.masked img { filter: brightness(0) !important; }
 .memc.masked img { border-color: #333; box-shadow: 0 0 18px rgba(76, 227, 154, .35); }
-.wlock { --tc: #222 !important; }
-.wlock span, .wlock b { color: #8a8a8a; letter-spacing: .2em; }
 .ms-tile img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; filter: saturate(.9) brightness(.85); transition: filter .12s; }
 .ms-tile span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 3px; font: 800 10px var(--font-body); color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .9)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ms-tile i { position: absolute; top: 3px; right: 3px; min-width: 18px; padding: 0 4px; font: 900 11px/18px var(--font-latin); font-style: normal; color: #0a0612; background: var(--tc); border-radius: 9px; box-shadow: 0 0 8px var(--tc); }
@@ -743,10 +741,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const URA = {
     ohashi: { name: "キングホスト[大橋 央玲]", short: "キングホスト", img: "img/f_ohashi_memory.webp", style: "キングホスト（洗脳）", role: "キングホスト" },
     chou: { name: "チャイナマフィア[超（スーパー）ヤン]", short: "超ヤン", img: "img/f_chou_memory.webp", style: "チャイナマフィア（スーパーアーマー）", role: "チャイナマフィア" },
-    hirabayashi: { name: "警察庁長官[平林 頼生]", short: "警察庁長官", img: "img/f_hirabayashi_memory.webp", style: "警察庁長官（全skill）", role: "警察庁長官" }
+    hirabayashi: { name: "警察庁長官[平林 頼生]", short: "警察庁長官", img: "img/f_hirabayashi_memory.webp", style: "警察庁長官（全skill）", role: "警察庁長官" },
+    kobukuda: { name: "ウィザー", short: "ウィザー", img: "img/f_wither.webp", style: "ハッカー（完全掌握）", role: "ハッカー", toId: "wither", hp: 16, abil: "完全掌握：データ5で相手1人のability・skill・ジョブを奪う" }   // 秘密：小福田を5連打
   };
+  const teamId = (id, on) => on ? (URA[id].toId || id + "_m") : id;
   const ura = new Set();
-  const view = r => ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : r.hp } : r;
+  const view = r => ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : URA[r.id].hp || r.hp } : r;
   let tapRun = { id: null, n: 0, t: 0 };
   function uraTap(id) {
     const now = Date.now();
@@ -1056,7 +1056,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   function closeBattle() { const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
   addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } });
-  $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => m.id + (m.ura ? "_m" : "")).join(","), "result"); });
+  $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => teamId(m.id, m.ura)).join(","), "result"); });
   $("redraw").addEventListener("click", () => { if ($("redraw").disabled) return; mode = lastMode; paintMode(); $("drawBtn").click(); });
   $("toMenu").addEventListener("click", () => { se("tap"); show("menu"); });
 
@@ -1142,18 +1142,6 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   // 秘密のメモリー：最初は真っ黒の？？？。1回タップで情報開示（保存。アップデートしても黒には戻らない）
   const memSeen = new Set(store.get("selectearMemSeen", []));
   const mv = m => m.secret && !memSeen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "タップして情報を開示"], bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true } : m;
-  // 秘密のキャラ ウィザー：キャラ選択で？？？を5回タップすると選べる（ページを開くたびにリセット）
-  const WITHER_R = { id: "wither", name: "ウィザー", kana: "うぃざー", ...TONES.green, c: "#4ce39a", style: "ハッカー（完全掌握）", role: "ハッカー", hp: 16, abil: "完全掌握：データ5で相手1人のability・skill・ジョブを奪う", line: "", img: "img/f_wither.webp" };
-  let witherOpen = false, witherTaps = { n: 0, t: 0 };
-  const rosterOf = id => ROSTER.find(x => x.id === id) || (id === "wither" && witherOpen ? WITHER_R : null);
-  function witherTap() {   // true while still locked (the tap was used up by the counter)
-    if (witherOpen) return false;
-    const now = Date.now(); witherTaps = now - witherTaps.t < 1500 ? { n: witherTaps.n + 1, t: now } : { n: 1, t: now };
-    if (witherTaps.n >= 5) { witherOpen = true; se("reveal"); buzz([20, 40, 80]); flash(); toast("ACCESS GRANTED：ウィザー"); }
-    else { se("tap"); buzz(10); }
-    return true;
-  }
-  const witherTile = (attr, cls, on, n) => witherOpen ? null : `<button type="button" class="${cls} wlock" ${attr}="wither" style="--tc:#1b1b1b" aria-pressed="false" aria-label="？？？"><img src="${A("img/f_wither.webp")}" alt="" loading="lazy"><span>？？？</span>${witherTaps.n && Date.now() - witherTaps.t < 1500 ? `<i>${witherTaps.n}</i>` : ""}</button>`;
   document.querySelector(".holos").classList.add("four");
   function openMemory() { closePops(); const s = MEMS.find(m => m.id === memSel); if (s) memWorld = s.world; paintMemory(); show("memory"); }
   function paintMemory() {
@@ -1171,10 +1159,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       if (m.secret && !memSeen.has(m.id)) { memSeen.add(m.id); store.set("selectearMemSeen", [...memSeen]); se("reveal"); buzz([20, 40, 80]); flash(); toast(`情報開示：${m.name}`); }
       else se("tap");
       paintMemory(); });
-    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r0 = rosterOf(memTeam[i]), r = r0 && view(r0); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.short || r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
+    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.short || r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
     $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });
-    $("memRoster").innerHTML = [...ROSTER, ...(witherOpen ? [WITHER_R] : [])].map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("") + (witherOpen ? "" : `<button class="pick wlock" type="button" data-mr="wither" aria-pressed="false" style="--tc:#1b1b1b"><span class="cimg"><img src="${A("img/f_wither.webp")}" alt="" loading="lazy"></span><b>？？？</b></button>`);
-    $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (id === "wither" && witherTap()) { paintMemory(); return; } if (uraTap(id)) { if (i < 0) { if (memTeam.length >= 3) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
+    $("memRoster").innerHTML = ROSTER.map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
+    $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id)) { if (i < 0) { if (memTeam.length >= 3) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
     $("memGo").disabled = M.world !== memWorld || !!mv(M).masked;
     $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : `${mv(M).name}：${mv(M).boss}`;
   }
@@ -1185,14 +1173,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   function paintSel() {
     const M = MEMS.find(m => m.id === memSel), full = memTeam.length === 3;
     $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
-    $("msGrid").innerHTML = [...ROSTER, ...(witherOpen ? [WITHER_R] : [])].map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${memTeam.indexOf(r.id) + 1}</i>` : ""}</button>`; }).join("") + (witherTile("data-pk", "ms-tile") || "");
-    $("msSlots").innerHTML = [0, 1, 2].map(i => { const r0 = rosterOf(memTeam[i]), r = r0 && view(r0);
+    $("msGrid").innerHTML = ROSTER.map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${memTeam.indexOf(r.id) + 1}</i>` : ""}</button>`; }).join("");
+    $("msSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0);
       return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}</span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
         : `<div class="ms-slot" style="--tc:#5a5470"><span class="no">${i + 1}</span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");
     $("msGrid").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const id = b.dataset.pk;
-      if (id === "wither" && witherTap()) { paintSel(); return; }   // 秘密：？？？を5連打で解放
-      if (uraTap(id)) { paintSel(); return; }   // 裏仕様（5連打）はそのまま
+      if (uraTap(id)) { if (!memTeam.includes(id)) { if (memTeam.length >= 3) memTeam[2] = id; else memTeam.push(id); } paintSel(); return; }   // 裏仕様（5連打）：変身したキャラをそのまま選ぶ
       const at = memTeam.indexOf(id);
       if (at >= 0) { memTeam.splice(at, 1); se("tap"); paintSel(); return; }   // tap again = take back (no duplicates)
       if (memTeam.length >= 3) memTeam[2] = id; else memTeam.push(id);
@@ -1203,7 +1190,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const ch = $("msChal"), was = !ch.hidden; ch.hidden = !full;
     if (full && !was) { retrig(ch, "in"); setTimeout(() => se("cutin"), 120); buzz([30, 30, 80]); }
   }
-  $("msChal").addEventListener("click", () => { if (memTeam.length !== 3) return; se("gamestart"); buzz([30, 30, 60]); flash(); setTimeout(() => openBattle(`memory=${memSel}&team=${memTeam.map(id => ura.has(id) ? id + "_m" : id).join(",")}`, "memsel"), 380); });
+  $("msChal").addEventListener("click", () => { if (memTeam.length !== 3) return; se("gamestart"); buzz([30, 30, 60]); flash(); setTimeout(() => openBattle(`memory=${memSel}&team=${memTeam.map(id => teamId(id, ura.has(id))).join(",")}`, "memsel"), 380); });
   $("msBack").addEventListener("click", () => { se("tap"); show("memory"); paintMemory(); });
 
   addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("menu").classList.contains("on")) show("holo"); else if (!$("holo").classList.contains("on")) toResult(); });
