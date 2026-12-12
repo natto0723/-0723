@@ -1346,7 +1346,7 @@ Object.assign(CH, {
 });
 /* MEMORY エンヴィー・スクエア: ウィザー と ホログラム（分身）2体（IDSには入れない） */
 Object.assign(CH, {
-  wither: { name: "ウィザー", short: "ウィザー", rank: "S", hp: 16, ab: { n: "完全掌握", k: "start", t: "ターン開始時データ+1。データが3たまると、相手キャラ1人のability・skill・ジョブを完全に奪い、手札1枚と伏せたトラップもすべて奪う。開発者用裏コマンドを1試合に1回だけ使う（MEMORYでは、分身・召喚した仲間がいる間は狙えない）" },
+  wither: { name: "ウィザー", short: "ウィザー", rank: "S", hp: 16, ab: { n: "完全掌握", k: "start", t: "ターン開始時データ+1。データが5たまると、相手キャラ1人のability・skill・ジョブを完全に奪い（相手は1ラウンドで戻る）、手札1枚と伏せたトラップもすべて奪う。開発者用裏コマンドを1試合に1回だけ使う（MEMORYでは、分身・召喚した仲間がいる間は狙えない）" },
     sk: [{ n: "ハッキング", c: 1, tg: "enemy", t: "敵1人に1ダメージ。データ+1" }, { n: "マルウェア", c: 2, tg: "none", t: "敵全員に毒" }, { n: "DDoS攻撃", c: 2, tg: "enemy", t: "敵1人を1ラウンド拘束（フリーズ）" },
       { n: "ランサムウェア", c: 2, tg: "none", t: "相手の◆を2奪う" }, { n: "ファイアウォール", c: 1, tg: "none", t: "仲間全員に装甲1" }, { n: "スキャン", c: 1, tg: "none", t: "データ+2、カードを1枚引く" }] },
   wholo: { name: "ホログラム", short: "ホログラム", rank: "B", hp: 7, ab: { n: "ミラーリング", k: "start", t: "ウィザーの分身。ターンが来るたびにrootコマンドを1回使う。分身が残っている間、ウィザー本体は狙えない。ロストすると開発者コマンドが発動する" },
@@ -1354,7 +1354,7 @@ Object.assign(CH, {
 });
 /* MEMORY 黒苺（牛田のメモリー）: わがまま王女 */
 Object.assign(CH, {
-  kuroichigo: { name: "黒苺", short: "黒苺", rank: "S", hp: 14, ab: { n: "わがまま王女", k: "start", t: "ターン開始時、味方1人を巻き込んで1ダメージ。受けたダメージ1につき共有パーセント+10%（最大999%）。攻撃にパーセント分を上乗せ" },
+  kuroichigo: { name: "黒苺", short: "黒苺", rank: "S", hp: 14, ab: { n: "わがまま王女", k: "start", t: "ターン開始時、味方1人を巻き込んで1ダメージ。受けたダメージ1につき共有パーセント+5%、仲間がロストすると+100%（最大999%）。攻撃にパーセント分を上乗せ" },
     sk: [{ n: "命令よ", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "道連れの薔薇", c: 2, tg: "none", t: "味方1人と敵全員に1ダメージ" }, { n: "跪きなさい", c: 2, tg: "enemy", t: "敵1人を1ラウンド拘束" },
       { n: "茨の玉座", c: 1, tg: "none", t: "味方全員に装甲1" }, { n: "女王の癇癪", c: 3, tg: "none", t: "自分以外の場の全員（味方も）に2ダメージ" }] }
 });
@@ -1369,11 +1369,11 @@ const MEMORIES = {
   kuro: { name: "黒苺", sub: "わがまま王女の薔薇園", boss: "kuroichigo", enemy: ["fujikura", "kuroichigo", "kashima"], bossName: "黒苺", noHelp: true, loseAt: 2, bg: "bb_m_rose", bgm: "ordeal", intro: "kuro", col: "#ff2f6a",
     tag: "先に2体倒した方の勝ち ・ 受けるほど強くなる共有パーセント",
     units: [{ bossName: "藤倉 琉海", bossShort: "藤倉" }, { bossName: "黒苺", bossShort: "黒苺", art: "img/f_kuroichigo.webp" }, { bossName: "鹿島 咲恵", bossShort: "鹿島" }],
-    rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+10%（最大999%）。藤倉・鹿島・黒苺の全員が、攻撃にそのパーセントを上乗せする", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
+    rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+5%、仲間がロストすると+100%（最大999%）。藤倉・鹿島・黒苺の全員が、攻撃にそのパーセントを上乗せする", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
   wither: { name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", helpOnly: 0, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
-    tag: "フィールド：ability使用不可 ・ データ3で完全ハック ・ 開発者コマンド",
+    tag: "フィールド：ability使用不可 ・ データ5で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
-    rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが3たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
+    rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる（キャラは1ラウンドで元に戻る。奪われた技はウィザーが使い続ける）", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -1785,7 +1785,7 @@ const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
   if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : "#4ce39a" }); return 0; }
-  if (kuroSide(tgt.side) && n > 0) { const was = kpOf(tgt.side); S.kps[tgt.side] = Math.min(999, was + 10 * n); const now = S.kps[tgt.side]; if (now !== was) fx("st", { u: tgt.uid, t: `+${now - was}%（${now}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
+  if (kuroSide(tgt.side) && n > 0) { const was = kpOf(tgt.side); S.kps[tgt.side] = Math.min(999, was + 5 * n); const now = S.kps[tgt.side]; if (now !== was) fx("st", { u: tgt.uid, t: `+${now - was}%（${now}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
   if (n <= 0) { fx("word", { u: tgt.uid, t: "0", c: "#c9c6d6" }); return 0; }
@@ -1841,6 +1841,7 @@ function lose(c, opt = {}) {
   { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side) stOf(k).kills++; if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
   if (wzOn() && c.id === "wholo" && c.side === 1) wHoloLost(c);
+  if (kuroSide(c.side) && S.winner === null) { const was = kpOf(c.side); S.kps[c.side] = Math.min(999, was + 100); const k = members(c.side).find(x => x.id === "kuroichigo" && alive(x)) || c; fx("st", { u: k.uid, t: `仲間ロスト +${S.kps[c.side] - was}%（${S.kps[c.side]}%）`, c: "#ff2f6a" }); log(`わがまま：仲間のロストでパーセント+100%（${S.kps[c.side]}%）`, c.side === 0 ? "a" : "e"); }
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
   // 我慢: a member of the group was lost
   if (!(opt.src && opt.src.noCounter)) for (const f of aliveOf(c.side)) if (f.id === "fujikura" && !f.abOff) f.s.patience = Math.max(f.s.patience, 3);
@@ -2921,7 +2922,9 @@ function statusList(c) {
   if (s.restrain) add(s.sleep ? "眠" : "縛", "#6d6880", s.sleep ? "睡眠" : "拘束", s.restrain, `あと${s.restrain}T`, s.sleep ? "freeze" : "paralyze", s.sleep ? "眠っていて行動できない" : "拘束されていて行動できない");
   if (s.mark > 0) add("刻", "#a23be0", "影の刻印", "", `あと${s.mark}R`, "acc_dn", "影の刻印を刻まれ、狙われている");
   if (c.brainwashed) add("洗", "#e0559a", c.flipped ? "魅了：相手が操作中" : "魅了中", "", "", "charm", "魅了され、相手に操られている");
-  if (c.hacked) add("H", B, "完全ハック", "", "ずっと", "seal", "ウィザーにability・skill・ジョブを奪われた");
+  if (c.id === "wither") { const d = (S.wd || [0, 0])[c.side] || 0; add("D", "#2bb673", `データ ${d}/${W_DATA}`, d, `${W_DATA}で完全ハック`, "", `ウィザーの特殊ゲージ。${W_DATA}たまると相手1人を1ラウンド完全ハックする`); o[o.length - 1].gauge = true; }
+  if (c.id === "kuroichigo") { const k = kpOf(c.side); add("%", "#d6245a", `わがまま ${k}%`, k, "最大999%", "", "黒苺の特殊ゲージ（グループで共有）。1ダメージ受けるごとに+5%、仲間がロストすると+100%。グループ全員の攻撃に上乗せ"); o[o.length - 1].gauge = true; }
+  if (c.hacked) add("H", B, "完全ハック", "", "1ラウンド", "seal", "ウィザーにability・skill・ジョブを奪われた（1ラウンドで戻る）");
   else if (S.memory === "wither" && c.side === 0) add("封", B, "エンヴィー・スクエア", "", "この戦いの間", "seal", "フィールドの効果：abilityを使えない");
   else if (c.abOff) add("封", B, "封印", "", "HPが満タンで戻る", "seal", "abilityが使えない。HPが満タンになると戻る");
   if (s.debt) add("借", N, `借金${s.debt}`, s.debt, "", "", "取り立てられると借金の分ダメージ");
@@ -3015,14 +3018,10 @@ function paintFighter(c, el) {
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`;
   el.querySelector(".kgauge")?.remove();   // the special gauges live in the boss bar at the top
-  { // your own memory characters: their special gauge on top of the card (overlay: the card size does not change)
-    let g = "";
-    if (c.side === 0 && !c.lost && c.id === "wither") { const d = (S.wd || [0, 0])[0]; g = `<span>データ</span><b>${d}/${W_DATA}</b>${pips(d, W_DATA)}${S.wDev && S.wDev[0] ? "" : "<em>DEV</em>"}`; }
-    if (c.side === 0 && !c.lost && c.id === "kuroichigo") { const k = kpOf(0); g = `<span>わがまま</span><b>${k}%</b>`; }
-    let mg = el.querySelector(".mgauge"); if (g) { if (!mg) { mg = document.createElement("div"); mg.className = "mgauge"; el.append(mg); } mg.innerHTML = g; mg.classList.toggle("kr", c.id === "kuroichigo"); } else mg?.remove();
-  }
+  el.querySelector(".mgauge")?.remove();
+
   let si = el.querySelector(".sticons"); if (!si) { si = document.createElement("div"); si.className = "sticons"; el.querySelector(".art").after(si); }
-  const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE"), fit = Math.max(2, Math.floor((parseFloat(getComputedStyle(el).width) || 100) / (document.body.classList.contains("wide") ? 24 : 17)));
+  const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE" && !x.gauge), fit = Math.max(2, Math.floor((parseFloat(getComputedStyle(el).width) || 100) / (document.body.classList.contains("wide") ? 24 : 17)));
   si.innerHTML = (sl.length > fit ? sl.slice(0, fit - 1) : sl).map(stIcon).join("") + (sl.length > fit ? `<span class="sti more">+${sl.length - fit + 1}</span>` : "");
   el.querySelector(".chips").innerHTML = chipsOf(c).map(([kk, v]) => `<span class="chip ${kk}">${v}</span>`).join("");
   el.setAttribute("aria-label", `${fullName(c)} HP${c.hp}`);
@@ -3051,7 +3050,7 @@ function renderStrip() {
   let gauges = "";
   if (S.memory === "shadow") { const kv = c.s.kage || 0; gauges = `<div class="bgz"><span>陰の実力者ゲージ</span><b class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</b>${pips(kv, 5)}</div>`; }
   else if (S.memory === "kuro") { const kp = kpOf(1); gauges = `<div class="bgz"><span>わがままパーセント（黒苺側の攻撃に上乗せ）</span><b class="${kp >= 300 ? "full-t" : ""}">${kp}%</b><div class="gpips"><i class="on" style="flex:none;width:${Math.min(100, kp / 9.99)}%"></i></div></div>`; }
-  else if (S.memory === "wither") { const dv = (S.wd || [0, 0])[1]; gauges = `<div class="bgz"><span>データ（3で完全ハック）</span><b class="${dv >= 2 ? "full-t" : ""}">${dv} / 3</b>${pips(dv, 3)}</div><div class="bgz" style="--gc:#c77bff;flex:.6"><span>開発者コマンド</span><b>${S.wDev && S.wDev[1] ? "使用済み" : "未使用"}</b></div>`; }
+  else if (S.memory === "wither") { const dv = (S.wd || [0, 0])[1]; gauges = `<div class="bgz"><span>データ（5で完全ハック）</span><b class="${dv >= 4 ? "full-t" : ""}">${dv} / 5</b>${pips(dv, 5)}</div><div class="bgz" style="--gc:#c77bff;flex:.6"><span>開発者コマンド</span><b>${S.wDev && S.wDev[1] ? "使用済み" : "未使用"}</b></div>`; }
   else if (S.memory === "chii") { const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
     gauges = `<div class="bgz"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b>${pips(nk, NAKA_MAX)}</div><div class="bgz" style="--gc:#ffd84a;flex:.55"><span>スタン</span><b>${dn} / 3</b>${pips(dn, 3)}</div>`; }
   const key = c.uid + ":" + (shadowShown ? "S" : "M");
@@ -3566,6 +3565,10 @@ async function runGame() {
       S.queue = buildOrder(); S.done = [];
       log(`── ラウンド${S.round} ──`, "r");
       if (Object.values(S.c).some(x => x.id === "wither")) wSnap();
+      for (const x of Object.values(S.c)) if (x.hacked && x.hackUntil && S.round >= x.hackUntil) {   // 完全ハックは1ラウンドで戻る（ウィザーが奪った技はそのまま使える）
+        x.hacked = false; x.abOff = false; if (x.wSaved) { x.jobs = x.wSaved.jobs; x.perm = x.wSaved.perm; x.wSaved = null; }
+        fx("word", { u: x.uid, t: "ハック解除", c: "#4ce39a" }); log(`${nm(x)}の完全ハックが解けた`, x.side === 0 ? "a" : "e");
+      }
       roundIncome(0); roundIncome(1);   // interest once per round (the ◆ income comes every turn)
       if (!skipFx() && S.round > 1) fx("banner", { t: `ROUND ${S.round}`, s: "ラウンド", c: "#b05cff" });
       if (S.memory && MEMORIES[S.memory].fieldRule) {
@@ -3806,7 +3809,7 @@ $("tcmd").addEventListener("keydown", e => { if (e.key === "Escape") closeTerm()
 const wzOn = () => !!(S && S.memory === "wither");
 const wzWither = side => members(side).find(x => x.id === "wither" && alive(x)) || aliveOf(side).find(x => x.id === "wither");
 const wSideTxt = (side, me, them) => side === 0 ? me : them;   // texts from the point of view of the player
-const W_DATA = 3;
+const W_DATA = 5;
 function wData(n, src) {   // the データ gauge (per side): at 5, one of the other side's characters is completely hacked
   if (!S || S.winner !== null) return;
   const sd = src.side; S.wd = S.wd || [0, 0];
@@ -3819,7 +3822,7 @@ function wHack(side) {
   const f = foe(side), list = aliveOf(f).filter(x => !x.hacked && x.id !== "wither");
   if (!list.length) { S.wd[side] = W_DATA; return; }
   S.wd[side] = 0;
-  const t = pick(list); t.hacked = true; t.abOff = true;
+  const t = pick(list); t.hacked = true; t.abOff = true; t.hackUntil = S.round + 1; t.wSaved = { jobs: [...t.jobs], perm: t.perm };
   const took = [t.id, ...t.jobs.filter(j => j !== t.id)];
   w.wStolen = [...new Set([...(w.wStolen || []), t.id])];
   for (const j of took) if (!w.jobs.includes(j)) w.jobs.push(j);
@@ -3836,12 +3839,19 @@ function wSnap() {
   try { S.wSnapPrev = S.wSnapCur || null; S.wSnapCur = { round: S.round, c: structuredClone(S.c), sides: structuredClone(S.sides) }; } catch { S.wSnapCur = null; }
 }
 const WDEV = {
-  spawn_boss: { cmd: "sudo spawn --boss shadow", n: "スポーンボス", t: () => "シャドウを召喚した", ok: s => !members(s).some(x => x.id === "shadow"),
-    run: s => { const b = newChar("shadow", s, { max: 8 }); Object.assign(b, { art: "img/f_shadow.webp", bossName: "シャドウ", bossShort: "シャドウ", shadowMode: true, cutBoss: true, summoned: true }); S.sides[s].size++; return `シャドウ（HP${b.max}）を召喚` } },
-  random_team: { cmd: "./randomize_team --target enemy --force", n: "ランダムチーム", t: s => wSideTxt(s, "相手のチームを入れ替えた", "あなたのチームを入れ替えた"), ok: s => aliveOf(foe(s)).some(x => x.id !== "wither"),
+  spawn_boss: { cmd: "sudo spawn --boss random", n: "スポーンボス", t: () => "ボスキャラを召喚した", ok: s => !members(s).some(x => x.summoned),
+    run: s => {   // a random one of the boss characters (memory forms), HP 10
+      const pool = [["shadow", { art: "img/f_shadow.webp", bossName: "シャドウ", bossShort: "シャドウ", shadowMode: true }], ["kuroichigo", { art: "img/f_kuroichigo.webp", bossName: "黒苺", bossShort: "黒苺" }],
+        ...Object.keys(URA).map(id => [id, null])].filter(([id]) => !members(s).some(x => x.id === id && alive(x)));
+      const [id, extra] = pick(pool), b = newChar(id, s);
+      if (extra) Object.assign(b, extra); else { applyUnit(b, URA[id], false); b.ura = true; }
+      b.max = b.maxBase = b.hp = 10; Object.assign(b, { cutBoss: true, summoned: true }); S.sides[s].size++;
+      return `${b.bossName || CH[id].name}（HP10）を召喚`;
+    } },
+  random_team: { cmd: "./randomize_team --target enemy --force", n: "ランダムチーム", t: s => wSideTxt(s, "相手のキャラ1人を入れ替えた", "あなたのキャラ1人を入れ替えた"), ok: s => aliveOf(foe(s)).some(x => x.id !== "wither"),
     run: s => {
       const used = new Set(Object.values(S.c).map(x => x.id)), pool = shuffle(IDS.filter(id => !used.has(id) && CH[id].sk && CH[id].sk.length)); const out = [];
-      for (const c of aliveOf(foe(s)).filter(x => x.id !== "wither")) {
+      for (const c of shuffle(aliveOf(foe(s)).filter(x => x.id !== "wither")).slice(0, 1)) {   // 1人だけ入れ替える
         const id = pool.shift(); if (!id) break; const r = c.hp / c.max, old = def(c).name;
         Object.assign(c, { id, max: CH[id].hp, maxBase: CH[id].hp, jobs: [], used: {}, skOff: [], stolen: null, perm: null, art: null, abFired: [], boss: false, bossName: null, bossShort: null });
         c.hp = Math.max(1, Math.round(CH[id].hp * r)); elOf(c.uid)?.remove(); out.push(`${old}→${CH[id].name}`);
