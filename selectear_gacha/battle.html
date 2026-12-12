@@ -1348,7 +1348,7 @@ Object.assign(CH, {
 });
 /* MEMORY 黒苺（牛田のメモリー）: わがまま王女 */
 Object.assign(CH, {
-  kuroichigo: { name: "黒苺", short: "黒苺", rank: "S", hp: 14, ab: { n: "わがまま王女", k: "start", t: "ターン開始時、味方1人を巻き込んで1ダメージ。受けたダメージ1につき共有パーセント+25%（最大999%）。攻撃にパーセント分を上乗せ" },
+  kuroichigo: { name: "黒苺", short: "黒苺", rank: "S", hp: 14, ab: { n: "わがまま王女", k: "start", t: "ターン開始時、味方1人を巻き込んで1ダメージ。受けたダメージ1につき共有パーセント+10%（最大999%）。攻撃にパーセント分を上乗せ" },
     sk: [{ n: "命令よ", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "道連れの薔薇", c: 2, tg: "none", t: "味方1人と敵全員に1ダメージ" }, { n: "跪きなさい", c: 2, tg: "enemy", t: "敵1人を1ラウンド拘束" },
       { n: "茨の玉座", c: 1, tg: "none", t: "味方全員に装甲1" }, { n: "女王の癇癪", c: 3, tg: "none", t: "自分以外の場の全員（味方も）に2ダメージ" }] }
 });
@@ -1363,7 +1363,7 @@ const MEMORIES = {
   kuro: { name: "黒苺", sub: "わがまま王女の薔薇園", boss: "kuroichigo", enemy: ["fujikura", "kuroichigo", "kashima"], bossName: "黒苺", noHelp: true, loseAt: 2, bg: "bb_m_rose", bgm: "ordeal", intro: "kuro", col: "#ff2f6a",
     tag: "先に2体倒した方の勝ち ・ 受けるほど強くなる共有パーセント",
     units: [{ bossName: "藤倉 琉海", bossShort: "藤倉" }, { bossName: "黒苺", bossShort: "黒苺", art: "img/f_kuroichigo.webp" }, { bossName: "鹿島 咲恵", bossShort: "鹿島" }],
-    rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+25%（最大999%）。藤倉・鹿島・黒苺の全員が、攻撃にそのパーセントを上乗せする", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "メモリー対策：メモリー姿のキャラ（裏仕様・ウィザー等）の攻撃は黒苺側に効かない", "黒苺はわがまま：味方を巻き込んで戦う"] },
+    rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+10%（最大999%）。藤倉・鹿島・黒苺の全員が、攻撃にそのパーセントを上乗せする", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
   wither: { name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", helpOnly: 0, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
     tag: "フィールド：ability使用不可 ・ データ3で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
@@ -1776,8 +1776,7 @@ const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
   if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : "#4ce39a" }); return 0; }
-  if (S.memory === "kuro" && tgt.side === 1 && src && src.side === 0 && (src.ura || src.id === "wither")) { fx("word", { u: tgt.uid, t: "メモリー対策：無効", c: "#ff2f6a" }); return 0; }
-  if (S.memory === "kuro" && tgt.side === 1 && n > 0) { const was = S.kp || 0; S.kp = Math.min(999, was + 25 * n); if (S.kp !== was) fx("st", { u: tgt.uid, t: `+${S.kp - was}%（${S.kp}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
+  if (S.memory === "kuro" && tgt.side === 1 && n > 0) { const was = S.kp || 0; S.kp = Math.min(999, was + 10 * n); if (S.kp !== was) fx("st", { u: tgt.uid, t: `+${S.kp - was}%（${S.kp}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
   if (n <= 0) { fx("word", { u: tgt.uid, t: "0", c: "#c9c6d6" }); return 0; }
