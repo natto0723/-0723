@@ -710,6 +710,17 @@ body.wz #board .f[data-nm*="ホログラム"] .art::after { content: ""; positio
 @keyframes wzDel { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 20% { opacity: 1; clip-path: inset(0); } 80% { opacity: 1; } 100% { opacity: 0; } }
 .wz-root { position: absolute; width: 260px; padding: 6px 10px; background: rgba(0, 16, 8, .92); border: 1px solid #4ce39a; box-shadow: 0 0 16px rgba(76, 227, 154, .5); font: 12px/1.4 monospace; color: #8dffc4; animation: wzDel 1.7s steps(5) forwards; }
 .wz-root span { color: #4ce39a; } .wz-root b { display: block; color: #fff; font: 800 14px var(--font-body); }
+body.kr #sgfx { display: block; } body.kr #sgc, body.kr #sgvig, body.kr #sgeyes, body.kr #wzc { display: none; }
+body.kr.sh-s #app { animation: sgShakeS .32s linear; } body.kr.sh-l #app { animation: sgShakeL .75s linear; }
+.kr-petal { position: absolute; top: -20px; width: 14px; height: 10px; border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ff4d6d, #8a0020); box-shadow: 0 0 8px rgba(255, 47, 106, .6); opacity: .8; animation: krFall var(--d, 6s) linear forwards; }
+@keyframes krFall { from { transform: translate(0, 0) rotate(var(--r)); } to { transform: translate(var(--dx), 105vh) rotate(calc(var(--r) + 540deg)); opacity: .2; } }
+.kr-petal.burst { top: auto; animation: krBurst var(--d) ease-out forwards; }
+@keyframes krBurst { from { transform: translate(0, 0) rotate(var(--r)); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + 360deg)); opacity: 0; } }
+.kr-slash { position: absolute; width: 220px; height: 5px; margin-left: -110px; background: linear-gradient(90deg, transparent, #fff 40%, #ff2f6a 60%, transparent); box-shadow: 0 0 18px #ff2f6a; transform: rotate(var(--r)) scaleX(0); animation: sgSlash .5s cubic-bezier(.2, .9, .2, 1) forwards; }
+.kri .wzi-img { filter: drop-shadow(0 0 30px #ff2f6a); }
+.kri .wzi-t { text-shadow: 0 0 20px #ff2f6a, 0 0 60px #8a0020, 3px 0 #ff9ab0, -3px 0 #5a0018; }
+.kri .wzi-t small { color: #ffb3c4; }
+.kri.s1 .wzi-img { animation: none; opacity: .5; transition: opacity 1.5s; }
 .wzs { position: fixed; inset: 0; z-index: 290; display: grid; place-items: center; background: rgba(0, 10, 5, .72); transition: opacity .4s; pointer-events: none; }
 .wzs.out { opacity: 0; }
 .wzs-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(76, 227, 154, .07) 0 2px, transparent 2px 4px); animation: wzScan 1.2s linear infinite; }
@@ -1335,6 +1346,12 @@ Object.assign(CH, {
   wholo: { name: "ホログラム", short: "ホログラム", rank: "B", hp: 7, ab: { n: "ミラーリング", k: "start", t: "ウィザーの分身。ターンが来るたびにrootコマンドを1回使う。分身が残っている間、ウィザー本体は狙えない。ロストすると開発者コマンドが発動する" },
     sk: [{ n: "パケット攻撃", c: 1, tg: "enemy", t: "敵1人に1ダメージ" }, { n: "ノイズ", c: 2, tg: "none", t: "敵全員に1ダメージ" }] }
 });
+/* MEMORY 黒苺（牛田のメモリー）: わがまま王女 */
+Object.assign(CH, {
+  kuroichigo: { name: "黒苺", short: "黒苺", rank: "S", hp: 14, ab: { n: "わがまま王女", k: "start", t: "ターン開始時、味方1人を巻き込んで1ダメージ。受けたダメージ1につき共有パーセント+25%（最大999%）。攻撃にパーセント分を上乗せ" },
+    sk: [{ n: "命令よ", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "道連れの薔薇", c: 2, tg: "none", t: "味方1人と敵全員に1ダメージ" }, { n: "跪きなさい", c: 2, tg: "enemy", t: "敵1人を1ラウンド拘束" },
+      { n: "茨の玉座", c: 1, tg: "none", t: "味方全員に装甲1" }, { n: "女王の癇癪", c: 3, tg: "none", t: "自分以外の場の全員（味方も）に2ダメージ" }] }
+});
 const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
 const SIN = ["morooka", "yamanaka", "ushida", "fujikura", "ohashi", "kashima", "yanai"];
@@ -1343,6 +1360,10 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
+  kuro: { name: "黒苺", sub: "わがまま王女の薔薇園", boss: "kuroichigo", enemy: ["fujikura", "kuroichigo", "kashima"], bossName: "黒苺", noHelp: true, loseAt: 2, bg: "bb_m_rose", bgm: "ordeal", intro: "kuro", col: "#ff2f6a",
+    tag: "先に2体倒した方の勝ち ・ 受けるほど強くなる共有パーセント",
+    units: [{ bossName: "藤倉 琉海", bossShort: "藤倉" }, { bossName: "黒苺", bossShort: "黒苺", art: "img/f_kuroichigo.webp" }, { bossName: "鹿島 咲恵", bossShort: "鹿島" }],
+    rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+25%（最大999%）。藤倉・鹿島・黒苺の全員が、攻撃にそのパーセントを上乗せする", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "メモリー対策：メモリー姿のキャラ（裏仕様・ウィザー等）の攻撃は黒苺側に効かない", "黒苺はわがまま：味方を巻き込んで戦う"] },
   wither: { name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", helpOnly: 0, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
     tag: "フィールド：ability使用不可 ・ データ3で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
@@ -1492,7 +1513,8 @@ const members = s => S.sides[s].uids.map(ch);
 const aliveOf = s => { const out = members(s).filter(c => alive(c) && c.side === s); for (const c of Object.values(S.c)) if (c.side === s && alive(c) && !out.includes(c)) out.push(c); return out; };   // a brainwashed character counts for the side that moves it
 const targetable = c => alive(c) && c.s.home <= 0 && !wGuarded(c);
 // ウィザー: while a hologram or a summoned enemy is still up, the body cannot be targeted
-const wGuarded = c => !!(S && S.memory === "wither" && c.id === "wither" && c.side === 1 && aliveOf(1).some(x => x.uid !== c.uid));
+const wGuarded = c => !!(S && ((S.memory === "wither" && c.id === "wither" && c.side === 1 && aliveOf(1).some(x => x.uid !== c.uid))
+  || (S.memory === "kuro" && c.id === "kuroichigo" && c.side === 1 && !members(1).some(x => x.uid !== c.uid && x.lost))));   // 黒苺：サイドが1人ロストするまで狙えない
 const allAlive = () => Object.values(S.c).filter(alive);
 
 function newChar(id, side, mods = {}) {
@@ -1586,7 +1608,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (opt.hands && opt.hands[s]) for (const cid of opt.hands[s]) sd.hand.push(card(cid));
   }
   for (let i = 0; i < (S.eqHand || 0) && S.sides[0].deck.length; i++) S.sides[0].hand.push(card(S.sides[0].deck.shift()));
-  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
+  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
 
@@ -1706,6 +1728,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
     let total = 0; for (const x of aliveOf(tgt.side).filter(targetable)) total += damage(src, x, amount, { ...opt, aoe: true, single: false });
     return total;
   }
+  if (S.memory === "kuro" && src && src.side === 1 && tgt.side === 0 && S.kp > 0 && amount > 0) amount = Math.round(amount * (1 + S.kp / 100));   // 黒苺側：共有パーセントを上乗せ
   if (src && src.side !== tgt.side) {
     if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
     if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
@@ -1752,7 +1775,9 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
 const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
-  if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: "ファイアウォール：無効", c: "#4ce39a" }); return 0; }   // ウィザー本体は分身がいる間ダメージを受けない
+  if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : "#4ce39a" }); return 0; }
+  if (S.memory === "kuro" && tgt.side === 1 && src && src.side === 0 && (src.ura || src.id === "wither")) { fx("word", { u: tgt.uid, t: "メモリー対策：無効", c: "#ff2f6a" }); return 0; }
+  if (S.memory === "kuro" && tgt.side === 1 && n > 0) { const was = S.kp || 0; S.kp = Math.min(999, was + 25 * n); if (S.kp !== was) fx("st", { u: tgt.uid, t: `+${S.kp - was}%（${S.kp}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
   if (n <= 0) { fx("word", { u: tgt.uid, t: "0", c: "#c9c6d6" }); return 0; }
@@ -1903,6 +1928,7 @@ function runAuto(c, abId) {
   const a = CH[abId].ab;
   const cut = to => { (c.abFired = c.abFired || []).push(abId); fx("cut", { u: c.uid, t: a.n, s: "ability", c: "#ff4d5e", so: true }); O({ type: "fx", fx: "ability", uid: c.uid, pid: PID[abId], to }); log(`${nm(c)}の[ability]${a.n}`, c.side === 0 ? "a" : "e"); };
   switch (abId) {
+    case "kuroichigo": { cut(); const al = aliveOf(c.side).filter(x => x.uid !== c.uid); const t = al.length ? pick(al) : c; fx("word", { u: t.uid, t: "巻き込まれた", c: "#ff2f6a" }); hurt(t, 1, c); log(`黒苺のわがまま：${nm(t)}を巻き込んだ`, "e"); break; }
     case "wither": { cut(); wData(1, c); if (wzOn() && c.side === 1) wRoot(c); wDevMaybe(c); break; }
     case "wholo": { if (wzOn() && c.side === 1) wRoot(c); break; }
     case "morooka": {
@@ -2080,6 +2106,11 @@ function useSkill(c, sk, tgtUid) {
   settle();
 }
 const SKILL = {
+  "kuroichigo:0": (c, t) => damage(c, t, 2, { single: true }),
+  "kuroichigo:1": c => { const al = aliveOf(c.side).filter(x => x.uid !== c.uid); if (al.length) hurt(pick(al), 1, c); for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 1); },
+  "kuroichigo:2": (c, t) => addStatus(t, "restrain", c, { n: 1 }),
+  "kuroichigo:3": c => { for (const a of aliveOf(c.side)) addStatus(a, "armor", c, { n: 1 }); },
+  "kuroichigo:4": c => { for (const a of aliveOf(c.side).filter(x => x.uid !== c.uid)) hurt(a, 2, c); for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 2); },
   "wither:0": (c, t) => { damage(c, t, 1, { single: true }); wData(1, c); },
   "wither:1": c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) addStatus(t, "poison", c); },
   "wither:2": (c, t) => { addStatus(t, "restrain", c, { n: 1 }); fx("word", { u: t.uid, t: "フリーズ", c: "#4ce39a" }); },
@@ -2643,7 +2674,7 @@ function applyBg(force) {
   const key = force || (PREF.bg === "random" || !BGS.some(b => b[0] === PREF.bg) ? pick(BGS)[0] : PREF.bg);   // the old レンガ choice falls back to random
   const l = $("bgl");
   l.style.backgroundImage = `url(img/${key}.webp)`; l.classList.add("on");
-  const WC = { bb_9: "#48e1ff", bb_7: "#ff9b3d", bb_8: "#f2c14e", bb_6: "#4ce39a", bb_5: "#ff6ec8", bb_4: "#ff4d5e", bb_3: "#a98bff", bb_1: "#e8e6f0", bb_2: "#9fd8ff", bb_m_anger: "#ff4d5e", bb_m_envy: "#4ce39a", bb_m_love: "#ff6ec8", bb_m_pride: "#a98bff", bb_sg: "#b05cff", bb_chii_bg: "#ff8ac8" };
+  const WC = { bb_9: "#48e1ff", bb_7: "#ff9b3d", bb_8: "#f2c14e", bb_6: "#4ce39a", bb_5: "#ff6ec8", bb_4: "#ff4d5e", bb_3: "#a98bff", bb_1: "#e8e6f0", bb_2: "#9fd8ff", bb_m_anger: "#ff4d5e", bb_m_envy: "#4ce39a", bb_m_rose: "#ff2f6a", bb_m_love: "#ff6ec8", bb_m_pride: "#a98bff", bb_sg: "#b05cff", bb_chii_bg: "#ff8ac8" };
   document.body.style.setProperty("--wc", WC[key] || "#b05cff");
 }
 function bgPickHTML() {
@@ -2663,7 +2694,8 @@ const TRACKS = [
   { id: "saigo", name: "最後の鼓動", src: "bgm_saigo.mp3", hidden: true },        // シャドウガーデン
   { id: "moonlight", name: "moonlight", src: "bgm_moonlight.mp3", hidden: true },  // シャドウ覚醒後
   { id: "kurukuru", name: "Kuru kuru world", src: "bgm_kurukuru.mp3", hidden: true },  // ちいかわ
-  { id: "strife", name: "Unwanted strife", src: "bgm_strife.mp3", hidden: true }  // ウィザー
+  { id: "strife", name: "Unwanted strife", src: "bgm_strife.mp3", hidden: true },  // ウィザー
+  { id: "ordeal", name: "Graceful Ordeal", src: "bgm_ordeal.mp3", hidden: true }  // 黒苺
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -2760,7 +2792,7 @@ async function playFx() {
     if (e.k === "dmg") {
       const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
       retrig(elOf(e.u), "recoil");
-      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
+      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (krOn()) await sleep(140 + krHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
     } else if (e.k === "heal" && e.n > 0) {
       const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); if (ckOn()) ckHeal(e); else sfx("heal"); await sleep(120);
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
@@ -3004,6 +3036,7 @@ function renderStrip() {
   const col = S.memory === "shadow" ? "#b05cff" : M.col || "#ff2f5b";
   let gauges = "";
   if (S.memory === "shadow") { const kv = c.s.kage || 0; gauges = `<div class="bgz"><span>陰の実力者ゲージ</span><b class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</b>${pips(kv, 5)}</div>`; }
+  else if (S.memory === "kuro") { const kp = S.kp || 0; gauges = `<div class="bgz"><span>わがままパーセント（黒苺側の攻撃に上乗せ）</span><b class="${kp >= 300 ? "full-t" : ""}">${kp}%</b><div class="gpips"><i class="on" style="flex:none;width:${Math.min(100, kp / 9.99)}%"></i></div></div>`; }
   else if (S.memory === "wither") { const dv = (S.wd || [0, 0])[1]; gauges = `<div class="bgz"><span>データ（3で完全ハック）</span><b class="${dv >= 2 ? "full-t" : ""}">${dv} / 3</b>${pips(dv, 3)}</div><div class="bgz" style="--gc:#c77bff;flex:.6"><span>開発者コマンド</span><b>${S.wDev && S.wDev[1] ? "使用済み" : "未使用"}</b></div>`; }
   else if (S.memory === "chii") { const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
     gauges = `<div class="bgz"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b>${pips(nk, NAKA_MAX)}</div><div class="bgz" style="--gc:#ffd84a;flex:.55"><span>スタン</span><b>${dn} / 3</b>${pips(dn, 3)}</div>`; }
@@ -3537,6 +3570,7 @@ async function runGame() {
   S.turnUid = null; render(); showResult();
 }
 function showResult() {
+  if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemClear", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // MEMORY cleared (unlocks: 黒苺 → 牛田5連打)
   const w = S.winner, me = 0;
   const cls = w === "draw" ? "draw" : (S.auto ? (w === 0 ? "win" : "lose") : w === me ? "win" : "lose");
   sfx(cls === "win" ? "victory" : "lose"); if (cls !== "win" && !sgOn() && !ckOn()) setTimeout(() => sfx("defeat"), 250);
@@ -3578,10 +3612,11 @@ async function start(ally, enemy, opt = {}) {
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
   $("tout").innerHTML = ""; $("term").hidden = true;
-  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither");
+  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro");
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
   if (intro && MEMORIES[opt.memory].intro === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "wither") { BGM.src = ""; bgmPlay(); await wzIntro(); }
+  else if (intro && MEMORIES[opt.memory].intro === "kuro") { BGM.src = ""; bgmPlay(); await krIntro(); }
   else if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
@@ -3869,6 +3904,40 @@ function wCmd(c, key) {
   const s = c.side, d = WDEV[key], res = d.run(s), t = d.t(s);
   fx("wz", { id: "dev", u: c.uid, cmd: d.cmd, n: d.n, t, res });
   log(`［開発者コマンド］${d.n}：${t}（${res}）`, s === 0 ? "a" : "e");
+}
+/* MEMORY 黒苺: rose petals, thorn hits, the intro */
+const krOn = () => !!(S && S.memory === "kuro");
+function krSetup(on) {
+  document.body.classList.toggle("kr", on);
+  if (!on) return;
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  krPetals();
+}
+function krPetals() {
+  if (krPetals.t) return;
+  krPetals.t = setInterval(() => { if (!document.body.classList.contains("kr")) { clearInterval(krPetals.t); krPetals.t = 0; return; }
+    sgAdd("kr-petal", { left: Math.random() * 100 + "vw", "--dx": (Math.random() * 30 - 15) + "vw", "--d": (5 + Math.random() * 4) + "s", "--r": Math.random() * 360 + "deg" }, 9500); }, 650);
+}
+function krHit(e) {
+  const t = ch(e.u); if (!t) return 0; const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
+  sgAdd("kr-slash", { left: p.x + "px", top: p.y + "px", "--r": (Math.random() * 80 - 40) + "deg" }, 600);
+  for (let i = 0; i < 4 + n; i++) sgAdd("kr-petal burst", { left: p.x + "px", top: p.y + "px", "--dx": (Math.random() * 160 - 80) + "px", "--dy": (Math.random() * 160 - 80) + "px", "--d": ".9s", "--r": Math.random() * 360 + "deg" }, 1000);
+  if (mine && n >= 4) { sgSe("boom", .8); sgShake("l"); sgFlash("#ff1744", .45, .5); return 220; }
+  sgSe(mine ? "hit" : "slash", .7); if (mine) sgShake("s"); return 80;
+}
+function krIntro() {   // 5 s: わがまま王女を分からせろ
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "wzi kri";
+    d.innerHTML = `<div class="wzi-img" style="background-image:url(img/f_kuroichigo.webp)"></div><p class="wzi-t"><small>MEMORY ・ 黒苺</small>わがまま王女を<br>分からせろ</p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
+    at(200, () => { d.classList.add("s1"); sgSe("dark", .8); });
+    at(2200, () => { d.classList.add("s2"); sgSe("brk", .8); });
+    at(4500, () => d.classList.add("s3"));
+    at(5100, end);
+    d.querySelector(".sgi-skip").onclick = end;
+  });
 }
 /* the look: matrix rain, glitches, terminal scenes */
 function wzSetup(on) {
