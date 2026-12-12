@@ -386,12 +386,9 @@ html.specview #app.motion .act { max-height: 0; }
 #board .f.boss.turn::before { top: -9px; }
 /* card depth: tilt toward the finger / pointer, a moving gloss, the picture sliding inside the frame (parallax) and a bevelled edge */
 #board .row { perspective: 900px; }
-#board .f .art { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); background-size: 110% !important; background-position: calc(50% + var(--px, 0px)) calc(50% + var(--py, 0px)) !important; will-change: transform; }
-#board .f .art::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(115deg, transparent calc(28% + var(--gx, 0%)), rgba(255, 255, 255, .26) calc(42% + var(--gx, 0%)), rgba(255, 255, 255, .06) calc(50% + var(--gx, 0%)), transparent calc(62% + var(--gx, 0%))), radial-gradient(ellipse at 50% 115%, rgba(0, 0, 0, .35), transparent 60%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -16px 22px -8px rgba(0, 0, 0, .6), inset 0 12px 18px -10px rgba(255, 255, 255, .18), inset 6px 0 10px -8px rgba(255, 255, 255, .2), inset -6px 0 10px -8px rgba(0, 0, 0, .5); }
+#board .f .art { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
 #board .f .info, #board .f .memtag { position: relative; z-index: 2; } #board .f .info { position: absolute; }
-body.flat #board .f .art { transform: none; background-position: center !important; } body.flat #board .f .art::before { background: none; }
+body.flat #board .f .art { transform: none; }
 .ci { position: fixed; inset: 0; z-index: 85; pointer-events: none; display: flex; align-items: center; overflow: hidden; }
 .ci::before { content: ""; position: absolute; inset: 0; background: rgba(4, 2, 10, .45); animation: ciDim var(--d) ease both; }
 .ci-band { position: relative; width: 100%; height: clamp(120px, 26vh, 210px); transform: skewY(-7deg); background: linear-gradient(90deg, rgba(8, 6, 16, .96), color-mix(in srgb, var(--c) 40%, #08060f) 55%, rgba(8, 6, 16, .96)); border-top: 3px solid var(--c); border-bottom: 3px solid var(--c); box-shadow: 0 0 30px var(--c); overflow: hidden; animation: ciBand var(--d) cubic-bezier(.2, .9, .2, 1) both; }
@@ -647,7 +644,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
   <div class="dbody">
     <label for="vol">音量 <span id="volv"></span></label><input type="range" id="vol" min="0" max="100" step="5">
     <label>速さ</label><div class="seg" id="spdSeg"><button type="button" data-v="1">1倍</button><button type="button" data-v="2">2倍</button><button type="button" data-v="3">3倍</button></div>
-    <label>演出</label><div class="seg" id="fxSeg"><button type="button" data-k="cutin">カットイン</button><button type="button" data-k="tilt">カードの立体感</button></div>
+    <label>演出</label><div class="seg" id="fxSeg"><button type="button" data-k="tilt">カードの立体感</button></div>
     <label>背景</label><div id="bgSet"></div>
     <button type="button" class="wide" id="toTitle">タイトル（ガチャ）へ戻る</button>
     <button type="button" class="wide danger" id="surrender">降参する</button>
@@ -2048,9 +2045,9 @@ const skipFx = () => true;   // the animation system is gone: banners and cut-in
 
 /* the battle shows each step's result right away: HP bar, a number, a short word */
 /* ---------- cut-ins (big skill / first ability of each character / KO / MEMORY boss) ---------- */
-const CUTSEEN = new Set();
+const CUTSEEN = new Set(), CUTIN_ON = false;   // カットインは一旦停止
 async function cutin(e) {
-  if (PREF.cutin === false || !S) return;
+  if (!CUTIN_ON || PREF.cutin === false || !S) return;
   const c = ch(e.u); if (!c) return;
   let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
   if (kind === "skill" && !e.big) return;
@@ -2191,7 +2188,7 @@ addEventListener("pointerdown", e => { TILT.x = e.clientX; TILT.y = e.clientY; T
       else { const ph = now / 1000 * .55 + i * 1.3; tx = Math.sin(ph) * .45; ty = Math.cos(ph * .8) * .3; }
       const k = el._tk || (el._tk = { x: 0, y: 0 }); k.x += (tx - k.x) * .12; k.y += (ty - k.y) * .12;
       a.style.setProperty("--ry", (k.x * 9).toFixed(2) + "deg"); a.style.setProperty("--rx", (-k.y * 9).toFixed(2) + "deg");
-      a.style.setProperty("--px", (-k.x * 5).toFixed(1) + "px"); a.style.setProperty("--py", (-k.y * 5).toFixed(1) + "px"); a.style.setProperty("--gx", (k.x * 30).toFixed(1) + "%");
+      
     });
   }
   setTimeout(() => requestAnimationFrame(tiltLoop), 33);
