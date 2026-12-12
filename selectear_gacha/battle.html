@@ -912,6 +912,59 @@ body.wide #board .sticons .sti:not(.img) { min-width: 22px; height: 22px; font-s
 /* HP hearts: the neon heart art (cyan = ally, pink = enemy) */
 #board .f .info::before { background-image: url(img/ui/heart_pop_cyan.webp) !important; width: clamp(28px, calc(var(--cw) * .24), 44px) !important; left: -10px !important; bottom: -7px !important; filter: drop-shadow(0 0 4px rgba(63, 224, 255, .6)) !important; }
 #board .f.enemy .info::before { background-image: url(img/ui/heart_pop_pink.webp) !important; filter: drop-shadow(0 0 4px rgba(255, 79, 216, .6)) !important; }
+
+/* set traps (yours only): face-down look, not playable */
+.card.set { opacity: .9 !important; transform: scale(.86) !important; background: repeating-linear-gradient(135deg, rgba(61, 255, 176, .1) 0 6px, transparent 6px 12px), linear-gradient(165deg, #0d2a22, #06100c 75%) !important; border-style: dashed !important; cursor: default; }
+.card.set .q { background: #fff; }
+.card.set::before { content: "伏せ中"; position: absolute; left: 6px; top: 10px; font: 900 9px var(--font-body); color: #3dffb0; letter-spacing: .1em; }
+
+/* own cut-in art (風野): the whole banner flies in, the move name stamps below it */
+.ci-own { flex-direction: column; justify-content: center; gap: 0; }
+.ci-own::before { background: radial-gradient(ellipse at 50% 50%, rgba(120, 20, 160, .45), rgba(4, 2, 10, .7) 70%); }
+.ci-ownart { position: relative; width: min(96vw, 1100px); animation: ciOwnIn var(--d) cubic-bezier(.2, .9, .2, 1) both; }
+.ci-ownart img { display: block; width: 100%; filter: drop-shadow(0 0 24px rgba(214, 60, 255, .75)); }
+.ci-own.from-r .ci-ownart { animation-name: ciOwnInR; }
+.ci-own .ci-txt { position: relative; top: auto; transform: skewX(-10deg); width: auto; margin-top: -2vh; align-items: center !important; text-align: center !important; animation: ciOwnTxt var(--d) ease both !important; }
+.ci-own .ci-txt b { font-size: clamp(26px, 5vw, 56px); -webkit-text-stroke: 2px #2a0638; paint-order: stroke fill; text-shadow: 0 0 18px #d63cff, 0 4px 0 #2a0638; }
+.ci-own .ci-txt small { color: #f0a8ff; text-shadow: 0 0 10px #d63cff; }
+@keyframes ciOwnIn { 0% { transform: translateX(-110%) skewX(-12deg); opacity: 0; } 16% { transform: translateX(3%) skewX(-4deg); opacity: 1; } 24%, 82% { transform: translateX(0) skewX(0); opacity: 1; } 100% { transform: translateX(60%) skewX(-12deg); opacity: 0; } }
+@keyframes ciOwnInR { 0% { transform: translateX(110%) skewX(12deg); opacity: 0; } 16% { transform: translateX(-3%) skewX(4deg); opacity: 1; } 24%, 82% { transform: translateX(0) skewX(0); opacity: 1; } 100% { transform: translateX(-60%) skewX(12deg); opacity: 0; } }
+@keyframes ciOwnTxt { 0%, 18% { opacity: 0; transform: skewX(-10deg) scale(1.8); } 28% { opacity: 1; transform: skewX(-10deg) scale(1); } 84% { opacity: 1; } 100% { opacity: 0; } }
+
+/* CUSTOM */
+.custom { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; color: #fff; background: radial-gradient(ellipse at 50% 0%, rgba(63, 224, 255, .22), transparent 60%), rgba(5, 8, 16, .82); }
+.custom header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 16px; border-bottom: 2px solid #3fe0ff; box-shadow: 0 0 18px rgba(63, 224, 255, .35); }
+.custom h1 { margin: 0; text-align: center; display: grid; } .custom h1 span { font: 900 italic 26px var(--font-num); letter-spacing: .2em; color: #fff; text-shadow: 0 0 14px #3fe0ff; } .custom h1 small { font: 700 11px var(--font-body); color: #9feeff; letter-spacing: .12em; }
+.custom .cback { justify-self: start; padding: 8px 14px; border: 1.5px solid #3fe0ff; border-radius: 4px; background: rgba(63, 224, 255, .12); color: #fff; font: 800 13px var(--font-body); transform: skewX(-10deg); }
+.custom .cbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 16px; padding: 16px; }
+.custom .clist { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; align-content: start; padding-right: 4px; }
+.custom .clist button { position: relative; display: flex; flex-direction: column; padding: 0; border: 2px solid rgba(63, 224, 255, .3); border-radius: 6px; overflow: hidden; background: #0a0f1a; color: #fff; }
+.custom .clist img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 18%; }
+.custom .clist span { padding: 3px 4px; font: 800 11px var(--font-body); background: rgba(0, 0, 0, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.custom .clist em { position: absolute; top: 3px; left: 3px; font: 900 italic 10px var(--font-num); padding: 0 4px; background: #3fe0ff; color: #04121a; border-radius: 3px; }
+.custom .clist button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 14px #3fe0ff; }
+.custom .cdet { min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(180px, 32%) 1fr; gap: 18px; align-items: start; }
+.custom .cart { aspect-ratio: 2 / 3; border-radius: 8px; background: center 18% / cover; border: 2px solid #3fe0ff; box-shadow: 0 0 24px rgba(63, 224, 255, .45); position: sticky; top: 0; }
+.custom .cname { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; } .custom .cname h2 { margin: 0; font: 900 26px var(--font-body); } .custom .cname em { font: 900 italic 13px var(--font-num); color: #3fe0ff; } .custom .cname span { font: 800 14px var(--font-num); color: #9feeff; }
+.custom section { margin-bottom: 10px; padding: 10px 14px; border-left: 3px solid var(--sc, #3fe0ff); background: linear-gradient(90deg, color-mix(in srgb, var(--sc, #3fe0ff) 18%, transparent), rgba(8, 10, 20, .7)); border-radius: 0 6px 6px 0; }
+.custom .cab { --sc: #b05cff; } .custom .csk { --sc: #ff3b6a; } .custom .csp { --sc: #ffcf3a; }
+.custom section h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 700 12px var(--font-body); color: #ddd; }
+.custom section h3 i { font: 900 italic 12px var(--font-num); letter-spacing: .1em; color: var(--sc); font-style: italic; } .custom section h3 b { font-size: 16px; color: #fff; } .custom section h3 small { font-size: 11px; color: var(--muted); }
+.custom section h3 .auto { font-size: 10px; padding: 1px 6px; border: 1px solid #ffe45c; color: #ffe45c; border-radius: 3px; }
+.custom section p { margin: 0; font-size: 13px; line-height: 1.7; color: #e8eaf2; }
+.custom .csoon { margin-top: 14px; padding: 10px; text-align: center; border: 1.5px dashed rgba(63, 224, 255, .5); border-radius: 6px; color: #9feeff; font: 700 12px var(--font-body); }
+@media (max-width: 720px) { .custom .cbody { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .custom .clist { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 72px; overflow-x: auto; overflow-y: hidden; } .custom .cdet { grid-template-columns: 1fr; } .custom .cart { position: static; max-width: 200px; } }
+
+/* HP sits on the card's bottom edge (outside the frame), the heart caps the bar's left end */
+body.mat #board .f .art { overflow: visible; --hh: clamp(15px, calc(var(--cw) * .13), 22px); --hw: clamp(30px, calc(var(--cw) * .27), 48px); }
+body.mat #board .f .art::after { border-radius: 9px; }
+body.mat #board .f .info { background: none !important; left: -6px; right: -4px; bottom: calc(var(--hh) * -.55); padding: 0 !important; }
+body.mat #board .f .hp { margin-left: calc(var(--hw) * .74) !important; height: var(--hh) !important; border-radius: 0 4px 4px 0; border-left-width: 0 !important; }
+body.mat #board .f .info::before { width: var(--hw) !important; left: 0 !important; bottom: calc((var(--hh) - var(--hw)) / 2) !important; z-index: 4; }
+body.mat #board .f .sticons { margin-top: calc(var(--hh) * .55 + 6px); }
+
+/* ◆ badges: centre the number on its cap height, not on the font's line box (Chakra Petch sits high) */
+.cd > b { display: block !important; margin: 0 !important; padding: 0 !important; line-height: 1 !important; }   /* .peek b / .card b etc. must not leak in (their margin pushed the number up) */
 </style>
 </head>
 <body>
@@ -1134,7 +1187,7 @@ const CARDS = {
   credit: { n: "クレジット", k: "アイテム", c: 0, q: 1, tg: "none", t: "このターン◆が使い放題。超えた分は借金" },
   chu: { n: "ちゅっちゅ", k: "アイテム", c: 2, q: 1, tg: "enemy", t: "相手1人を1ラウンド睡眠にする（ダメージで起きる）" },
   chohatsu: { n: "挑発", k: "アクション", c: 1, q: 1, tg: "none", t: "このターン使ったskillをもう1回使えるようにする" },
-  smoke: { n: "煙玉", k: "アイテム", c: 0, q: 0, tg: "ally", quick: true, t: "グループ1人を回避状態にする" },
+  smoke: { n: "煙玉", k: "トラップ", c: 0, q: 0, tg: "none", quick: true, t: "伏せておく。味方が狙われたら、その人を回避状態にする" },
   payday: { n: "給料日", k: "アクション", c: 0, q: 1, tg: "none", t: "◆を3得る" },
   knife: { n: "中華包丁", k: "アイテム", c: 1, q: 1, tg: "none", t: "このターン、パワー+1" },
   alcohol: { n: "アルコール", k: "アイテム", c: 1, q: 0, tg: "ally", t: "酔い+1" },
@@ -1147,11 +1200,11 @@ const CARDS = {
   onna: { n: "｢これだから女は｣", k: "スペル", c: 1, q: 1, tg: "none", t: "場の女性キャラ全員に弱体化1" },
   death: { n: "｢お前のデスカウントだよ。残り2｣", k: "スペル", c: 2, q: 1, tg: "none", t: "2ターン後、相手のランダムな1人を1ターン拘束（イベント）" },
   family: { n: "｢さすが、それでこそファミリーや｣", k: "スペル", c: 2, q: 1, tg: "ally", t: "味方1人に装甲+1" },
-  ikan: { n: "｢えー、誠に遺憾です｣", k: "トラップ", c: 2, q: 1, tg: "none", quick: true, t: "次の相手のスペルカードを無効化" },
+  ikan: { n: "｢えー、誠に遺憾です｣", k: "トラップ", c: 2, q: 1, tg: "none", quick: true, t: "伏せておく。相手がスペルカードを使ったら無効化" },
   police: { n: "｢え、ちょ待って警察呼ぶ｣", k: "スペル", c: 2, q: 1, tg: "none", t: "パトカードを2枚まで手に入れる" },
   dachi: { n: "｢俺のダチ傷つけたヤツ誰だよ｣", k: "スペル", c: 1, q: 1, tg: "ally", t: "我慢+1（3でランダムな敵に4ダメージ）" },
   fusai: { n: "｢負債します｣", k: "スペル", c: 1, q: 0, tg: "none", t: "相手の◆を最大5まで貰い、同じだけ借金" },
-  kikanai: { n: "｢全然効きません^^｣", k: "トラップ", c: 2, q: 1, tg: "none", quick: true, t: "次の相手からのダメージとデバフを受けない" },
+  kikanai: { n: "｢全然効きません^^｣", k: "トラップ", c: 2, q: 1, tg: "none", quick: true, t: "伏せておく。味方が狙われたら、その相手からのダメージとデバフを受けない" },
   gaki: { n: "｢ガキが…舐めてると潰すぞ｣", k: "スペル", c: 1, q: 1, tg: "enemyBuff", t: "バフを持っている相手に3ダメージ" },
   hyena: { n: "ハイエナ", k: "アクション", c: 1, q: 1, tg: "none", t: "ランダムな相手のカードを1枚奪う" },
   ginnan: { n: "銀杏爆弾", k: "アクション", c: 2, q: 1, tg: "none", t: "相手全体に1ダメージ" },
@@ -1163,13 +1216,13 @@ const CARDS = {
   skillcard: { n: "skillカード", k: "特別", c: 0, q: 0, tg: "x", t: "諸岡の偽造。そのskillを一度使える" }
 };
 const KIND_C = { "アクション": "#ff6b5a", "スペル": "#b05cff", "アイテム": "#f2c14e", "特別": "#3fd6ff", "トラップ": "#3dffb0" };
-const ITEMS = Object.keys(CARDS).filter(k => CARDS[k].k === "アイテム" && k !== "patocard");
+const ITEMS = Object.keys(CARDS).filter(k => (CARDS[k].k === "アイテム" && k !== "patocard") || k === "smoke");   // 煙玉 became a trap but stays in the item pool
 Object.assign(CARDS, {   // シャドウガーデンの山札だけに入る
   mobken: { n: "モブ式剣術", k: "アイテム", c: 1, q: 0, tg: "enemy", t: "敵1人に1ダメージ。シドの陰の実力者ゲージ+1" },
-  hisomi: { n: "影潜み", k: "アイテム", c: 1, q: 0, tg: "ally", quick: true, t: "グループ1人を回避状態にする" },
+  hisomi: { n: "影潜み", k: "トラップ", c: 1, q: 0, tg: "none", quick: true, t: "伏せておく。味方が狙われたら、その人を回避状態にする" },
   kokuin: { n: "影の刻印", k: "スペル", c: 1, q: 0, tg: "enemy", t: "敵1人に影の刻印（2ラウンド）" },
   kourin: { n: "シャドウ降臨", k: "スペル", c: 2, q: 0, tg: "none", t: "陰の実力者ゲージを最大にする（SHADOW MODE中だけ）" },
-  bunshin: { n: "影の分身", k: "アイテム", c: 1, q: 0, tg: "ally", quick: true, t: "グループ1人：次に受けるダメージを分身が受ける" },
+  bunshin: { n: "影の分身", k: "トラップ", c: 1, q: 0, tg: "none", quick: true, t: "伏せておく。味方が狙われたら、その人が次に受けるダメージを分身が受ける" },
   atomic: { n: "I AM ATOMIC", k: "スペル", c: 3, q: 0, tg: "none", t: "SHADOW MODE・ゲージ5・刻印のある敵がいる時だけ。敵全員に3ダメージ（防御無視・刻印は+3）。敵全員に刻印があれば特殊勝利" }
 });
 
@@ -1213,6 +1266,7 @@ const def = c => CH[c.id];
 const sideOf = s => S.sides[s];
 const foe = s => 1 - s;
 const nm = c => c.bossShort || c.bossName || def(c).short;
+const OWN_CUT = { kazano: "img/cutin/kazano.webp" };
 const fullName = c => c.bossName || def(c).name;
 const alive = c => c && !c.lost && !c.ko;   // ko: ちいかわ側のダウン（ラウンド終わりにふっかつ）
 const onField = c => alive(c) && !c.returned;
@@ -1239,7 +1293,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
   document.querySelectorAll(".xlayer > *").forEach(x => x.remove());
   S = { c: {}, sides: [], seq: 1, round: 0, queue: [], done: [], turnUid: null, winner: null, log: [], fx: [], events: [], sim: false,
     dev: !!opt.dev, auto: !!opt.auto, cpu: opt.cpu || "normal", firstSide: 0, turnCount: 0 };
-  for (const [i, nm2] of [[0, "あなたのグループ"], [1, "相手のグループ"]]) S.sides.push({ name: nm2, uids: [], hand: [], deck: makeDeck(), money: 0, temp: 0, n: 0, help: true, credit: false, off: false, zankure: 0, nullSpell: false, kikanai: false, skipNext: false, interestIn: 0, dmgTaken: 0, free: null, cpu: i === 1 || !!opt.auto, size: 0 });
+  for (const [i, nm2] of [[0, "あなたのグループ"], [1, "相手のグループ"]]) S.sides.push({ name: nm2, uids: [], hand: [], deck: makeDeck(), money: 0, temp: 0, n: 0, help: true, credit: false, off: false, zankure: 0, nullSpell: false, kikanai: false, traps: [], skipNext: false, interestIn: 0, dmgTaken: 0, free: null, cpu: i === 1 || !!opt.auto, size: 0 });
   allyIds.forEach((id, i) => newChar(id, 0, (opt.mods && opt.mods[0] && opt.mods[0][i]) || {}));
   enemyIds.forEach((id, i) => newChar(id, 1, (opt.mods && opt.mods[1] && opt.mods[1][i]) || {}));
   S.sides[0].size = allyIds.length; S.sides[1].size = enemyIds.length;
@@ -1951,6 +2005,11 @@ function playCard(s, kUid, tgtUid, actor, opt) {
   const cost = cardCost(s, k);
   pay(s, cost, actor, "card:" + k.uid);
   sd.hand.splice(i, 1);
+  if (d.quick) {   // trap: set face down now (paid now), fires by itself on the other side's turn; the other side never sees it
+    (sd.traps = sd.traps || []).push({ uid: k.uid, cid: k.cid });
+    if (!sd.cpu) { fx("banner", { t: "TRAP SET", s: d.n, c: "#3dffb0" }); log(`${nm(actor)}：トラップ「${d.n}」を伏せた`, "a"); }
+    settle(); return;
+  }
   const t = tgtUid ? ch(tgtUid) : null;
   const name = k.cid === "skillcard" ? `${CH[k.sk[0]].sk[k.sk[1]].n}（偽造）` : d.n;
   // 誠に遺憾です: the other side nullifies this spell
@@ -2137,7 +2196,7 @@ function evalFor(s) {
     if (c.id === "sid") v += me * (CH.shadow.hp + 3 * aliveOf(c.side).filter(x => x.uid !== c.uid).length) * 1.2 + 8;   // 第2形態が控えている（倒して覚醒させるのは前進）
   }
   v += (lostCount(foe(s)) >= lostNeed(foe(s)) ? 200 : 0) - (lostCount(s) >= lostNeed(s) ? 200 : 0);
-  v += moneyOf(s) * .15 + sideOf(s).hand.length * .3;
+  v += moneyOf(s) * .15 + sideOf(s).hand.length * .3 + (sideOf(s).traps || []).length * 1.6;
   if (S.winner === s) v += 500; else if (S.winner === foe(s)) v -= 500;
   return v;
 }
@@ -2150,7 +2209,7 @@ function cpuOptions(c) {
   }
   for (const k of sideOf(s).hand) if (canPlay(s, k, c)) {
     const d = CARDS[k.cid];
-    if (d.quick && k.cid !== "smoke") continue;
+    if (d.quick && (sideOf(s).traps || []).length >= 2) continue;   // the CPU keeps at most 2 traps set
     const ts = cardTargets(s, k, c);
     if (d.tg === "none" || d.tg === "event" || d.tg === "hand" || (k.cid === "skillcard" && !ts.length)) out.push({ t: "card", k, tgt: null, opt: d.tg === "event" ? S.events[0].uid : d.tg === "hand" ? sideOf(s).hand.find(x => x.uid !== k.uid).uid : null });
     else for (const x of ts) out.push({ t: "card", k, tgt: x.uid });
@@ -2370,10 +2429,12 @@ const skipFx = () => true;   // the animation system is gone: banners and cut-in
 /* ---------- cut-ins (big skill / first ability of each character / KO / MEMORY boss) ---------- */
 const CUTSEEN = new Set(), CUTIN_ON = false;   // カットインは一旦停止
 async function cutin(e) {
-  if (!CUTIN_ON || PREF.cutin === false || !S) return;
+  if (PREF.cutin === false || !S) return;
   const c = ch(e.u); if (!c) return;
   let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
-  if (kind === "skill" && !e.big) return;
+  const own = OWN_CUT[c.id] && kind !== "ko" && kind !== "boss";   // test: a character's own cut-in art (風野 only for now), shown for every skill too
+  if (!CUTIN_ON && !own) return;   // the general cut-ins stay off; only 風野's own one plays
+  if (kind === "skill" && !e.big && !own) return;
   if (kind === "ability") { const key = c.uid + ":" + e.t; if (CUTSEEN.has(key)) return; CUTSEEN.add(key); }
   const v = e.v && ch(e.v), side = c.side, col = side === 0 ? "#3fb6ff" : "#ff2f5b";
   const T = { skill: [e.t, "SKILL"], ability: [e.t, "ABILITY"], special: [e.t, e.s || "SPECIAL"], ko: [v ? `${fullName(v)} 撃破` : "撃破", "K.O."], boss: [fullName(c), "MEMORY BOSS"] }[kind];
@@ -2381,9 +2442,10 @@ async function cutin(e) {
   const d = document.createElement("div");
   d.className = `ci ci-${kind} ${side === 0 ? "from-l" : "from-r"}`; d.style.setProperty("--c", kind === "boss" ? "#ff2f5b" : col); d.style.setProperty("--d", dur + "ms");
   d.innerHTML = `<div class="ci-band"><i class="ci-lines"></i><div class="ci-art" style="background-image:url(${imgC(c)})"></div><div class="ci-txt"><small>${esc(T[1])}</small><b>${esc(T[0])}</b>${kind === "ko" || kind === "boss" ? "" : `<em>${esc(fullName(c))}</em>`}</div></div>`;
+  if (own) { d.className += " ci-own"; d.style.setProperty("--d", (dur * 1.5) + "ms"); d.innerHTML = `<div class="ci-ownart"><img src="${OWN_CUT[c.id]}" alt=""></div><div class="ci-txt"><small>${esc(T[1])}</small><b>${esc(T[0])}</b><em>${esc(fullName(c))}</em></div>`; }
   document.body.appendChild(d);
   try { sfx(kind === "ko" ? "crit" : kind === "boss" ? "charge" : "abil"); } catch {}
-  await new Promise(r => setTimeout(r, dur));
+  await new Promise(r => setTimeout(r, own ? dur * 1.5 : dur));
   d.remove();
 }
 async function playFx() {
@@ -2797,11 +2859,12 @@ function renderHand() {
   document.querySelector(".handwrap").hidden = !!S.motion; if (S.motion) return;
   const s = viewSide(); const sd = sideOf(s);
   $("handTitle").textContent = S.auto ? `INVENTORY ・ ${s === 0 ? "味方" : "相手"}` : "INVENTORY";
-  $("deckInfo").textContent = `${sd.hand.length}/${handLimit(s)}枚 ・ 山札${sd.deck.length}${S.events.length ? " ・ EVENT " + S.events.map(e => `${e.name}(${e.left})`).join(" ") : ""}`;
+  $("deckInfo").textContent = `${sd.hand.length}/${handLimit(s)}枚${!sd.cpu && (sd.traps || []).length ? ` ・ 設置${sd.traps.length}` : ""} ・ 山札${sd.deck.length}${S.events.length ? " ・ EVENT " + S.events.map(e => `${e.name}(${e.left})`).join(" ") : ""}`;
   const h = $("hand"), keep = h.scrollLeft;
-  h.innerHTML = sd.hand.length ? sd.hand.map((k, i) => cardHTML(k, s, i)).join("") : `<div class="empty">手札なし</div>`;
+  const set = sd.cpu ? [] : (sd.traps || []);   // your own set traps (the other side never sees them)
+  h.innerHTML = set.map(x => `<div class="card k-trap quick set" style="--kc:${KIND_C["トラップ"]}"><span class="q">SET</span><b>${esc(CARDS[x.cid].n)}</b><p>${rich(CARDS[x.cid].t)}</p></div>`).join("") + (sd.hand.length ? sd.hand.map((k, i) => cardHTML(k, s, i)).join("") : set.length ? "" : `<div class="empty">手札なし</div>`);
   h.scrollLeft = keep; markFocus();
-  h.querySelectorAll(".card").forEach(b => { b.onclick = () => onCard(b.dataset.k, b); b.onmouseenter = () => showPeek(b); b.onmouseleave = hidePeek; });
+  h.querySelectorAll(".card:not(.set)").forEach(b => { b.onclick = () => onCard(b.dataset.k, b); b.onmouseenter = () => showPeek(b); b.onmouseleave = hidePeek; });
 }
 const viewSide = () => S.auto ? (S.turnUid ? ch(S.turnUid).side : 0) : 0;
 function markFocus() {
@@ -2947,39 +3010,40 @@ function doHelp(s) {
   log(`ヘルプ：${CH[id].name}がグループに加わった`, "a");
   for (const cb of COMBO_SAME) { const ids = aliveOf(s).map(x => x.id); if ((cb[0] === id || cb[1] === id) && ids.includes(cb[0]) && ids.includes(cb[1])) { const a = aliveOf(s).find(x => x.id === cb[0]), b = aliveOf(s).find(x => x.id === cb[1]); fx("combo", { a: a.uid, b: b.uid, n: cb[2], l1: cb[3], l2: cb[4] }); } }
 }
-// quick reactions (割り込み): before an action resolves, the other side may play a quick card
-async function reactThen(actor, kind, tgtUid, go) {
-  cancelTarget();
-  const other = foe(actor.side), od = sideOf(other);
-  const quick = od.hand.filter(k => CARDS[k.cid].quick && canPay(other, cardCost(other, k)));
-  if (quick.length && od.cpu) {
-    const t = tgtUid ? ch(tgtUid) : null;
-    const want = (S.cpu === "hard" ? .8 : S.cpu === "normal" ? .45 : 0);
-    let k = null;
-    if (kind === "スペル") k = quick.find(x => x.cid === "ikan");
-    if (!k && t && t.side === other) k = quick.find(x => x.cid === "kikanai") || quick.find(x => x.cid === "smoke") || quick.find(x => x.cid === "bunshin") || quick.find(x => x.cid === "hisomi");
-    if (k && Math.random() < want) {
-      const reactor = aliveOf(other)[0];
-      fx("banner", { t: "割り込み！", s: "TRAP", c: "#5dff9a" }); log("相手の割り込み！", "e");
-      playCard(other, k.uid, ["smoke", "hisomi", "bunshin"].includes(k.cid) ? (t || reactor).uid : null, reactor);
-      await playFx();
+// traps: set face down on your own turn, they fire by themselves on the other side's turn
+// set traps: before the other side's action resolves, a matching trap fires by itself
+function trapFor(actor, kind, tgtUid) {
+  const s = foe(actor.side), sd = sideOf(s), ts = sd.traps || []; if (!ts.length || !alive(actor)) return null;
+  const t = tgtUid ? ch(tgtUid) : null;
+  if (kind === "スペル") { const x = ts.find(x => x.cid === "ikan"); if (x) return [x, null]; }
+  if (t && t.side === s && alive(t)) {
+    for (const cid of ["kikanai", "smoke", "hisomi", "bunshin"]) {
+      const x = ts.find(y => y.cid === cid); if (!x) continue;
+      if ((cid === "smoke" || cid === "hisomi") && t.s.evade) continue;
+      if (cid === "bunshin" && t.s.bunshin) continue;
+      if (cid === "kikanai" && sd.kikanai) continue;
+      return [x, t];
     }
   }
+  return null;
+}
+async function springTrap(actor, kind, tgtUid) {
+  const hit = trapFor(actor, kind, tgtUid); if (!hit) return;
+  const [x, t] = hit, s = foe(actor.side), sd = sideOf(s), d = CARDS[x.cid];
+  sd.traps = sd.traps.filter(y => y !== x);
+  const reactor = t || aliveOf(s)[0];
+  fx("banner", { t: "TRAP発動！", s: d.n, c: "#3dffb0" }); fx("cast", { side: s, cid: x.cid, name: d.n, by: nm(reactor), cost: 0 });
+  log(`トラップ発動：「${d.n}」${t ? " → " + nm(t) : ""}`, s === 0 ? "a" : "e");
+  CARD_FX[x.cid](s, reactor, t);
+  const kg = kageOf(s); if (kg) gauge(kg, 1);
+  settle(); await playFx();
+}
+async function reactThen(actor, kind, tgtUid, go) {
+  cancelTarget();
+  await springTrap(actor, kind, tgtUid);
   go();
 }
-async function humanReact(actor, kind, tgtUid) {   // CPU acts → the human may interrupt
-  const me = foe(actor.side), sd = sideOf(me);
-  if (sd.cpu) return;
-  const quick = sd.hand.filter(k => CARDS[k.cid].quick && canPay(me, cardCost(me, k)));
-  if (!quick.length) return;
-  const t = tgtUid ? ch(tgtUid) : null;
-  const v = await modal("割り込む？", `相手の${kind === "skill" ? "skill" : "「" + kind + "」"}${t ? `（対象：${nm(t)}）` : ""}。トラップのカードを使えます。`, [...quick.map(k => [k.uid, `${CARDS[k.cid].n}（◆${cardCost(me, k)}）`]), ["", "使わない"]]);
-  if (!v) return;
-  const k = quick.find(x => x.uid === v); const reactor = aliveOf(me)[0];
-  let tg = null; if (k.cid === "smoke") tg = t && t.side === me ? t.uid : await askTarget("回避状態にする人", aliveOf(me));
-  fx("banner", { t: "割り込み！", s: "TRAP", c: "#5dff9a" });
-  playCard(me, k.uid, tg, reactor); await playFx();
-}
+async function humanReact(actor, kind, tgtUid) { await springTrap(actor, kind, tgtUid); }   // CPU acts → the human's set traps may fire
 function modal(title, text, opts) {
   return new Promise(res => {
     const m = document.createElement("div"); m.className = "modal";
@@ -3079,7 +3143,7 @@ async function cpuMain(c) {
     const o = cpuPick(c); if (!o) break;
     const kind = o.t === "sk" ? "skill" : CARDS[o.k.cid].k;
     const label = o.t === "sk" ? o.sk.d.n : CARDS[o.k.cid].n;
-    await humanReact(c, o.t === "sk" ? "skill" : label, o.tgt);
+    await humanReact(c, kind, o.tgt);
     if (o.t === "sk" && !canUseSkill(c, o.sk)) continue;
     if (o.t === "card" && !sideOf(c.side).hand.some(k => k.uid === o.k.uid)) continue;
     runOption(c, o); await playFx();
@@ -3614,6 +3678,26 @@ function chiiIntro() {
   });
 }
 
+
+/* ---------- CUSTOM (#custom): browse every member's ability and skills (view only; equipment / skill tree come later) ---------- */
+function openCustom(sel) {
+  S = null; $("app").hidden = true; closeDrawer(); applyBg();
+  let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
+  const ids = IDS.filter(id => CH[id].rank), cur = sel && CH[sel] ? sel : ids[0], d = CH[cur];
+  const abK = { start: "ターン開始時", passive: "常時", choose: "選んで発動" }[d.ab.k] || "";
+  el.innerHTML = `<header><button type="button" class="cback" id="cuBack">◀ 戻る</button><h1><span>CUSTOM</span><small>キャラのアビリティ・スキル</small></h1><i></i></header>
+    <div class="cbody"><nav class="clist">${ids.map(id => `<button type="button" data-cu="${id}" aria-pressed="${id === cur}"><img src="${img(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span><em>${CH[id].rank}</em></button>`).join("")}</nav>
+    <article class="cdet"><div class="cart" style="background-image:url(${img(cur)})"></div><div class="cinfo">
+      <div class="cname"><em>RANK ${d.rank}</em><h2>${esc(d.name)}</h2><span>HP ${d.hp}</span></div>
+      <section class="cab"><h3><i>ABILITY</i>アビリティ<b>${esc(d.ab.n)}</b>${abK ? `<small>${abK}</small>` : ""}</h3><p>${rich(d.ab.t)}</p></section>
+      ${d.sk.map(k => `<section class="csk"><h3><i>SKILL</i>${k.c === "auto" ? '<span class="auto">自動</span>' : costTag(k.c)}<b>${esc(k.n)}</b></h3><p>${rich(k.t)}</p></section>`).join("")}
+      ${d.sp ? `<section class="csp"><h3><i>SPECIAL</i></h3><p>${rich(d.sp)}</p></section>` : ""}
+      <div class="csoon">装備・スキルツリー：準備中</div>
+    </div></article></div>`;
+  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("click"); const y = el.querySelector(".clist").scrollTop; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  $("cuBack").onclick = () => { sfx("click"); goTitle(); };
+}
+
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -3627,6 +3711,7 @@ function chiiIntro() {
     const raw = b[1].split(",").filter(id => CH[id.replace(/_m$/, "")]).slice(0, 17), ally = raw.map(id => id.replace(/_m$/, ""));
     if (ally.length) { const enemy = shuffle(IDS.filter(id => !ally.includes(id))).slice(0, 3); start(ally, enemy, { cpu: b[2] || "normal", ura: raw.map(id => id.endsWith("_m")) }); return; }
   }
+  if (h === "custom") { openCustom(); return; }
   openDevSetup();
 })();
 </script>
