@@ -708,6 +708,8 @@ body.wz #board .f[data-nm*="ホログラム"] .art::after { content: ""; positio
 .wz-del { position: absolute; transform: translate(-50%, -50%); text-align: center; font: 800 clamp(20px, 3vw, 34px) monospace; color: #ff3a6a; text-shadow: 0 0 12px #ff3a6a; padding: 6px 14px; background: rgba(0, 0, 0, .75); border: 2px solid #ff3a6a; animation: wzDel 1.4s steps(6) forwards; }
 .wz-del small { display: block; font: 700 12px var(--font-body); color: #fff; }
 @keyframes wzDel { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 20% { opacity: 1; clip-path: inset(0); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.wz-root { position: absolute; width: 260px; padding: 6px 10px; background: rgba(0, 16, 8, .92); border: 1px solid #4ce39a; box-shadow: 0 0 16px rgba(76, 227, 154, .5); font: 12px/1.4 monospace; color: #8dffc4; animation: wzDel 1.7s steps(5) forwards; }
+.wz-root span { color: #4ce39a; } .wz-root b { display: block; color: #fff; font: 800 14px var(--font-body); }
 .wzs { position: fixed; inset: 0; z-index: 290; display: grid; place-items: center; background: rgba(0, 10, 5, .72); transition: opacity .4s; pointer-events: none; }
 .wzs.out { opacity: 0; }
 .wzs-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(76, 227, 154, .07) 0 2px, transparent 2px 4px); animation: wzScan 1.2s linear infinite; }
@@ -1327,10 +1329,10 @@ Object.assign(CH, {
 });
 /* MEMORY エンヴィー・スクエア: ウィザー と ホログラム（分身）2体（IDSには入れない） */
 Object.assign(CH, {
-  wither: { name: "ウィザー", short: "ウィザー", rank: "S", hp: 16, ab: { n: "完全掌握", k: "start", t: "ターン開始時データ+1。データが5たまると、相手キャラ1人のability・skill・ジョブを完全に奪い、手札1枚と伏せたトラップもすべて奪う。開発者用裏コマンドを1試合に1回だけ使う（MEMORYでは、分身・召喚した仲間がいる間は狙えない）" },
+  wither: { name: "ウィザー", short: "ウィザー", rank: "S", hp: 16, ab: { n: "完全掌握", k: "start", t: "ターン開始時データ+1。データが3たまると、相手キャラ1人のability・skill・ジョブを完全に奪い、手札1枚と伏せたトラップもすべて奪う。開発者用裏コマンドを1試合に1回だけ使う（MEMORYでは、分身・召喚した仲間がいる間は狙えない）" },
     sk: [{ n: "ハッキング", c: 1, tg: "enemy", t: "敵1人に1ダメージ。データ+1" }, { n: "マルウェア", c: 2, tg: "none", t: "敵全員に毒" }, { n: "DDoS攻撃", c: 2, tg: "enemy", t: "敵1人を1ラウンド拘束（フリーズ）" },
       { n: "ランサムウェア", c: 2, tg: "none", t: "相手の◆を2奪う" }, { n: "ファイアウォール", c: 1, tg: "none", t: "仲間全員に装甲1" }, { n: "スキャン", c: 1, tg: "none", t: "データ+2、カードを1枚引く" }] },
-  wholo: { name: "ホログラム", short: "ホログラム", rank: "B", hp: 7, ab: { n: "ミラーリング", k: "start", t: "ウィザーの分身。ターン開始時データ+1。分身が残っている間、ウィザー本体は狙えない" },
+  wholo: { name: "ホログラム", short: "ホログラム", rank: "B", hp: 7, ab: { n: "ミラーリング", k: "start", t: "ウィザーの分身。ターンが来るたびにrootコマンドを1回使う。分身が残っている間、ウィザー本体は狙えない。ロストすると開発者コマンドが発動する" },
     sk: [{ n: "パケット攻撃", c: 1, tg: "enemy", t: "敵1人に1ダメージ" }, { n: "ノイズ", c: 2, tg: "none", t: "敵全員に1ダメージ" }] }
 });
 const CHII = ["usagi", "chiikawa", "hachiware"];
@@ -1341,10 +1343,10 @@ const img = id => `img/f_${id}.webp`;
 const imgC = c => c.art || img(c.id);   // a memory boss has its own card art
 /* MEMORY: story battles with special rules */
 const MEMORIES = {
-  wither: { name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", noHelp: true, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
-    tag: "フィールド：ability使用不可 ・ データ5で完全ハック ・ 開発者コマンド",
+  wither: { name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "wither", enemy: ["wholo", "wither", "wholo"], bossName: "ウィザー", helpOnly: 0, bg: "bb_m_envy", bgm: "strife", intro: "wither", col: "#4ce39a", allyLoseAt: 3,
+    tag: "フィールド：ability使用不可 ・ データ3で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
-    rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプなし。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる", "ウィザーのターンに、開発者用裏コマンドを1試合に1回だけ使ってくる"] },
+    rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない", "データが3たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -1356,7 +1358,7 @@ const MEMORIES = {
     rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け",  "勝利条件：同じラウンドのうちに3体ともスタンさせること", "スタンした子は、ラウンドの終わりにHP1/3でふっかつする（スタンしなかった子のHPはそのまま）", "ちいかわ：仲間に小さなシールド・1度だけスタンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：先制と妨害", "TRIO SYNC：なかよしゲージが8たまると「みんなで大騒ぎ！」（3体同時攻撃・パワー+1・あなたの全員に状態異常）"] },
   anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
-    rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶け、新skill［ニュークリア］（敵1人に20ダメージ・一撃でロスト）を使う"] },
+    rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
   love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホスト[大橋 央玲]の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
   pride: { name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
@@ -1365,7 +1367,7 @@ const MEMORIES = {
       { bossName: "警察庁長官[平林 頼生]", bossShort: "警察庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
       { bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }
     ],
-    rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：超ヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "警察庁長官：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "超ヤン：HP3倍。skillが全体攻撃。龍炎強化。反撃技とスーパーアーマー中の状態異常が効かない。HP13未満でアーマーが溶けニュークリア解禁", "警察庁長官：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
+    rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：超ヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "警察庁長官：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "超ヤン：HP3倍。skillが全体攻撃。龍炎強化。反撃技とスーパーアーマー中の状態異常が効かない。HP13未満でアーマーが溶ける", "警察庁長官：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
 };
 
 // the three memory forms, also choosable on your own side (裏仕様: tap the same character 5 times)
@@ -1560,6 +1562,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
       applyUnit(b, u, true);
     });
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
+    if (M.helpOnly !== undefined) S.sides.forEach((sd, i) => sd.help = i === M.helpOnly);
     if (M.deckAdd) { const d = S.sides[1].deck; for (const [cid, n] of M.deckAdd) for (let i = 0; i < n; i++) d.push(cid); S.sides[1].deck = shuffle(d); }
     if (M.loseAt) S.sides.forEach(sd => sd.loseAt = M.loseAt);
     if (M.allyLoseAt) { S.sides[0].loseAt = M.allyLoseAt; S.sides[1].loseAt = 99; }
@@ -1779,10 +1782,10 @@ function hurt(tgt, n, src, opt = {}) {
   return n;
 }
 function meltArmor(c) {
-  c.superArmor = false; c.nuke = true; if (c.meltArt) { c.art = c.meltArt; fx("art", { u: c.uid, art: c.meltArt }); }
-  fx("snd", { s: "shatter" }); fx("cut", { u: c.uid, t: "スーパーアーマー融解", s: "skill［ニュークリア］解禁", c: "#ff2f5b", so: true });
+  c.superArmor = false; if (c.meltArt) { c.art = c.meltArt; fx("art", { u: c.uid, art: c.meltArt }); }
+  fx("snd", { s: "shatter" }); fx("cut", { u: c.uid, t: "スーパーアーマー融解", s: "SUPER ARMOR BREAK", c: "#ff2f5b", so: true });
   O({ type: "fx", fx: "rage", uid: c.uid });
-  log(`${nm(c)}のスーパーアーマーが溶けた。ニュークリアを使えるようになった`, "e");
+  log(`${nm(c)}のスーパーアーマーが溶けた。状態異常が効くようになった`, "e");
 }
 function lethal(c, src) {
   if (c.id === "sid") { awaken(c); return; }
@@ -1803,6 +1806,7 @@ function lose(c, opt = {}) {
   if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
   { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side) stOf(k).kills++; if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
+  if (wzOn() && c.id === "wholo" && c.side === 1) wHoloLost(c);
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
   // 我慢: a member of the group was lost
   if (!(opt.src && opt.src.noCounter)) for (const f of aliveOf(c.side)) if (f.id === "fujikura" && !f.abOff) f.s.patience = Math.max(f.s.patience, 3);
@@ -1898,8 +1902,8 @@ function runAuto(c, abId) {
   const a = CH[abId].ab;
   const cut = to => { (c.abFired = c.abFired || []).push(abId); fx("cut", { u: c.uid, t: a.n, s: "ability", c: "#ff4d5e", so: true }); O({ type: "fx", fx: "ability", uid: c.uid, pid: PID[abId], to }); log(`${nm(c)}の[ability]${a.n}`, c.side === 0 ? "a" : "e"); };
   switch (abId) {
-    case "wither": { cut(); wData(1, c); wDevMaybe(c); break; }
-    case "wholo": { if (Math.random() < .5) wData(1, c); break; }
+    case "wither": { cut(); wData(1, c); if (wzOn() && c.side === 1) wRoot(c); wDevMaybe(c); break; }
+    case "wholo": { if (wzOn() && c.side === 1) wRoot(c); break; }
     case "morooka": {
       const got = Object.values(S.c).filter(x => x.lost && !x.returned && x.side === c.side && x.id !== "morooka");
       if (got.length) { cut(got[0].uid); log(`諸岡は${got.map(nm).join("・")}の力を降ろした`); }
@@ -2765,6 +2769,7 @@ async function playFx() {
     else if (e.k === "lost" && ckOn()) { renderBoard(); await sleep(160 + ckLost(e)); }
     else if (e.k === "lost" && wzOn()) { renderBoard(); await sleep(160 + wzLost(e)); }
     else if (e.k === "wz") { renderBoard(); await wzScene(e); }
+    else if (e.k === "wzroot") { const p = centerOf(e.u); sgAdd("wz-root", { left: Math.min(innerWidth - 280, Math.max(10, p.x - 130)) + "px", top: Math.max(60, p.y - p.h / 2 - 40) + "px" }, 1700, `<span>root@envy:~#</span> ${esc(e.cmd)}<b>${esc(e.t)}</b>`); sgSe("glitch", .35); await sleep(650); }
     else if (e.k === "lost") { if (sgOn()) { renderBoard(); await sleep(160 + sgLost(e)); } else { sfx("death"); renderBoard(); await sleep(160); } }
     else if (e.k === "sgturn") { sgTurn(e); await sleep(500); }
     else if (e.k === "sgatom") { sgAtom(e); await sleep(900); }
@@ -2998,7 +3003,7 @@ function renderStrip() {
   const col = S.memory === "shadow" ? "#b05cff" : M.col || "#ff2f5b";
   let gauges = "";
   if (S.memory === "shadow") { const kv = c.s.kage || 0; gauges = `<div class="bgz"><span>陰の実力者ゲージ</span><b class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</b>${pips(kv, 5)}</div>`; }
-  else if (S.memory === "wither") { const dv = (S.wd || [0, 0])[1]; gauges = `<div class="bgz"><span>データ（5で完全ハック）</span><b class="${dv >= 4 ? "full-t" : ""}">${dv} / 5</b>${pips(dv, 5)}</div><div class="bgz" style="--gc:#c77bff;flex:.6"><span>開発者コマンド</span><b>${S.wDev && S.wDev[1] ? "使用済み" : "未使用"}</b></div>`; }
+  else if (S.memory === "wither") { const dv = (S.wd || [0, 0])[1]; gauges = `<div class="bgz"><span>データ（3で完全ハック）</span><b class="${dv >= 2 ? "full-t" : ""}">${dv} / 3</b>${pips(dv, 3)}</div><div class="bgz" style="--gc:#c77bff;flex:.6"><span>開発者コマンド</span><b>${S.wDev && S.wDev[1] ? "使用済み" : "未使用"}</b></div>`; }
   else if (S.memory === "chii") { const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
     gauges = `<div class="bgz"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b>${pips(nk, NAKA_MAX)}</div><div class="bgz" style="--gc:#ffd84a;flex:.55"><span>スタン</span><b>${dn} / 3</b>${pips(dn, 3)}</div>`; }
   const key = c.uid + ":" + (shadowShown ? "S" : "M");
@@ -3493,6 +3498,7 @@ async function freeAbility(c) {
   await playFx();
 }
 async function endTurn(c) {
+  if (S.wQ && S.wQ.length && S.winner === null) { wRunQueue(); await playFx(); }   // ウィザー：ホログラムのロストで発動した開発者コマンド
   if (c.brainwash === "use") { for (const x of Object.values(S.c)) x.brainwashed = false; c.stolenVia = null; }
   if (c.flipped) { c.side = c.homeSide; c.flipped = false; c.brainwashed = false; fx("word", { u: c.uid, t: "魅了が解けた", c: "#9fd8ff" }); }
   endTurnState(c);
@@ -3749,17 +3755,18 @@ $("tcmd").addEventListener("keydown", e => { if (e.key === "Escape") closeTerm()
 const wzOn = () => !!(S && S.memory === "wither");
 const wzWither = side => members(side).find(x => x.id === "wither" && alive(x)) || aliveOf(side).find(x => x.id === "wither");
 const wSideTxt = (side, me, them) => side === 0 ? me : them;   // texts from the point of view of the player
+const W_DATA = 3;
 function wData(n, src) {   // the データ gauge (per side): at 5, one of the other side's characters is completely hacked
   if (!S || S.winner !== null) return;
   const sd = src.side; S.wd = S.wd || [0, 0];
-  S.wd[sd] = Math.min(5, S.wd[sd] + n);
-  fx("st", { u: src.uid, t: `データ +${n}（${S.wd[sd]}/5）`, c: "#4ce39a" });
-  if (S.wd[sd] >= 5) wHack(sd);
+  S.wd[sd] = Math.min(W_DATA, S.wd[sd] + n);
+  fx("st", { u: src.uid, t: `データ +${n}（${S.wd[sd]}/${W_DATA}）`, c: "#4ce39a" });
+  if (S.wd[sd] >= W_DATA) wHack(sd);
 }
 function wHack(side) {
   const w = wzWither(side); if (!w || !alive(w)) return;
   const f = foe(side), list = aliveOf(f).filter(x => !x.hacked && x.id !== "wither");
-  if (!list.length) { S.wd[side] = 5; return; }
+  if (!list.length) { S.wd[side] = W_DATA; return; }
   S.wd[side] = 0;
   const t = pick(list); t.hacked = true; t.abOff = true;
   const took = [t.id, ...t.jobs.filter(j => j !== t.id)];
@@ -3807,13 +3814,45 @@ function wDevMaybe(c) {
   S.wDev = S.wDev || [false, false];
   if (S.wDev[c.side] || S.round < 2 || S.winner !== null) return;
   if (!(S.round >= 3 || Math.random() < .5)) return;
-  wDev(c);
+  wDev(c, null, wzOn() && c.side === 1 ? ["rm_hand", "overclock"] : null);   // MEMORY: the other 3 are fired by the holograms' losses
 }
-function wDev(c, key) {
-  const s = c.side, keys = Object.keys(WDEV).filter(k => WDEV[k].ok(s));
+function wDev(c, key, from) {
+  const s = c.side, keys = (from || Object.keys(WDEV)).filter(k => WDEV[k].ok(s));
   key = key && WDEV[key] ? key : pick(keys); if (!key) return;
   S.wDev = S.wDev || [false, false]; S.wDev[s] = true;
-  const d = WDEV[key], res = d.run(s), t = d.t(s);
+  wCmd(c, key);
+}
+/* root: every turn of a hologram / ウィザー, one small command */
+const WROOT = [
+  { cmd: "sudo dump --data", t: "データ+1", run: c => { wData(1, c); return true; } },
+  { cmd: "rm /enemy/hand/*.card -n1", t: "手札を1枚削除", run: () => { const sd = sideOf(0); if (!sd.hand.length) return false; const k = sd.hand.splice(Math.floor(Math.random() * sd.hand.length), 1)[0]; sd.deck.push(k.cid); S.wRootCard = CARDS[k.cid] ? CARDS[k.cid].n : k.cid; return true; } },
+  { cmd: "kill -9 $TARGET", t: "1ダメージ", run: c => { const ts = aliveOf(0).filter(targetable); if (!ts.length) return false; damage(c, pick(ts), 1, { single: true }); return true; } },
+  { cmd: "transfer --coin 1 --from enemy", t: "◆1を奪う", run: () => { if (sideOf(0).money < 1) return false; sideOf(0).money--; sideOf(1).money++; return true; } },
+  { cmd: "inject virus.sh", t: "毒", run: c => { const ts = aliveOf(0).filter(x => targetable(x) && !(x.s.poison > 0)); if (!ts.length) return false; addStatus(pick(ts), "poison", c); return true; } }
+];
+function wRoot(c) {
+  if (S.winner !== null) return;
+  for (const r of shuffle(WROOT.slice())) {
+    const at = S.fx.length; fx("wzroot", { u: c.uid, cmd: r.cmd, t: r.t });
+    S.wRootCard = null; if (r.run(c)) { log(`［root］${nm(c)}：${r.cmd} → ${r.t}${S.wRootCard ? `［${S.wRootCard}］` : ""}`, "e"); return; }
+    if (!S.sim) S.fx.splice(at, 1);   // that one had nothing to do: try another
+  }
+}
+/* MEMORY: a hologram's loss fires a fixed command — 1st loss: タイムリープ / the same one again: ランダムチーム / the other one: スポーンボス */
+function wHoloLost(c) {
+  const L = S.wLoss = S.wLoss || { first: null, done: {} }; S.wQ = S.wQ || [];
+  let key = null;
+  if (!L.first) { L.first = c.uid; key = "time_leap"; }
+  else if (c.uid === L.first) key = "random_team";
+  else key = "spawn_boss";
+  if (L.done[key]) return; L.done[key] = true; S.wQ.push(key);
+}
+function wRunQueue() {
+  const src = members(1).find(x => x.id === "wither" && alive(x)) || aliveOf(1)[0];
+  while (S.wQ.length) { const k = S.wQ.shift(); if (!src || !WDEV[k].ok(1)) continue; wCmd(src, k); }
+}
+function wCmd(c, key) {
+  const s = c.side, d = WDEV[key], res = d.run(s), t = d.t(s);
   fx("wz", { id: "dev", u: c.uid, cmd: d.cmd, n: d.n, t, res });
   log(`［開発者コマンド］${d.n}：${t}（${res}）`, s === 0 ? "a" : "e");
 }

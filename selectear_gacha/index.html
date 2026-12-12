@@ -742,7 +742,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ohashi: { name: "キングホスト[大橋 央玲]", short: "キングホスト", img: "img/f_ohashi_memory.webp", style: "キングホスト（洗脳）", role: "キングホスト" },
     chou: { name: "チャイナマフィア[超（スーパー）ヤン]", short: "超ヤン", img: "img/f_chou_memory.webp", style: "チャイナマフィア（スーパーアーマー）", role: "チャイナマフィア" },
     hirabayashi: { name: "警察庁長官[平林 頼生]", short: "警察庁長官", img: "img/f_hirabayashi_memory.webp", style: "警察庁長官（全skill）", role: "警察庁長官" },
-    kobukuda: { name: "ウィザー", short: "ウィザー", img: "img/f_wither.webp", style: "ハッカー（完全掌握）", role: "ハッカー", toId: "wither", hp: 16, abil: "完全掌握：データ5で相手1人のability・skill・ジョブを奪う" }   // 秘密：小福田を5連打
+    kobukuda: { name: "ウィザー", short: "ウィザー", img: "img/f_wither.webp", style: "ハッカー（完全掌握）", role: "ハッカー", toId: "wither", hp: 16, abil: "完全掌握：データ3で相手1人のability・skill・ジョブを奪う" }   // 秘密：小福田を5連打
   };
   const teamId = (id, on) => on ? (URA[id].toId || id + "_m") : id;
   const ura = new Set();
@@ -1114,13 +1114,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   /* ---------- MEMORY ---------- */
   const MEMS = [
     { id: "anger", world: "wrath", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", bg: "img/bb_m_anger.webp", bgm: "奈落の徘徊者",
-      rules: ["3人 vs 超ヤン1人（HP3倍＝36）", "skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：拘束・毒・混乱・弱体化が効かない", "HPが13を切るとアーマーが溶け、ニュークリア（敵1人に20ダメージ・一撃でロスト）を使う"] },
+      rules: ["3人 vs 超ヤン1人（HP3倍＝36）", "skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：拘束・毒・混乱・弱体化が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
     { id: "love", world: "lust", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "キングホスト[大橋 央玲]・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_m_love.webp", bgm: "月影の囁き",
       rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホストの第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳。そのキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
     { id: "pride", world: "pride", name: "警察庁長官", sub: "経済と傲慢の城", boss: "警察庁長官[平林 頼生]・キングホスト[大橋 央玲]・超ヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_m_pride.webp", bgm: "404:フリーズコード", hard: true,
-      rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：チャイナマフィア[超（スーパー）ヤン]）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "超ヤン：HP3倍・skillが全体攻撃・龍炎強化。反撃技とアーマー中の状態異常が効かない。HP13未満でニュークリア解禁", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] },
+      rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：チャイナマフィア[超（スーパー）ヤン]）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "超ヤン：HP3倍・skillが全体攻撃・龍炎強化。反撃技とアーマー中の状態異常が効かない。HP13未満でアーマーが溶ける", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] },
     { id: "wither", world: "envy", name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "ウィザー", art: "img/f_wither.webp", bg: "img/bb_m_envy.webp", bgm: "Unwanted strife", hard: true, secret: true,
-      rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプなし", "勝利条件：ウィザー本体を倒すこと（全滅で負け）", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる", "ウィザーのターンに、開発者用裏コマンド（スポーンボス・ランダムチーム・タイムリープ 等）を1試合に1回だけ使ってくる"] },
+      rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ", "勝利条件：ウィザー本体を倒すこと（全滅で負け）", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない", "データが3たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる", "ホログラム・ウィザーはターンが来るたびにrootコマンドを1回使う", "ホログラムのロストで開発者コマンド（1体目→タイムリープ／同じ1体目の2回目→ランダムチーム／2体目→スポーンボス）。ほかにも1回、裏コマンドを使う"] },
     { id: "shadow", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_sil.webp", bg: "img/mem_sil.webp", bgm: "？？？", hard: true,
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
     { id: "chii", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
