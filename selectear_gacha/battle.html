@@ -1599,13 +1599,13 @@ function newMatch(allyIds, enemyIds, opt = {}) {
   S.sides[0].size = allyIds.length; S.sides[1].size = enemyIds.length;
   if (opt.memory && MEMORIES[opt.memory]) {
     const M = MEMORIES[opt.memory];
-    S.memory = opt.memory; S.bgmLock = M.bgm;
+    S.memory = opt.memory; S.bgmLock = M.bgm; S.hard = !!opt.hard;   // HARD：難易度調整（enemyHp/enemyDmg）を使わない、調整前の強さ
     const units = M.units || [{ bossName: M.bossName, art: M.art, hpMul: M.hpMul, aoe: M.aoe, brainwash: M.brainwash }];
     units.forEach((u, i) => {
       const b = members(1)[i]; if (!b) return;
       applyUnit(b, u, true);
     });
-    if (M.enemyHp) for (const c of members(1)) { c.max = c.maxBase = c.hp = Math.max(1, Math.round(c.max * M.enemyHp)); }   // 難易度調整（中=オート勝率4割／高=2.5割）
+    if (M.enemyHp && !S.hard) for (const c of members(1)) { c.max = c.maxBase = c.hp = Math.max(1, Math.round(c.max * M.enemyHp)); }   // 難易度調整（中=オート勝率4割／高=2.5割）
     if (M.noHelp) S.sides.forEach(sd => sd.help = false);
     if (M.helpOnly !== undefined) S.sides.forEach((sd, i) => sd.help = i === M.helpOnly);
     if (M.deckAdd) { const d = S.sides[1].deck; for (const [cid, n] of M.deckAdd) for (let i = 0; i < n; i++) d.push(cid); S.sides[1].deck = shuffle(d); }
@@ -1799,7 +1799,7 @@ const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
   if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : "#4ce39a" }); return 0; }
-  if (src && src.side === 1 && tgt.side === 0 && n > 0 && S.memory && MEMORIES[S.memory].enemyDmg) { const x = n * MEMORIES[S.memory].enemyDmg; n = Math.floor(x) + (rand(1000) < (x % 1) * 1000 ? 1 : 0); if (n <= 0) { fx("word", { u: tgt.uid, t: "かすり傷", c: "#c9c6d6" }); return 0; } }   // 難易度調整：メモリー側の与ダメージ倍率
+  if (src && src.side === 1 && tgt.side === 0 && n > 0 && S.memory && !S.hard && MEMORIES[S.memory].enemyDmg) { const x = n * MEMORIES[S.memory].enemyDmg; n = Math.floor(x) + (rand(1000) < (x % 1) * 1000 ? 1 : 0); if (n <= 0) { fx("word", { u: tgt.uid, t: "かすり傷", c: "#c9c6d6" }); return 0; } }   // 難易度調整：メモリー側の与ダメージ倍率
   if (kuroSide(tgt.side) && n > 0) { const was = kpOf(tgt.side); S.kps[tgt.side] = Math.min(999, was + 5 * n); const now = S.kps[tgt.side]; if (now !== was) fx("st", { u: tgt.uid, t: `+${now - was}%（${now}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
@@ -1981,7 +1981,7 @@ function runAuto(c, abId) {
       const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) break;
       const lo = Math.min(...es.map(x => x.hp)), t = pick(es.filter(x => x.hp === lo));
       cut(t.uid); O({ type: "fx", fx: "ryuen", uid: c.uid, to: t.uid }); fx("snd", { s: "fire", so: true });
-      const plus = c.ryuenPlus ? Math.ceil(Math.max(0, c.max - c.hp) / 4) : 0; if (plus) fx("word", { u: c.uid, t: `龍炎 +${plus}`, c: "#ff2f5b" });
+      const plus = c.ryuenPlus ? (S.hard ? Math.max(0, c.max - c.hp) : Math.ceil(Math.max(0, c.max - c.hp) / 4)) : 0;   // HARD：受けたダメージの分だけ if (plus) fx("word", { u: c.uid, t: `龍炎 +${plus}`, c: "#ff2f5b" });
       damage(c, t, 2 + plus);
       if (t.lost) { sideOf(c.side).temp += 3; fx("money", { side: c.side, n: 3, u: c.uid }); }
       break;
@@ -3606,6 +3606,7 @@ async function runGame() {
   S.turnUid = null; render(); showResult();
 }
 function showResult() {
+  if (S.memory && S.winner === 0 && !S.dev && S.hard) { try { const k = "selectearMemClearHard", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }
   if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemClear", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // MEMORY cleared (unlocks: 黒苺 → 牛田5連打)
   const w = S.winner, me = 0;
   const cls = w === "draw" ? "draw" : (S.auto ? (w === 0 ? "win" : "lose") : w === me ? "win" : "lose");
@@ -3656,7 +3657,7 @@ async function start(ally, enemy, opt = {}) {
   else if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
-  if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: "MEMORY ・ " + M.sub, c: M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
+  if (S.memory) { const M = MEMORIES[S.memory]; fx("banner", { t: M.name, s: (S.hard ? "HARD MODE ・ " : "MEMORY ・ ") + M.sub, c: S.hard ? "#ff2f5b" : M.col }); fx("banner", { t: M.bossName, s: M.tag, c: M.col }); }
   else { fx("banner", { t: "BATTLE START", s: opt.dev ? "DEVELOPER" : "SELECTEAR", c: "#b05cff" }); sfx("start"); }
   matchStart(); settle();
   await runGame();
@@ -4357,10 +4358,10 @@ function openCustom(sel, pick) {
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
   const h = decodeURIComponent(location.hash.slice(1));
-  const m = h.match(/^memory=(\w+)&team=([\w,]+)/);
+  const m = h.match(/^memory=(\w+)&team=([\w,]+)(&hard=1)?/);
   if (m && MEMORIES[m[1]]) {
     const raw = m[2].split(",").filter(id => CH[id.replace(/_m$/, "")]).slice(0, 3), team = raw.map(id => id.replace(/_m$/, ""));
-    if (team.length) { const M = MEMORIES[m[1]]; start(team, M.enemy || [M.boss], { memory: m[1], cpu: "normal", ura: raw.map(id => id.endsWith("_m")) }); return; }
+    if (team.length) { const M = MEMORIES[m[1]]; start(team, M.enemy || [M.boss], { memory: m[1], cpu: "normal", ura: raw.map(id => id.endsWith("_m")), hard: !!m[3] }); return; }
   }
   const b = h.match(/^battle=([\w,]+)(?:&cpu=(\w+))?/);
   if (b) {
