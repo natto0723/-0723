@@ -1366,7 +1366,7 @@ CH.hachiware.sk.push({ n: "ひらめきパンチ", c: 2, tg: "enemy", t: "敵1�
 // メモリー姿（超ヤン・キングホスト・警察庁長官）の追加skill：本来の2つ＋この2つ＝4つ
 Object.assign(CH, {
   chou_m: { name: "超ヤン", short: "超ヤン", rank: "S", hp: 12, ab: null, sk: [{ n: "龍炎爆砕", c: 3, tg: "enemy", t: "敵1人に2ダメージ＋毒" }, { n: "マフィアの掟", c: 1, tg: "none", t: "自分に装甲2" }] },
-  ohashi_m: { name: "キングホスト", short: "キングホスト", rank: "S", hp: 10, ab: null, sk: [{ n: "シャンパンタワー", c: 2, tg: "none", t: "敵全員に1ダメージ、借金のある敵には+1" }, { n: "指名", c: 1, tg: "enemy", t: "敵1人を混乱させる" }] },
+  ohashi_m: { name: "キングホスト", short: "キングホスト", rank: "S", hp: 10, ab: null, sk: [{ n: "シャンパンタワー", c: 2, tg: "none", t: "敵全員に1ダメージ、借金のある敵には+1" }, { n: "指名", c: 1, tg: "enemy", t: "敵1人に借金+1" }] },
   hirabayashi_m: { name: "警察庁長官", short: "警察庁長官", rank: "S", hp: 10, ab: null, sk: [{ n: "全能", c: 0, tg: "none", t: "このターン、全キャラのskillから選んで使えるようになる（開くのはコスト0、使うskillはそれぞれのコスト）" }, { n: "検挙", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] }
 });
 for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? 2 : 4; if (/_m$/.test(id)) continue; if (CH[id].sk.length > lim) CH[id].spare = CH[id].sk.splice(lim); }
@@ -2142,7 +2142,7 @@ const SKILL = {
   "chou_m:0": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "poison", c); },
   "chou_m:1": c => addStatus(c, "armor", c, { n: 2 }),
   "ohashi_m:0": c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, (t.s.debt || 0) > 0 ? 2 : 1); },
-  "ohashi_m:1": (c, t) => addStatus(t, "panic", c, { n: 1 }),
+  "ohashi_m:1": (c, t) => addDebt(t, 1, c),
   "hirabayashi_m:0": c => { c.omni = true; fx("word", { u: c.uid, t: "全能：解放", c: "#a98bff" }); log(`${nm(c)}の［全能］：このターン、全キャラのskillを使える`, c.side === 0 ? "a" : "e"); },
   "hirabayashi_m:1": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "down", c, { n: 1 }); },
   "wither:0": (c, t) => { damage(c, t, 1, { single: true }); wData(1, c); },
