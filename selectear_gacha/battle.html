@@ -1091,6 +1091,28 @@ body.wide > .gstrip { position: fixed; z-index: 40; top: 6px; left: 50%; transfo
 body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 1); }
 /* the boss's HP is shown in the bar, so its card shows none */
 #board .f.isboss .hp, #board .f.isboss .info::before { visibility: hidden !important; }
+
+/* CUSTOM: equipment */
+.custom .ceq { --sc: #3fe0ff; }
+.custom .ceq h3 .eqclr { margin-left: auto; padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; background: rgba(0, 0, 0, .3); color: #ddd; font: 700 11px var(--font-body); cursor: pointer; }
+.custom .eqslots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.custom .eqslot, .custom .eqpick button { position: relative; display: flex; gap: 8px; align-items: center; padding: 8px 10px; text-align: left; border: 1.5px solid var(--rc); border-radius: 8px; background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 16%, transparent), rgba(6, 8, 16, .85)); color: #fff; cursor: pointer; min-width: 0; }
+.custom .eqslot:not(.on) { border-style: dashed; }
+.custom .eqslot.open { box-shadow: 0 0 0 2px #fff, 0 0 16px var(--rc); }
+.custom .eqslot span, .custom .eqpick span { display: grid; min-width: 0; }
+.custom .eqslot small { font: 700 10px var(--font-body); color: #9feeff; letter-spacing: .1em; }
+.custom .eqslot b, .custom .eqpick b { font: 800 13px var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.custom .eqslot em, .custom .eqpick em { font: 600 11px/1.35 var(--font-body); font-style: normal; color: #cfd6e6; }
+.custom .eqslot u, .custom .eqpick u { position: absolute; top: 4px; right: 6px; text-decoration: none; font: 900 italic 10px var(--font-num); color: var(--rc); }
+.custom .eqi { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--rc) 55%, #fff), color-mix(in srgb, var(--rc) 50%, #000)); box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.custom .eqi svg { width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+.custom .eqpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin-top: 8px; padding: 8px; border-radius: 8px; background: rgba(0, 0, 0, .35); animation: fadeIn .2s ease; }
+.custom .eqpick button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 12px var(--rc); }
+.custom .eqpick .eqoff { justify-content: center; border: 1px dashed rgba(255, 255, 255, .4); background: transparent; color: #ccc; font: 700 12px var(--font-body); }
+.custom .eqsum { margin-top: 8px !important; font: 700 12px var(--font-body) !important; color: #9feeff !important; }
+.custom .cname span small { font-size: 11px; color: #9feeff; margin-left: 4px; }
+.custom .clist s { position: absolute; top: 3px; right: 3px; text-decoration: none; font: 800 9px var(--font-body); padding: 0 4px; border-radius: 3px; background: #f2c14e; color: #1a1204; }
+@media (max-width: 720px) { .custom .eqslots { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -1414,6 +1436,42 @@ function newChar(id, side, mods = {}) {
 function makeDeck() { const d = []; for (const [k, v] of Object.entries(CARDS)) for (let i = 0; i < v.q; i++) d.push(k); return shuffle(d); }
 const card = cid => ({ uid: "k" + (S.seq++), cid });
 
+/* ---------- CUSTOM: equipment (3 slots per member: 武器 / 防具 / アクセ). Developer build: everything is unlocked.
+   Effects are applied to your side at the start of a battle. Saved per member in localStorage "selectearEquip". ---------- */
+const EQ_SLOTS = [["w", "武器"], ["a", "防具"], ["x", "アクセ"]];
+const EQUIP = {
+  w_knuckle: { s: "w", n: "ナックルダスター", r: "R", e: { pow: 1, hp: -1 }, t: "パワー+1・最大HP-1" },
+  w_pipe: { s: "w", n: "鉄パイプ", r: "SR", e: { pow: 1 }, t: "パワー+1（与えるダメージ+1）" },
+  w_katana: { s: "w", n: "妖刀「影縫」", r: "SSR", e: { pow: 2, hp: -3 }, t: "パワー+2・最大HP-3" },
+  w_dice: { s: "w", n: "イカサマダイス", r: "SR", e: { money: 2 }, t: "バトル開始時 ◆+2" },
+  a_jacket: { s: "a", n: "防刃ジャケット", r: "R", e: { armor: 1 }, t: "開始時 装甲1（最初に受けるダメージ-1）" },
+  a_suit: { s: "a", n: "特注スーツ", r: "SR", e: { hp: 2 }, t: "最大HP+2" },
+  a_coat: { s: "a", n: "軍用ロングコート", r: "SSR", e: { hp: 3, armor: 1 }, t: "最大HP+3・開始時 装甲1" },
+  a_hood: { s: "a", n: "情報屋のフード", r: "SR", e: { ana: 2 }, t: "開始時 分析2（ダメージを合計2まで吸収）" },
+  x_ring: { s: "x", n: "シルバーリング", r: "R", e: { hp: 1 }, t: "最大HP+1" },
+  x_watch: { s: "x", n: "高級腕時計", r: "SR", e: { money: 1, hand: 1 }, t: "開始時 ◆+1・手札+1枚" },
+  x_charm: { s: "x", n: "お守り", r: "SR", e: { evade: 1 }, t: "開始時 回避（最初の単体攻撃を1回かわす）" },
+  x_crown: { s: "x", n: "王の指輪", r: "SSR", e: { pow: 1, hp: 1 }, t: "パワー+1・最大HP+1" }
+};
+const EQ_KEY = "selectearEquip";
+function eqLoad() { try { return JSON.parse(localStorage.getItem(EQ_KEY)) || {}; } catch { return {}; } }
+function eqSave(v) { try { localStorage.setItem(EQ_KEY, JSON.stringify(v)); } catch {} }
+const eqOf = id => { const v = eqLoad()[id] || {}; return EQ_SLOTS.map(([k]) => EQUIP[v[k]] ? v[k] : null); };
+function eqTotal(id) { const t = { hp: 0, pow: 0, armor: 0, ana: 0, evade: 0, money: 0, hand: 0 }; for (const e of eqOf(id)) if (e) for (const [k, n] of Object.entries(EQUIP[e].e)) t[k] += n; return t; }
+function eqSumText(t) { const o = []; if (t.hp) o.push(`最大HP${t.hp > 0 ? "+" : ""}${t.hp}`); if (t.pow) o.push(`パワー+${t.pow}`); if (t.armor) o.push(`装甲${t.armor}`); if (t.ana) o.push(`分析${t.ana}`); if (t.evade) o.push("回避"); if (t.money) o.push(`◆+${t.money}`); if (t.hand) o.push(`手札+${t.hand}`); return o.join("・"); }
+function applyEquip() {   // your side only, once at the start of a battle
+  const sd = S.sides[0];
+  for (const c of members(0)) {
+    const ids = eqOf(c.id).filter(Boolean); if (!ids.length) continue;
+    const t = eqTotal(c.id);
+    if (t.hp) { c.max = Math.max(1, c.max + t.hp); c.maxBase = Math.max(1, (c.maxBase || c.max) + t.hp); c.hp = c.max; }
+    c.s.pow += t.pow; c.s.armor += t.armor; c.s.ana += t.ana; if (t.evade) c.s.evade = 1;
+    sd.money += t.money; S.eqHand = (S.eqHand || 0) + t.hand;   // extra cards: dealt with the opening hand
+    c.equip = ids;
+    log(`${nm(c)}の装備：${ids.map(e => EQUIP[e].n).join("・")}（${eqSumText(t)}）`, "a");
+  }
+}
+
 function newMatch(allyIds, enemyIds, opt = {}) {
   for (const r of ["rowE", "rowA"]) { const el = document.getElementById(r); if (el) el.replaceChildren(); }
   document.querySelectorAll(".xlayer > *").forEach(x => x.remove());
@@ -1440,6 +1498,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
   // 裏仕様: your own キングホスト / 超ヤン / 警察庁長官 (ids ending in "_m")
   (opt.ura || []).forEach((on, i) => { const b = members(0)[i]; if (on && b && URA[b.id]) applyUnit(b, URA[b.id], false); });
   if (opt.money) { S.sides[0].money = opt.money[0] || 0; S.sides[1].money = opt.money[1] || 0; }
+  if (!opt.noEquip) applyEquip();   // CUSTOM equipment (before the order: it can change max HP)
   // first group: the one whose member has the lowest max HP (ties drawn)
   const order = buildOrder();
   S.firstSide = ch(order[0]).side;
@@ -1453,6 +1512,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     }
     if (opt.hands && opt.hands[s]) for (const cid of opt.hands[s]) sd.hand.push(card(cid));
   }
+  for (let i = 0; i < (S.eqHand || 0) && S.sides[0].deck.length; i++) S.sides[0].hand.push(card(S.sides[0].deck.shift()));
   log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
@@ -3846,21 +3906,45 @@ function chiiIntro() {
 
 
 /* ---------- CUSTOM (#custom): browse every member's ability and skills (view only; equipment / skill tree come later) ---------- */
-function openCustom(sel) {
+const EQ_RC = { R: "#8fd3ff", SR: "#c77bff", SSR: "#f2c14e" };
+// placeholder icons (one per slot type, tinted by rarity) until real item art exists
+const EQ_SVG = {
+  w: '<path d="M19 3l2 2-9.5 9.5-2-2zM8 13l3 3-2 2-1-1-3 3-1-1 3-3-1-1z"/>',
+  a: '<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>',
+  x: '<path d="M12 7a6 6 0 110 12 6 6 0 010-12zm0 2.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM9 2h6l-1.5 4h-3z"/>'
+};
+const eqIcon = (slot, r) => `<i class="eqi" style="--rc:${r ? EQ_RC[r] : "rgba(255,255,255,.35)"}"><svg viewBox="0 0 24 24">${EQ_SVG[slot]}</svg></i>`;
+function openCustom(sel, pick) {
   S = null; $("app").hidden = true; closeDrawer(); applyBg();
   let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
   const ids = IDS.filter(id => CH[id].rank), cur = sel && CH[sel] ? sel : ids[0], d = CH[cur];
   const abK = { start: "ターン開始時", passive: "常時", choose: "選んで発動" }[d.ab.k] || "";
-  el.innerHTML = `<header><button type="button" class="cback" id="cuBack">◀ 戻る</button><h1><span>CUSTOM</span><small>キャラのアビリティ・スキル</small></h1><i></i></header>
-    <div class="cbody"><nav class="clist">${ids.map(id => `<button type="button" data-cu="${id}" aria-pressed="${id === cur}"><img src="${img(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span><em>${CH[id].rank}</em></button>`).join("")}</nav>
+  const eq = eqOf(cur), tot = eqTotal(cur), sum = eqSumText(tot), hpNow = Math.max(1, d.hp + tot.hp);
+  const slots = EQ_SLOTS.map(([k, l], i) => { const e = eq[i] && EQUIP[eq[i]];
+    return `<button type="button" class="eqslot${pick === k ? " open" : ""}${e ? " on" : ""}" data-slot="${k}" style="--rc:${e ? EQ_RC[e.r] : "rgba(63,224,255,.4)"}">${eqIcon(k, e && e.r)}<span><small>${l}</small><b>${e ? esc(e.n) : "なし"}</b>${e ? `<em>${esc(e.t)}</em>` : "<em>タップで装備</em>"}</span>${e ? `<u>${e.r}</u>` : ""}</button>`; }).join("");
+  const picker = pick ? `<div class="eqpick">${Object.entries(EQUIP).filter(([, e]) => e.s === pick).map(([id, e]) =>
+      `<button type="button" data-eq="${id}" aria-pressed="${eq.includes(id)}" style="--rc:${EQ_RC[e.r]}">${eqIcon(e.s, e.r)}<span><b>${esc(e.n)}</b><em>${esc(e.t)}</em></span><u>${e.r}</u></button>`).join("")}
+      <button type="button" class="eqoff" data-eq="">外す</button></div>` : "";
+  const cnt = id => eqOf(id).filter(Boolean).length;
+  el.innerHTML = `<header><button type="button" class="cback" id="cuBack">◀ 戻る</button><h1><span>CUSTOM</span><small>キャラの装備・アビリティ・スキル</small></h1><i></i></header>
+    <div class="cbody"><nav class="clist">${ids.map(id => `<button type="button" data-cu="${id}" aria-pressed="${id === cur}"><img src="${img(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span><em>${CH[id].rank}</em>${cnt(id) ? `<s>装備${cnt(id)}</s>` : ""}</button>`).join("")}</nav>
     <article class="cdet"><div class="cart" style="background-image:url(${img(cur)})"></div><div class="cinfo">
-      <div class="cname"><em>RANK ${d.rank}</em><h2>${esc(d.name)}</h2><span>HP ${d.hp}</span></div>
+      <div class="cname"><em>RANK ${d.rank}</em><h2>${esc(d.name)}</h2><span>HP ${hpNow}${tot.hp ? `<small>（${d.hp}${tot.hp > 0 ? "+" : ""}${tot.hp}）</small>` : ""}</span></div>
+      <section class="ceq"><h3><i>EQUIPMENT</i>装備<small>バトル開始時に反映 ・ 開発中は全部使える</small>${eq.some(Boolean) ? '<button type="button" class="eqclr" id="eqClr">全部外す</button>' : ""}</h3>
+        <div class="eqslots">${slots}</div>${picker}<p class="eqsum">${sum ? "合計：" + esc(sum) : "まだ何も装備していません"}</p></section>
       <section class="cab"><h3><i>ABILITY</i>アビリティ<b>${esc(d.ab.n)}</b>${abK ? `<small>${abK}</small>` : ""}</h3><p>${rich(d.ab.t)}</p></section>
       ${d.sk.map(k => `<section class="csk"><h3><i>SKILL</i>${k.c === "auto" ? '<span class="auto">自動</span>' : costTag(k.c)}<b>${esc(k.n)}</b></h3><p>${rich(k.t)}</p></section>`).join("")}
       ${d.sp ? `<section class="csp"><h3><i>SPECIAL</i></h3><p>${rich(d.sp)}</p></section>` : ""}
-      <div class="csoon">装備・スキルツリー：準備中</div>
+      <div class="csoon">スキル入れ替え・スキルツリー：準備中</div>
     </div></article></div>`;
+  const keep = fn => { const y = el.querySelector(".clist").scrollTop, z = el.querySelector(".cdet").scrollTop; fn(); el.querySelector(".clist").scrollTop = y; el.querySelector(".cdet").scrollTop = z; };
   el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("menu"); const y = el.querySelector(".clist").scrollTop; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  el.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => { sfx("menu"); keep(() => openCustom(cur, pick === b.dataset.slot ? null : b.dataset.slot)); });
+  el.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
+    const all = eqLoad(), v = all[cur] || {}; if (b.dataset.eq) v[pick] = b.dataset.eq; else delete v[pick];
+    all[cur] = v; eqSave(all); sfx(b.dataset.eq ? "decide" : "click"); keep(() => openCustom(cur, null));
+  });
+  const clr = $("eqClr"); if (clr) clr.onclick = () => { const all = eqLoad(); delete all[cur]; eqSave(all); sfx("click"); keep(() => openCustom(cur, null)); };
   $("cuBack").onclick = () => { sfx("click"); goTitle(); };
 }
 
