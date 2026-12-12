@@ -20,8 +20,8 @@
 html, body { margin: 0; height: 100%; overflow: hidden; }
 /* battle background (from the old SELECTEAR battle screen): neon-lit brick wall */
 body { font-family: var(--font-body); color: var(--white); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
-  background-color: var(--mortar);
-  background-image: radial-gradient(ellipse at 50% 18%, rgba(176, 92, 255, .22), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(255, 47, 91, .16), transparent 60%), radial-gradient(ellipse at center, transparent 40%, rgba(5, 3, 10, .78) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='64'%3E%3Crect width='120' height='64' fill='%232b2535'/%3E%3Crect x='2' y='2' width='56' height='28' rx='1.5' fill='%235d5470'/%3E%3Crect x='62' y='2' width='56' height='28' rx='1.5' fill='%23544b66'/%3E%3Crect x='-28' y='34' width='56' height='28' rx='1.5' fill='%234e465f'/%3E%3Crect x='32' y='34' width='56' height='28' rx='1.5' fill='%23594f6b'/%3E%3Crect x='92' y='34' width='56' height='28' rx='1.5' fill='%234e465f'/%3E%3C/svg%3E");
+  background-color: #0b0812;
+  background-image: radial-gradient(ellipse at 50% 18%, rgba(176, 92, 255, .22), transparent 55%), radial-gradient(ellipse at 50% 120%, rgba(255, 47, 91, .16), transparent 60%), radial-gradient(ellipse at center, transparent 40%, rgba(5, 3, 10, .78) 100%), linear-gradient(#120d1c, #07050c);
   background-attachment: fixed; }
 button { font: inherit; color: inherit; cursor: pointer; background: rgba(26, 21, 38, .95); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 button:disabled { opacity: .4; cursor: default; }
@@ -380,10 +380,69 @@ html.specview #app.motion .act { max-height: 0; }
 #board .f .mem { z-index: 4; top: calc(var(--cw) * .2) !important; font-size: clamp(8px, calc(var(--cw) * .07), 10px) !important; letter-spacing: .2em !important; }
 #board .f.bw .art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-radial-gradient(circle at 50% 45%, rgba(255, 110, 200, .28) 0 6px, transparent 6px 14px); mix-blend-mode: screen; animation: bwSpin 3s linear infinite; }
 @keyframes bwSpin { to { filter: hue-rotate(60deg); background-position: 0 14px; } }
-#board .f.boss .art { border-width: 3px; border-color: #ff2f5b; box-shadow: 0 0 0 3px rgba(255, 47, 91, .35), 0 0 26px rgba(255, 47, 91, .8), 0 0 60px rgba(160, 0, 30, .6); animation: bossPulse 2.4s ease-in-out infinite; }
-@keyframes bossPulse { 50% { box-shadow: 0 0 0 3px rgba(255, 47, 91, .55), 0 0 36px rgba(255, 47, 91, 1), 0 0 90px rgba(160, 0, 30, .8); } }
+#board .f.boss .art { border-width: 3px; border-color: #f2c14e; box-shadow: 0 0 0 2px #ff2f5b, 0 0 0 4px rgba(242, 193, 78, .45), 0 0 24px rgba(255, 47, 91, .75), 0 0 54px rgba(160, 0, 30, .55); animation: bossPulse 2.4s ease-in-out infinite; }
+@keyframes bossPulse { 50% { border-color: #ffe9a8; box-shadow: 0 0 0 2px #ff2f5b, 0 0 0 4px rgba(255, 233, 168, .7), 0 0 34px rgba(255, 47, 91, 1), 0 0 80px rgba(160, 0, 30, .75); } }
 #board .f .mem { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); z-index: 3; padding: 1px 10px; border-radius: 99px; background: linear-gradient(90deg, #6a0016, #ff2f5b, #6a0016); color: #fff; font: 700 10px/16px var(--font-num); letter-spacing: .3em; box-shadow: 0 0 12px #ff2f5b; white-space: nowrap; }
-#board .f.boss.turn::before { top: -28px; }
+#board .f.boss.turn::before { top: -9px; }
+/* card depth: tilt toward the finger / pointer, a moving gloss, the picture sliding inside the frame (parallax) and a bevelled edge */
+#board .row { perspective: 900px; }
+#board .f .art { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); background-size: 110% !important; background-position: calc(50% + var(--px, 0px)) calc(50% + var(--py, 0px)) !important; will-change: transform; }
+#board .f .art::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent calc(28% + var(--gx, 0%)), rgba(255, 255, 255, .26) calc(42% + var(--gx, 0%)), rgba(255, 255, 255, .06) calc(50% + var(--gx, 0%)), transparent calc(62% + var(--gx, 0%))), radial-gradient(ellipse at 50% 115%, rgba(0, 0, 0, .35), transparent 60%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .14), inset 0 -16px 22px -8px rgba(0, 0, 0, .6), inset 0 12px 18px -10px rgba(255, 255, 255, .18), inset 6px 0 10px -8px rgba(255, 255, 255, .2), inset -6px 0 10px -8px rgba(0, 0, 0, .5); }
+#board .f .info, #board .f .memtag { position: relative; z-index: 2; } #board .f .info { position: absolute; }
+body.flat #board .f .art { transform: none; background-position: center !important; } body.flat #board .f .art::before { background: none; }
+.ci { position: fixed; inset: 0; z-index: 85; pointer-events: none; display: flex; align-items: center; overflow: hidden; }
+.ci::before { content: ""; position: absolute; inset: 0; background: rgba(4, 2, 10, .45); animation: ciDim var(--d) ease both; }
+.ci-band { position: relative; width: 100%; height: clamp(120px, 26vh, 210px); transform: skewY(-7deg); background: linear-gradient(90deg, rgba(8, 6, 16, .96), color-mix(in srgb, var(--c) 40%, #08060f) 55%, rgba(8, 6, 16, .96)); border-top: 3px solid var(--c); border-bottom: 3px solid var(--c); box-shadow: 0 0 30px var(--c); overflow: hidden; animation: ciBand var(--d) cubic-bezier(.2, .9, .2, 1) both; }
+.ci-lines { position: absolute; inset: -40% -10%; background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(255, 255, 255, .13) 22px 24px, transparent 24px 60px); animation: ciLines calc(var(--d) * .6) linear infinite; }
+.ci-art { position: absolute; top: -30%; bottom: -30%; width: 46%; background: center 22% / cover no-repeat; transform: skewY(7deg); -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.ci-txt { position: absolute; top: 50%; transform: translateY(-50%) skewY(7deg); width: 56%; display: flex; flex-direction: column; gap: 2px; }
+.ci-txt small { font: 700 clamp(10px, 2.6vw, 14px) var(--font-num); letter-spacing: .4em; color: var(--c); text-shadow: 0 0 8px var(--c); }
+.ci-txt b { font: 900 clamp(22px, 6.4vw, 44px)/1.1 var(--font-body); color: #fff; text-shadow: 0 0 2px #000, 0 0 18px var(--c); letter-spacing: .04em; word-break: keep-all; overflow-wrap: anywhere; }
+.ci-txt em { font: 700 clamp(10px, 2.6vw, 13px) var(--font-body); font-style: normal; color: rgba(255, 255, 255, .75); }
+.ci.from-l .ci-art { left: 0; animation: ciArtL var(--d) cubic-bezier(.2, .9, .2, 1) both; } .ci.from-l .ci-txt { right: 4%; text-align: right; align-items: flex-end; animation: ciTxtR var(--d) cubic-bezier(.2, .9, .2, 1) both; }
+.ci.from-r .ci-art { right: 0; animation: ciArtR var(--d) cubic-bezier(.2, .9, .2, 1) both; } .ci.from-r .ci-txt { left: 4%; animation: ciTxtL var(--d) cubic-bezier(.2, .9, .2, 1) both; }
+.ci-ability .ci-band { height: clamp(90px, 18vh, 150px); } .ci-ability .ci-txt b { font-size: clamp(18px, 5vw, 32px); }
+.ci-ko .ci-band { background: linear-gradient(90deg, #0a0006, color-mix(in srgb, var(--c) 55%, #0a0006) 50%, #0a0006); } .ci-ko .ci-txt b { font-size: clamp(26px, 7.5vw, 52px); }
+.ci-ko::after { content: "K.O."; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-7deg); font: 400 clamp(90px, 30vw, 220px)/1 var(--font-display); color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .25); animation: ciKo var(--d) ease-out both; }
+.ci-boss .ci-band { height: clamp(150px, 34vh, 280px); border-color: #f2c14e; box-shadow: 0 0 40px #ff2f5b, 0 0 0 2px #ff2f5b; }
+.ci-boss .ci-art { width: 58%; } .ci-boss .ci-txt { width: 46%; } .ci-boss .ci-txt small { color: #f2c14e; text-shadow: 0 0 10px #ff2f5b; }
+.ci-boss::after { content: ""; position: absolute; inset: 0; border-top: 9vh solid #000; border-bottom: 9vh solid #000; animation: ciDim var(--d) ease both; }
+@keyframes ciDim { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ciBand { 0% { transform: skewY(-7deg) scaleY(0); } 14% { transform: skewY(-7deg) scaleY(1.08); } 20%, 82% { transform: skewY(-7deg) scaleY(1); opacity: 1; } 100% { transform: skewY(-7deg) scaleY(0); opacity: 0; } }
+@keyframes ciLines { to { transform: translateX(-60px); } }
+@keyframes ciArtL { 0% { transform: skewY(7deg) translateX(-70%); opacity: 0; } 22% { transform: skewY(7deg) translateX(4%); opacity: 1; } 80% { transform: skewY(7deg) translateX(0); opacity: 1; } 100% { transform: skewY(7deg) translateX(30%); opacity: 0; } }
+@keyframes ciArtR { 0% { transform: skewY(7deg) translateX(70%); opacity: 0; } 22% { transform: skewY(7deg) translateX(-4%); opacity: 1; } 80% { transform: skewY(7deg) translateX(0); opacity: 1; } 100% { transform: skewY(7deg) translateX(-30%); opacity: 0; } }
+@keyframes ciTxtR { 0%, 10% { transform: translate(40%, -50%) skewY(7deg); opacity: 0; } 30% { transform: translate(0, -50%) skewY(7deg); opacity: 1; } 82% { opacity: 1; } 100% { transform: translate(-10%, -50%) skewY(7deg); opacity: 0; } }
+@keyframes ciTxtL { 0%, 10% { transform: translate(-40%, -50%) skewY(7deg); opacity: 0; } 30% { transform: translate(0, -50%) skewY(7deg); opacity: 1; } 82% { opacity: 1; } 100% { transform: translate(10%, -50%) skewY(7deg); opacity: 0; } }
+@keyframes ciKo { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-7deg) scale(1.8); } 25% { opacity: 1; transform: translate(-50%, -50%) rotate(-7deg) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+/* statuses live outside the art: mini icons under the card + the 状態一覧 panel */
+#board .f .chips { display: none; }
+#board .f .sticons { display: flex; flex-wrap: nowrap; justify-content: center; gap: 2px; height: 15px; margin-top: 3px; overflow: hidden; }
+.sti { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 2px; border-radius: 4px; font: 900 9px/1 var(--font-body); color: #fff; background: var(--ic); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 0 6px color-mix(in srgb, var(--ic) 60%, transparent); }
+.sti sup { font: 700 8px/1 var(--font-num); margin-left: 1px; vertical-align: 0; }
+.sti.more { background: #3a3346; }
+.stlist-btn { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font: 700 11px var(--font-body); background: rgba(10, 8, 16, .85); border: 1px solid rgba(255, 228, 92, .5); color: #ffe9a0; }
+.stlist-btn i { width: 8px; height: 8px; border-radius: 2px; background: linear-gradient(135deg, #b05cff, #ffe45c); }
+.stlist-btn.has { box-shadow: 0 0 10px rgba(255, 228, 92, .45); }
+.stpanel { position: fixed; z-index: 90; left: 50%; bottom: calc(var(--bot) + 12px); transform: translateX(-50%); width: min(520px, calc(100vw - 20px)); max-height: min(70vh, 560px); display: flex; flex-direction: column; border-radius: 16px; background: rgba(14, 11, 22, .97); border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0, 0, 0, .7); }
+.stpanel .sth { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.stpanel .sth small { flex: 1; color: var(--muted); font-size: 10px; } .stpanel .sth button { padding: 4px 10px; font-size: 12px; }
+.stbody { overflow-y: auto; padding: 8px 10px 12px; }
+.stbody h5 { margin: 8px 0 4px; font: 700 10px var(--font-num); letter-spacing: .2em; color: var(--muted); }
+.strow { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; padding: 6px 0; border-bottom: 1px solid rgba(201, 198, 214, .08); }
+.strow .fc { width: 34px; height: 34px; border-radius: 8px; background: #17121f center 18% / cover; border: 2px solid var(--c); }
+.strow .nm { font: 700 12px var(--font-body); } .strow .nm small { margin-left: 6px; color: var(--muted); font: 700 10px var(--font-num); }
+.strow .its { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.strow .it { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 2px; border-radius: 6px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); font-size: 11px; }
+.strow .it em { font-style: normal; color: var(--muted); font: 700 10px var(--font-num); }
+.strow .none { color: var(--muted); font-size: 11px; }
+@media (max-width: 520px) { #board .mid { gap: 6px; } #board .mid .bk { padding: 3px 7px; gap: 4px; } #board .mid .bk small { font-size: 9px; } #board .mid .vs { display: none; } .stlist-btn { padding: 3px 8px; } }
+/* 敵/味 labels and the MEMORY pill are gone: the frame colour tells the side, the gold frame tells a MEMORY card */
+#board .f .sd, #board .f .mem, .order .o i { display: none !important; }
+#board .f .memtag { display: inline-block; margin-bottom: 1px; padding: 0 5px; border-radius: 4px; font: 700 clamp(7px, calc(var(--cw) * .065), 10px)/1.5 var(--font-num); letter-spacing: .24em; color: #fff3c4; background: linear-gradient(90deg, rgba(120, 0, 22, .9), rgba(255, 47, 91, .85)); border: 1px solid #f2c14e; text-shadow: 0 0 4px #ff2f5b; }
+#board .f.uraF .art { border-color: #f2c14e; box-shadow: 0 0 0 2px rgba(63, 182, 255, .6), 0 0 16px rgba(242, 193, 78, .5); }
 .heavy-quake { animation: heavyQuake .75s cubic-bezier(.3, 0, .2, 1); }
 @keyframes heavyQuake { 0% { transform: none; } 8% { transform: translate(0, 14px) scale(1.02); } 16% { transform: translate(-12px, -8px); } 26% { transform: translate(10px, 6px); } 38% { transform: translate(-7px, -4px); } 52% { transform: translate(5px, 3px); } 70% { transform: translate(-2px, -1px); } 100% { transform: none; } }
 .n-heavy { position: absolute; inset: 0; background: radial-gradient(ellipse at var(--hx, 50%) var(--hy, 70%), rgba(255, 255, 255, .9) 0%, rgba(255, 47, 91, .7) 12%, rgba(120, 0, 24, .55) 40%, rgba(0, 0, 0, .75) 100%); animation: heavyFlash .9s ease-out forwards; }
@@ -560,7 +619,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
     <div class="board xscope xfield" id="board">
       <div class="gstrip" id="gstrip" aria-live="polite"></div>
       <div class="row" id="rowE"></div>
-      <div class="mid"><span class="bk enemy" id="bankE"></span><span class="vs">VS</span><span class="bk ally" id="bankA"></span></div>
+      <div class="mid"><span class="bk enemy" id="bankE"></span><button type="button" class="stlist-btn" id="stListBtn" aria-label="状態一覧"><i></i>状態</button><span class="vs">VS</span><span class="bk ally" id="bankA"></span></div>
       <div class="row" id="rowA"></div>
       <button type="button" class="hackbtn" id="hackBtn" hidden aria-label="…">&gt;_</button>
     </div>
@@ -572,6 +631,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
 </div>
 <div id="bgl" aria-hidden="true"></div>
 <div class="scrim" id="scrim" hidden></div>
+<div class="stpanel" id="stPanel" hidden role="dialog" aria-label="状態一覧"><div class="sth"><b>状態一覧</b><small>R = ラウンド ・ T = ターン</small><button type="button" id="stClose">閉じる</button></div><div class="stbody" id="stBody"></div></div>
 <div class="hud" id="hud">
     <button class="iconbtn" id="menuBtn" type="button" aria-label="ログと詳細"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="iconbtn" id="setBtn" type="button" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -587,6 +647,7 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
   <div class="dbody">
     <label for="vol">音量 <span id="volv"></span></label><input type="range" id="vol" min="0" max="100" step="5">
     <label>速さ</label><div class="seg" id="spdSeg"><button type="button" data-v="1">1倍</button><button type="button" data-v="2">2倍</button><button type="button" data-v="3">3倍</button></div>
+    <label>演出</label><div class="seg" id="fxSeg"><button type="button" data-k="cutin">カットイン</button><button type="button" data-k="tilt">カードの立体感</button></div>
     <label>背景</label><div id="bgSet"></div>
     <button type="button" class="wide" id="toTitle">タイトル（ガチャ）へ戻る</button>
     <button type="button" class="wide danger" id="surrender">降参する</button>
@@ -707,12 +768,12 @@ const MEMORIES = {
     tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
     rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け",  "勝利条件：同じラウンドのうちに3体ともダウンさせること", "ダウンした子は、ラウンドの終わりにHP1/3でふっかつする（ダウンしなかった子のHPはそのまま）", "ちいかわ：仲間に小さなシールド・1度だけダウンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：先制と妨害", "TRIO SYNC：なかよしゲージが8たまると「みんなで大騒ぎ！」（3体同時攻撃・パワー+1・あなたの全員に状態異常）"] },
-  anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_4", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
+  anger: { name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP×3 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは3倍。skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・パニック・ダウン）が効かない", "HPが13を切るとスーパーアーマーが溶け、新skill［ニュークリア］（敵1人に20ダメージ・一撃でロスト）を使う"] },
-  love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_5", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
+  love: { name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホスト[大橋 央玲]の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_3", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
+  pride: { name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
     units: [
       { bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
       { bossName: "警察庁長官[平林 頼生]", bossShort: "警察庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
@@ -1058,6 +1119,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
 }
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
+  if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
   if (n <= 0) { fx("word", { u: tgt.uid, t: "0", c: "#c9c6d6" }); return 0; }
   tgt.hp -= n;
@@ -1109,6 +1171,7 @@ function lose(c, opt = {}) {
   if (S.memory === "chii" && CHII.includes(c.id) && !opt.final) { chiiKO(c); return; }
   c.hp = 0; c.lost = true; c.s.oshi = false; c.s.cover = null;
   if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
+  { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
   // 我慢: a member of the group was lost
@@ -1365,7 +1428,7 @@ function useSkill(c, sk, tgtUid) {
   pay(c.side, cost, c, freeKey);
   c.used[key] = used + 1;
   const t = tgtUid ? ch(tgtUid) : null;
-  fx("cut", { u: c.uid, t: sk.d.n, s: (sk.via ? sk.via + "の" : "") + "skill", c: "#ffe45c", so: true });
+  fx("cut", { u: c.uid, t: sk.d.n, s: (sk.via ? sk.via + "の" : "") + "skill", c: "#ffe45c", so: true, kind: "skill", big: sk.d.c >= 3 || /アトミック/.test(sk.d.n) });
   O({ type: "fx", fx: "skill", uid: c.uid, to: t && t !== c ? t.uid : (t ? t.uid : undefined), text: sk.d.n });
   log(`${nm(c)}の[skill]${sk.d.n}${t && t !== c ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
   if (t && t.side !== c.side) fx("lunge", { u: c.uid });
@@ -1907,13 +1970,13 @@ const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } ca
 const BGS = [["bb_9", "スリープ・ベッド"], ["bb_7", "フレア・ファクトリー"], ["bb_8", "ゴールド・バンク"], ["bb_6", "エンヴィー・スクエア"], ["bb_5", "ラヴ・ネオン"], ["bb_4", "アンガー・ストリート"], ["bb_3", "プライド・ネオ"], ["bb_1", "グラウンド・ゼロ"], ["bb_2", "アジト"]];
 PREF.bg = PREF.bg || "random";
 function applyBg(force) {
-  const key = force || (PREF.bg === "random" ? pick(BGS)[0] : PREF.bg);
+  if (!force && S && S.memory && MEMORIES[S.memory] && MEMORIES[S.memory].bg) force = MEMORIES[S.memory].bg;   // a MEMORY keeps its own background
+  const key = force || (PREF.bg === "random" || !BGS.some(b => b[0] === PREF.bg) ? pick(BGS)[0] : PREF.bg);   // the old レンガ choice falls back to random
   const l = $("bgl");
-  if (key === "brick") { l.classList.remove("on"); return; }
   l.style.backgroundImage = `url(img/${key}.webp)`; l.classList.add("on");
 }
 function bgPickHTML() {
-  return `<div class="bgpick">${[["random", "ランダム"], ...BGS, ["brick", "レンガ"]].map(([k, n]) => k === "random" || k === "brick" ? `<button type="button" class="rnd" data-bg="${k}" aria-pressed="${PREF.bg === k}">${n}</button>` : `<button type="button" data-bg="${k}" aria-pressed="${PREF.bg === k}" style="background-image:url(img/${k}.webp)"><span>${n}</span></button>`).join("")}</div>`;
+  return `<div class="bgpick">${[["random", "ランダム"], ...BGS].map(([k, n]) => k === "random" ? `<button type="button" class="rnd" data-bg="${k}" aria-pressed="${PREF.bg === k}">${n}</button>` : `<button type="button" data-bg="${k}" aria-pressed="${PREF.bg === k}" style="background-image:url(img/${k}.webp)"><span>${n}</span></button>`).join("")}</div>`;
 }
 function bindBgPick(root, after) { root.querySelectorAll("[data-bg]").forEach(b => b.onclick = () => { PREF.bg = b.dataset.bg; savePref(); applyBg(); sfx("click"); after && after(); }); }
 
@@ -1984,10 +2047,30 @@ function setHp(uid, hp, max, lie) {
 const skipFx = () => true;   // the animation system is gone: banners and cut-ins are no longer queued
 
 /* the battle shows each step's result right away: HP bar, a number, a short word */
+/* ---------- cut-ins (big skill / first ability of each character / KO / MEMORY boss) ---------- */
+const CUTSEEN = new Set();
+async function cutin(e) {
+  if (PREF.cutin === false || !S) return;
+  const c = ch(e.u); if (!c) return;
+  let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
+  if (kind === "skill" && !e.big) return;
+  if (kind === "ability") { const key = c.uid + ":" + e.t; if (CUTSEEN.has(key)) return; CUTSEEN.add(key); }
+  const v = e.v && ch(e.v), side = c.side, col = side === 0 ? "#3fb6ff" : "#ff2f5b";
+  const T = { skill: [e.t, "SKILL"], ability: [e.t, "ABILITY"], special: [e.t, e.s || "SPECIAL"], ko: [v ? `${fullName(v)} 撃破` : "撃破", "K.O."], boss: [fullName(c), "MEMORY BOSS"] }[kind];
+  const dur = { skill: 900, ability: 680, special: 900, ko: 950, boss: 1350 }[kind] / PREF.speed;
+  const d = document.createElement("div");
+  d.className = `ci ci-${kind} ${side === 0 ? "from-l" : "from-r"}`; d.style.setProperty("--c", kind === "boss" ? "#ff2f5b" : col); d.style.setProperty("--d", dur + "ms");
+  d.innerHTML = `<div class="ci-band"><i class="ci-lines"></i><div class="ci-art" style="background-image:url(${imgC(c)})"></div><div class="ci-txt"><small>${esc(T[1])}</small><b>${esc(T[0])}</b>${kind === "ko" || kind === "boss" ? "" : `<em>${esc(fullName(c))}</em>`}</div></div>`;
+  document.body.appendChild(d);
+  try { sfx(kind === "ko" ? "crit" : kind === "boss" ? "charge" : "abil"); } catch {}
+  await new Promise(r => setTimeout(r, dur));
+  d.remove();
+}
 async function playFx() {
   const list = S.fx; S.fx = [];
   for (const e of list) {
     if (e.k === "o" || e.k === "snd") continue;
+    if (e.k === "cut" || e.k === "cutko" || e.k === "cutboss") { await cutin(e); continue; }
     if (e.k === "dmg" || e.k === "heal") setHp(e.u, e.hp, e.max, e.lie);
     if (e.k === "dmg") {
       const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
@@ -2018,7 +2101,7 @@ async function playFx() {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turnUid).side).cpu && UI.mode === "main";
 
-function render() { paintStVis(); paintHack(); if (!S) return; renderTop(); renderStrip(); renderBoard(); renderBanks(); renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { paintStVis(); paintHack(); if (!S) return; renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
@@ -2033,7 +2116,7 @@ function sizeCards() {
     const n = Math.max(1, members(s).length), perRow = Math.min(n, 6), rows = Math.ceil(n / 6);
     const byW = (W - (perRow - 1) * 8 - 4 - (innerWidth < 900 ? 14 : 18)) / perRow;
     const rowPad = innerWidth < 900 ? 22 : 28;
-    const byH = (((H - 34) / 2 - rowPad) / rows - (rows - 1) * 6) / 1.4;
+    const byH = (((H - 34) / 2 - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
     const cw = Math.max(54, Math.min(170, byW, byH));
     $(row).style.setProperty("--cw", cw + "px");
   }
@@ -2052,6 +2135,67 @@ function chipsOf(c) {
   if (s.home) out.push(["own", c.id === "ohashi" ? "夜逃中" : "帰宅中"]); if (c.abOff) out.push(["bad", "ability封印"]); if (c.lie) out.push(["own", "HP1京"]); if (c.jobs.length) out.push(["own", "ジョブ" + c.jobs.length]);
   return out;
 }
+// every status as { ic: one-letter icon, c: colour, l: label, n: number shown on the icon, rem: how long it lasts }
+function statusList(c) {
+  const s = c.s, o = [], add = (ic, col, l, n, rem) => o.push({ ic, c: col, l, n, rem });
+  const G = "#2f9e5b", B = "#d23a5a", N = "#7b6a94";
+  if (c.ko) add("倒", B, "ダウン中", "", "ラウンド終わりにふっかつ");
+  const pr = s.powR.reduce((a, x) => a + x.n, 0), p = s.pow + s.powT + pr + (s.oshi ? 1 : 0);
+  if (s.pow) add("P", G, `パワー+${s.pow}`, s.pow, "ずっと");
+  if (pr) add("P", G, `パワー+${pr}`, pr, `あと${Math.max(...s.powR.map(x => x.r))}R`);
+  if (s.powT) add("P", G, `パワー+${s.powT}`, s.powT, "このターン");
+  if (s.armor) add("装", "#2f7fd6", `装甲${s.armor}`, s.armor, "ダメージを受けるまで");
+  if (s.ckShield) add("盾", "#e0559a", `シールド${s.ckShield}`, s.ckShield, "次に受けるダメージ");
+  if (s.ana) add("析", "#3c9fc8", `分析${s.ana}`, s.ana, "");
+  if (s.evade) add("避", "#c9a41f", "回避", "", "次の攻撃1回");
+  if (s.inv) add("無", "#8a3fd6", "無敵", "", `あと${s.inv}R`);
+  if (s.dash) add("疾", "#c9a41f", "疾走", "", "このラウンド");
+  if (s.cover) add("庇", "#2f7fd6", "かばわれ", "", `あと${s.cover.r}R`);
+  if (s.bunshin) add("分", "#8a3fd6", "影の分身", "", "次に受けるダメージ");
+  if (s.oshi) add("推", G, "推し", "", ""); if (s.mitsu) add("蜜", G, "蜜", "", `あと${s.mitsu}R`); if (s.notbad) add("良", G, "悪くない", "", `あと${s.notbad}R`);
+  const dn = downOf(c); if (dn) add("↓", B, `ダウン${dn}（与ダメ−${dn}・被ダメ+${dn}）`, dn, `あと${Math.max(...s.down.map(x => x.r))}R`);
+  if (s.poison) add("毒", "#8e3fc4", "毒（ターン開始時1ダメージ）", "", `あと${s.poison}R`);
+  if (s.panic) add("乱", "#8e3fc4", "パニック（味方に1ダメージ）", "", `あと${s.panic}R`);
+  if (s.restrain) add(s.sleep ? "眠" : "縛", "#6d6880", s.sleep ? "眠り（行動できない）" : "拘束（行動できない）", s.restrain, `あと${s.restrain}T`);
+  if (s.mark > 0) add("刻", "#a23be0", "影の刻印", "", `あと${s.mark}R`);
+  if (c.brainwashed) add("洗", "#e0559a", c.flipped ? "洗脳：相手が操作中" : "洗脳中", "", "");
+  if (c.abOff) add("封", B, "ability封印", "", "HPが満タンで戻る");
+  if (s.debt) add("借", N, `借金${s.debt}`, s.debt, ""); if (s.drunk) add("酔", N, `酔い${s.drunk}`, s.drunk, ""); if (s.patience) add("我", N, `我慢${s.patience}`, s.patience, "");
+  if (c.id === "kobukuda" || s.data) add("D", N, `データ${s.data}`, s.data, "");
+  if (s.home) add("帰", N, c.id === "ohashi" ? "夜逃中" : "帰宅中", "", `あと${s.home}R`);
+  if (c.lie) add("京", N, "HP1京", "", "最初のターンの終わりまで"); if (c.jobs && c.jobs.length) add("職", N, `ジョブ${c.jobs.length}`, c.jobs.length, "");
+  if (c.shadowMode) add("影", "#8a3fd6", "SHADOW MODE", "", "");
+  return o;
+}
+const stIcon = x => `<span class="sti" style="--ic:${x.c}" title="${esc(x.l)}">${x.ic}${x.n !== "" && x.n !== undefined && x.n > 1 ? `<sup>${x.n}</sup>` : ""}</span>`;
+function renderStPanel() {
+  const p = $("stPanel"); if (!p || p.hidden || !S) return;
+  const row = c => { const l = statusList(c), col = c.side === 0 ? "#3fb6ff" : "#ff2f5b";
+    return `<div class="strow"><span class="fc" style="--c:${col};background-image:url(${imgC(c)})"></span><div><div class="nm">${esc(fullName(c))}<small>HP ${Math.max(0, c.hp)}/${c.max}</small></div>
+      <div class="its">${l.length ? l.map(x => `<span class="it">${stIcon(x)}${esc(x.l)}${x.rem ? `<em>${esc(x.rem)}</em>` : ""}</span>`).join("") : '<span class="none">状態なし</span>'}</div></div></div>`; };
+  $("stBody").innerHTML = [[1, "相手 ENEMY"], [0, "味方 ALLY"]].map(([s, t]) => `<h5>${t}</h5>` + members(s).filter(c => !c.lost).map(row).join("")).join("");
+}
+/* card depth loop: follows the pointer while it is over the board, otherwise a slow idle sway */
+const TILT = { x: 0, y: 0, t: 0, on: false };
+addEventListener("pointermove", e => { TILT.x = e.clientX; TILT.y = e.clientY; TILT.t = performance.now(); }, { passive: true });
+addEventListener("pointerdown", e => { TILT.x = e.clientX; TILT.y = e.clientY; TILT.t = performance.now(); }, { passive: true });
+(function tiltLoop() {
+  const flat = PREF.tilt === false || matchMedia("(prefers-reduced-motion: reduce)").matches || !S;
+  document.body.classList.toggle("flat", flat);
+  if (!flat && !document.hidden) {
+    const now = performance.now(), live = now - TILT.t < 2500;
+    document.querySelectorAll("#board .f").forEach((el, i) => {
+      const a = el.querySelector(".art"); if (!a) return; const r = a.getBoundingClientRect(); if (!r.width) return;
+      let tx, ty;
+      if (live) { tx = Math.max(-1, Math.min(1, (TILT.x - (r.left + r.width / 2)) / (r.width * 2.2))); ty = Math.max(-1, Math.min(1, (TILT.y - (r.top + r.height / 2)) / (r.height * 2.2))); }
+      else { const ph = now / 1000 * .55 + i * 1.3; tx = Math.sin(ph) * .45; ty = Math.cos(ph * .8) * .3; }
+      const k = el._tk || (el._tk = { x: 0, y: 0 }); k.x += (tx - k.x) * .12; k.y += (ty - k.y) * .12;
+      a.style.setProperty("--ry", (k.x * 9).toFixed(2) + "deg"); a.style.setProperty("--rx", (-k.y * 9).toFixed(2) + "deg");
+      a.style.setProperty("--px", (-k.x * 5).toFixed(1) + "px"); a.style.setProperty("--py", (-k.y * 5).toFixed(1) + "px"); a.style.setProperty("--gx", (k.x * 30).toFixed(1) + "%");
+    });
+  }
+  setTimeout(() => requestAnimationFrame(tiltLoop), 33);
+})();
 function setArt(el, url) { const a = el.querySelector(".art"); if (a) a.style.backgroundImage = `url(${url})`; el.dataset.art = url; }
 function fighterEl(c) {
   let el = elOf(c.uid);
@@ -2060,7 +2204,7 @@ function fighterEl(c) {
     el.className = "f xf " + (c.side === 0 ? "ally" : "enemy"); el.dataset.u = c.uid; el.tabIndex = 0; el.setAttribute("role", "button");
     el.style.setProperty("--tc", SIDE_C(c.side)); el.style.setProperty("--sc", c.side === 0 ? "#3fb6ff" : "#ff2f5b");
     el.innerHTML = `<div class="art por photo" style="background-image:url(${imgC(c)})"><span class="sd">${c.side === 0 ? "味" : "敵"}</span>${c.boss || c.ura ? '<span class="mem">MEMORY</span>' : ""}
-      <div class="info"><div class="nm">${esc(fullName(c))}</div><div class="hp"><div class="trail"></div><div class="bar"></div><span></span></div><div class="chips"></div></div></div>`;
+      <div class="info">${c.boss || c.ura ? '<div class="memtag">MEMORY</div>' : ""}<div class="nm">${esc(fullName(c))}</div><div class="hp"><div class="trail"></div><div class="bar"></div><span></span></div><div class="chips"></div></div></div>`;
     el.dataset.art = imgC(c);
   }
   if (!UI.playing && el.dataset.art !== imgC(c)) setArt(el, imgC(c));   // e.g. 超ヤン's armor melted (during playback the "art" event switches it)
@@ -2075,7 +2219,7 @@ function paintFighter(c, el) {
   k.toggle("tgt", tg); k.toggle("allyT", tg && c.side === 0); k.toggle("enemyT", tg && c.side === 1); k.toggle("dim", !!UI.targets && !tg);
   k.toggle("sel", UI.detail === c.uid && !UI.targets); k.toggle("mt", !!S.motion && UI.mtgt === c.uid);
   // lasting looks of the old effects follow the rules state
-  k.toggle("boss", !!c.boss);
+  k.toggle("boss", !!c.boss); k.toggle("uraF", !!c.ura);
   k.toggle("poisoned", c.s.poison > 0); k.toggle("restrained", c.s.restrain > 0); k.toggle("ghost", c.returned);
   if (!(c.s.restrain > 0)) el.querySelectorAll(".fx.chains").forEach(x => x.remove());
   if (!c.lost) k.remove("gone");
@@ -2088,6 +2232,9 @@ function paintFighter(c, el) {
     if (!kgEl) { kgEl = document.createElement("div"); kgEl.className = "kgauge"; kgEl.title = "陰の実力者ゲージ"; el.querySelector(".hp").after(kgEl); }
     const kv = c.s.kage || 0; kgEl.innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < kv ? "on" : ""}"></i>`).join(""); kgEl.classList.toggle("full", kv >= 5);
   } else if (kgEl) kgEl.remove();
+  let si = el.querySelector(".sticons"); if (!si) { si = document.createElement("div"); si.className = "sticons"; el.querySelector(".art").after(si); }
+  const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE"), fit = Math.max(2, Math.floor((parseFloat(getComputedStyle(el).width) || 100) / 17));
+  si.innerHTML = (sl.length > fit ? sl.slice(0, fit - 1) : sl).map(stIcon).join("") + (sl.length > fit ? `<span class="sti more">+${sl.length - fit + 1}</span>` : "");
   el.querySelector(".chips").innerHTML = chipsOf(c).map(([kk, v]) => `<span class="chip ${kk}">${v}</span>`).join("");
   el.setAttribute("aria-label", `${fullName(c)} HP${c.hp}`);
 }
@@ -2227,6 +2374,8 @@ function closeDrawer() { $("menu").classList.remove("on"); $("settings").classLi
 $("menuBtn").onclick = () => { sfx("click"); $("menu").classList.contains("on") ? closeDrawer() : openDrawer("menu"); };
 $("setBtn").onclick = () => { sfx("click"); $("settings").classList.contains("on") ? closeDrawer() : openDrawer("settings"); };
 $("scrim").onclick = closeDrawer;
+$("stListBtn").onclick = () => { const p = $("stPanel"); p.hidden = !p.hidden; sfx("click"); renderStPanel(); };
+$("stClose").onclick = () => { $("stPanel").hidden = true; };
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeDrawer);
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { UI.tab = b.dataset.tab; renderDrawer(); });
 function renderDrawer() {
@@ -2256,11 +2405,12 @@ function renderSettings() {
   $("bgSet").innerHTML = bgPickHTML(); bindBgPick($("bgSet"), renderSettings);
   $("vol").value = PREF.vol; $("volv").textContent = PREF.vol;
   document.querySelectorAll("#spdSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === PREF.speed)));
-  
+  document.querySelectorAll("#fxSeg button").forEach(b => b.setAttribute("aria-pressed", String(PREF[b.dataset.k] !== false)));
 }
 $("vol").oninput = () => { PREF.vol = +$("vol").value; $("volv").textContent = PREF.vol; ac(); savePref(); window.__setVol && window.__setVol(); };
 $("vol").onchange = () => sfx("turn");
 document.querySelectorAll("#spdSeg button").forEach(b => b.onclick = () => { PREF.speed = +b.dataset.v; savePref(); renderSettings(); });
+document.querySelectorAll("#fxSeg button").forEach(b => b.onclick = () => { PREF[b.dataset.k] = PREF[b.dataset.k] === false; savePref(); renderSettings(); sfx("click"); });
 $("toTitle").onclick = () => goTitle();
 $("surrender").onclick = () => { if (!S || S.winner !== null) return; closeDrawer(); S.winner = 1; log("降参した", "e"); UI.mode = null; if (UI.resolve) { const r = UI.resolve; UI.resolve = null; r("end"); } };
 function goTitle() { if (window.parent !== window) parent.postMessage({ selectear: "battleBack" }, "*"); else location.href = "index.html"; }
@@ -2425,6 +2575,7 @@ async function doTurn(uid, extra = false) {
   sfx("turn");
   const mine = !sd.cpu;
   if (!skipFx()) { fx("banner", { t: mine ? (S.auto ? `${nm(c)}` : "あなたのターン") : "相手のターン", s: def(c).name, c: s === 0 ? "#3fb6ff" : "#ff2f5b", so: true }); O({ type: "turn", uid }); }
+  if (c.boss && !c.cutBoss) { c.cutBoss = true; fx("cutboss", { u: uid }); }
   if (sgOn() && isKage(c)) fx("sgturn", { u: uid });
   if (ckOn() && CHII.includes(c.id)) { fx("ckturn", { u: uid }); if ((S.naka || 0) >= NAKA_MAX) oosawagi(c); }
   await playFx();
@@ -2572,6 +2723,7 @@ function showResult() {
 /* ---------- start ---------- */
 let LAST = null;
 async function start(ally, enemy, opt = {}) {
+  CUTSEEN.clear();
   LAST = { ally, enemy, opt };
   document.querySelectorAll(".result,.modal").forEach(x => x.remove());
   $("devset") && $("devset").remove();

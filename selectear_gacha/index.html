@@ -79,6 +79,18 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 #memory { background: radial-gradient(ellipse at 50% 20%, #3a0612 0%, #07050c 70%); }
 #memory .mbg { position: absolute; inset: -30px; background: center / cover; filter: blur(10px) brightness(.32) saturate(1.3); }
 .memlist { width: min(960px, 100%); display: grid; gap: 12px; }
+.memworlds { flex-shrink: 0; width: min(960px, 100%); display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
+.memworlds::-webkit-scrollbar { display: none; }
+.mw { position: relative; flex: none; width: 124px; padding: 8px 10px; border-radius: 12px; text-align: left; overflow: hidden; border: 1.5px solid color-mix(in srgb, var(--wc) 45%, transparent); background: linear-gradient(160deg, rgba(10, 8, 18, .55), rgba(10, 8, 18, .92)), var(--wbg, none) center / cover; color: #fff; }
+.mw .no { display: block; font: 700 9px var(--font-num); letter-spacing: .22em; color: var(--wc); }
+.mw b { display: block; margin-top: 2px; font: 900 13px/1.25 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mw small { display: block; margin-top: 2px; font: 700 10px var(--font-num); color: rgba(255, 255, 255, .6); }
+.mw[aria-pressed="true"] { border-color: var(--wc); box-shadow: 0 0 0 1px var(--wc), 0 0 18px color-mix(in srgb, var(--wc) 60%, transparent); }
+.mw[aria-pressed="true"] small { color: var(--wc); }
+.mw.collab { background: linear-gradient(135deg, rgba(60, 40, 0, .85), rgba(10, 8, 18, .92)); }
+.memworldhead { flex-shrink: 0; width: min(960px, 100%); display: flex; align-items: baseline; gap: 10px; margin: 2px 0 8px; }
+.memworldhead b { font: 900 18px var(--font-body); text-shadow: 0 0 12px currentColor; } .memworldhead small { font: 700 11px var(--font-num); letter-spacing: .2em; color: rgba(255, 255, 255, .55); }
+.memempty { padding: 28px 16px; border-radius: 16px; text-align: center; color: rgba(255, 255, 255, .6); font: 700 13px var(--font-body); border: 1.5px dashed color-mix(in srgb, var(--wc) 50%, transparent); background: rgba(10, 8, 18, .7); }
 .memc { position: relative; display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 16px; border: 1.5px solid rgba(255, 47, 91, .55); background: linear-gradient(100deg, rgba(40, 4, 12, .92), rgba(12, 8, 26, .88)); text-align: left; cursor: pointer; overflow: hidden; }
 .memc::before { content: ""; position: absolute; inset: 0; background: var(--bgi) center / cover; opacity: .28; }
 .memc > * { position: relative; }
@@ -465,6 +477,8 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     <span style="width:74px"></span>
   </div>
   <div class="wrap">
+    <div class="memworlds" id="memWorlds" role="tablist" aria-label="ワールド"></div>
+    <div class="memworldhead" id="memWorldHead"></div>
     <div class="memlist" id="memList"></div>
     <div class="opt on" id="memTeam">
       <h4 id="memTeamTitle">挑むメンバーを3人選ぶ（全キャラから）</h4>
@@ -1006,31 +1020,49 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 
   /* ---------- MEMORY ---------- */
   const MEMS = [
-    { id: "anger", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", bg: "img/bb_4.webp", bgm: "奈落の徘徊者",
+    { id: "anger", world: "wrath", name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", bg: "img/bb_m_anger.webp", bgm: "奈落の徘徊者",
       rules: ["3人 vs 超ヤン1人（HP3倍＝36）", "skillは全体攻撃。受けたダメージの分だけ龍炎が強くなる", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：拘束・毒・パニック・ダウンが効かない", "HPが13を切るとアーマーが溶け、ニュークリア（敵1人に20ダメージ・一撃でロスト）を使う"] },
-    { id: "love", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "キングホスト[大橋 央玲]・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_5.webp", bgm: "月影の囁き",
+    { id: "love", world: "lust", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "キングホスト[大橋 央玲]・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_m_love.webp", bgm: "月影の囁き",
       rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホストの第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳。そのキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-    { id: "pride", name: "警察庁長官", sub: "経済と傲慢の城", boss: "警察庁長官[平林 頼生]・キングホスト[大橋 央玲]・超ヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_3.webp", bgm: "404:フリーズコード", hard: true,
+    { id: "pride", world: "pride", name: "警察庁長官", sub: "経済と傲慢の城", boss: "警察庁長官[平林 頼生]・キングホスト[大橋 央玲]・超ヤン", art: "img/f_hirabayashi_memory.webp", bg: "img/bb_m_pride.webp", bgm: "404:フリーズコード", hard: true,
       rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：チャイナマフィア[超（スーパー）ヤン]）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "超ヤン：HP3倍・skillが全体攻撃・龍炎強化。反撃技とアーマー中の状態異常が効かない。HP13未満でニュークリア解禁", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] },
-    { id: "shadow", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_sil.webp", bg: "img/mem_sil.webp", bgm: "？？？", hard: true,
+    { id: "shadow", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_sil.webp", bg: "img/mem_sil.webp", bgm: "？？？", hard: true,
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
-    { id: "chii", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
+    { id: "chii", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
   ];
-  let memSel = "anger", memTeam = [];
+  // the 8 worlds of NEON RUIN CITY (7 cities + グラウンド・ゼロ) and the collaborations
+  const WORLDS = [
+    { id: "sloth", n: "スリープ・ベッド", s: "月と怠惰の街", c: "#48e1ff", bg: "img/bb_9.webp" },
+    { id: "gluttony", n: "フレア・ファクトリー", s: "太陽と暴食の港", c: "#ff9b3d", bg: "img/bb_7.webp" },
+    { id: "greed", n: "ゴールド・バンク", s: "金と強欲の国", c: "#f2c14e", bg: "img/bb_8.webp" },
+    { id: "envy", n: "エンヴィー・スクエア", s: "機械と嫉妬の地", c: "#4ce39a", bg: "img/bb_6.webp" },
+    { id: "lust", n: "ラヴ・ネオン", s: "嘘と色欲の都市", c: "#ff6ec8", bg: "img/bb_5.webp" },
+    { id: "wrath", n: "アンガー・ストリート", s: "戦と憤怒の監獄", c: "#ff4d5e", bg: "img/bb_4.webp" },
+    { id: "pride", n: "プライド・ネオ", s: "経済と傲慢の城", c: "#a98bff", bg: "img/bb_3.webp" },
+    { id: "zero", n: "グラウンド・ゼロ", s: "爆心地", c: "#e8e6f0", bg: "img/bb_1.webp" },
+    { id: "collab", n: "コラボ", s: "COLLABORATION", c: "#ffd84a", bg: "" }
+  ];
+  let memSel = "anger", memTeam = [], memWorld = "wrath";
   document.querySelector(".holos").classList.add("three");
-  function openMemory() { closePops(); paintMemory(); show("memory"); }
+  function openMemory() { closePops(); const s = MEMS.find(m => m.id === memSel); if (s) memWorld = s.world; paintMemory(); show("memory"); }
   function paintMemory() {
     const M = MEMS.find(m => m.id === memSel);
-    $("memBg").style.backgroundImage = `url(${A(M.bg)})`;
-    $("memList").innerHTML = MEMS.map((m, i) => `<button type="button" class="memc" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${m.hard ? " ・ ⚠ 難易度：高" : ""}</div></div></button>`).join("");
+    { const Wb = WORLDS.find(w => w.id === memWorld); $("memBg").style.backgroundImage = `url(${A(M.world === memWorld ? M.bg : (Wb && Wb.bg) || M.bg)})`; }
+    const W = WORLDS.find(w => w.id === memWorld) || WORLDS[0], inW = MEMS.filter(m => m.world === W.id);
+    $("memWorlds").innerHTML = WORLDS.map((w, i) => { const n = MEMS.filter(m => m.world === w.id).length; return `<button type="button" class="mw${w.id === "collab" ? " collab" : ""}" data-mw="${w.id}" aria-pressed="${w.id === memWorld}" style="--wc:${w.c}${w.bg ? `;--wbg:url(${A(w.bg)})` : ""}"><span class="no">${w.id === "collab" ? "COLLAB" : "WORLD " + (i + 1)}</span><b>${w.n}</b><small>${n ? n + " MEMORY" : "準備中"}</small></button>`; }).join("");
+    $("memWorlds").querySelectorAll("[data-mw]").forEach(b => b.onclick = () => { memWorld = b.dataset.mw; const f = MEMS.find(m => m.world === memWorld); if (f) memSel = f.id; se("tap"); paintMemory(); });
+    { const box = $("memWorlds"), on = box.querySelector('[aria-pressed="true"]'); if (on) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft) box.scrollLeft = l - 8; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 8; } }
+    $("memWorldHead").innerHTML = `<b style="color:${W.c}">${W.n}</b><small>${W.s}</small>`;
+    if (!inW.length) { $("memList").innerHTML = `<div class="memempty" style="--wc:${W.c}">このワールドのメモリーは準備中</div>`; }
+    else $("memList").innerHTML = inW.map((m, i) => `<button type="button" class="memc" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${m.hard ? " ・ ⚠ 難易度：高" : ""}</div></div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem; se("tap"); paintMemory(); });
     $("memSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.short || r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
     $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });
     $("memRoster").innerHTML = ROSTER.map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
     $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id)) { if (i < 0) { if (memTeam.length >= 3) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
-    $("memGo").disabled = memTeam.length !== 3;
-    $("memNote").textContent = memTeam.length === 3 ? `${M.name}：${M.boss}に挑む` : `あと${3 - memTeam.length}人選ぶ`;
+    $("memGo").disabled = memTeam.length !== 3 || M.world !== memWorld;
+    $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : memTeam.length === 3 ? `${M.name}：${M.boss}に挑む` : `あと${3 - memTeam.length}人選ぶ`;
   }
   $("memBack").addEventListener("click", () => { se("tap"); show("holo"); });
   $("memGo").addEventListener("click", () => { if (memTeam.length !== 3) return; se("decide"); openBattle(`memory=${memSel}&team=${memTeam.map(id => ura.has(id) ? id + "_m" : id).join(",")}`, "memory"); });
