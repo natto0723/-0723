@@ -386,6 +386,12 @@ html.specview #app.motion .act { max-height: 0; }
 #board .f.boss.turn::before { top: -9px; }
 /* card depth: tilt toward the finger / pointer, a moving gloss, the picture sliding inside the frame (parallax) and a bevelled edge */
 #board .row { perspective: 900px; }
+#board .f .mgauge { position: absolute; z-index: 6; top: 5px; left: 6px; right: 6px; display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 14, 7, .82); border: 1px solid #4ce39a; box-shadow: 0 0 10px rgba(76, 227, 154, .5); font: 700 10px var(--font-body); color: #8dffc4; pointer-events: none; }
+#board .f .mgauge b { color: #fff; font: 800 12px var(--font-num); }
+#board .f .mgauge .gpips { flex: 1; min-width: 0; }
+#board .f .mgauge em { font-style: normal; font-size: 9px; color: #c77bff; }
+#board .f .mgauge.kr { border-color: #ff2f6a; box-shadow: 0 0 10px rgba(255, 47, 106, .55); background: rgba(20, 0, 8, .85); color: #ffb3c4; justify-content: center; }
+#board .f .mgauge.kr b { font-size: 14px; }
 #board .f .art { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
 #board .f .info, #board .f .memtag { position: relative; z-index: 2; } #board .f .info { position: absolute; }
 body.flat #board .f .art { transform: none; }
@@ -1513,6 +1519,9 @@ const members = s => S.sides[s].uids.map(ch);
 const aliveOf = s => { const out = members(s).filter(c => alive(c) && c.side === s); for (const c of Object.values(S.c)) if (c.side === s && alive(c) && !out.includes(c)) out.push(c); return out; };   // a brainwashed character counts for the side that moves it
 const targetable = c => alive(c) && c.s.home <= 0 && !wGuarded(c);
 // ウィザー: while a hologram or a summoned enemy is still up, the body cannot be targeted
+// 黒苺の共有パーセント: MEMORY の黒苺側、または黒苺（牛田5連打）がいるグループ
+const kuroSide = s => !!S && ((S.memory === "kuro" && s === 1) || members(s).some(x => x.id === "kuroichigo"));
+const kpOf = s => ((S.kps = S.kps || [0, 0])[s]) || 0;
 const wGuarded = c => !!(S && ((S.memory === "wither" && c.id === "wither" && c.side === 1 && aliveOf(1).some(x => x.uid !== c.uid))
   || (S.memory === "kuro" && c.id === "kuroichigo" && c.side === 1 && !members(1).some(x => x.uid !== c.uid && x.lost))));   // 黒苺：サイドが1人ロストするまで狙えない
 const allAlive = () => Object.values(S.c).filter(alive);
@@ -1728,7 +1737,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
     let total = 0; for (const x of aliveOf(tgt.side).filter(targetable)) total += damage(src, x, amount, { ...opt, aoe: true, single: false });
     return total;
   }
-  if (S.memory === "kuro" && src && src.side === 1 && tgt.side === 0 && S.kp > 0 && amount > 0) amount = Math.round(amount * (1 + S.kp / 100));   // 黒苺側：共有パーセントを上乗せ
+  if (src && tgt.side !== src.side && amount > 0 && kuroSide(src.side) && kpOf(src.side) > 0) amount = Math.round(amount * (1 + kpOf(src.side) / 100));   // 黒苺のいるグループ：共有パーセントを上乗せ
   if (src && src.side !== tgt.side) {
     if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
     if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
@@ -1776,7 +1785,7 @@ const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
   if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : "#4ce39a" }); return 0; }
-  if (S.memory === "kuro" && tgt.side === 1 && n > 0) { const was = S.kp || 0; S.kp = Math.min(999, was + 10 * n); if (S.kp !== was) fx("st", { u: tgt.uid, t: `+${S.kp - was}%（${S.kp}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
+  if (kuroSide(tgt.side) && n > 0) { const was = kpOf(tgt.side); S.kps[tgt.side] = Math.min(999, was + 10 * n); const now = S.kps[tgt.side]; if (now !== was) fx("st", { u: tgt.uid, t: `+${now - was}%（${now}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
   if (n <= 0) { fx("word", { u: tgt.uid, t: "0", c: "#c9c6d6" }); return 0; }
@@ -3006,6 +3015,12 @@ function paintFighter(c, el) {
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
   el.querySelector(".hp span").textContent = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`;
   el.querySelector(".kgauge")?.remove();   // the special gauges live in the boss bar at the top
+  { // your own memory characters: their special gauge on top of the card (overlay: the card size does not change)
+    let g = "";
+    if (c.side === 0 && !c.lost && c.id === "wither") { const d = (S.wd || [0, 0])[0]; g = `<span>データ</span><b>${d}/${W_DATA}</b>${pips(d, W_DATA)}${S.wDev && S.wDev[0] ? "" : "<em>DEV</em>"}`; }
+    if (c.side === 0 && !c.lost && c.id === "kuroichigo") { const k = kpOf(0); g = `<span>わがまま</span><b>${k}%</b>`; }
+    let mg = el.querySelector(".mgauge"); if (g) { if (!mg) { mg = document.createElement("div"); mg.className = "mgauge"; el.append(mg); } mg.innerHTML = g; mg.classList.toggle("kr", c.id === "kuroichigo"); } else mg?.remove();
+  }
   let si = el.querySelector(".sticons"); if (!si) { si = document.createElement("div"); si.className = "sticons"; el.querySelector(".art").after(si); }
   const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE"), fit = Math.max(2, Math.floor((parseFloat(getComputedStyle(el).width) || 100) / (document.body.classList.contains("wide") ? 24 : 17)));
   si.innerHTML = (sl.length > fit ? sl.slice(0, fit - 1) : sl).map(stIcon).join("") + (sl.length > fit ? `<span class="sti more">+${sl.length - fit + 1}</span>` : "");
@@ -3035,7 +3050,7 @@ function renderStrip() {
   const col = S.memory === "shadow" ? "#b05cff" : M.col || "#ff2f5b";
   let gauges = "";
   if (S.memory === "shadow") { const kv = c.s.kage || 0; gauges = `<div class="bgz"><span>陰の実力者ゲージ</span><b class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</b>${pips(kv, 5)}</div>`; }
-  else if (S.memory === "kuro") { const kp = S.kp || 0; gauges = `<div class="bgz"><span>わがままパーセント（黒苺側の攻撃に上乗せ）</span><b class="${kp >= 300 ? "full-t" : ""}">${kp}%</b><div class="gpips"><i class="on" style="flex:none;width:${Math.min(100, kp / 9.99)}%"></i></div></div>`; }
+  else if (S.memory === "kuro") { const kp = kpOf(1); gauges = `<div class="bgz"><span>わがままパーセント（黒苺側の攻撃に上乗せ）</span><b class="${kp >= 300 ? "full-t" : ""}">${kp}%</b><div class="gpips"><i class="on" style="flex:none;width:${Math.min(100, kp / 9.99)}%"></i></div></div>`; }
   else if (S.memory === "wither") { const dv = (S.wd || [0, 0])[1]; gauges = `<div class="bgz"><span>データ（3で完全ハック）</span><b class="${dv >= 2 ? "full-t" : ""}">${dv} / 3</b>${pips(dv, 3)}</div><div class="bgz" style="--gc:#c77bff;flex:.6"><span>開発者コマンド</span><b>${S.wDev && S.wDev[1] ? "使用済み" : "未使用"}</b></div>`; }
   else if (S.memory === "chii") { const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
     gauges = `<div class="bgz"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b>${pips(nk, NAKA_MAX)}</div><div class="bgz" style="--gc:#ffd84a;flex:.55"><span>スタン</span><b>${dn} / 3</b>${pips(dn, 3)}</div>`; }
