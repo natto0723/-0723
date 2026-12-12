@@ -1799,7 +1799,7 @@ const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
   if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : "#4ce39a" }); return 0; }
-  if (src && src.side === 1 && tgt.side === 0 && n > 0 && S.memory && MEMORIES[S.memory].enemyDmg) n = Math.max(1, Math.round(n * MEMORIES[S.memory].enemyDmg));   // 難易度調整：メモリー側の与ダメージ倍率
+  if (src && src.side === 1 && tgt.side === 0 && n > 0 && S.memory && MEMORIES[S.memory].enemyDmg) { const x = n * MEMORIES[S.memory].enemyDmg; n = Math.floor(x) + (rand(1000) < (x % 1) * 1000 ? 1 : 0); if (n <= 0) { fx("word", { u: tgt.uid, t: "かすり傷", c: "#c9c6d6" }); return 0; } }   // 難易度調整：メモリー側の与ダメージ倍率
   if (kuroSide(tgt.side) && n > 0) { const was = kpOf(tgt.side); S.kps[tgt.side] = Math.min(999, was + 5 * n); const now = S.kps[tgt.side]; if (now !== was) fx("st", { u: tgt.uid, t: `+${now - was}%（${now}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
