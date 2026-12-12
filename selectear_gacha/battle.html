@@ -887,6 +887,31 @@ body.wide #board .sticons .sti:not(.img) { min-width: 22px; height: 22px; font-s
 #board .f .hp .trail { background: #fff4a8; }
 #board .f .hp span { transform: skewX(14deg); color: #fff !important; font: 900 italic clamp(11px, calc(var(--cw) * .1), 15px)/clamp(11px, calc(var(--cw) * .12), 18px) var(--font-num); letter-spacing: .06em; -webkit-text-stroke: 3px #0a0810; paint-order: stroke fill; text-shadow: 0 0 6px rgba(0, 0, 0, .8); }
 #board .f .info::before { width: clamp(24px, calc(var(--cw) * .2), 36px); left: -6px; bottom: -3px; }
+
+/* inline ◆ inside description text: sits on the text line */
+.cd.in { width: 1.75em; height: 1.75em; vertical-align: middle; margin: -.4em .05em -.3em; position: relative; top: -.08em; }
+.cd.in i { inset: .26em; border-width: 1.5px; }
+.cd.in b { font-size: .82em; font-weight: 900; letter-spacing: -.04em; }
+.cd.in.e { width: 1.1em; height: 1.1em; margin: -.2em .1em; }
+.cd.in.e i { inset: .2em; background: var(--dc); border-radius: 1px; }
+.peek small { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+/* cards: the cost diamond gets its own corner, the kind/TRAP tags sit beside it, the name below it */
+.card { padding-top: 34px !important; }
+.card .cd.cost { top: 3px; left: 3px; }
+.card.quick .kind { display: none; }
+.card .q { top: 10px; left: auto; right: 6px; font: 900 8px var(--font-num); font-style: italic; color: #0a0810; background: #3dffb0; padding: 1px 4px; border-radius: 3px; letter-spacing: .08em; }
+.card .kind { top: 10px; }
+.card.k-trap { --ki: url(img/ui/i_target.webp); }
+.card.quick { box-shadow: inset 0 0 14px rgba(61, 255, 176, .4), 0 0 10px rgba(61, 255, 176, .4); }
+/* command buttons: small Japanese label (+ detail) above the big English word */
+.cmds .cm { grid-template-columns: 1fr !important; grid-template-rows: auto auto; row-gap: 2px; }
+.cmds .cm .jp { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: 8px; font: 800 12px/1.2 var(--font-body); color: #fff; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000; }
+.cmds .cm .jp small { grid-column: auto; font-size: 11.5px; font-weight: 700; color: color-mix(in srgb, var(--bc) 45%, #fff); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; }
+.cmds .cm .en { grid-column: 1 !important; grid-row: 2 !important; }
+.cmds .cm[data-none] .jp small { color: var(--muted); }
+/* HP hearts: the neon heart art (cyan = ally, pink = enemy) */
+#board .f .info::before { background-image: url(img/ui/heart_pop_cyan.webp) !important; width: clamp(28px, calc(var(--cw) * .24), 44px) !important; left: -10px !important; bottom: -7px !important; filter: drop-shadow(0 0 4px rgba(63, 224, 255, .6)) !important; }
+#board .f.enemy .info::before { background-image: url(img/ui/heart_pop_pink.webp) !important; filter: drop-shadow(0 0 4px rgba(255, 79, 216, .6)) !important; }
 </style>
 </head>
 <body>
@@ -1020,7 +1045,7 @@ const CH = {
 const IDS = Object.keys(CH);
 // MEMORY シャドウガーデン: シド (MOB MODE) → シャドウ (SHADOW MODE, his second form after MOB HP 0), アルファ, ベータ
 Object.assign(CH, {
-  sid: { name: "シド", short: "シド", rank: "S", hp: 9, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/6で見逃される。1回で受けるダメージは最大5。狙われた・クイック・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
+  sid: { name: "シド", short: "シド", rank: "S", hp: 9, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/6で見逃される。1回で受けるダメージは最大5。狙われた・トラップ・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
     sk: [{ n: "スライムボディスーツ", c: 2, tg: "allyOther", t: "仲間1人に回避（次の攻撃を1回かわす）。ゲージ+1" }, { n: "前世の格闘術", c: 2, tg: "enemy", t: "敵1人に2ダメージ" },
       { n: "モブ式剣術・乱", c: 2, tg: "none", t: "ランダムな敵に1ダメージを2回" }, { n: "陰の修行", c: 1, tg: "none", t: "ゲージ+2、カードを1枚引く" }] },
   shadow: { name: "シャドウ", short: "シャドウ", rank: "S", hp: 12, ab: { n: "陰の実力者", k: "start", t: "毎ラウンド2回行動。ターン開始時、刻印のない敵1人に影の刻印。スライムボディスーツ（完全版）：状態異常無効、3以上のダメージを1軽減。SHADOW MODE：攻撃は防御無視。HPが半分を切ると本気を出し、I AM ATOMICを放つ（1回）" },
@@ -1122,11 +1147,11 @@ const CARDS = {
   onna: { n: "｢これだから女は｣", k: "スペル", c: 1, q: 1, tg: "none", t: "場の女性キャラ全員に弱体化1" },
   death: { n: "｢お前のデスカウントだよ。残り2｣", k: "スペル", c: 2, q: 1, tg: "none", t: "2ターン後、相手のランダムな1人を1ターン拘束（イベント）" },
   family: { n: "｢さすが、それでこそファミリーや｣", k: "スペル", c: 2, q: 1, tg: "ally", t: "味方1人に装甲+1" },
-  ikan: { n: "｢えー、誠に遺憾です｣", k: "スペル", c: 2, q: 1, tg: "none", quick: true, t: "次の相手のスペルカードを無効化" },
+  ikan: { n: "｢えー、誠に遺憾です｣", k: "トラップ", c: 2, q: 1, tg: "none", quick: true, t: "次の相手のスペルカードを無効化" },
   police: { n: "｢え、ちょ待って警察呼ぶ｣", k: "スペル", c: 2, q: 1, tg: "none", t: "パトカードを2枚まで手に入れる" },
   dachi: { n: "｢俺のダチ傷つけたヤツ誰だよ｣", k: "スペル", c: 1, q: 1, tg: "ally", t: "我慢+1（3でランダムな敵に4ダメージ）" },
   fusai: { n: "｢負債します｣", k: "スペル", c: 1, q: 0, tg: "none", t: "相手の◆を最大5まで貰い、同じだけ借金" },
-  kikanai: { n: "｢全然効きません^^｣", k: "スペル", c: 2, q: 1, tg: "none", quick: true, t: "次の相手からのダメージとデバフを受けない" },
+  kikanai: { n: "｢全然効きません^^｣", k: "トラップ", c: 2, q: 1, tg: "none", quick: true, t: "次の相手からのダメージとデバフを受けない" },
   gaki: { n: "｢ガキが…舐めてると潰すぞ｣", k: "スペル", c: 1, q: 1, tg: "enemyBuff", t: "バフを持っている相手に3ダメージ" },
   hyena: { n: "ハイエナ", k: "アクション", c: 1, q: 1, tg: "none", t: "ランダムな相手のカードを1枚奪う" },
   ginnan: { n: "銀杏爆弾", k: "アクション", c: 2, q: 1, tg: "none", t: "相手全体に1ダメージ" },
@@ -1137,7 +1162,7 @@ const CARDS = {
   enadori: { n: "エナドリ", k: "特別", c: 2, q: 0, tg: "ally", t: "グループ1人にバフをランダムで1つ（遠藤の改造）" },
   skillcard: { n: "skillカード", k: "特別", c: 0, q: 0, tg: "x", t: "諸岡の偽造。そのskillを一度使える" }
 };
-const KIND_C = { "アクション": "#ff6b5a", "スペル": "#b05cff", "アイテム": "#f2c14e", "特別": "#3fd6ff" };
+const KIND_C = { "アクション": "#ff6b5a", "スペル": "#b05cff", "アイテム": "#f2c14e", "特別": "#3fd6ff", "トラップ": "#3dffb0" };
 const ITEMS = Object.keys(CARDS).filter(k => CARDS[k].k === "アイテム" && k !== "patocard");
 Object.assign(CARDS, {   // シャドウガーデンの山札だけに入る
   mobken: { n: "モブ式剣術", k: "アイテム", c: 1, q: 0, tg: "enemy", t: "敵1人に1ダメージ。シドの陰の実力者ゲージ+1" },
@@ -1937,7 +1962,7 @@ function playCard(s, kUid, tgtUid, actor, opt) {
   if (t && t.side !== s) fx("lunge", { u: actor.uid });
   if (k.cid === "skillcard") { SKILL[skKey(k.sk[0], k.sk[1])](actor, t); settle(); return; }
   CARD_FX[k.cid](s, actor, t, opt);
-  const kg = kageOf(s); if (kg && (d.quick || (t && t.side === s))) gauge(kg, 1);   // クイック / 味方の補助 → ゲージ
+  const kg = kageOf(s); if (kg && (d.quick || (t && t.side === s))) gauge(kg, 1);   // トラップ / 味方の補助 → ゲージ
   settle();
 }
 const CARD_FX = {
@@ -2641,14 +2666,14 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
   if (UI.cmdFor !== S.turnUid) { UI.cmdFor = S.turnUid; UI.cmd = "menu"; }
   if (!canAct) { act.innerHTML = cmdHead(c, mine) + `<div class="cmds">${foot}</div>`; return; }
   const abs = [c.id, ...(c.perm ? [c.perm] : []), ...(c.stolen ? [c.stolen] : [])];
-  const usable = skillList(c).filter(sk => canUseSkill(c, sk)).length;
+  const usable = skillList(c).filter(sk => canUseSkill(c, sk)).length;   // usable now (cost, targets)
   let h = "";
   if (UI.cmd === "sk") {
     h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button>`;
     for (const sk of skillList(c)) {
       const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
       const ok = canUseSkill(c, sk), used = (c.used[key] || 0) >= 1;
-      h += `<button type="button" class="sk2${used ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"}><span class="t">${costTag(cost, cost === 0 && sk.d.c > 0)}${esc(sk.d.n)}${sk.via ? `<em>${esc(sk.via)}：${esc(CH[sk.id].short)}</em>` : used ? "<em>使用済み</em>" : ""}</span><p>${esc(sk.d.t)}</p></button>`;
+      h += `<button type="button" class="sk2${used ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"}><span class="t">${costTag(cost, cost === 0 && sk.d.c > 0)}${esc(sk.d.n)}${sk.via ? `<em>${esc(sk.via)}：${esc(CH[sk.id].short)}</em>` : used ? "<em>使用済み</em>" : ""}</span><p>${rich(sk.d.t)}</p></button>`;
     }
     if (autos.length) h += `<div class="gl">自動のskill</div><div class="auto">${autos.map(esc).join("・")}</div>`;
   } else if (UI.cmd === "ab") {
@@ -2657,10 +2682,11 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
     h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button>${sys.join("")}`;
   } else {
     const a0 = CH[c.id].ab;
-    h = `<button type="button" class="cm k-ab" data-cmd="ab"><span class="en">ABILITY</span>アビリティ<small>${esc(a0.n)}${abs.length > 1 ? ` ほか${abs.length - 1}` : ""}</small></button>
-      <button type="button" class="cm k-sk" data-cmd="sk"><span class="en">SKILL</span>スキル<small>使える ${usable}</small></button>
-      ${sys.length ? `<button type="button" class="cm k-etc" data-cmd="etc"><span class="en">EXTRA</span>そのほか<small>${sys.length}</small></button>` : ""}
-      <button type="button" class="cm end" id="endBtn"><span class="en">TURN END</span>ターン終了</button>`;
+    const left = skillList(c).filter(sk => usesLeft(c, skKey(sk.id, sk.i)) > 0).length;
+    h = `<button type="button" class="cm k-ab" data-cmd="ab"><span class="jp">アビリティ<small>${esc(a0.n)}${abs.length > 1 ? ` ほか${abs.length - 1}` : ""}</small></span><span class="en">ABILITY</span></button>
+      <button type="button" class="cm k-sk" data-cmd="sk"${usable ? "" : ' data-none="1"'}><span class="jp">スキル<small>残り ${left}</small></span><span class="en">SKILL</span></button>
+      ${sys.length ? `<button type="button" class="cm k-etc" data-cmd="etc"><span class="jp">そのほか<small>${sys.length}</small></span><span class="en">EXTRA</span></button>` : ""}
+      <button type="button" class="cm end" id="endBtn"><span class="jp">ターン終了</span><span class="en">TURN END</span></button>`;
   }
   act.innerHTML = cmdHead(c, mine) + `<div class="cmds">${h}</div>`;
   act.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => { sfx("click"); UI.cmd = b.dataset.cmd; renderDock(); });
@@ -2756,14 +2782,16 @@ function renderDock() {
   const hp = act.querySelector("[data-help]"); if (hp) hp.onclick = () => onHelp();
   $("endBtn").onclick = () => { sfx("click"); cancelTarget(); finishMain(); };
 }
+// description text: "◆3" / "◆+1" become the diamond badge with the number inside, a bare "◆" a small empty diamond
+const rich = t => esc(t).replace(/◆([+\-]?\d+)?/g, (_, n) => `<span class="cd in${n ? "" : " e"}"><i></i>${n ? `<b>${n}</b>` : ""}</span>`);
 function cardHTML(k, s, i) {
   const d = CARDS[k.cid], c = S.turnUid ? ch(S.turnUid) : null;
   const sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null;
   const cost = cardCost(s, k), base = sk ? sk.c : d.c;
   const ok = humanTurn() && c && c.side === s && canPlay(s, k, c);
-  return `<button type="button" class="card ${({ "アクション": "k-act", "スペル": "k-spell", "アイテム": "k-item", "特別": "k-sp" })[d.k] || ""}${d.quick ? " quick" : ""}${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
-    ${costTag(cost, cost === 0 && base > 0, "cost")}<span class="kind">${d.k}</span>${d.quick ? '<span class="q">QUICK</span>' : ""}
-    <b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p></button>`;
+  return `<button type="button" class="card ${({ "アクション": "k-act", "スペル": "k-spell", "アイテム": "k-item", "特別": "k-sp", "トラップ": "k-trap" })[d.k] || ""}${d.quick ? " quick" : ""}${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
+    ${costTag(cost, cost === 0 && base > 0, "cost")}<span class="kind">${d.k}</span>${d.quick ? '<span class="q">TRAP</span>' : ""}
+    <b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${rich(sk ? sk.t : d.t)}</p></button>`;
 }
 function renderHand() {
   document.querySelector(".handwrap").hidden = !!S.motion; if (S.motion) return;
@@ -2787,7 +2815,7 @@ function showPeek(b) {
   const s = viewSide(), k = sideOf(s).hand.find(x => x.uid === b.dataset.k); if (!k) return;
   const d = CARDS[k.cid], sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null, p = $("peek"), r = b.getBoundingClientRect();
   p.style.setProperty("--kc", KIND_C[d.k]);
-  p.innerHTML = `<b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p><small>${d.k}・${costTag(cardCost(s, k))}${d.quick ? "・クイック（相手のターンにも使える）" : ""}</small>`;
+  p.innerHTML = `<b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${rich(sk ? sk.t : d.t)}</p><small>${d.k}・${costTag(cardCost(s, k))}${d.quick ? "・トラップ（相手のターンにも使える）" : ""}</small>`;
   p.hidden = false; const w = 180, lift = 0; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; p.style.top = Math.max(8, r.top - lift - p.offsetHeight - 10) + "px";   // wide: the card is rising 62px as it is hovered
 }
 const hidePeek = () => { $("peek").hidden = true; };
@@ -2932,7 +2960,7 @@ async function reactThen(actor, kind, tgtUid, go) {
     if (!k && t && t.side === other) k = quick.find(x => x.cid === "kikanai") || quick.find(x => x.cid === "smoke") || quick.find(x => x.cid === "bunshin") || quick.find(x => x.cid === "hisomi");
     if (k && Math.random() < want) {
       const reactor = aliveOf(other)[0];
-      fx("banner", { t: "割り込み！", s: "QUICK", c: "#5dff9a" }); log("相手の割り込み！", "e");
+      fx("banner", { t: "割り込み！", s: "TRAP", c: "#5dff9a" }); log("相手の割り込み！", "e");
       playCard(other, k.uid, ["smoke", "hisomi", "bunshin"].includes(k.cid) ? (t || reactor).uid : null, reactor);
       await playFx();
     }
@@ -2945,11 +2973,11 @@ async function humanReact(actor, kind, tgtUid) {   // CPU acts → the human may
   const quick = sd.hand.filter(k => CARDS[k.cid].quick && canPay(me, cardCost(me, k)));
   if (!quick.length) return;
   const t = tgtUid ? ch(tgtUid) : null;
-  const v = await modal("割り込む？", `相手の${kind === "skill" ? "skill" : "「" + kind + "」"}${t ? `（対象：${nm(t)}）` : ""}。クイックのカードを使えます。`, [...quick.map(k => [k.uid, `${CARDS[k.cid].n}（◆${cardCost(me, k)}）`]), ["", "使わない"]]);
+  const v = await modal("割り込む？", `相手の${kind === "skill" ? "skill" : "「" + kind + "」"}${t ? `（対象：${nm(t)}）` : ""}。トラップのカードを使えます。`, [...quick.map(k => [k.uid, `${CARDS[k.cid].n}（◆${cardCost(me, k)}）`]), ["", "使わない"]]);
   if (!v) return;
   const k = quick.find(x => x.uid === v); const reactor = aliveOf(me)[0];
   let tg = null; if (k.cid === "smoke") tg = t && t.side === me ? t.uid : await askTarget("回避状態にする人", aliveOf(me));
-  fx("banner", { t: "割り込み！", s: "QUICK", c: "#5dff9a" });
+  fx("banner", { t: "割り込み！", s: "TRAP", c: "#5dff9a" });
   playCard(me, k.uid, tg, reactor); await playFx();
 }
 function modal(title, text, opts) {
