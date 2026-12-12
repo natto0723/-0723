@@ -49,6 +49,7 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .place { text-align: center; }
 .place b { display: block; font: 800 clamp(14px, 3.6vw, 18px)/1.1 var(--font-latin); letter-spacing: .25em; color: var(--ice); text-shadow: 0 0 10px rgba(155, 92, 255, .8); }
 .place small { display: block; margin-top: 3px; font: 700 11px var(--font-body); color: var(--dim); letter-spacing: .15em; }
+@media (min-width: 600px) { .topbar .place { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; } }   /* centred on the screen, whatever sits left / right */
 
 /* ---------- HOLOGRAM SELECT ---------- */
 #holo { background: radial-gradient(ellipse at 50% 85%, #1a1238 0%, #07050c 60%); }

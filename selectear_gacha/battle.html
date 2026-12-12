@@ -533,7 +533,11 @@ body.mat #board .f.mt .ped { box-shadow: inset 0 0 0 2.5px var(--yellow), 0 0 14
 /* battle backgrounds */
 #bgl { position: fixed; inset: -3%; z-index: -1; background: center / cover no-repeat; opacity: 0; transition: opacity .6s; animation: bgDrift 46s ease-in-out infinite alternate; }
 #bgl.on { opacity: 1; }
-#bgl::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(8, 6, 16, .35), rgba(8, 6, 16, .82) 75%), linear-gradient(rgba(8, 6, 16, .25), rgba(8, 6, 16, .55)); }
+#bgl::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(8, 6, 16, .12), rgba(8, 6, 16, .5) 80%), linear-gradient(rgba(8, 6, 16, .08), rgba(8, 6, 16, .3)); }
+#bgl { filter: saturate(1.15) contrast(1.06); }
+#bgl { inset: -6%; animation: bgCam 38s ease-in-out infinite; }   /* a slow camera: pan + push-in + a little roll */
+@keyframes bgCam { 0% { transform: translate3d(-1.6%, .6%, 0) scale(1.02) rotate(-.4deg); } 25% { transform: translate3d(.4%, -1%, 0) scale(1.06) rotate(0deg); } 50% { transform: translate3d(1.8%, .4%, 0) scale(1.09) rotate(.45deg); } 75% { transform: translate3d(.2%, 1.2%, 0) scale(1.05) rotate(.1deg); } 100% { transform: translate3d(-1.6%, .6%, 0) scale(1.02) rotate(-.4deg); } }
+@media (prefers-reduced-motion: reduce) { #bgl { animation: none; } }
 @keyframes bgDrift { from { transform: scale(1) translateX(-1%); } to { transform: scale(1.06) translateX(1%); } }
 .bgpick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .bgpick button { padding: 0; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #17121f center / cover; border: 2px solid transparent; position: relative; }
@@ -692,7 +696,7 @@ body.wide .main { display: grid; grid-template-columns: minmax(250px, 23%) minma
 body.wide #board { grid-area: board; min-width: 0; }
 body.wide .dock { display: contents; }
 body.wide .blog, body.wide .handwrap { border-radius: 14px; background: rgba(12, 9, 20, .82); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); min-width: 0; }
-body.wide .blog { grid-area: log; display: flex; flex-direction: column; min-height: 0; padding: 8px 6px 8px 10px; }
+body.wide .blog { grid-area: log; align-self: start; height: 100%; display: flex; flex-direction: column; min-height: 0; padding: 8px 6px 8px 10px; }
 body.wide .cstat { grid-area: stat; display: block; min-height: 0; overflow-y: auto; padding: 10px; scrollbar-width: thin; }
 body.wide .act { grid-area: cmd; display: block; max-height: 48vh; min-height: 0; overflow-y: auto; padding: 10px; margin: 0; scrollbar-width: thin; }
 body.wide .act.mine { border-color: rgba(63, 182, 255, .45); } body.wide .act.theirs { border-color: rgba(255, 47, 91, .4); }
@@ -754,8 +758,11 @@ body.wide .playmat { transform: none; inset: auto; }
 body.wide .pm-e, body.wide .pm-a { display: none; }
 body.wide #board .row { border-radius: 16px; margin: 0 auto; flex: none; width: min(100%, var(--mw, 100%)); align-items: center; }   /* the boxes hug the cards */
 body.wide .bhud { width: min(100% - 28px, var(--mw, 100%) - 28px); align-self: center; margin-left: auto !important; margin-right: auto !important; }
-body.wide #board #rowE { padding: 34px 8px 14px !important; background: linear-gradient(180deg, rgba(255, 47, 91, .1), rgba(255, 47, 91, .02) 60%) !important; border: 1px solid rgba(255, 47, 91, .3) !important; }
-body.wide #board #rowA { padding: 14px 8px 34px !important; background: linear-gradient(0deg, rgba(63, 182, 255, .1), rgba(63, 182, 255, .02) 60%) !important; border: 1px solid rgba(63, 182, 255, .3) !important; }
+body.wide #board #rowE { padding: 60px 8px 14px !important; background: linear-gradient(180deg, rgba(255, 47, 91, .26), rgba(255, 47, 91, .1) 55%, rgba(150, 80, 220, .14)) !important; border: 1px solid rgba(255, 90, 140, .45) !important; border-bottom-color: rgba(170, 110, 255, .35) !important; }
+body.wide #board #rowA { padding: 14px 8px 34px !important; background: linear-gradient(0deg, rgba(63, 182, 255, .26), rgba(63, 182, 255, .1) 55%, rgba(150, 80, 220, .14)) !important; border: 1px solid rgba(90, 180, 255, .45) !important; border-top-color: rgba(170, 110, 255, .35) !important; }
+body.wide #board .mid { background: linear-gradient(90deg, transparent, rgba(150, 80, 220, .16) 15%, rgba(150, 80, 220, .16) 85%, transparent); }
+/* the outer mat frame: stronger world colour */
+body.wide .playmat { border: 2px solid color-mix(in srgb, var(--wc, #b05cff) 85%, #fff) !important; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 0 22px color-mix(in srgb, var(--wc, #b05cff) 60%, transparent), 0 0 60px color-mix(in srgb, var(--wc, #b05cff) 25%, transparent), inset 0 0 0 5px rgba(0, 0, 0, .35), inset 0 0 0 6px color-mix(in srgb, var(--wc, #b05cff) 40%, transparent), inset 0 0 40px rgba(0, 0, 0, .45) !important; }
 body.wide #board #rowE::before, body.wide #board #rowA::before { display: none; }
 body.wide .bhud { position: relative; z-index: 3; height: 26px; justify-content: flex-start; }
 body.wide .bhudE { margin-bottom: -32px; } body.wide .bhudA { margin-top: -32px; }
@@ -765,6 +772,7 @@ body.wide .stlist-btn { display: none !important; }
 body.wide .bhudA { justify-content: flex-start !important; flex-direction: row-reverse; }   /* row-reverse: starts from the right */
 body.wide .bhudA::before { margin: 0 0 0 4px; }
 body.wide #board .mid { height: 34px; }
+#pmEmblem { display: none !important; }
 body.wide .pm-emblem::after { content: "VS"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px var(--font-num); letter-spacing: .12em; color: #fff; text-shadow: 0 0 10px var(--wc, #b05cff); transform: scaleY(1.16); }
 /* ♪ in the HUD (battle soundtrack picker) */
 .hud .bgmbtn svg { width: 20px; height: 20px; }
@@ -780,7 +788,7 @@ body.wide .cstat, body.wide .act { background: none !important; border: 0 !impor
 .fold:hover { color: #fff; }
 body:not(.wide) .handhead .fold i { display: none; } body:not(.wide) .handhead .fold { cursor: default; }
 .handhead .fold { width: auto; flex: none; letter-spacing: .12em; } .handhead .fold i { margin-left: 10px; }
-body.wide .blog.shut { align-self: start; } body.wide .blog.shut .lines { display: none; }
+body.wide .blog.shut { align-self: start; height: auto; } body.wide .blog.shut .lines { display: none; }
 body.wide .handwrap.shut .hand { display: none; }
 body.wide .handwrap.shut { padding-bottom: 6px; }
 /* status icons (cut-out artwork) */
@@ -801,6 +809,62 @@ body.wide #board .sticons .sti.img { width: 22px; height: 22px; }
 .stdet h4 { margin: 0 0 4px; font-size: 18px; font-weight: 900; padding-bottom: 4px; border-bottom: 1px solid rgba(196, 107, 255, .5); }
 .stdet p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #e6def3; }
 .stdet small { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--yellow); }
+
+/* ◇ cost badge */
+.cd { --dc: #4fc3ff; position: relative; display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; vertical-align: middle; }
+.cd i { position: absolute; inset: 3px; transform: rotate(45deg); border-radius: 3px; background: linear-gradient(135deg, #1a1430, #07050d); border: 1.5px solid var(--dc); box-shadow: 0 0 6px color-mix(in srgb, var(--dc) 70%, transparent), inset 0 0 4px color-mix(in srgb, var(--dc) 40%, transparent); }
+.cd b { position: relative; font: 900 11px/1 var(--font-num); color: #fff; text-shadow: 0 0 4px var(--dc); }
+.cd.free { --dc: var(--green); }
+.card .cd.cost { position: absolute; top: -10px; left: -9px; width: 28px; height: 28px; padding: 0; min-width: 0; background: none; border: 0; z-index: 2; }
+.card .cd.cost b { font-size: 13px; }
+.sk .cd, .sk2 .cd { margin-right: 2px; }
+.peek small .cd, .modal .cd { width: 18px; height: 18px; } .peek small .cd b, .modal .cd b { font-size: 9px; }
+
+/* ================= pop SF battle UI ================= */
+:root { --neo-p: #ff4fd8; --neo-c: #3fe0ff; }
+/* panel headings: a slanted neon plate with a crown */
+.ph, .blog .fold, .handhead .fold { position: relative; display: inline-flex; align-items: center; gap: 8px; width: auto; padding: 4px 16px 4px 30px; margin-bottom: 8px; color: #fff; font: 900 12px var(--font-num); font-style: italic; letter-spacing: .14em; text-shadow: 0 0 6px var(--neo-p);
+  background: linear-gradient(90deg, rgba(255, 79, 216, .28), rgba(20, 10, 30, .85) 70%); border: 1.5px solid var(--neo-p); border-radius: 3px; transform: skewX(-12deg); box-shadow: 0 0 10px rgba(255, 79, 216, .35), inset 0 0 8px rgba(255, 79, 216, .25); }
+.ph::before, .blog .fold::before, .handhead .fold::before { content: ""; position: absolute; left: 8px; top: 50%; width: 16px; height: 16px; transform: translateY(-55%) skewX(12deg); background: #fff; -webkit-mask: url(img/ui/i_crown.webp) center / contain no-repeat; mask: url(img/ui/i_crown.webp) center / contain no-repeat; filter: drop-shadow(0 0 3px var(--neo-p)); }
+.ph::after, .blog .fold::after, .handhead .fold::after { content: ""; position: absolute; right: -10px; bottom: -4px; width: 22px; height: 3px; background: repeating-linear-gradient(90deg, var(--neo-c) 0 3px, transparent 3px 6px); }
+.blog .fold { width: calc(100% - 10px); } .handhead .fold::after { display: none; } .handhead { gap: 12px; } .blog .fold i, .handhead .fold i { transform: skewX(12deg) rotate(45deg); } .blog .fold[aria-expanded="false"] i, .handhead .fold[aria-expanded="false"] i { transform: skewX(12deg) rotate(-135deg); }
+body.wide .blog, body.wide .handwrap { background: linear-gradient(160deg, rgba(30, 12, 44, .86), rgba(8, 6, 16, .86)) !important; border: 1px solid rgba(255, 79, 216, .4) !important; box-shadow: 0 0 16px rgba(255, 79, 216, .15), inset 0 0 0 1px rgba(63, 224, 255, .08) !important; }
+body.wide .blog { padding-top: 10px; }
+/* command buttons: slanted neon buttons with an icon, an English title and a crown ornament */
+.cmds .cm { --bc: #b05cff; --bi: url(img/ui/i_crown.webp); position: relative; overflow: visible; padding: 10px 14px 10px 52px; min-height: 54px; transform: skewX(-10deg); border-radius: 4px; border: 2px solid var(--bc);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--bc) 35%, #0a0612), #0a0612 55%, color-mix(in srgb, var(--bc) 18%, #0a0612)); box-shadow: 0 0 12px color-mix(in srgb, var(--bc) 50%, transparent), inset 0 0 12px color-mix(in srgb, var(--bc) 25%, transparent); font-size: 13px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; }
+.cmds .cm > * , .cmds .cm { font-style: normal; }
+.cmds .cm .en { grid-row: 1 / span 2; font: 900 20px/1 var(--font-num); font-style: italic; letter-spacing: .04em; color: #fff; text-shadow: 0 0 8px var(--bc), 0 0 2px #fff; }
+.cmds .cm small { grid-column: 2; }
+.cmds .cm::before { content: ""; position: absolute; left: 12px; top: 50%; width: 28px; height: 28px; transform: translateY(-50%) skewX(10deg); background: #fff; -webkit-mask: var(--bi) center / contain no-repeat; mask: var(--bi) center / contain no-repeat; filter: drop-shadow(0 0 4px var(--bc)); }
+.cmds .cm::after { content: ""; position: absolute; right: 8px; top: -11px; left: auto; width: 26px; height: 18px; margin: 0; font-size: 0; color: transparent; background: color-mix(in srgb, var(--bc) 60%, #fff); -webkit-mask: url(img/ui/i_crown.webp) center / contain no-repeat; mask: url(img/ui/i_crown.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px var(--bc)); }
+.cmds .cm:hover:not(:disabled) { border-color: #fff; box-shadow: 0 0 18px var(--bc), inset 0 0 16px color-mix(in srgb, var(--bc) 40%, transparent); }
+.cmds .cm.k-ab { --bc: #b05cff; --bi: url(img/ui/i_crown.webp); }
+.cmds .cm.k-sk { --bc: #ff3b6a; --bi: url(img/ui/i_swords.webp); }
+.cmds .cm.k-etc { --bc: #ffcf3a; --bi: url(img/ui/i_gear.webp); }
+body.wide .cmds { padding: 0 12px 0 10px; gap: 9px; }
+.cmds .cm.end { --bc: #3fe0ff; --bi: url(img/ui/i_hourglass.webp); justify-content: start; background: linear-gradient(100deg, rgba(63, 224, 255, .35), #0a0612 60%, rgba(63, 224, 255, .15)); border: 2px solid var(--bc); }
+.cmds .cm.end::after { display: block; }
+.cmds .back { transform: skewX(-10deg); border-color: rgba(255, 79, 216, .6); }
+.cmds .sk2 { position: relative; transform: skewX(-6deg); border-radius: 4px; border: 1.5px solid rgba(255, 59, 106, .6); background: linear-gradient(100deg, rgba(255, 59, 106, .18), rgba(10, 6, 18, .9) 50%); box-shadow: 0 0 8px rgba(255, 59, 106, .25); }
+.cmds .sk2:hover:not(:disabled) { border-color: #fff; box-shadow: 0 0 14px rgba(255, 59, 106, .6); }
+.cmds .sk2 .t { font-style: italic; }
+.cmdh .who { border-radius: 4px; transform: skewX(-8deg); }
+/* status panel: NAME plate */
+.cstat .ch .nm { display: inline-block; padding: 2px 14px; transform: skewX(-12deg); border: 1.5px solid var(--neo-p); background: linear-gradient(90deg, rgba(255, 79, 216, .3), rgba(10, 6, 18, .85)); box-shadow: 0 0 10px rgba(255, 79, 216, .35); font-style: italic; }
+.cstat .sts .it { border: 1px solid rgba(255, 79, 216, .25); background: linear-gradient(90deg, rgba(255, 79, 216, .1), rgba(10, 6, 18, .55)); transform: skewX(-6deg); border-radius: 4px; }
+/* hand / inventory cards: neon frame per kind, cut corners, a kind icon watermark */
+.card { --ki: url(img/ui/i_cards.webp); border-radius: 6px; clip-path: polygon(0 10px, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); overflow: visible; background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--kc) 22%, transparent), transparent 60%), linear-gradient(165deg, color-mix(in srgb, var(--kc) 34%, #140c22), #08050f 75%); border: 2px solid var(--kc); box-shadow: inset 0 0 14px color-mix(in srgb, var(--kc) 40%, transparent); }
+.card::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; background: var(--kc); opacity: .55; -webkit-mask: var(--ki) center / contain no-repeat; mask: var(--ki) center / contain no-repeat; pointer-events: none; }
+.card.k-item { --ki: url(img/ui/i_flask.webp); } .card.k-spell { --ki: url(img/ui/i_spark.webp); } .card.k-act { --ki: url(img/ui/i_swords.webp); } .card.k-sp { --ki: url(img/ui/i_crown.webp); }
+.card .kind { font-style: italic; font-weight: 900; letter-spacing: .06em; }
+.card.quick { box-shadow: inset 0 0 14px rgba(255, 207, 58, .45), 0 0 10px rgba(255, 207, 58, .45); }
+.card .cd.cost { top: 2px; left: 2px; }
+.card { padding-top: 26px; }
+/* HP: a heart at the left of the bar (blue = ally, red = enemy) */
+#board .f .info::before { content: ""; position: absolute; z-index: 3; left: -2px; bottom: 0; width: clamp(20px, calc(var(--cw) * .17), 30px); aspect-ratio: 1; background: url(img/ui/heart_blue.webp) center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(63, 182, 255, .7)); }
+#board .f.enemy .info::before { background-image: url(img/ui/heart_red.webp); filter: drop-shadow(0 0 4px rgba(255, 47, 91, .7)); }
+#board .f .hp { margin-left: clamp(13px, calc(var(--cw) * .11), 20px); border-color: rgba(255, 255, 255, .35); box-shadow: 0 0 6px rgba(0, 0, 0, .6); }
 </style>
 </head>
 <body>
@@ -2319,6 +2383,12 @@ function renderTop() {
   const nowEl = $("order").querySelector(".now"); if (nowEl) nowEl.scrollIntoView({ inline: "center", block: "nearest" });
 }
 // the mat's centre emblem sits in the gap between the two rows of slots and never overlaps a card
+// PC: the battle log never reaches below the mat's centre line
+function fitLog() {
+  const bl = $("blog"); if (!document.body.classList.contains("wide")) { bl.style.maxHeight = ""; return; }
+  const e = $("rowE").getBoundingClientRect(), a = $("rowA").getBoundingClientRect(), mid = (e.bottom + a.top) / 2;
+  bl.style.maxHeight = `${Math.max(90, mid - bl.getBoundingClientRect().top)}px`;
+}
 function placeEmblem() {
   const em = $("pmEmblem"); if (!em) return;
   if (!document.body.classList.contains("mat")) { em.hidden = true; return; }
@@ -2342,14 +2412,14 @@ function sizeCards() {
     const gapW = document.body.classList.contains("mat") ? 20 + 4 : 8;   // the mat's slots stick out 9px each side
     const B = document.body, st = B.classList.contains("stage"), mt = B.classList.contains("mat"), ed = st || mt, wd = B.classList.contains("wide");
     const byW = (W - (perRow - 1) * gapW - 4 - (innerWidth < 900 ? 14 : 18) - (wd ? 40 : 0)) / perRow;
-    const rowPad = wd ? 58 : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
+    const rowPad = wd ? (s === 1 ? 74 : 48) : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
     const byH = (((H - 34 - hudH) * share - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
     const cw = Math.max(54, Math.min(wd ? 220 : 170, byW * (wd ? 1 : st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
     $(row).style.setProperty("--cw", cw + "px");
     if (wd) mw = Math.max(mw, perRow * cw + (perRow - 1) * gapW + 70);
   }
   b.style.setProperty("--mw", `${Math.min(W, Math.max(mw, W * .6))}px`);
-  placeEmblem(); clearTimeout(sizeCards.t); sizeCards.t = setTimeout(placeEmblem, 420);   // again once the width transition settles
+  placeEmblem(); fitLog(); clearTimeout(sizeCards.t); sizeCards.t = setTimeout(() => { placeEmblem(); fitLog(); }, 420);   // again once the width transition settles
 }
 function chipsOf(c) {
   const s = c.s, out = [];
@@ -2403,6 +2473,8 @@ function statusList(c) {
   if (c.shadowMode) add("影", "#8a3fd6", "SHADOW MODE", "", "", "", "覚醒したシャドウ");
   return o;
 }
+// cost badge: the number inside a diamond (the mat keeps its plain "◆3" for each side's bank)
+const costTag = (n, free = false, cls = "") => `<span class="cd${free ? " free" : ""}${cls ? " " + cls : ""}"><i></i><b>${n}</b></span>`;
 const stIcon = x => `<span class="sti${x.im ? " img" : ""}" style="--ic:${x.c}" title="${esc(x.l)}" data-st="${esc(JSON.stringify({ l: x.l, d: x.d || "", rem: x.rem || "", im: x.im || "", ic: x.ic, c: x.c }))}">${x.im ? `<img src="img/st/${x.im}.webp" alt="">` : x.ic}${x.n !== "" && x.n !== undefined && x.n > 1 ? `<sup>${x.n}</sup>` : ""}</span>`;
 // tap / click a status icon → the enlarged icon with its name and what it does
 function showStPop(el) {
@@ -2550,7 +2622,7 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
     for (const sk of skillList(c)) {
       const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
       const ok = canUseSkill(c, sk), used = (c.used[key] || 0) >= 1;
-      h += `<button type="button" class="sk2${used ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"}><span class="t"><span class="c${cost === 0 && sk.d.c > 0 ? " free" : ""}">◆${cost}</span>${esc(sk.d.n)}${sk.via ? `<em>${esc(sk.via)}：${esc(CH[sk.id].short)}</em>` : used ? "<em>使用済み</em>" : ""}</span><p>${esc(sk.d.t)}</p></button>`;
+      h += `<button type="button" class="sk2${used ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"}><span class="t">${costTag(cost, cost === 0 && sk.d.c > 0)}${esc(sk.d.n)}${sk.via ? `<em>${esc(sk.via)}：${esc(CH[sk.id].short)}</em>` : used ? "<em>使用済み</em>" : ""}</span><p>${esc(sk.d.t)}</p></button>`;
     }
     if (autos.length) h += `<div class="gl">自動のskill</div><div class="auto">${autos.map(esc).join("・")}</div>`;
   } else if (UI.cmd === "ab") {
@@ -2559,10 +2631,10 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
     h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button>${sys.join("")}`;
   } else {
     const a0 = CH[c.id].ab;
-    h = `<button type="button" class="cm" data-cmd="ab">アビリティ<small>${esc(a0.n)}${abs.length > 1 ? ` ほか${abs.length - 1}` : ""}</small></button>
-      <button type="button" class="cm" data-cmd="sk">スキル<small>使える ${usable}</small></button>
-      ${sys.length ? `<button type="button" class="cm" data-cmd="etc">そのほか<small>${sys.length}</small></button>` : ""}
-      <button type="button" class="cm end" id="endBtn">ターン終了</button>`;
+    h = `<button type="button" class="cm k-ab" data-cmd="ab"><span class="en">ABILITY</span>アビリティ<small>${esc(a0.n)}${abs.length > 1 ? ` ほか${abs.length - 1}` : ""}</small></button>
+      <button type="button" class="cm k-sk" data-cmd="sk"><span class="en">SKILL</span>スキル<small>使える ${usable}</small></button>
+      ${sys.length ? `<button type="button" class="cm k-etc" data-cmd="etc"><span class="en">EXTRA</span>そのほか<small>${sys.length}</small></button>` : ""}
+      <button type="button" class="cm end" id="endBtn"><span class="en">TURN END</span>ターン終了</button>`;
   }
   act.innerHTML = cmdHead(c, mine) + `<div class="cmds">${h}</div>`;
   act.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => { sfx("click"); UI.cmd = b.dataset.cmd; renderDock(); });
@@ -2629,7 +2701,7 @@ function renderDock() {
     const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
     const ok = canAct && canUseSkill(c, sk), usedN = c.used[key] || 0, max = 1;
     const state = usedN >= max ? "使用済み" : usedN ? `残り${max - usedN}回` : "";
-    groups.get(label).push(`<button type="button" class="sk${usedN >= max ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"} title="${esc(sk.d.t)}"><span class="c${cost === 0 && sk.d.c > 0 ? " free" : ""}">◆${cost}</span>${esc(sk.d.n)}${state ? `<em>${state}</em>` : ""}</button>`);
+    groups.get(label).push(`<button type="button" class="sk${usedN >= max ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"} title="${esc(sk.d.t)}">${costTag(cost, cost === 0 && sk.d.c > 0)}</span>${esc(sk.d.n)}${state ? `<em>${state}</em>` : ""}</button>`);
   }
   // automatic skills (報復・陰の実力者) are listed for information
   const autos = [c.id, ...c.jobs].flatMap(id => CH[id].sk.filter(d => d.c === "auto").map(d => d.n));
@@ -2655,8 +2727,8 @@ function cardHTML(k, s, i) {
   const sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null;
   const cost = cardCost(s, k), base = sk ? sk.c : d.c;
   const ok = humanTurn() && c && c.side === s && canPlay(s, k, c);
-  return `<button type="button" class="card${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
-    <span class="cost${cost === 0 && base > 0 ? " free" : ""}">◆${cost}</span><span class="kind">${d.k}</span>${d.quick ? '<span class="q">QUICK</span>' : ""}
+  return `<button type="button" class="card ${({ "アクション": "k-act", "スペル": "k-spell", "アイテム": "k-item", "特別": "k-sp" })[d.k] || ""}${d.quick ? " quick" : ""}${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
+    ${costTag(cost, cost === 0 && base > 0, "cost")}<span class="kind">${d.k}</span>${d.quick ? '<span class="q">QUICK</span>' : ""}
     <b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p></button>`;
 }
 function renderHand() {
@@ -2681,7 +2753,7 @@ function showPeek(b) {
   const s = viewSide(), k = sideOf(s).hand.find(x => x.uid === b.dataset.k); if (!k) return;
   const d = CARDS[k.cid], sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null, p = $("peek"), r = b.getBoundingClientRect();
   p.style.setProperty("--kc", KIND_C[d.k]);
-  p.innerHTML = `<b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p><small>${d.k}・◆${cardCost(s, k)}${d.quick ? "・クイック（相手のターンにも使える）" : ""}</small>`;
+  p.innerHTML = `<b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p><small>${d.k}・${costTag(cardCost(s, k))}${d.quick ? "・クイック（相手のターンにも使える）" : ""}</small>`;
   p.hidden = false; const w = 180, lift = 0; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; p.style.top = Math.max(8, r.top - lift - p.offsetHeight - 10) + "px";   // wide: the card is rising 62px as it is hovered
 }
 const hidePeek = () => { $("peek").hidden = true; };
@@ -2849,7 +2921,7 @@ async function humanReact(actor, kind, tgtUid) {   // CPU acts → the human may
 function modal(title, text, opts) {
   return new Promise(res => {
     const m = document.createElement("div"); m.className = "modal";
-    m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="opts">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}">${esc(l)}</button>`).join("")}</div></div>`;
+    m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="opts">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}">${esc(l).replace(/◆(\d+)/g, (_, n) => costTag(n))}</button>`).join("")}</div></div>`;
     m.querySelectorAll("button").forEach(b => b.onclick = () => { m.remove(); sfx("click"); res(b.dataset.v); });
     document.body.append(m);
   });
