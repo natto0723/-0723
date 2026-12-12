@@ -686,24 +686,70 @@ body.ck.ck-bounce #app { animation: ckBounce .5s cubic-bezier(.3, 1.6, .5, 1); }
 
 @media (prefers-reduced-motion: reduce) { body.sg.sh-s #app, body.sg.sh-l #app, body.sg.sh-x #app, body.sg.sh-x #bgl { animation: none; } }
 
-/* ---------- PC wide layout (mat, ≥900px): the field fills the centre, the action bar + hand sit under it ---------- */
-body.wide .main { flex-direction: column; gap: 6px; }
-body.wide .dock { width: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; align-content: start; }
-body.wide .act { width: min(1180px, 100%); max-height: 132px; min-height: 56px; padding: 6px 8px; }
-body.wide .act .who { width: 40px; height: 56px; }
-body.wide .act .mid2 { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; column-gap: 14px; row-gap: 5px; }
-body.wide .act .grps { display: flex; flex-wrap: wrap; gap: 5px 14px; }
-body.wide .act .grp .gl { width: auto; }
-body.wide .endbtn { min-height: 56px; }
-body.wide .handwrap { width: min(1180px, 100%); margin-bottom: -64px; z-index: 4; }   /* the hand peeks up from the bottom edge; hover brings a card fully into view */
-body.wide .handhead { padding: 0 6px; }
-body.wide .hand { scroll-snap-type: none; padding: 70px 8px 2px; margin-top: -62px; gap: 10px; }
-body.wide .hand > :first-child { margin-left: auto; } body.wide .hand > :last-child { margin-right: auto; }
-body.wide .card { width: 112px; height: 144px; transform: none; opacity: 1; box-shadow: 0 4px 10px rgba(0, 0, 0, .45); }
-body.wide .card b { font-size: 13px; } body.wide .card p { font-size: 10px; }
-body.wide .card:hover { transform: translateY(-62px); box-shadow: 0 10px 20px rgba(0, 0, 0, .5), 0 0 16px color-mix(in srgb, var(--kc) 70%, transparent); z-index: 2; }
-body.wide .card.no:hover { transform: translateY(-62px); }
-/* the mat lies flat; each side gets its own box with a heading (enemy on top edge, ally on bottom edge) */
+/* ---------- PC wide layout (mat, ≥900px): log + command | the mat | status + hand ---------- */
+.blog, .cstat { display: none; }
+body.wide .main { display: grid; grid-template-columns: minmax(250px, 23%) minmax(0, 1fr) minmax(270px, 25%); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "log board stat" "cmd board hand"; gap: 8px; }
+body.wide #board { grid-area: board; min-width: 0; }
+body.wide .dock { display: contents; }
+body.wide .side-panel, body.wide .blog, body.wide .cstat, body.wide .act, body.wide .handwrap { border-radius: 14px; background: rgba(12, 9, 20, .82); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); min-width: 0; }
+body.wide .blog { grid-area: log; display: flex; flex-direction: column; min-height: 0; padding: 8px 6px 8px 10px; }
+body.wide .cstat { grid-area: stat; display: block; min-height: 0; overflow-y: auto; padding: 10px; scrollbar-width: thin; }
+body.wide .act { grid-area: cmd; display: block; max-height: 48vh; min-height: 0; overflow-y: auto; padding: 10px; margin: 0; scrollbar-width: thin; }
+body.wide .act.mine { border-color: rgba(63, 182, 255, .45); } body.wide .act.theirs { border-color: rgba(255, 47, 91, .4); }
+body.wide .handwrap { grid-area: hand; padding: 6px 0 4px; align-self: end; }
+body.wide .handhead { padding: 0 10px 0; }
+.ph { font: 700 11px var(--font-num); letter-spacing: .16em; color: var(--muted); margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+/* battle log: enemy lines red, ally lines blue, kept quiet */
+.blog .lines { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; display: grid; align-content: start; gap: 3px; padding-right: 4px; }
+.blog .lines p { margin: 0; padding: 2px 0 2px 8px; font-size: 11.5px; line-height: 1.45; color: #c7c2d6; border-left: 2px solid rgba(255, 255, 255, .12); }
+.blog .lines p.sd1 { border-left-color: rgba(255, 47, 91, .55); background: linear-gradient(90deg, rgba(255, 47, 91, .07), transparent 70%); }
+.blog .lines p.sd0 { border-left-color: rgba(63, 182, 255, .55); background: linear-gradient(90deg, rgba(63, 182, 255, .07), transparent 70%); }
+.blog .lines p.e { color: #ffb3c1; } .blog .lines p.a { color: #b9e2ff; }
+.blog .lines p.r { border-left: 0; padding-left: 0; margin-top: 4px; color: var(--silver); font: 700 10px var(--font-num); letter-spacing: .14em; background: none; }
+.blog .lines p:last-child { color: #fff; }
+/* status of the acting (or clicked) character */
+.cstat .ch { display: flex; gap: 10px; align-items: flex-start; }
+.cstat .ch img { width: 64px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; border: 2px solid var(--c); flex: none; }
+.cstat .ch .nm { font-weight: 900; font-size: 15px; line-height: 1.3; }
+.cstat .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 4px; }
+.cstat .tg { font: 700 10px var(--font-num); padding: 1px 7px; border-radius: 6px; letter-spacing: .08em; background: var(--c); color: #0a0810; }
+.cstat .tg.now { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .7); }
+.cstat .hpb { position: relative; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .08); overflow: hidden; margin-top: 6px; }
+.cstat .hpb i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, #000), var(--c)); }
+.cstat .hpb span { position: relative; display: block; text-align: center; font: 700 10px/14px var(--font-num); color: #fff; text-shadow: 0 1px 2px #000; }
+.cstat h6 { margin: 12px 0 5px; font: 700 10px var(--font-num); letter-spacing: .16em; color: var(--muted); }
+.cstat .sts { display: grid; gap: 4px; }
+.cstat .sts .it { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.cstat .sts .it em { margin-left: auto; font-style: normal; font-size: 10px; color: var(--muted); font-weight: 500; }
+.cstat .none { font-size: 12px; color: var(--muted); }
+.cstat .abx { font-size: 12px; line-height: 1.55; color: #d9d4e6; padding: 6px 8px; border-radius: 8px; background: rgba(255, 77, 94, .07); border: 1px solid rgba(255, 77, 94, .3); margin-bottom: 4px; }
+.cstat .abx b { color: #ff8a96; } .cstat .abx em { font-style: normal; font-size: 10px; margin-left: 6px; color: var(--yellow); }
+.cstat .hint { margin-top: 10px; font-size: 10px; color: var(--muted); }
+/* command menu */
+.cmdh { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cmdh .who { width: 30px; height: 42px; border-radius: 6px; background: #17121f center 18% / cover; border: 2px solid var(--tc); flex: none; }
+.cmdh b { font-size: 14px; } .cmdh .tag { font: 700 10px var(--font-num); padding: 1px 6px; border-radius: 6px; letter-spacing: .1em; }
+.cmdh .tag.me { background: var(--blue); color: #021; } .cmdh .tag.cpu { background: var(--red); color: #fff; }
+.cmds { display: grid; gap: 6px; }
+.cmds .cm { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 900; text-align: left; letter-spacing: .04em; }
+.cmds .cm small { font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmds .cm::after { content: "▶"; margin-left: auto; font-size: 10px; color: var(--muted); }
+.cmds .cm:hover:not(:disabled) { border-color: var(--yellow); }
+.cmds .cm.end { justify-content: center; background: linear-gradient(180deg, #3a2c5a, #1d1530); border: 1.5px solid var(--yellow); box-shadow: 0 0 12px rgba(255, 228, 92, .2); }
+.cmds .cm.end::after { display: none; }
+.cmds .back { justify-self: start; padding: 4px 10px; font-size: 11px; border-radius: 8px; }
+.cmds .sk2 { display: grid; gap: 3px; padding: 8px 10px; border-radius: 10px; text-align: left; border-color: rgba(255, 228, 92, .4); }
+.cmds .sk2 .t { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; }
+.cmds .sk2 .t .c { font: 700 11px var(--font-num); color: var(--blue); } .cmds .sk2 .t .c.free { color: var(--green); }
+.cmds .sk2 .t em { margin-left: auto; font-style: normal; font-size: 10px; color: var(--muted); font-weight: 500; }
+.cmds .sk2 p { margin: 0; font-size: 11px; line-height: 1.5; color: var(--silver); font-weight: 500; }
+.cmds .sk2.used { opacity: .45; }
+.cmds .gl { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .06em; margin-top: 4px; }
+.cmds .abx2 { font-size: 12px; line-height: 1.55; color: #d9d4e6; padding: 8px 10px; border-radius: 10px; background: rgba(255, 77, 94, .07); border: 1px solid rgba(255, 77, 94, .35); }
+.cmds .abx2 .abl { margin-bottom: 4px; }
+.cmds .auto { font-size: 11px; color: var(--muted); }
+body.wide .act .prompt { margin-top: 2px; }
+/* the mat in the middle column */
 body.wide .playmat { transform: none; inset: 0; }
 body.wide .pm-e, body.wide .pm-a { display: none; }
 body.wide #board .row { border-radius: 16px; margin: 0 8px; flex: 1 1 0; min-height: 0; align-items: center; }   /* the two boxes share the whole field */
@@ -732,6 +778,8 @@ body.wide .pm-emblem::after { content: "VS"; position: absolute; inset: 0; displ
 
   </div>
   <div class="main">
+    <section class="blog" id="blog" aria-label="バトルログ"><div class="ph">BATTLE LOG</div><div class="lines" id="blogLines"></div></section>
+    <section class="cstat" id="cstat" aria-label="キャラの状態"></section>
     <div class="board xscope xfield" id="board">
       <div class="playmat" aria-hidden="true"><i class="pm-e"></i><i class="pm-a"></i><i class="pm-line"></i></div>
       <i class="pm-emblem" id="pmEmblem" aria-hidden="true" hidden></i>
@@ -1013,7 +1061,7 @@ const fx = (k, d = {}) => { if (!S.sim) S.fx.push({ k, ...d }); };
 // raw event for the old SELECTEAR animation dispatcher (played only with full animations)
 const O = ev => fx("o", { ev });
 const PID = { kazano: "p01", ushida: "p02", sato: "p03", yanai: "p04", hirabayashi: "p05", fujikura: "p06", morooka: "p07", nishida: "p08", yamanaka: "p09", ohashi: "p10", kobukuda: "p11", utsugi: "p12", sakayori: "p13", kashima: "p14", ogawa: "p15", endo: "p16", chou: "p17" };
-const log = (t, cls = "") => { if (!S.sim) S.log.push({ t, cls }); };
+const log = (t, cls = "") => { if (!S.sim) S.log.push({ t, cls, sd: S.turnUid && S.c[S.turnUid] ? S.c[S.turnUid].side : -1 }); };
 const ch = uid => S.c[uid];
 const def = c => CH[c.id];
 const sideOf = s => S.sides[s];
@@ -2227,7 +2275,7 @@ async function playFx() {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turnUid).side).cpu && UI.mode === "main";
 
-function render() { paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); renderBLog(); renderCStat(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `R${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
@@ -2256,7 +2304,7 @@ function sizeCards() {
     const byW = (W - (perRow - 1) * gapW - 4 - (innerWidth < 900 ? 14 : 18) - (wd ? 40 : 0)) / perRow;
     const rowPad = wd ? 58 : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
     const byH = (((H - 34 - hudH) * share - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
-    const cw = Math.max(54, Math.min(wd ? 190 : 170, byW * (wd ? 1 : st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
+    const cw = Math.max(54, Math.min(wd ? 220 : 170, byW * (wd ? 1 : st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
     $(row).style.setProperty("--cw", cw + "px");
   }
   placeEmblem(); clearTimeout(sizeCards.t); sizeCards.t = setTimeout(placeEmblem, 420);   // again once the width transition settles
@@ -2426,6 +2474,62 @@ function layoutStage() {
   if (on) { $("bhudE").append($("bankE")); $("bhudA").append($("stListBtn"), $("bankA")); }
   else { mid.insertBefore($("bankE"), vs); mid.insertBefore($("stListBtn"), vs); mid.append($("bankA")); }
 }
+/* ---------- PC: command menu (left bottom), battle log (left top), character status (right top) ---------- */
+const cmdHead = (c, mine) => `<div class="cmdh"><span class="who" style="--tc:${SIDE_C(c.side)};background-image:url(${imgC(c)})"></span><span class="tag ${mine ? "me" : "cpu"}">${mine ? (S.auto ? "AUTO" : "あなた") : "CPU"}</span><b>${esc(fullName(c))}</b></div>`;
+function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
+  const act = $("act");
+  if (UI.cmdFor !== S.turnUid) { UI.cmdFor = S.turnUid; UI.cmd = "menu"; }
+  if (!canAct) { act.innerHTML = cmdHead(c, mine) + `<div class="cmds">${foot}</div>`; return; }
+  const abs = [c.id, ...(c.perm ? [c.perm] : []), ...(c.stolen ? [c.stolen] : [])];
+  const usable = skillList(c).filter(sk => canUseSkill(c, sk)).length;
+  let h = "";
+  if (UI.cmd === "sk") {
+    h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button>`;
+    for (const sk of skillList(c)) {
+      const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
+      const ok = canUseSkill(c, sk), used = (c.used[key] || 0) >= 1;
+      h += `<button type="button" class="sk2${used ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"}><span class="t"><span class="c${cost === 0 && sk.d.c > 0 ? " free" : ""}">◆${cost}</span>${esc(sk.d.n)}${sk.via ? `<em>${esc(sk.via)}：${esc(CH[sk.id].short)}</em>` : used ? "<em>使用済み</em>" : ""}</span><p>${esc(sk.d.t)}</p></button>`;
+    }
+    if (autos.length) h += `<div class="gl">自動のskill</div><div class="auto">${autos.map(esc).join("・")}</div>`;
+  } else if (UI.cmd === "ab") {
+    h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button><div class="abx2"><div class="abls">${abilityStatus(c)}</div>${abs.map(id => `<div>${esc(CH[id].ab.t)}</div>`).join("")}</div><div class="auto">abilityは条件を満たすと自動で発動します</div>`;
+  } else if (UI.cmd === "etc") {
+    h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button>${sys.join("")}`;
+  } else {
+    const a0 = CH[c.id].ab;
+    h = `<button type="button" class="cm" data-cmd="ab">アビリティ<small>${esc(a0.n)}${abs.length > 1 ? ` ほか${abs.length - 1}` : ""}</small></button>
+      <button type="button" class="cm" data-cmd="sk">スキル<small>使える ${usable}</small></button>
+      ${sys.length ? `<button type="button" class="cm" data-cmd="etc">そのほか<small>${sys.length}</small></button>` : ""}
+      <button type="button" class="cm end" id="endBtn">ターン終了</button>`;
+  }
+  act.innerHTML = cmdHead(c, mine) + `<div class="cmds">${h}</div>`;
+  act.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => { sfx("click"); UI.cmd = b.dataset.cmd; renderDock(); });
+  act.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => { UI.cmd = "menu"; onSkill(b.dataset.sk); });
+  const rp = act.querySelector("[data-repay]"); if (rp) rp.onclick = () => { UI.cmd = "menu"; onRepay(); };
+  const hp = act.querySelector("[data-help]"); if (hp) hp.onclick = () => { UI.cmd = "menu"; onHelp(); };
+  const eb = $("endBtn"); if (eb) eb.onclick = () => { sfx("click"); cancelTarget(); finishMain(); };
+}
+function renderBLog() {
+  if (!document.body.classList.contains("wide")) return;
+  const box = $("blogLines"), n = S.log.length;
+  if (box.dataset.n === String(n)) return; box.dataset.n = n;
+  const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+  box.innerHTML = S.log.slice(-60).map(l => `<p class="${l.cls || ""}${l.sd >= 0 && l.cls !== "r" ? " sd" + l.sd : ""}">${esc(l.t)}</p>`).join("");
+  if (stick || n < 3) box.scrollTop = box.scrollHeight;
+}
+function renderCStat() {
+  if (!document.body.classList.contains("wide") || !S) return;
+  const c = (UI.detail && ch(UI.detail)) || (S.turnUid && ch(S.turnUid)), p = $("cstat");
+  if (!c) { p.innerHTML = `<div class="ph">STATUS</div><div class="none">準備中…</div>`; return; }
+  const d = def(c), col = SIDE_C(c.side), l = statusList(c), hp = Math.max(0, c.hp), pct = c.lie ? 100 : Math.max(0, Math.min(100, hp / c.max * 100));
+  const abs = [c.id, ...(c.perm ? [c.perm] : []), ...(c.stolen ? [c.stolen] : [])];
+  p.innerHTML = `<div class="ph">STATUS</div><div class="ch" style="--c:${col}"><img src="${imgC(c)}" alt=""><div style="flex:1;min-width:0"><div class="tags"><span class="tg">${c.side === 0 ? "味方" : "相手"}</span>${S.turnUid === c.uid ? '<span class="tg now">行動中</span>' : ""}${c.lost ? '<span class="tg now">LOST</span>' : ""}</div><div class="nm">${esc(fullName(c))}</div>
+    <div class="hpb"><i style="width:${pct}%"></i><span>HP ${c.lie ? "1京" : hp} / ${c.max}</span></div></div></div>
+    <h6>状態</h6><div class="sts">${l.length ? l.map(x => `<span class="it">${stIcon(x)}${esc(x.l)}${x.rem ? `<em>${esc(x.rem)}</em>` : ""}</span>`).join("") : '<span class="none">状態なし</span>'}</div>
+    <h6>ABILITY</h6>${abs.map(id => `<div class="abx"><b>${esc(CH[id].ab.n)}</b>${id === c.id && c.abOff ? "<em>封印中</em>" : (c.abFired || []).includes(id) ? "<em>発動済み</em>" : ""}<br>${esc(CH[id].ab.t)}</div>`).join("")}
+    ${d.sp ? `<h6>SPECIAL</h6><div class="abx" style="background:rgba(242,193,78,.07);border-color:rgba(242,193,78,.35)">${esc(d.sp)}</div>` : ""}
+    <div class="hint">${UI.detail ? "もう一度クリックで行動中のキャラに戻る" : "マットのキャラをクリックすると、そのキャラの状態を表示"}</div>`;
+}
 function renderBanks() {
   for (const [id, s] of [["bankA", 0], ["bankE", 1]]) {
     const sd = sideOf(s);
@@ -2453,7 +2557,7 @@ function renderDock() {
   act.className = "act " + (c.side === 0 ? "mine" : "theirs");
   const head = `<div class="who" style="--tc:${t.c};background-image:url(${imgC(c)})"></div>`;
   const ttl = `<div class="ttl"><span class="tag ${mine ? "me" : "cpu"}">${mine ? (S.auto ? "AUTO" : "あなた") : "CPU"}</span>${esc(fullName(c))}</div><div class="abls">${abilityStatus(c)}</div>`;
-  if (UI.mode === "prompt" && UI.promptHTML) { act.innerHTML = head + `<div class="mid2">${ttl}<div class="prompt">${UI.promptHTML}</div></div>`; bindPrompt(); return; }
+  if (UI.mode === "prompt" && UI.promptHTML) { act.innerHTML = document.body.classList.contains("wide") ? cmdHead(c, mine) + `<div class="prompt">${UI.promptHTML}</div>` : head + `<div class="mid2">${ttl}<div class="prompt">${UI.promptHTML}</div></div>`; bindPrompt(); return; }
   // skills grouped by where they come from (own / each job / stolen / ...)
   const groups = new Map();
   for (const sk of skillList(c)) {
@@ -2475,6 +2579,7 @@ function renderDock() {
   }
   if (sys.length) body += `<div class="grp"><span class="gl">そのほか</span>${sys.join("")}</div>`;
   const foot = canAct ? "" : `<div class="thinking"><i></i><i></i><i></i>${mine ? "処理中" : "相手が考えています"}</div>`;
+  if (document.body.classList.contains("wide")) return renderCmd(c, mine, canAct, groups, autos, sys, foot);
   act.innerHTML = head + `<div class="mid2">${ttl}<div class="grps">${body}</div>${foot}</div>${canAct ? '<button type="button" class="endbtn" id="endBtn">ターン<br>終了</button>' : ""}`;
   if (!canAct) return;
   act.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => onSkill(b.dataset.sk));
@@ -2514,7 +2619,7 @@ function showPeek(b) {
   const d = CARDS[k.cid], sk = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]] : null, p = $("peek"), r = b.getBoundingClientRect();
   p.style.setProperty("--kc", KIND_C[d.k]);
   p.innerHTML = `<b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${esc(sk ? sk.t : d.t)}</p><small>${d.k}・◆${cardCost(s, k)}${d.quick ? "・クイック（相手のターンにも使える）" : ""}</small>`;
-  p.hidden = false; const w = 180, lift = document.body.classList.contains("wide") ? 62 : 0; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; p.style.top = Math.max(8, r.top - lift - p.offsetHeight - 10) + "px";   // wide: the card is rising 62px as it is hovered
+  p.hidden = false; const w = 180, lift = 0; p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; p.style.top = Math.max(8, r.top - lift - p.offsetHeight - 10) + "px";   // wide: the card is rising 62px as it is hovered
 }
 const hidePeek = () => { $("peek").hidden = true; };
 // mouse wheel over the hand → browse the cards one by one
@@ -2596,6 +2701,7 @@ document.addEventListener("click", e => {
   const f = e.target.closest(".f"); if (!f || !S) return;
   const uid = f.dataset.u;
   if (UI.targets) { if (UI.targets.includes(uid)) { sfx("click"); const p = UI.onPick; UI.targets = null; UI.onPick = null; p && p(uid); } return; }
+  if (document.body.classList.contains("wide")) { UI.detail = UI.detail === uid ? null : uid; sfx("click"); renderBoard(); renderCStat(); return; }   // PC: the status panel shows it
   UI.detail = uid; UI.tab = "det"; sfx("click"); renderBoard(); openDrawer("menu");
 });
 
