@@ -534,7 +534,7 @@ body.mat #board .f.mt .ped { box-shadow: inset 0 0 0 2.5px var(--yellow), 0 0 14
 #bgl { position: fixed; inset: -3%; z-index: -1; background: center / cover no-repeat; opacity: 0; transition: opacity .6s; animation: bgDrift 46s ease-in-out infinite alternate; }
 #bgl.on { opacity: 1; }
 #bgl::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(8, 6, 16, .12), rgba(8, 6, 16, .5) 80%), linear-gradient(rgba(8, 6, 16, .08), rgba(8, 6, 16, .3)); }
-#bgl { filter: saturate(1.15) contrast(1.06); }
+#bgl { will-change: transform; }   /* no filter here: a filter on the moving camera layer re-rasterised the whole background every frame (60→20fps) */
 #bgl { inset: -6%; animation: bgCam 38s ease-in-out infinite; }   /* a slow camera: pan + push-in + a little roll */
 @keyframes bgCam { 0% { transform: translate3d(-1.6%, .6%, 0) scale(1.02) rotate(-.4deg); } 25% { transform: translate3d(.4%, -1%, 0) scale(1.06) rotate(0deg); } 50% { transform: translate3d(1.8%, .4%, 0) scale(1.09) rotate(.45deg); } 75% { transform: translate3d(.2%, 1.2%, 0) scale(1.05) rotate(.1deg); } 100% { transform: translate3d(-1.6%, .6%, 0) scale(1.02) rotate(-.4deg); } }
 @media (prefers-reduced-motion: reduce) { #bgl { animation: none; } }
@@ -1076,6 +1076,10 @@ body.rs-collapse::after { content: ""; position: fixed; inset: 0; z-index: 84; p
 @keyframes rsIn { 0% { transform: translateX(40px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes rsFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
 @media (max-width: 899px) { .result.rs { grid-template-columns: 1fr; grid-template-rows: minmax(240px, 42vh) auto; overflow-y: auto; padding: 10px; gap: 10px; } .rs-side { overflow: visible; } .rs-hero { clip-path: none; } .rs-title b { font-size: clamp(44px, 14vw, 80px); } }
+
+/* PC mat: the status chip has a fixed place under each card, with the room always kept, so a card never moves when a status comes or goes */
+body.wide #board .f { padding-bottom: 44px; }
+body.wide #board .f .sticons { position: absolute; z-index: 3; left: 50%; top: calc(100% - 29px); transform: translateX(-50%); margin: 0 !important; }
 </style>
 </head>
 <body>
@@ -2660,7 +2664,7 @@ function sizeCards() {
     const gapW = document.body.classList.contains("mat") ? 20 + 4 : 8;   // the mat's slots stick out 9px each side
     const B = document.body, st = B.classList.contains("stage"), mt = B.classList.contains("mat"), ed = st || mt, wd = B.classList.contains("wide");
     const byW = (W - (perRow - 1) * gapW - 4 - (innerWidth < 900 ? 14 : 18) - (wd ? 40 : 0)) / perRow;
-    const rowPad = wd ? (s === 1 ? 54 : 44) : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
+    const rowPad = wd ? (s === 1 ? 54 : 44) + 24 : mt ? 24 : st ? 14 : innerWidth < 900 ? 22 : 28, share = wd ? .5 : st ? (s === 1 ? .43 : .57) : mt ? (s === 1 ? .46 : .54) : .5, hudH = wd ? 0 : ed ? 28 : 0;
     const byH = (((H - 34 - hudH) * share - rowPad) / rows - (rows - 1) * 6 - 18) / 1.4;
     const cw = Math.max(54, Math.min(wd ? 250 : 170, byW * (wd ? 1 : st && s === 1 ? .86 : mt ? (s === 1 ? .9 : .97) : 1), byH));
     if (wd) { sizes.push([row, cw, perRow]); continue; }
@@ -2755,15 +2759,18 @@ addEventListener("pointerdown", e => { TILT.x = e.clientX; TILT.y = e.clientY; T
   const flat = PREF.tilt === false || matchMedia("(prefers-reduced-motion: reduce)").matches || !S;
   document.body.classList.toggle("flat", flat);
   if (!flat && !document.hidden) {
+    // follows the pointer only while it moves, then settles flat and stops touching the cards (the old idle sway re-drew every card ~30×/s)
     const now = performance.now(), live = now - TILT.t < 2500;
-    document.querySelectorAll("#board .f").forEach((el, i) => {
-      const a = el.querySelector(".art"); if (!a) return; const r = a.getBoundingClientRect(); if (!r.width) return;
-      let tx, ty;
-      if (live) { tx = Math.max(-1, Math.min(1, (TILT.x - (r.left + r.width / 2)) / (r.width * 2.2))); ty = Math.max(-1, Math.min(1, (TILT.y - (r.top + r.height / 2)) / (r.height * 2.2))); }
-      else { const ph = now / 1000 * .55 + i * 1.3; tx = Math.sin(ph) * .45; ty = Math.cos(ph * .8) * .3; }
-      const k = el._tk || (el._tk = { x: 0, y: 0 }); k.x += (tx - k.x) * .12; k.y += (ty - k.y) * .12;
-      a.style.setProperty("--ry", (k.x * 9).toFixed(2) + "deg"); a.style.setProperty("--rx", (-k.y * 9).toFixed(2) + "deg");
-      
+    document.querySelectorAll("#board .f").forEach(el => {
+      const a = el.querySelector(".art"); if (!a) return;
+      const k = el._tk || (el._tk = { x: 0, y: 0, rx: "", ry: "" });
+      if (!live && Math.abs(k.x) < .005 && Math.abs(k.y) < .005) { if (k.rx !== "0deg") { k.x = k.y = 0; k.rx = k.ry = "0deg"; a.style.setProperty("--ry", "0deg"); a.style.setProperty("--rx", "0deg"); } return; }
+      let tx = 0, ty = 0;
+      if (live) { if (!k.r || now - k.rt > 400) { k.r = a.getBoundingClientRect(); k.rt = now; } const r = k.r; if (!r.width) return;
+        tx = Math.max(-1, Math.min(1, (TILT.x - (r.left + r.width / 2)) / (r.width * 2.2))); ty = Math.max(-1, Math.min(1, (TILT.y - (r.top + r.height / 2)) / (r.height * 2.2))); }
+      k.x += (tx - k.x) * .15; k.y += (ty - k.y) * .15;
+      const ry = (k.x * 9).toFixed(1) + "deg", rx = (-k.y * 9).toFixed(1) + "deg";
+      if (ry !== k.ry) { k.ry = ry; a.style.setProperty("--ry", ry); } if (rx !== k.rx) { k.rx = rx; a.style.setProperty("--rx", rx); }
     });
   }
   setTimeout(() => requestAnimationFrame(tiltLoop), 33);

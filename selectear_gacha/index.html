@@ -480,7 +480,8 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .ms-slot.on:hover::after { box-shadow: inset 0 0 0 3px #fff, inset 0 -60px 60px -30px color-mix(in srgb, var(--tc) 60%, transparent); }
 .ms-slot.pop { animation: msPop .45s cubic-bezier(.2, 1.4, .3, 1); }
 @keyframes msPop { 0% { transform: translateY(30px) scale(.92); filter: brightness(3); } 100% { transform: none; filter: none; } }
-.ms-chal { position: absolute; z-index: 10; inset: 0; border: 0; padding: 0; background: rgba(4, 2, 8, .45); display: grid; place-items: center; cursor: pointer; }
+.ms-chal { position: absolute; z-index: 10; inset: 0; border: 0; padding: 0; background: rgba(4, 2, 8, .3); display: grid; place-items: center; cursor: pointer; pointer-events: none; }
+.ms-chal .band { pointer-events: auto; }
 .ms-chal[hidden] { display: none; }
 .ms-chal .band { width: 120%; display: grid; justify-items: center; padding: clamp(10px, 2vh, 22px) 0; transform: rotate(-6deg); background: linear-gradient(90deg, transparent, rgba(255, 47, 91, .9) 15%, #b0102c 50%, rgba(255, 47, 91, .9) 85%, transparent); border-top: 3px solid #fff; border-bottom: 3px solid #fff; box-shadow: 0 0 40px #ff2f5b; }
 .ms-chal b { font: 900 italic clamp(52px, 11vw, 150px)/1 var(--font-latin); letter-spacing: .06em; color: #fff; -webkit-text-stroke: 2px #4a0010; paint-order: stroke fill; text-shadow: 6px 6px 0 #4a0010, 0 0 30px #fff; }
@@ -493,6 +494,11 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 @keyframes msWord { 0% { transform: scale(2.4); opacity: 0; filter: blur(6px); } 100% { transform: none; opacity: 1; filter: none; } }
 @keyframes msPulse { 50% { box-shadow: 0 0 70px #ff2f5b; } }
 @media (max-width: 600px) { #memsel .place small { display: none; } .ms-chal b { font-size: 40px; } .ms-grid { top: calc(134px + env(safe-area-inset-top, 0px)); gap: 4px; } .ms-vs { top: calc(64px + env(safe-area-inset-top, 0px)); padding-right: 12px; } .ms-vs b { font-size: 12px; max-width: 58vw; } .ms-slots { height: 28vh; } }
+
+.holos.busy .holo:not(.go) { pointer-events: none; opacity: .5; transition: opacity .3s; }
+.holo.go .proj { animation: holoGo .7s ease-in forwards !important; }
+/* while a battle is on top, the page underneath stops drawing (its looping animations cost frames) */
+body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-play-state: paused !important; }
 </style>
 
 <!-- HOLOGRAM SELECT -->
@@ -555,18 +561,18 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   </div>
 </section>
 
-<!-- MEMORY: fighter select (fighting-game style; the same member may be picked more than once) -->
+<!-- MEMORY: fighter select (fighting-game style) -->
 <section class="scene" id="memsel" aria-label="メンバー選択">
   <div class="bgimg mbg" id="msBg"></div>
   <div class="topbar">
     <button class="btn-s" type="button" id="msBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
-    <div class="place"><b>SELECT FIGHTERS</b><small>挑むメンバーを3人（同じキャラも選べる）</small></div>
+    <div class="place"><b>SELECT FIGHTERS</b><small>挑むメンバーを3人（もう一度タップで外す）</small></div>
     <span style="width:74px"></span>
   </div>
   <div class="ms-vs" id="msVs"></div>
   <div class="ms-grid" id="msGrid"></div>
   <div class="ms-slots" id="msSlots"></div>
-  <button type="button" class="ms-chal" id="msChal" hidden><span class="band"><b>CHALLENGE!</b><small>タップで挑む ・ 枠をタップで選び直し</small></span></button>
+  <button type="button" class="ms-chal" id="msChal" hidden><span class="band"><b>CHALLENGE!</b><small>タップで挑む ・ キャラか枠をタップで選び直し</small></span></button>
 </section>
 
 <!-- MENU -->
@@ -767,7 +773,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") se("open"); if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
+  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
 
   /* =========================================================
      MENU
@@ -1042,22 +1048,27 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
     backTo = from; holoSE(false); inBattle = hash.startsWith("memory="); if (inBattle) BGM.pause();   // the music keeps going into battle (a MEMORY has its own)
     $("ghud").hidden = true; closePops();   // the battle page has its own ♪ ⚙ ☰
     const L = $("battleLayer"), f = $("battleFrame");
-    f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in");
+    f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
   }
-  function closeBattle() { const L = $("battleLayer"); L.hidden = true; $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
+  function closeBattle() { const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
   addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } });
   $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => m.id + (m.ura ? "_m" : "")).join(","), "result"); });
   $("redraw").addEventListener("click", () => { if ($("redraw").disabled) return; mode = lastMode; paintMode(); $("drawBtn").click(); });
   $("toMenu").addEventListener("click", () => { se("tap"); show("menu"); });
 
   /* hologram select: SELECTEAR opens the gacha; the developer hologram comes later */
+  // one tap only: the other holograms are locked until we come back, and the zoomed card stays zoomed until the next screen is up
+  let holoBusy = false;
   for (const h of document.querySelectorAll("[data-holo]")) h.addEventListener("click", () => {
-    if (h.dataset.holo === "memory") { se("fly"); buzz([30, 30, 60]); h.classList.add("go"); setTimeout(() => { flash(); h.classList.remove("go"); openMemory(); }, reduce ? 0 : 600); return; }
-    if (h.dataset.holo === "custom") { se("fly"); buzz([30, 30, 60]); h.classList.add("go"); setTimeout(() => { flash(); h.classList.remove("go"); openBattle("custom", "holo"); }, reduce ? 0 : 600); return; }
-    if (h.dataset.holo === "dev") { se("fly"); buzz([30, 30, 60]); h.classList.add("go"); setTimeout(() => { flash(); h.classList.remove("go"); openBattle("dev", "holo"); }, reduce ? 0 : 600); return; }
+    if (holoBusy) return; holoBusy = true;
+    document.querySelector(".holos").classList.add("busy");
     se("fly"); buzz([30, 30, 60]); h.classList.add("go");
-    setTimeout(() => { flash(); show("menu"); h.classList.remove("go"); }, reduce ? 0 : 600);
+    const k = h.dataset.holo;
+    setTimeout(() => { flash();
+      if (k === "memory") openMemory(); else if (k === "dev") openBattle("dev", "holo"); else if (k === "custom") openBattle("custom", "holo"); else show("menu");
+    }, reduce ? 0 : 600);
   });
+  function holoReset() { holoBusy = false; document.querySelector(".holos").classList.remove("busy"); document.querySelectorAll(".holo.go").forEach(x => x.classList.remove("go")); }
   $("toHolo").addEventListener("click", () => { se("tap"); show("holo"); });
   $("toHome0").addEventListener("click", () => $("toHome").click());
 
@@ -1149,13 +1160,15 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
   function paintSel() {
     const M = MEMS.find(m => m.id === memSel), full = memTeam.length === 3;
     $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
-    $("msGrid").innerHTML = ROSTER.map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${n > 1 ? "×" + n : "✓"}</i>` : ""}</button>`; }).join("");
+    $("msGrid").innerHTML = ROSTER.map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${memTeam.indexOf(r.id) + 1}</i>` : ""}</button>`; }).join("");
     $("msSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0);
       return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}</span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
         : `<div class="ms-slot" style="--tc:#5a5470"><span class="no">${i + 1}</span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");
     $("msGrid").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const id = b.dataset.pk;
       if (uraTap(id)) { paintSel(); return; }   // 裏仕様（5連打）はそのまま
+      const at = memTeam.indexOf(id);
+      if (at >= 0) { memTeam.splice(at, 1); se("tap"); paintSel(); return; }   // tap again = take back (no duplicates)
       if (memTeam.length >= 3) memTeam[2] = id; else memTeam.push(id);
       se(memTeam.length === 3 ? "attr" : "decide"); buzz(20); paintSel();
       const sl = $("msSlots").querySelectorAll(".ms-slot")[Math.min(memTeam.length, 3) - 1]; if (sl) retrig(sl, "pop");
