@@ -70,6 +70,8 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .holo .lab small { font: 700 12px var(--font-body); color: var(--hc); letter-spacing: .1em; }
 .holo:hover .beam, .holo:focus-visible .beam { opacity: .6; }
 .holo:hover .proj img, .holo:focus-visible .proj img { opacity: 1; filter: drop-shadow(0 0 22px var(--hc)) saturate(1.2); }
+.holo[data-holo="memory"] .proj img { opacity: .96; mix-blend-mode: normal; }
+.holo[data-holo="memory"]:hover .proj img, .holo[data-holo="memory"]:focus-visible .proj img { opacity: 1; }
 .holo:focus-visible { outline: none; }
 .holo.go .proj { animation: holoGo .7s ease-in forwards; }
 @keyframes holoGo { to { transform: scale(1.6) rotateY(0); opacity: 0; filter: brightness(3); } }
