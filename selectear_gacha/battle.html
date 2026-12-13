@@ -779,6 +779,37 @@ body.dr.sh-s #app { animation: sgShakeS .32s linear; } body.dr.sh-l #app { anima
 @keyframes drFuseL { 0% { transform: translateX(-90%) rotate(-12deg); opacity: 1; } 60% { transform: translateX(0) rotate(0); opacity: 1; } 75%, 100% { transform: scale(.6); opacity: 0; } }
 @keyframes drFuseR { 0% { transform: translateX(90%) rotate(12deg); opacity: 1; } 60% { transform: translateX(0) rotate(0); opacity: 1; } 75% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
 @keyframes drFuseF { 0%, 55% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+.dri { background: #000; }
+.dri-img, .dri-img2 { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; }
+.dri-img { background-image: url(img/dora_intro.webp); transform: scale(1.15); transition: opacity .8s, transform 7s ease-out; }
+.dri.s1 .dri-img { opacity: 1; transform: scale(1); }
+.dri-kira { position: absolute; inset: 0; pointer-events: none; transition: opacity .6s; }
+.dri-kira i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #9fe6ff, 0 0 20px #ff8ad8; animation: driKira 3s ease-in-out infinite; }
+@keyframes driKira { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1.2); } }
+.dri-say { position: absolute; left: 0; right: 0; bottom: 16%; margin: 0 auto; width: fit-content; max-width: min(90vw, 760px); box-sizing: border-box; padding: 14px 26px; border-radius: 26px; background: #fff; border: 4px solid #1a7fe0; color: #0b2a55; font: 900 clamp(18px, 4.2vw, 40px)/1.35 var(--font-display); text-align: center; box-shadow: 0 6px 0 #0d4f9a, 0 0 30px rgba(80, 190, 255, .6); opacity: 0; z-index: 3; word-break: keep-all; overflow-wrap: anywhere; }
+.dri-say.on { animation: driPop .4s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+@keyframes driPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.dri-ask { position: absolute; left: 0; right: 0; bottom: 5%; display: flex; justify-content: center; gap: 18px; z-index: 4; opacity: 0; pointer-events: none; transform: translateY(20px); transition: all .4s; }
+.dri.ask .dri-ask { opacity: 1; pointer-events: auto; transform: none; }
+.dri-ask button { min-width: 130px; padding: 12px 22px; border-radius: 999px; border: 3px solid #fff; font: 900 clamp(16px, 3.4vw, 24px) var(--font-display); letter-spacing: .1em; color: #fff; cursor: pointer; background: linear-gradient(#3fb6ff, #1466c8); box-shadow: 0 5px 0 #0b3f80, 0 0 20px rgba(63, 182, 255, .7); }
+.dri-ask button[data-a="no"] { background: linear-gradient(#ff7ab8, #c2307a); box-shadow: 0 5px 0 #7a1248, 0 0 20px rgba(255, 122, 184, .6); }
+.dri-ask button:active { transform: translateY(3px); box-shadow: none; }
+.dri.yes .dri-ask, .dri.no .dri-ask { opacity: 0; pointer-events: none; }
+/* いいえ：ゆっくり遠ざかって暗転 */
+.dri.no .dri-img { opacity: 0; transform: scale(.55) translateY(-18%); filter: blur(6px) brightness(.4); transition: opacity 3.2s ease-in, transform 3.4s ease-in, filter 3.2s; }
+.dri.no .dri-kira { opacity: 0; transition: opacity 2s; }
+.dri.no .dri-say { transition: opacity 2.6s 1s; opacity: 0 !important; }
+/* はい：暗転 → 絶望 */
+.dri.yes .dri-img { opacity: 0; filter: brightness(0); transition: opacity .8s, filter .6s; }
+.dri.yes .dri-kira, .dri.yes .dri-say { opacity: 0 !important; transition: opacity .4s; animation: none; }
+.dri-img2 { background-image: url(img/dora_intro2.webp); transform: scale(1.2); filter: saturate(.6) brightness(.5); }
+.dri.z1 .dri-img2 { opacity: 1; transform: scale(1.04); filter: saturate(1) brightness(.85); transition: opacity 1.4s, transform 6s ease-out, filter 2s; animation: driQuake .5s linear 2; }
+@keyframes driQuake { 0%, 100% { translate: 0 0; } 25% { translate: -6px 4px; } 50% { translate: 5px -5px; } 75% { translate: -4px -3px; } }
+.dri-t { position: absolute; margin: 0; text-align: center; z-index: 3; padding: 0 16px; word-break: keep-all; }
+.dri-t small { display: block; font: 800 clamp(13px, 2.4vw, 22px) var(--font-num); letter-spacing: .5em; color: #d9b8ff; text-shadow: 0 0 14px #8a3cff, 2px 2px 0 #000; opacity: 0; transform: translateY(10px); margin-bottom: 12px; }
+.dri-t span { display: block; font: 900 clamp(40px, 11vw, 120px)/1.1 var(--font-display); letter-spacing: .12em; color: #fff; -webkit-text-stroke: 2px #3a0a6a; paint-order: stroke fill; text-shadow: 4px 4px 0 #000, 0 0 30px #a45cff, 0 0 80px #6a1cff; opacity: 0; transform: scale(1.6); filter: blur(12px); }
+.dri.z2 .dri-t small { opacity: 1; transform: none; transition: all .9s; }
+.dri.z3 .dri-t span { opacity: 1; transform: none; filter: none; transition: all .55s cubic-bezier(.2, .8, .2, 1); }
 .mi5 { background: #000; }
 .mi5-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.12); transition: opacity .7s, transform 4s ease-out, filter .8s; }
 .mi5.s1 .mi5-img { opacity: 1; transform: scale(1); }
@@ -1558,7 +1589,7 @@ const MEMORIES = {
     tag: "本体撃破 ・ 亡霊の加護 ・ ネクロマンサー ・ 時間操作",
     units: [{ bossName: "青の亡霊", bossShort: "青の亡霊", art: "img/f_ghost_b.webp" }, { bossName: "ぱんだろん（ネクロマンサー）", bossShort: "ぱんだろん", art: "img/f_pandaron.webp" }, { bossName: "赤の亡霊", bossShort: "赤の亡霊", art: "img/f_ghost_r.webp" }],
     rules: ["3人 vs 3人（青の亡霊・ぱんだろん・赤の亡霊）／ヘルプはあなただけ・蘇生あり。あなたは全滅で負け", "勝利条件：ぱんだろん本体を倒すこと。亡霊が1体でも残っている間、本体にはダメージが入らない", "亡霊はロストすると場から消え、ぱんだろんのターンに新しい亡霊が2体呼ばれる。亡霊のジョブは17人からランダム（HPは低め）", "ロストゲージ：場でロストが3回起こるたび、青か赤の亡霊が1体増える（最大 青2・赤2）", "青の亡霊［巻き戻し］：仲間のHPをラウンド開始時に戻す／赤の亡霊［早送り］：毎ターン2回動く", "ぱんだろん：攻撃は装甲・バリア・スーパーアーマーを貫通。毎ターン、眠っている子がいなければ1人を眠らせる。相手は全員、ロストしたあなたのキャラのability・skillを使ってくる"] },
-  dora: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "ドラえもん", sub: "ひみつ道具とウルトラミキサー", boss: "dora", enemy: ["gian", "nobita", "dora", "shizuka", "suneo"], bossName: "ドラえもん", noHelp: true, size: 5, loseAt: 99, bg: "bb_m_envy", bgm: "strife", col: "#3fb6ff",
+  dora: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "ドラえもん", sub: "ひみつ道具とウルトラミキサー", boss: "dora", enemy: ["gian", "nobita", "dora", "shizuka", "suneo"], bossName: "ドラえもん", noHelp: true, size: 5, loseAt: 99, bg: "bb_m_dora", bgm: "wings", intro: "dora", col: "#3fb6ff",
     tag: "5 vs 5 ・ ひみつ道具 ・ ウルトラミキサー ・ 危険",
     units: [{ bossName: "ジャイアン", bossShort: "ジャイアン", art: "img/f_gian.webp" }, { bossName: "のび太", bossShort: "のび太", art: "img/f_nobita.webp" }, { bossName: "ドラえもん", bossShort: "ドラえもん", art: "img/f_dora.webp" }, { bossName: "しずか", bossShort: "しずか", art: "img/f_shizuka.webp" }, { bossName: "スネ夫", bossShort: "スネ夫", art: "img/f_suneo.webp" }],
     rules: ["5人 vs 5人／ヘルプなし。先に全滅した方の負け", "2ラウンド経過でウルトラミキサー：5人がメモリーと強制融合", "融合体はロストするとタイムベルトで通常の姿に戻って1回復活"] },
@@ -2983,7 +3014,8 @@ const TRACKS = [
   { id: "strife", name: "Unwanted strife", src: "bgm_strife.mp3", hidden: true },  // ウィザー
   { id: "ordeal", name: "Graceful Ordeal", src: "bgm_ordeal.mp3", hidden: true },  // 黒苺
   { id: "nemesis", name: "Nemesis", src: "bgm_nemesis.mp3", hidden: true },  // null-ヌル-
-  { id: "luna", name: "Luna Witch Parade", src: "bgm_luna.mp3", hidden: true }  // ぱんだろん
+  { id: "luna", name: "Luna Witch Parade", src: "bgm_luna.mp3", hidden: true },  // ぱんだろん
+  { id: "wings", name: "Wings of Victory", src: "bgm_wings.mp3", hidden: true }  // ドラえもん
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -3930,6 +3962,7 @@ async function start(ally, enemy, opt = {}) {
   else if (intro && MEMORIES[opt.memory].intro === "panda") { BGM.src = ""; bgmPlay(); await pdIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "anger") { BGM.src = ""; bgmPlay(); await memIntro5("ag", "img/anger_intro.webp", "MEMORY ・ アンガーコロシアム", "ガキが舐めてると潰すぞ", "中華マフィアのドン出現！<br>警戒して倒せ！", "WARNING"); }
   else if (intro && MEMORIES[opt.memory].intro === "pride") { BGM.src = ""; bgmPlay(); await memIntro5("pr", "img/pride_intro.webp", "MEMORY ・ 警察庁長官", "完璧な計画は狂わない", "逃げ切れ", "ESCAPE"); }
+  else if (intro && MEMORIES[opt.memory].intro === "dora") { if (await drIntro() === "no") { BGM.pause(); BGM.src = ""; drSetup(false); goTitle(); return; } BGM.pause(); BGM.src = ""; }
   else if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
@@ -4451,6 +4484,44 @@ function drMixFx(e) {   // 2枚のカードが重なって1枚になる
   return 1100;
 }
 /* 戦闘前アニメーション（5秒・SEなし）：台詞 → フェード → 指令 */
+/* ドラえもん：日常（はい/いいえ）→ 暗転 → グランドゼロクラス「全力で戦え」 */
+function drIntro() {
+  return new Promise(res => {
+    for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+    BGM.pause(); BGM.src = "bgm_nichijou.mp3"; bgmWanted = true; bgmVolume(); if (PREF.bgmOn) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); }
+    const d = document.createElement("div"); d.className = "wzi dri";
+    d.innerHTML = `<div class="dri-img"></div><div class="dri-kira"></div><p class="dri-say" id="driSay"></p>
+      <div class="dri-ask"><button type="button" data-a="yes">はい</button><button type="button" data-a="no">いいえ</button></div>
+      <div class="dri-img2"></div><p class="dri-t"><small>グランドゼロクラス</small><span>全力で戦え</span></p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    for (let i = 0; i < 18; i++) { const k = document.createElement("i"); k.style.left = Math.random() * 100 + "%"; k.style.top = Math.random() * 100 + "%"; k.style.animationDelay = (-Math.random() * 3) + "s"; d.querySelector(".dri-kira").append(k); }
+    let done = false, phase = 0; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const clear = () => { T.forEach(clearTimeout); T.length = 0; };
+    const say = t => { const e = d.querySelector(".dri-say"); e.classList.remove("on"); void e.offsetWidth; e.textContent = t; e.classList.add("on"); };
+    const fin = r => { if (done) return; done = true; clear(); d.classList.add("out"); setTimeout(() => { d.remove(); res(r); }, 450); };
+    const fadeBgm = ms => { const v0 = BGM.volume, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); BGM.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else BGM.pause(); }; requestAnimationFrame(f); };
+    const yes = () => {
+      if (phase >= 2) return; phase = 2; clear(); d.classList.add("yes");
+      BGM.pause();
+      at(900, () => { d.classList.add("z1"); sgSe("dark", 1); sgSe("boom", .55); sfx("heavy"); });
+      at(2300, () => { d.classList.add("z2"); sgSe("brk", .5); });
+      at(3600, () => d.classList.add("z3"));
+      at(6600, () => fin("yes"));
+    };
+    const no = () => {
+      if (phase >= 2) return; phase = 3; clear(); d.classList.add("no"); say("……そっか。またね。");
+      fadeBgm(3200);
+      at(3600, () => fin("no"));
+    };
+    at(150, () => d.classList.add("s1"));
+    at(1000, () => say("僕ドラえもん！"));
+    at(3600, () => say("君が僕とのび太くんの相手をしてくれるんだよね！"));
+    at(6800, () => { phase = 1; d.classList.add("ask"); });
+    d.querySelector('[data-a="yes"]').onclick = () => { sfx("click"); yes(); };
+    d.querySelector('[data-a="no"]').onclick = () => { sfx("click"); no(); };
+    d.querySelector(".sgi-skip").onclick = () => { if (phase === 2) fin("yes"); else if (phase === 3) fin("no"); else yes(); };
+  });
+}
 function memIntro5(k, img, sub, say, order, tag) {
   return new Promise(res => {
     const d = document.createElement("div"); d.className = `wzi mi5 mi5-${k}`;
