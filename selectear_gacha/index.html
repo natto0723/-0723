@@ -751,6 +751,11 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     kobukuda: { name: "ウィザー", short: "ウィザー", img: "img/f_wither.webp", style: "ハッカー（完全掌握）", role: "ハッカー", toId: "wither", hp: 16, abil: "完全掌握：データ5で相手1人のability・skill・ジョブを奪う" },
     ushida: { name: "黒苺", short: "黒苺", img: "img/f_kuroichigo.webp", style: "わがまま王女（巻き込み）", role: "わがまま王女", toId: "kuroichigo", hp: 14, abil: "わがまま王女：味方1人を巻き込んで1ダメージ", needClear: "kuro" }   // 黒苺メモリーを倒すと、牛田5連打で使える   // 秘密：小福田を5連打
   };
+  // ドラえもんコラボ限定：メモリーキャラ（STANDARD版）も選べる
+  const MEMX = [["null", "null-ヌル-", "ヌル", "blue", "天使・調整", 16], ["pandaron", "ぱんだろん", "ぱんだろん", "purple", "ネクロマンサー", 14], ["sid", "シド", "シド", "purple", "陰の実力者", 9], ["chiikawa", "ちいかわ", "ちいかわ", "pink", "ちいさな勇気", 7],
+    ["wither", "ウィザー", "ウィザー", "green", "ハッカー（完全掌握）", 16], ["kuroichigo", "黒苺", "黒苺", "red", "わがまま王女", 14], ["chou_m", "チャイナマフィア[超（スーパー）ヤン]", "超ヤン", "red", "チャイナマフィア", 36],
+    ["ohashi_m", "キングホスト[大橋 央玲]", "キングホスト", "pink", "キングホスト", 10], ["hirabayashi_m", "警察庁長官[平林 頼生]", "警察庁長官", "gold", "警察庁長官", 10]]
+    .map(([id, name, short, tone, role, hp]) => ({ id, name, short, kana: "", ...TONES[tone], style: role, role: "MEMORY ・ " + role, hp, abil: "", line: "", img: { null: "img/f_null.webp", pandaron: "img/f_pandaron.webp", chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp" }[id] || `img/f_${id}.webp`, memx: true }));
   const teamId = (id, on) => on ? (URA[id].toId || id + "_m") : id;
   const ura = new Set();
   const view = r => ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : URA[r.id].hp || r.hp } : r;
@@ -1136,6 +1141,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：チャイナマフィア[超（スーパー）ヤン]）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "超ヤン：HP19・skillが全体攻撃・龍炎強化。反撃技とアーマー中の状態異常が効かない。HP13未満でアーマーが溶ける", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] },
     { id: "wither", world: "envy", name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "ウィザー", art: "img/f_wither.webp", bg: "img/bb_m_envy.webp", bgm: "Unwanted strife", hard: true, secret: true,
       rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ", "勝利条件：ウィザー本体を倒すこと（全滅で負け）", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる（キャラは1ラウンドで元に戻る。奪われた技はウィザーが使い続ける）", "ホログラム・ウィザーはターンが来るたびにrootコマンドを1回使う", "ホログラムのロストで開発者コマンド（1体目→タイムリープ／同じ1体目の2回目→ランダムチーム／2体目→スポーンボス）。ほかにも1回、裏コマンドを使う"] },
+    { id: "dora", world: "collab", name: "ドラえもん", sub: "ひみつ道具とウルトラミキサー", boss: "ドラえもん・のび太・しずか・ジャイアン・スネ夫", art: "img/f_dora.webp", bg: "img/bb_m_envy.webp", bgm: "（あとで差し替え）", hard: true, secret: true, hardOnly: true, danger: true, size: 5, memx: true,
+      rules: ["HARDモード限定・難易度［危険］。5人 vs 5人（ジャイアン・のび太・ドラえもん・しずか・スネ夫）／ヘルプなし。先に全滅した方の負け", "このステージ限定：メモリーキャラ（STANDARD版）を選べる。5回タップのメモリーファイターズも全員使える", "ドラえもん側は大量のひみつ道具を使う：ころばし屋Z（装甲貫通5連発）・改造空気砲・万病薬・スーパー手ぶくろ（常にパワー+5）・ひらりマント（1R完全反射）など", "2ラウンド経過でウルトラミキサー発動：シャドオ（スネ夫×シャドウ）・ドラウィザー（ドラえもん×ウィザー）・ダーク野比（のび太×黒苺）・超ジャイ・ヤン（ジャイアン×超ヤン）・シズ-Sizu-（しずか×ヌル）に強制融合（HARD版・サブなし）", "ドラウィザーがいる間：あなたのabilityは破壊（使えない）。シズがいる間：手札が幻惑（コストだけ見える）", "融合体がロストすると開発者モード［タイムベルト］：通常の姿に戻って1回だけ復活する"] },
     { id: "shadow", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_sil.webp", bg: "img/mem_sil.webp", bgm: "？？？", hard: true,
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
     { id: "chii", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
@@ -1154,6 +1161,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     { id: "collab", n: "コラボ", s: "COLLABORATION", c: "#ffd84a", bg: "" }
   ];
   let memSel = "anger", memTeam = [], memWorld = "wrath";
+  const memM = () => MEMS.find(m => m.id === memSel) || {};
+  const TS = () => memM().size || 3;   // 挑むメンバーの人数（ドラえもんコラボは5人）
+  const pool = () => memM().memx ? ROSTER.concat(MEMX) : ROSTER;
   let memHard = store.get("selectearMemMode", "std") === "hard";   // STANDARD（調整後）／HARD（調整前の強さ・ファイターズメモリーカード使用推奨）
   $("memMode").querySelectorAll("[data-mm]").forEach(b => b.onclick = () => { memHard = b.dataset.mm === "hard"; store.set("selectearMemMode", memHard ? "hard" : "std"); if (!memHard) ura.clear(); se("switch"); if (memHard) toast("HARD MODE：ファイターズメモリーカード使用推奨"); paintMemory(); });
   // 秘密のメモリー：最初は真っ黒の？？？。1回タップで情報開示（保存。アップデートしても黒には戻らない）
@@ -1170,45 +1180,46 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     { const box = $("memWorlds"), on = box.querySelector('[aria-pressed="true"]'); if (on) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft) box.scrollLeft = l - 8; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 8; } }
     $("memWorldHead").innerHTML = `<b style="color:${W.c}">${W.n}</b><small>${W.s}</small>`;
     if (!inW.length) { $("memList").innerHTML = `<div class="memempty" style="--wc:${W.c}">このワールドのメモリーは準備中</div>`; }
-    else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked || m.world === "collab" ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨・5回タップで全員メモリーファイターズに（調整前の強さ＋敵強化）</div>` : `<div class="hardnote" style="color:var(--dim)">STANDARD：メモリーファイターズ（5回タップ）は使えません</div>`}</div></button>`).join("");
+    else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked || m.world === "collab" ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${m.danger && !m.masked ? " ・ ☠ 難易度：危険（HARDモード限定）" : memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${m.hardOnly && !memHard && !m.masked ? `<div class="hardnote">HARDモード限定：右上でHARDに切り替えて挑む</div>` : memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨・5回タップで全員メモリーファイターズに（調整前の強さ＋敵強化）</div>` : `<div class="hardnote" style="color:var(--dim)">STANDARD：メモリーファイターズ（5回タップ）は使えません</div>`}</div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem;
       const m = MEMS.find(x => x.id === memSel);
       if (m.secret && !memSeen.has(m.id)) { memSeen.add(m.id); store.set("selectearMemSeen2", [...memSeen]); se("reveal"); buzz([20, 40, 80]); flash(); toast(`情報開示：${m.name}`); }
       else se("tap");
       paintMemory(); });
-    $("memSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.short || r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
+    $("memSlots").innerHTML = [...Array(TS()).keys()].map(i => { const r0 = pool().find(x => x.id === memTeam[i]), r = r0 && view(r0); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.short || r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
     $("memSlots").querySelectorAll("[data-ms]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.ms, 1); se("tap"); paintMemory(); });
-    $("memRoster").innerHTML = ROSTER.map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
-    $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id, true)) { if (i < 0) { if (memTeam.length >= 3) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < 3) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
+    $("memRoster").innerHTML = pool().map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
+    $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id, true)) { if (i < 0) { if (memTeam.length >= TS()) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < TS()) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
     $("memMode").querySelectorAll("[data-mm]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.mm === "hard") === memHard)));
-    $("memGo").disabled = M.world !== memWorld || !!mv(M).masked;
-    $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : `${mv(M).name}：${mv(M).boss}`;
+    $("memGo").disabled = M.world !== memWorld || !!mv(M).masked || (M.hardOnly && !memHard);
+    if (memTeam.length > TS()) memTeam.length = TS();
+    $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : M.hardOnly && !memHard && !mv(M).masked ? "このメモリーはHARDモード限定" : `${mv(M).name}：${mv(M).boss}`;
   }
   $("memBack").addEventListener("click", () => { se("tap"); show("holo"); });
   $("memGo").addEventListener("click", () => { if ($("memGo").disabled) return; se("decide"); buzz(30); flash(); openSel(); });
   /* fighter select */
-  function openSel() { const M = MEMS.find(m => m.id === memSel); $("msBg").style.backgroundImage = `url(${A(M.bg)})`; paintSel(); show("memsel"); }
+  function openSel() { if (memTeam.length > TS()) memTeam.length = TS(); $("memTeamTitle") && ($("memTeamTitle").textContent = `挑むメンバーを${TS()}人選ぶ（全キャラから）`); const M = MEMS.find(m => m.id === memSel); $("msBg").style.backgroundImage = `url(${A(M.bg)})`; paintSel(); show("memsel"); }
   function paintSel() {
-    const M = MEMS.find(m => m.id === memSel), full = memTeam.length === 3;
+    const M = MEMS.find(m => m.id === memSel), full = memTeam.length === TS();
     $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${memHard ? "HARD ・ " : ""}${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
-    $("msGrid").innerHTML = ROSTER.map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${memTeam.indexOf(r.id) + 1}</i>` : ""}</button>`; }).join("");
-    $("msSlots").innerHTML = [0, 1, 2].map(i => { const r0 = ROSTER.find(x => x.id === memTeam[i]), r = r0 && view(r0);
+    $("msGrid").innerHTML = pool().map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${memTeam.indexOf(r.id) + 1}</i>` : ""}</button>`; }).join("");
+    $("msSlots").innerHTML = [...Array(TS()).keys()].map(i => { const r0 = pool().find(x => x.id === memTeam[i]), r = r0 && view(r0);
       return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}</span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
         : `<div class="ms-slot" style="--tc:#5a5470"><span class="no">${i + 1}</span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");
     $("msGrid").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const id = b.dataset.pk;
-      if (uraTap(id, true)) { if (!memTeam.includes(id)) { if (memTeam.length >= 3) memTeam[2] = id; else memTeam.push(id); } paintSel(); return; }   // 裏仕様（5連打）：変身したキャラをそのまま選ぶ
+      if (uraTap(id, true)) { if (!memTeam.includes(id)) { if (memTeam.length >= TS()) memTeam[TS() - 1] = id; else memTeam.push(id); } paintSel(); return; }   // 裏仕様（5連打）：変身したキャラをそのまま選ぶ
       const at = memTeam.indexOf(id);
       if (at >= 0) { memTeam.splice(at, 1); se("tap"); paintSel(); return; }   // tap again = take back (no duplicates)
-      if (memTeam.length >= 3) memTeam[2] = id; else memTeam.push(id);
-      se(memTeam.length === 3 ? "attr" : "decide"); buzz(20); paintSel();
-      const sl = $("msSlots").querySelectorAll(".ms-slot")[Math.min(memTeam.length, 3) - 1]; if (sl) retrig(sl, "pop");
+      if (memTeam.length >= TS()) memTeam[TS() - 1] = id; else memTeam.push(id);
+      se(memTeam.length === TS() ? "attr" : "decide"); buzz(20); paintSel();
+      const sl = $("msSlots").querySelectorAll(".ms-slot")[Math.min(memTeam.length, TS()) - 1]; if (sl) retrig(sl, "pop");
     });
     $("msSlots").querySelectorAll("[data-sl]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.sl, 1); se("tap"); paintSel(); });
     const ch = $("msChal"), was = !ch.hidden; ch.hidden = !full;
     if (full && !was) { retrig(ch, "in"); setTimeout(() => se("cutin"), 120); buzz([30, 30, 80]); }
   }
-  $("msChal").addEventListener("click", () => { if (memTeam.length !== 3) return; se("gamestart"); buzz([30, 30, 60]); flash(); setTimeout(() => openBattle(`memory=${memSel}&team=${memTeam.map(id => teamId(id, memHard && ura.has(id))).join(",")}${memHard ? "&hard=1" : ""}`, "memsel"), 380); });
+  $("msChal").addEventListener("click", () => { if (memTeam.length !== TS()) return; se("gamestart"); buzz([30, 30, 60]); flash(); setTimeout(() => openBattle(`memory=${memSel}&team=${memTeam.map(id => teamId(id, memHard && ura.has(id) && !!URA[id])).join(",")}${memHard ? "&hard=1" : ""}`, "memsel"), 380); });
   $("msBack").addEventListener("click", () => { se("tap"); show("memory"); paintMemory(); });
 
   addEventListener("keydown", e => { if (e.key !== "Escape") return; if ($("menu").classList.contains("on")) show("holo"); else if (!$("holo").classList.contains("on")) toResult(); });
