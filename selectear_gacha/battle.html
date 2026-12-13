@@ -1315,6 +1315,17 @@ body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 
 
 /* CUSTOM: equipment */
 .custom .ceq { --sc: #3fe0ff; }
+.custom .skswap { margin-left: auto; padding: 4px 12px; border: 1.5px solid #ff3b6a; border-radius: 4px; background: rgba(255, 59, 106, .14); color: #fff; font: 800 12px var(--font-body); cursor: pointer; }
+.custom .skswap:hover { background: rgba(255, 59, 106, .32); }
+.custom .csk.open { box-shadow: 0 0 0 1.5px #ff3b6a, 0 0 18px rgba(255, 59, 106, .35); }
+.custom .sklock { margin-left: auto; padding: 1px 8px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 3px; }
+.custom .skalt { font-size: 10px; padding: 1px 6px; border-radius: 3px; background: #ff3b6a; color: #fff; }
+.custom .skpick { display: grid; gap: 6px; margin: -4px 0 12px 14px; padding: 8px; border-left: 3px dashed rgba(255, 59, 106, .6); }
+.custom .skpick button { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; text-align: left; border: 1.5px solid rgba(255, 255, 255, .16); border-radius: 6px; background: rgba(12, 10, 22, .85); color: #fff; cursor: pointer; transition: border-color .12s, background .12s; }
+.custom .skpick button:hover { border-color: #ff3b6a; background: rgba(255, 59, 106, .16); }
+.custom .skpick span { display: grid; min-width: 0; } .custom .skpick b { font: 800 14px var(--font-body); } .custom .skpick em { font: 500 12px/1.5 var(--font-body); font-style: normal; color: #cfd3e0; }
+.custom .skpick u { text-decoration: none; font: 700 10px var(--font-body); padding: 1px 6px; border-radius: 3px; border: 1px solid #ffcf3a; color: #ffcf3a; } .custom .skpick button:has(u:not(:empty)) u { white-space: nowrap; }
+.custom .skreset { margin: 0 0 10px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; background: rgba(0, 0, 0, .3); color: #ddd; font: 700 12px var(--font-body); cursor: pointer; }
 .custom .ceq h3 .eqclr { margin-left: auto; padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; background: rgba(0, 0, 0, .3); color: #ddd; font: 700 11px var(--font-body); cursor: pointer; }
 .custom .eqslots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
 .custom .eqslot, .custom .eqpick button { position: relative; display: flex; gap: 8px; align-items: center; padding: 8px 10px; text-align: left; border: 1.5px solid var(--rc); border-radius: 8px; background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 16%, transparent), rgba(6, 8, 16, .85)); color: #fff; cursor: pointer; min-width: 0; }
@@ -1563,6 +1574,7 @@ Object.assign(CH, {
   ohashi_m: { name: "キングホスト", short: "キングホスト", rank: "S", hp: 10, ab: null, sk: [{ n: "シャンパンタワー", c: 2, tg: "none", t: "敵全員に1ダメージ、借金のある敵には+1" }, { n: "指名", c: 1, tg: "enemy", t: "敵1人に借金+1" }] },
   hirabayashi_m: { name: "警察庁長官", short: "警察庁長官", rank: "S", hp: 10, ab: null, sk: [{ n: "全能", c: 0, tg: "none", t: "このターン、全キャラのskillから選んで使えるようになる（開くのはコスト0、使うskillはそれぞれのコスト）" }, { n: "検挙", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] }
 });
+for (const id of Object.keys(CH)) (CH[id].sk || []).forEach((d, i) => { d.k = d.k || id + ":" + i; });   // skillの固定キー（入れ替えても効果がずれない）
 for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? 2 : 4; if (/_m$/.test(id)) continue; if (CH[id].sk.length > lim) CH[id].spare = CH[id].sk.splice(lim); }
 const memSk = c => (c.ura || c.boss) && CH[c.id + "_m"] ? c.id + "_m" : null;   // a memory form's extra skills
 const CHII = ["usagi", "chiikawa", "hachiware"];
@@ -1796,6 +1808,7 @@ function applyEquip() {   // your side only, once at the start of a battle
 }
 
 function newMatch(allyIds, enemyIds, opt = {}) {
+  applySkillSets();
   for (const r of ["rowE", "rowA"]) { const el = document.getElementById(r); if (el) el.replaceChildren(); }
   document.querySelectorAll(".xlayer > *").forEach(x => x.remove());
   S = { c: {}, sides: [], seq: 1, round: 0, queue: [], done: [], turnUid: null, winner: null, log: [], fx: [], events: [], sim: false,
@@ -2321,7 +2334,7 @@ function skillList(c) {
   for (const id of pdNecro(c)) add(id, "ネクロマンス");
   const seen = new Set(); return out.filter(x => { const k = x.id + ":" + x.i; if (seen.has(k)) return false; seen.add(k); return true; });
 }
-const skKey = (id, i) => id + ":" + i;
+const skKey = (id, i) => (CH[id] && CH[id].sk[i] && CH[id].sk[i].k) || id + ":" + i;
 function usesLeft(c, key) { return 1 - (c.used[key] || 0); }
 function canUseSkill(c, sk) {
   if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // 警察庁長官[平林 頼生]: 2 borrowed skills per turn
@@ -2516,6 +2529,95 @@ Object.assign(SKILL, {
   "beta:3": (c, t) => heal(t, 2),
   "beta:1": (c, t) => { const x = t.s; x.powR = []; x.armor = 0; x.ana = 0; x.evade = 0; x.inv = 0; x.dash = false; fx("word", { u: t.uid, t: "バフを消した", c: "#9fdcff" }); addStatus(t, "down", c, { n: 1 }); }
 });
+
+/* ---------- CUSTOM：スキル入れ替え候補（各キャラ3つ）。カスタムで2枠を選び直すとバトルに反映 ---------- */
+const gainMoney = (c, n) => { sideOf(c.side).money += n; fx("snd", { s: "register" }); fx("word", { u: c.uid, t: `◆+${n}`, c: "#f2c14e" }); };
+const ALTSK = {
+  morooka: [
+    { n: "お祓い", c: 1, tg: "ally", t: "仲間1人のデバフを全部解く", f: (c, t) => { const n = clearDebuffs(t); fx("snd", { s: "cleanse" }); fx("word", { u: t.uid, t: n ? "お祓い完了" : "何も憑いてない", c: "#9fe6ff" }); } },
+    { n: "憑依", c: 2, tg: "enemy", t: "敵1人を混乱させ、自分は1回復", f: (c, t) => { addStatus(t, "panic", c); heal(c, 1, c); } },
+    { n: "呪詛", c: 2, tg: "enemy", t: "敵1人に毒と弱体化1", f: (c, t) => { addStatus(t, "poison", c); addStatus(t, "down", c, { n: 1 }); } }],
+  sakayori: [
+    { n: "聖剣・二の太刀", c: 3, tg: "enemy", t: "敵1人に5ダメージ、自分も2ダメージ", f: (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, 5, { single: true }); damage(null, c, 2, { pierce: true, raw: true }); } },
+    { n: "奇声", c: 1, tg: "none", t: "敵全員を1/2ずつで混乱させる", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) if (rand(2) === 0) addStatus(t, "panic", c); else fx("word", { u: t.uid, t: "無視された", c: "#c9c6d6" }); } },
+    { n: "亀甲縛り", c: 2, tg: "enemy", t: "敵1人を2ラウンド拘束（自分は弱体化1）", f: (c, t) => { addStatus(t, "restrain", c, { n: 2 }); addStatus(c, "down", null, { n: 1 }); } }],
+  sato: [
+    { n: "聖盾", c: 1, tg: "ally", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) },
+    { n: "聖弾", c: 2, tg: "enemy", t: "敵1人に2ダメージ、自分を1回復", f: (c, t) => { damage(c, t, 2, { single: true }); heal(c, 1, c); } },
+    { n: "断罪", c: 3, tg: "enemy", t: "敵1人に3ダメージ（自分のHPが半分以下なら6）", f: (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, c.hp * 2 <= c.max ? 6 : 3, { single: true }); } }],
+  nishida: [
+    { n: "全ツッパ", c: 2, tg: "enemy", t: "1/2で敵1人に5ダメージ。外れたら自分に2ダメージ", f: (c, t) => { if (rand(2) === 0) { fx("word", { u: c.uid, t: "大当たり", c: "#f2c14e" }); damage(c, t, 5, { single: true }); } else { fx("word", { u: c.uid, t: "ハズレ…", c: "#c9c6d6" }); damage(null, c, 2, { pierce: true, raw: true }); } } },
+    { n: "パチンコ", c: 1, tg: "none", t: "1/3で◆+4。外れたら借金+1", f: c => { if (rand(3) === 0) gainMoney(c, 4); else addDebt(c, 1, c, true); } },
+    { n: "肩パン", c: 1, tg: "enemy", t: "敵1人に1ダメージと弱体化1", f: (c, t) => { damage(c, t, 1, { single: true }); addStatus(t, "down", c, { n: 1 }); } }],
+  utsugi: [
+    { n: "乾杯", c: 1, tg: "allyOther", t: "仲間1人を1回復してパワー+1", f: (c, t) => { heal(t, 1, c); addStatus(t, "powR", c, { n: 1 }); } },
+    { n: "千鳥足", c: 1, tg: "self", t: "次の攻撃を1回よける（回避）", f: c => addStatus(c, "evade", c) },
+    { n: "一気コール", c: 2, tg: "none", t: "仲間全員パワー+1（自分は混乱）", f: c => { for (const x of aliveOf(c.side)) addStatus(x, "powR", c, { n: 1 }); addStatus(c, "panic", null); } }],
+  kashima: [
+    { n: "大食い", c: 1, tg: "self", t: "自分を3回復", f: c => heal(c, 3, c) },
+    { n: "ハリセン", c: 1, tg: "enemy", t: "敵1人に1ダメージと弱体化1", f: (c, t) => { damage(c, t, 1, { single: true }); addStatus(t, "down", c, { n: 1 }); } },
+    { n: "ヒップドロップ", c: 3, tg: "enemy", t: "敵1人に自分のHPの1/2（切り上げ）ダメージ", f: (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, Math.ceil(c.hp / 2), { single: true }); } }],
+  chou: [
+    { n: "みかじめ料", c: 1, tg: "enemy", t: "敵1人に借金+1。自分のグループ◆+1", f: (c, t) => { addDebt(t, 1, c); gainMoney(c, 1); } },
+    { n: "龍の爪", c: 2, tg: "enemy", t: "敵1人に2ダメージと毒", f: (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "poison", c); } },
+    { n: "舎弟召集", c: 2, tg: "none", t: "仲間全員に装甲1", f: c => { for (const x of aliveOf(c.side)) addStatus(x, "armor", c, { n: 1 }); } }],
+  kazano: [
+    { n: "物乞い", c: 1, tg: "none", t: "アイテムを1枚引く", f: c => { draw(c.side, 1); fx("word", { u: c.uid, t: "恵んでもらった", c: "#f2c14e" }); } },
+    { n: "道案内", c: 1, tg: "allyOther", t: "仲間1人に疾走（その仲間は自分の番にもう1回動ける）", f: (c, t) => addStatus(t, "dash", c) },
+    { n: "捨て身", c: 2, tg: "enemy", t: "敵1人に3ダメージ、自分に1ダメージ", f: (c, t) => { damage(c, t, 3, { single: true }); damage(null, c, 1, { pierce: true, raw: true }); } }],
+  hirabayashi: [
+    { n: "根回し", c: 1, tg: "allyOther", t: "仲間1人にパワー+1と装甲1", f: (c, t) => { addStatus(t, "powR", c, { n: 1 }); addStatus(t, "armor", c, { n: 1 }); } },
+    { n: "圧力", c: 2, tg: "enemy", t: "敵1人に弱体化2", f: (c, t) => addStatus(t, "down", c, { n: 2 }) },
+    { n: "会議招集", c: 2, tg: "none", t: "敵全員に弱体化1", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) addStatus(t, "down", c, { n: 1 }); } }],
+  fujikura: [
+    { n: "キレ芸", c: 2, tg: "enemy", t: "敵1人に（我慢の数+1）ダメージ", f: (c, t) => damage(c, t, (c.s.patience || 0) + 1, { single: true }) },
+    { n: "なでなで", c: 1, tg: "allyOther", t: "仲間1人を2回復", f: (c, t) => heal(t, 2, c) },
+    { n: "威嚇", c: 1, tg: "enemy", t: "敵1人に弱体化1。自分の我慢+1", f: (c, t) => { addStatus(t, "down", c, { n: 1 }); c.s.patience = (c.s.patience || 0) + 1; fx("st", { u: c.uid, t: `我慢${c.s.patience}`, c: "#ff2f5b" }); } }],
+  ogawa: [
+    { n: "応援うちわ", c: 1, tg: "allyOther", t: "仲間1人にパワー+1", f: (c, t) => addStatus(t, "powR", c, { n: 1 }) },
+    { n: "蝶の鱗粉", c: 2, tg: "enemy", t: "敵1人を1ラウンド眠らせる", f: (c, t) => addStatus(t, "restrain", c, { n: 1, sleep: true }) },
+    { n: "癒しの羽ばたき", c: 3, tg: "none", t: "仲間全員を2回復", f: c => { fx("snd", { s: "heal" }); for (const x of aliveOf(c.side)) heal(x, 2, c); } }],
+  endo: [
+    { n: "スパナ投げ", c: 1, tg: "enemy", t: "敵1人に2ダメージ", f: (c, t) => damage(c, t, 2, { single: true }) },
+    { n: "装甲板", c: 2, tg: "ally", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) },
+    { n: "オーバーヒート", c: 3, tg: "enemy", t: "敵1人に6ダメージ。自分は1ラウンド拘束", f: (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, 6, { single: true }); addStatus(c, "restrain", null, { n: 1 }); } }],
+  ushida: [
+    { n: "泣き落とし", c: 1, tg: "enemy", t: "敵1人に弱体化1。自分を1回復", f: (c, t) => { addStatus(t, "down", c, { n: 1 }); heal(c, 1, c); } },
+    { n: "八つ当たり", c: 2, tg: "none", t: "ランダムな敵に2ダメージを2回", f: c => { for (let i = 0; i < 2; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) damage(c, pick(es), 2); } } },
+    { n: "被害者ムーブ", c: 1, tg: "self", t: "自分に装甲2", f: c => addStatus(c, "armor", c, { n: 2 }) }],
+  yanai: [
+    { n: "ど忘れ", c: 1, tg: "enemy", t: "敵1人のパワーアップと装甲を消す", f: (c, t) => { t.s.powR = []; t.s.powT = 0; t.s.armor = 0; fx("word", { u: t.uid, t: "忘れちゃった", c: "#3ddc84" }); } },
+    { n: "陰口", c: 2, tg: "enemy", t: "敵1人に毒と弱体化1", f: (c, t) => { addStatus(t, "poison", c); addStatus(t, "down", c, { n: 1 }); } },
+    { n: "ちゃっかり", c: 1, tg: "self", t: "◆+1して自分を1回復", f: c => { gainMoney(c, 1); heal(c, 1, c); } }],
+  yamanaka: [
+    { n: "取り立て", c: 2, tg: "enemyDebt", t: "借金のある敵に2ダメージと借金+1", f: (c, t) => { damage(c, t, 2, { single: true }); addDebt(t, 1, c); } },
+    { n: "融資", c: 1, tg: "allyOther", t: "仲間1人に装甲1。グループ◆+1", f: (c, t) => { addStatus(t, "armor", c, { n: 1 }); gainMoney(c, 1); } },
+    { n: "利上げ", c: 2, tg: "none", t: "借金のある敵全員の借金+1", f: c => { const es = aliveOf(foe(c.side)).filter(x => x.s.debt > 0); if (!es.length) fx("word", { u: c.uid, t: "対象なし", c: "#c9c6d6" }); for (const t of es) addDebt(t, 1, c); } }],
+  ohashi: [
+    { n: "ツケ払い", c: 1, tg: "enemy", t: "敵1人に1ダメージと借金+1", f: (c, t) => { damage(c, t, 1, { single: true }); addDebt(t, 1, c); } },
+    { n: "同伴", c: 1, tg: "allyOther", t: "仲間1人と自分に装甲1", f: (c, t) => { addStatus(t, "armor", c, { n: 1 }); addStatus(c, "armor", c, { n: 1 }); } },
+    { n: "シャンパンコール", c: 3, tg: "none", t: "仲間全員を1回復してパワー+1", f: c => { fx("snd", { s: "dodon" }); for (const x of aliveOf(c.side)) { heal(x, 1, c); addStatus(x, "powR", c, { n: 1 }); } } }],
+  kobukuda: [
+    { n: "DDoS", c: 2, tg: "none", t: "敵全員に1ダメージ", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 1); } },
+    { n: "ウイルス", c: 1, tg: "enemy", t: "敵1人に毒", f: (c, t) => addStatus(t, "poison", c) },
+    { n: "ファイアウォール", c: 1, tg: "ally", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) }]
+};
+for (const [id, L] of Object.entries(ALTSK)) { if (!CH[id]) continue; CH[id].base = CH[id].sk.slice(); CH[id].alts = L.map((d, j) => { const k = id + ":x" + j; SKILL[k] = d.f; return { n: d.n, c: d.c, tg: d.tg, t: d.t, k, alt: true }; }); }
+const SKSET_KEY = "selectearSkillSet";
+const skPool = id => [...(CH[id].base || CH[id].sk), ...(CH[id].spare || []), ...(CH[id].alts || [])];
+function skSetLoad() { try { return JSON.parse(localStorage.getItem(SKSET_KEY) || "{}") || {}; } catch { return {}; } }
+function skSetSave(v) { try { localStorage.setItem(SKSET_KEY, JSON.stringify(v)); } catch {} }
+// 保存されたスキル構成を CH に反映（自動skillは元の位置のまま固定）
+function applySkillSets() {
+  const all = skSetLoad();
+  for (const id of Object.keys(ALTSK)) {
+    const d = CH[id]; if (!d || !d.base) continue; const set = all[id], P = skPool(id);
+    if (!Array.isArray(set) || set.length !== d.base.length) { d.sk = d.base.slice(); continue; }
+    const L = set.map((k, i) => d.base[i].c === "auto" ? d.base[i] : P.find(x => x.k === k && x.c !== "auto"));
+    d.sk = L.every(Boolean) && new Set(L.map(x => x.k)).size === L.length ? L : d.base.slice();
+  }
+}
+applySkillSets();
 /* ---------- シャドウガーデン: 陰の実力者ゲージ / 影の刻印 / 覚醒 / I AM ATOMIC ---------- */
 const isKage = c => !!c && (c.id === "sid" || c.id === "shadow");
 const kageOf = s => aliveOf(s).find(isKage);
@@ -4908,8 +5010,9 @@ const EQ_SVG = {
 };
 const eqIcon = (slot, r) => `<i class="eqi" style="--rc:${r ? EQ_RC[r] : "rgba(255,255,255,.35)"}"><svg viewBox="0 0 24 24">${EQ_SVG[slot]}</svg></i>`;
 const LOOKS = { kazano: [["カード", null], ["立ち絵", "img/stand_kazano.webp"], ["後ろ姿", "img/extra/back_kazano.webp"]] };
-let cuLook = 0;
+let cuLook = 0, cuSwap = null;
 function openCustom(sel, pick) {
+  applySkillSets();
   S = null; $("app").hidden = true; closeDrawer(); applyBg();
   let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
   const ids = IDS.filter(id => CH[id].rank), cur = sel && CH[sel] ? sel : ids[0], d = CH[cur];
@@ -4929,12 +5032,20 @@ function openCustom(sel, pick) {
       <section class="ceq"><h3><i>EQUIPMENT</i>装備<small>バトル開始時に反映 ・ 開発中は全部使える</small>${eq.some(Boolean) ? '<button type="button" class="eqclr" id="eqClr">全部外す</button>' : ""}</h3>
         <div class="eqslots">${slots}</div>${picker}<p class="eqsum">${sum ? "合計：" + esc(sum) : "まだ何も装備していません"}</p></section>
       <section class="cab"><h3><i>ABILITY</i>アビリティ<b>${esc(d.ab.n)}</b>${abK ? `<small>${abK}</small>` : ""}</h3><p>${rich(d.ab.t)}</p></section>
-      ${d.sk.map(k => `<section class="csk"><h3><i>SKILL</i>${k.c === "auto" ? '<span class="auto">自動</span>' : costTag(k.c)}<b>${esc(k.n)}</b></h3><p>${rich(k.t)}</p></section>`).join("")}
+      ${d.sk.map((k, i) => `<section class="csk${cuSwap === i ? " open" : ""}"><h3><i>SKILL ${i + 1}</i>${k.c === "auto" ? '<span class="auto">自動</span>' : costTag(k.c)}<b>${esc(k.n)}</b>${k.alt ? '<span class="skalt">入れ替え中</span>' : ""}${k.c === "auto" ? '<small class="sklock">固定</small>' : d.alts ? `<button type="button" class="skswap" data-sw="${i}">${cuSwap === i ? "閉じる" : "⇄ 入れ替え"}</button>` : ""}</h3><p>${rich(k.t)}</p></section>${cuSwap === i ? `<div class="skpick">${skPool(cur).filter(x => x.c !== "auto" && !d.sk.some(y => y.k === x.k)).map(x => `<button type="button" data-skp="${x.k}"><span class="skc">${costTag(x.c)}</span><span><b>${esc(x.n)}</b><em>${rich(x.t)}</em></span><u>${x.alt ? "候補" : "初期"}</u></button>`).join("")}</div>` : ""}`).join("")}
+      ${d.alts && d.sk.some((x, i) => x.k !== d.base[i].k) ? '<button type="button" class="skreset" id="skReset">初期スキルに戻す</button>' : ""}
       ${d.sp ? `<section class="csp"><h3><i>SPECIAL</i></h3><p>${rich(d.sp)}</p></section>` : ""}
-      <div class="csoon">スキル入れ替え・スキルツリー：準備中</div>
+      ${d.alts ? '<div class="csoon">⇄ でskillを入れ替え（自動skillは固定）。入れ替えはバトル開始時に反映されます</div>' : ""}
     </div></article></div>`;
   const keep = fn => { const y = el.querySelector(".clist").scrollTop, z = el.querySelector(".cdet").scrollTop; fn(); el.querySelector(".clist").scrollTop = y; el.querySelector(".cdet").scrollTop = z; };
-  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("menu"); cuLook = 0; const y = el.querySelector(".clist").scrollTop; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("menu"); cuLook = 0; const y = el.querySelector(".clist").scrollTop; cuSwap = null; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  el.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { sfx("menu"); cuSwap = cuSwap === +b.dataset.sw ? null : +b.dataset.sw; keep(() => openCustom(cur, pick)); });
+  el.querySelectorAll("[data-skp]").forEach(b => b.onclick = () => {
+    const all = skSetLoad(), set = d.sk.map(x => x.k); set[cuSwap] = b.dataset.skp;
+    if (set.every((k, i) => k === d.base[i].k)) delete all[cur]; else all[cur] = set;
+    skSetSave(all); applySkillSets(); sfx("decide"); cuSwap = null; keep(() => openCustom(cur, pick));
+  });
+  { const r = $("skReset"); if (r) r.onclick = () => { const all = skSetLoad(); delete all[cur]; skSetSave(all); applySkillSets(); sfx("click"); cuSwap = null; keep(() => openCustom(cur, pick)); }; }
   el.querySelectorAll("[data-look]").forEach(b => b.onclick = () => { sfx("menu"); cuLook = +b.dataset.look; keep(() => openCustom(cur, pick)); });
   el.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => { sfx("menu"); keep(() => openCustom(cur, pick === b.dataset.slot ? null : b.dataset.slot)); });
   el.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
