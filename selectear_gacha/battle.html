@@ -731,6 +731,39 @@ body.nl.sh-s #app { animation: sgShakeS .32s linear; } body.nl.sh-l #app { anima
 @keyframes nlRing { from { transform: scale(.3) rotate(-12deg); opacity: 1; } to { transform: scale(1.5) rotate(-12deg); opacity: 0; } }
 .nl-spark { position: absolute; width: 10px; height: 10px; margin: -5px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 6px #fff2a8); animation: nlSpark .85s ease-out forwards; }
 @keyframes nlSpark { from { transform: translate(0, 0) scale(1.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+body.pd #sgfx { display: block; } body.pd #sgc, body.pd #sgvig, body.pd #sgeyes, body.pd #wzc { display: none; }
+body.pd.sh-s #app { animation: sgShakeS .32s linear; } body.pd.sh-l #app { animation: sgShakeL .75s linear; }
+#board .f.pdgone { display: none; }
+.pd-wisp { position: absolute; bottom: -30px; width: 16px; height: 22px; border-radius: 50% 50% 45% 45%; background: radial-gradient(circle at 50% 35%, #fff, var(--h, #9fb8ff) 45%, transparent 72%); filter: blur(.5px) drop-shadow(0 0 8px var(--h, #9fb8ff)); opacity: .75; animation: pdRise var(--d, 8s) ease-in-out forwards; pointer-events: none; }
+@keyframes pdRise { 0% { transform: translate(0, 0) scale(.7); opacity: 0; } 15% { opacity: .8; } 50% { transform: translate(calc(var(--dx) * -.5), -55vh) scale(1); } 100% { transform: translate(var(--dx), -110vh) scale(.6); opacity: 0; } }
+.pd-z { position: absolute; font: 900 26px var(--font-display); color: #d6c4ff; text-shadow: 0 0 10px #8a6bff; opacity: 0; animation: pdZ 3.5s ease-out forwards; pointer-events: none; }
+.pd-z small { font-size: .7em; margin-left: 2px; }
+@keyframes pdZ { 0% { opacity: 0; transform: translate(0, 0) rotate(-8deg); } 25% { opacity: .85; } 100% { opacity: 0; transform: translate(30px, -70px) rotate(10deg); } }
+.pd-clock { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; border: 2px solid rgba(214, 196, 255, .9); box-shadow: 0 0 18px #8a6bff, inset 0 0 18px rgba(127, 216, 255, .5); background: repeating-conic-gradient(from 0deg, rgba(214, 196, 255, .9) 0 1.2deg, transparent 1.2deg 30deg); animation: pdClock 1.1s ease-out forwards; pointer-events: none; }
+.pd-clock i, .pd-clock b { position: absolute; left: 50%; bottom: 50%; width: 3px; margin-left: -1.5px; transform-origin: 50% 100%; background: #fff; box-shadow: 0 0 6px #b58cff; }
+.pd-clock i { height: 44%; animation: pdHand 1.1s linear forwards; } .pd-clock b { height: 30%; width: 4px; animation: pdHand 1.1s linear reverse forwards; }
+@keyframes pdClock { 0% { transform: scale(.4); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+@keyframes pdHand { from { transform: rotate(0); } to { transform: rotate(720deg); } }
+.pd-soul { position: absolute; width: 12px; height: 16px; margin: -8px -6px; border-radius: 50% 50% 40% 40%; background: radial-gradient(circle at 50% 35%, #fff, #b58cff 55%, transparent 75%); animation: pdSoul 1.3s ease-out forwards; pointer-events: none; }
+@keyframes pdSoul { from { transform: translate(0, 0) scale(.6); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; } }
+.pdi { background: radial-gradient(circle at 50% 40%, #241a4a, #05030c 75%); }
+.pdi .pd-wisp { z-index: 2; }
+.pdi-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.1); filter: saturate(.8) brightness(.8); transition: opacity 1.6s, transform 7s ease-out, filter 1.2s; }
+.pdi.s1 .pdi-img { opacity: 1; transform: scale(1); }
+.pdi.s2 .pdi-img { filter: saturate(1.05) brightness(1); }
+.pdi.s3 .pdi-img, .pdi.s3 .pdi-say, .pdi.s3 .pdi-clock { opacity: 0 !important; transition: opacity 1s; }
+.pdi-clock { position: absolute; right: 6%; top: 8%; width: min(22vw, 190px); aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(214, 196, 255, .8); box-shadow: 0 0 24px #8a6bff, inset 0 0 20px rgba(127, 216, 255, .4); background: repeating-conic-gradient(rgba(214, 196, 255, .8) 0 1deg, transparent 1deg 30deg); opacity: 0; transition: opacity 1s; z-index: 2; }
+.pdi.s1 .pdi-clock { opacity: .85; }
+.pdi-clock i { position: absolute; left: 50%; bottom: 50%; width: 3px; margin-left: -1.5px; transform-origin: 50% 100%; background: #fff; box-shadow: 0 0 8px #b58cff; }
+.pdi-clock .h { height: 28%; width: 4px; animation: pdHand 12s linear infinite reverse; } .pdi-clock .m { height: 42%; animation: pdHand 3s linear infinite reverse; }
+.pdi-say { position: absolute; left: 0; right: 0; bottom: 12%; margin: 0; text-align: center; color: #fff; z-index: 3; }
+.pdi-say small { display: block; font: 700 clamp(11px, 1.8vw, 15px) var(--font-body); letter-spacing: .4em; color: #d6c4ff; margin-bottom: 8px; opacity: 0; transition: opacity .6s; }
+.pdi.s1 .pdi-say small { opacity: 1; }
+.pdi-say span { display: block; font: 900 clamp(28px, 7vw, 80px)/1.2 var(--font-display); letter-spacing: .08em; color: #f3ecff; text-shadow: 0 0 18px #b58cff, 0 0 50px #5a3dd8, 3px 3px 0 #1b1440; opacity: 0; filter: blur(8px); transform: translateY(10px); }
+.pdi.s2 .pdi-say span { opacity: 1; filter: none; transform: none; transition: all 1.4s ease-out; }
+.pdi-order { position: absolute; margin: 0; text-align: center; font: 900 clamp(22px, 5.6vw, 72px)/1.3 var(--font-display); letter-spacing: .06em; word-break: keep-all; color: #fff; text-shadow: 0 0 24px #b58cff, 0 0 70px #7fd8ff, 3px 3px 0 #1b1440; opacity: 0; transform: scale(1.3); filter: blur(10px); z-index: 3; padding: 0 16px; }
+.pdi-order small { display: block; font: 700 clamp(11px, 1.8vw, 15px) var(--font-body); letter-spacing: .5em; color: #9fe8ff; margin-bottom: 10px; }
+.pdi.s4 .pdi-order { opacity: 1; transform: none; filter: none; transition: all 1.1s cubic-bezier(.2, .8, .2, 1); }
 .nli { background: radial-gradient(circle at 50% 40%, #1a2a5c, #05030c 75%); }
 .nli .nl-feather { z-index: 2; }
 .nli-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.08); transition: opacity 1.4s, transform 6s ease-out, filter 1s; }
@@ -1397,13 +1430,23 @@ Object.assign(CH, {
 Object.assign(CH, {
   null: { name: "null-ヌル-", short: "ヌル", rank: "S", hp: 16, ab: { n: "天使・調整", k: "start", t: "ターン開始時（調整）：自分の側でHPの割合が一番低い仲間を2回復。（天使）ヌルの攻撃は、与えた分の最大HPを奪う" },
     sk: [{ n: "パワーハラスメント", c: 1, tg: "none", t: "最大HPを好きなだけ犠牲にして（最大3）、その分ずっとパワー+（犠牲にした分）" }, { n: "平均化", c: 2, tg: "none", t: "場の全員の最大HP・今のHP・パワーを平均にそろえる" },
-      { n: "天使の代償", c: 2, tg: "enemy", t: "敵1人に2ダメージ。与えたダメージの分だけ、相手の最大HPを吸収する" }, { n: "天使の一撃", c: 4, tg: "enemy", t: "チャージ式：HPが30たまると使える。自分の最大HPを1にする代わりに、敵1人を確実にロストさせる" }] },
+      { n: "天使の代償", c: 2, tg: "enemy", t: "敵1人に2ダメージ。与えたダメージの分だけ、相手の最大HPを吸収する" }, { n: "天使の一撃", c: 4, tg: "enemy", t: "チャージ式：戦闘中に吸収した量が30たまると使える。自分の最大HPを1にする代わりに、敵1人を確実にロストさせる" }] },
   boku: { name: "ボク", short: "ボク", rank: "A", hp: 9, ab: { n: "ちいさな祈り", k: "start", t: "気弱なサポーター。ターン開始時、仲間1人に装甲1。ボクの攻撃は、与えた分だけ仲間を癒す（吸収）" },
     sk: [{ n: "聖なるファインダー", c: 1, tg: "ally", t: "仲間1人を2回復" }, { n: "残像のフラッシュ", c: 1, tg: "enemy", t: "敵1人を混乱させる" },
       { n: "鼓動の讃美歌", c: 2, tg: "none", t: "仲間全員を1回復し、このラウンド パワー+1" }, { n: "封印の一枚", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] },
   uru: { name: "ウル", short: "ウル", rank: "A", hp: 10, ab: { n: "堕天のウインク", k: "start", t: "強気なアタッカー。ターン開始時、このラウンド パワー+1。ウルの攻撃は、相手の最大HPごと削る（聖痕）" },
     sk: [{ n: "堕天のピース", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "甘い聖痕", c: 2, tg: "enemy", t: "敵1人に3ダメージ＋毒" },
       { n: "運命のタロット", c: 2, tg: "none", t: "ランダムな敵1人に1〜4ダメージ" }, { n: "審判の刻", c: 3, tg: "enemy", t: "敵1人に4ダメージ。相手のHPが半分以下なら+2" }] }
+});
+// MEMORY［ぱんだろん（ネクロマンサー）］（スリープ・ベッド）：本体と、青の亡霊（巻き戻し）・赤の亡霊（早送り）
+Object.assign(CH, {
+  pandaron: { name: "ぱんだろん", short: "ぱんだろん", rank: "S", hp: 14, ab: { n: "貫通・ネクロマンサー・怠惰の時間操作", k: "start", t: "ターン開始時：亡霊がロストしていたら新しい亡霊を2体呼ぶ。眠っている敵がいなければ、敵1人を眠らせる（怠惰の時間操作）。ぱんだろんの攻撃は装甲・バリア・スーパーアーマーを貫通。ロストした相手キャラのability・skillを使う（ネクロマンサー）" },
+    sk: [{ n: "夢喰い", c: 1, tg: "enemy", t: "敵1人に1ダメージ。眠っている相手には3ダメージ" }, { n: "墓場の行進", c: 2, tg: "none", t: "敵全員に1ダメージ。場のロストが3回以上なら2ダメージ" },
+      { n: "時計仕掛けの奴隷", c: 2, tg: "enemy", t: "敵1人に2ダメージ。眠っている相手には4ダメージ" }, { n: "永眠", c: 4, tg: "enemy", t: "敵1人に4ダメージ。眠っている相手には7ダメージ" }] },
+  ghost_b: { name: "青の亡霊", short: "青の亡霊", rank: "A", hp: 5, ab: { n: "巻き戻し", k: "start", t: "ターン開始時：仲間1人のHPを、ラウンド開始時の値まで巻き戻す（いなければ状態異常を1人分消す）。ジョブとして、ランダムなキャラ1人のability・skillも使う" },
+    sk: [{ n: "逆さ時計", c: 1, tg: "ally", t: "仲間1人を2回復" }, { n: "時の澱み", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋弱体化1" }] },
+  ghost_r: { name: "赤の亡霊", short: "赤の亡霊", rank: "A", hp: 5, ab: { n: "早送り", k: "start", t: "ターン開始時：自分の時間を早送りして、このターンもう1回動く（疾走）。ジョブとして、ランダムなキャラ1人のability・skillも使う" },
+    sk: [{ n: "秒針の刃", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "刻み時計", c: 2, tg: "none", t: "ランダムな敵に1ダメージを2回" }] }
 });
 /* スキル数のルール：普通のキャラは2つ、メモリーキャラは4つ。多い分は CH[id].spare（カスタムのスキル入れ替え用データ）へ */
 CH.wholo.sk.push({ n: "ミラーシールド", c: 1, tg: "none", t: "仲間全員に装甲1" }, { n: "スプーフィング", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋弱体化1" });
@@ -1434,10 +1477,14 @@ const MEMORIES = {
     tag: "フィールド：ability使用不可 ・ データ5で完全ハック ・ 開発者コマンド",
     units: [{ bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }, { bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wither.webp" }, { bossName: "ホログラム", bossShort: "ホログラム", art: "img/f_wither.webp" }],
     rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ。あなたは全滅で負け", "勝利条件：ウィザー本体を倒すこと", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる（キャラは1ラウンドで元に戻る。奪われた技はウィザーが使い続ける）", "ホログラム・ウィザーはターンが来るたびにrootコマンド（小さな妨害）を1回使う", "開発者コマンド：1体目のホログラムがロスト→タイムリープ／同じホログラムが2回目のロスト→ランダムチーム／2体目がロスト→スポーンボス。ほかにウィザーのターンに1回、裏コマンドを使う"] },
-  null: { hardHp: 3, hardDmg: 3.5, hardArmor: true, enemyHp: 0.85, enemyDmg: 0.75, name: "null-ヌル-", sub: "黄金と天使の銀行", boss: "null", enemy: ["boku", "null", "uru"], bossName: "null-ヌル-", noHelp: true, loseAt: 3, bg: "bb_m_heaven", bgm: "nemesis", intro: "null", col: "#8fb8ff",
+  null: { hardHp: 3, hardDmg: 3.6, hardArmor: true, enemyHp: 0.85, enemyDmg: 0.75, name: "null-ヌル-", sub: "黄金と天使の銀行", boss: "null", enemy: ["boku", "null", "uru"], bossName: "null-ヌル-", noHelp: true, loseAt: 3, bg: "bb_m_heaven", bgm: "nemesis", intro: "null", col: "#8fb8ff",
     tag: "全滅で決着 ・ 幻惑 ・ 天使・調整",
     units: [{ bossName: "ボク", bossShort: "ボク", art: "img/f_boku.webp" }, { bossName: "null-ヌル-", bossShort: "ヌル", art: "img/f_null.webp" }, { bossName: "ウル", bossShort: "ウル", art: "img/f_uru.webp" }],
-    rules: ["3人 vs 3人（ボク・null-ヌル-・ウル）／ヘルプなし・復活あり。全滅させた方の勝ち", "ステージ効果［幻惑］：あなたが引いたカードは、使うまで何か分からない（コストだけ見える）", "ヌル側の攻撃は、すべて吸収か最大HPごと削る", "ヌル［調整］：パワーハラスメント（最大HPを削ってパワーに）・平均化（全員の最大HP・HP・パワーを平均に）", "ヌル［天使］：天使の代償（与えたダメージ分の最大HPを吸収）・天使の一撃（チャージ式：HP30で使える。自分の最大HPを1にして1人を確実にロスト）"] },
+    rules: ["3人 vs 3人（ボク・null-ヌル-・ウル）／ヘルプなし・復活あり。全滅させた方の勝ち", "ステージ効果［幻惑］：あなたが引いたカードは、使うまで何か分からない（コストだけ見える）", "ヌル側の攻撃は、すべて吸収か最大HPごと削る", "ヌル［調整］：パワーハラスメント（最大HPを削ってパワーに）・平均化（全員の最大HP・HP・パワーを平均に）", "ヌル［天使］：天使の代償（与えたダメージ分の最大HPを吸収）・天使の一撃（チャージ式：ヌル側が吸収した量が30で使える。自分の最大HPを1にして1人を確実にロスト）"] },
+  panda: { hardHp: 1.3, hardDmg: 1.9, hardArmor: true, enemyHp: 0.45, enemyDmg: 0.8, name: "ぱんだろん", sub: "月と怠惰の墓所", boss: "pandaron", enemy: ["ghost_b", "pandaron", "ghost_r"], bossName: "ぱんだろん（ネクロマンサー）", bossShort: "ぱんだろん", helpOnly: 0, allyLoseAt: 3, bg: "bb_m_grave", bgm: "luna", intro: "panda", col: "#b58cff",
+    tag: "本体撃破 ・ 亡霊の加護 ・ ネクロマンサー ・ 時間操作",
+    units: [{ bossName: "青の亡霊", bossShort: "青の亡霊", art: "img/f_ghost_b.webp" }, { bossName: "ぱんだろん（ネクロマンサー）", bossShort: "ぱんだろん", art: "img/f_pandaron.webp" }, { bossName: "赤の亡霊", bossShort: "赤の亡霊", art: "img/f_ghost_r.webp" }],
+    rules: ["3人 vs 3人（青の亡霊・ぱんだろん・赤の亡霊）／ヘルプはあなただけ・蘇生あり。あなたは全滅で負け", "勝利条件：ぱんだろん本体を倒すこと。亡霊が1体でも残っている間、本体にはダメージが入らない", "亡霊はロストすると場から消え、ぱんだろんのターンに新しい亡霊が2体呼ばれる。亡霊のジョブは17人からランダム（HPは低め）", "ロストゲージ：場でロストが3回起こるたび、青か赤の亡霊が1体増える（最大 青2・赤2）", "青の亡霊［巻き戻し］：仲間のHPをラウンド開始時に戻す／赤の亡霊［早送り］：毎ターン2回動く", "ぱんだろん：攻撃は装甲・バリア・スーパーアーマーを貫通。毎ターン、眠っている子がいなければ1人を眠らせる。相手は全員、ロストしたあなたのキャラのability・skillを使ってくる"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -1587,7 +1634,8 @@ const targetable = c => alive(c) && c.s.home <= 0 && !wGuarded(c);
 const kuroSide = s => !!S && ((S.memory === "kuro" && s === 1) || members(s).some(x => x.id === "kuroichigo"));
 const kpOf = s => ((S.kps = S.kps || [0, 0])[s]) || 0;
 const wGuarded = c => !!(S && ((S.memory === "wither" && c.id === "wither" && c.side === 1 && aliveOf(1).some(x => x.uid !== c.uid))
-  || (S.memory === "kuro" && c.id === "kuroichigo" && c.side === 1 && !members(1).some(x => x.uid !== c.uid && x.lost))));   // 黒苺：サイドが1人ロストするまで狙えない
+  || (S.memory === "kuro" && c.id === "kuroichigo" && c.side === 1 && !members(1).some(x => x.uid !== c.uid && x.lost))
+  || (S.memory === "panda" && c.id === "pandaron" && c.side === 1 && aliveOf(1).some(x => x.pdGhost))));   // ぱんだろん：亡霊が残っている間は狙えない・ダメージが入らない   // 黒苺：サイドが1人ロストするまで狙えない
 const allAlive = () => Object.values(S.c).filter(alive);
 
 function newChar(id, side, mods = {}) {
@@ -1664,6 +1712,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (M.deckAdd) { const d = S.sides[1].deck; for (const [cid, n] of M.deckAdd) for (let i = 0; i < n; i++) d.push(cid); S.sides[1].deck = shuffle(d); }
     if (M.loseAt) S.sides.forEach(sd => sd.loseAt = M.loseAt);
     if (M.allyLoseAt) { S.sides[0].loseAt = M.allyLoseAt; S.sides[1].loseAt = 99; }
+    if (opt.memory === "panda") { S.pd = { gauge: 0, lostSince: 0, total: 0, q: 0 }; for (const c of members(1)) if (c.id !== "pandaron") pdMake(c, c.id === "ghost_b" ? "b" : "r"); }
     if (M.allyHpPlus) for (const c of members(0)) { c.max += M.allyHpPlus; if (c.maxBase) c.maxBase += M.allyHpPlus; c.hp = c.max; }   // シャドウガーデン: 勝ちはシャドウを倒した時だけ
   }
   // 裏仕様: your own キングホスト / 超ヤン / 警察庁長官 (ids ending in "_m")
@@ -1684,7 +1733,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (opt.hands && opt.hands[s]) for (const cid of opt.hands[s]) sd.hand.push(card(cid));
   }
   for (let i = 0; i < (S.eqHand || 0) && S.sides[0].deck.length; i++) S.sides[0].hand.push(card(S.sides[0].deck.shift()));
-  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
+  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "panda" ? "亡霊を破壊し、ぱんだろん本体を倒せば勝ち。全滅で負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
 
@@ -1742,8 +1791,9 @@ function addStatus(c, key, src, opt = {}) {
   if (!alive(c)) return false;
   const bad = ["down", "poison", "panic", "restrain"].includes(key);
   if (bad && S.memory === "chii" && c.side === 1 && src && src.side === 0 && !S.hachiBlock && members(1).some(x => x.id === "hachiware" && alive(x))) { S.hachiBlock = true; fx("word", { u: c.uid, t: "ひらめき！見切った", c: "#7fd0ff" }); log("ハチワレのひらめき：状態異常を無効化した", "e"); return false; }
-  if (bad && c.slimeSuit) { fx("word", { u: c.uid, t: "スライムボディスーツ：無効", c: "#b05cff" }); log(`${nm(c)}には状態異常が効かない`); return false; }
-  if (bad && c.superArmor) { fx("word", { u: c.uid, t: "スーパーアーマー：無効", c: "#ff2f5b" }); log(`${nm(c)}のスーパーアーマー：${({ down: "弱体化", poison: "毒", panic: "混乱", restrain: "拘束" })[key]}は効かない`); return false; }
+  const pierce = !!(src && src.id === "pandaron" && src.side !== c.side);   // ぱんだろん［貫通］：スーパーアーマーも意味を成さない
+  if (bad && c.slimeSuit && !pierce) { fx("word", { u: c.uid, t: "スライムボディスーツ：無効", c: "#b05cff" }); log(`${nm(c)}には状態異常が効かない`); return false; }
+  if (bad && c.superArmor && !pierce) { fx("word", { u: c.uid, t: "スーパーアーマー：無効", c: "#ff2f5b" }); log(`${nm(c)}のスーパーアーマー：${({ down: "弱体化", poison: "毒", panic: "混乱", restrain: "拘束" })[key]}は効かない`); return false; }
   if (bad && guardDebuff(src, c)) return false;
   const s = c.s;
   switch (key) {
@@ -1806,7 +1856,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   }
   if (src && tgt.side !== src.side && amount > 0 && kuroSide(src.side) && kpOf(src.side) > 0) amount = Math.round(amount * (1 + kpOf(src.side) / 100));   // 黒苺のいるグループ：共有パーセントを上乗せ
   if (src && src.side !== tgt.side) {
-    if (src.shadowMode) opt = { ...opt, pierce: true };   // SHADOW MODE: 防御突破
+    if (src.shadowMode || src.id === "pandaron") opt = { ...opt, pierce: true };   // SHADOW MODE / ぱんだろん［貫通］: 防御突破
     if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
     if (tgt.id === "sid" && opt.single && Math.random() < 1 / 6) { fx("word", { u: tgt.uid, t: "モブなので見逃された", c: "#c9c6d6" }); log(`${nm(tgt)}はモブなので見逃された`); return 0; }
     if (tgt.s.bunshin) { tgt.s.bunshin = 0; fx("word", { u: tgt.uid, t: "影の分身", c: "#b05cff" }); log(`${nm(tgt)}の分身が受けた`); return 0; }
@@ -1851,7 +1901,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
 const stOf = c => c.st || (c.st = { dmg: 0, taken: 0, kills: 0, sup: 0 });
 function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
-  if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : "#4ce39a" }); return 0; }
+  if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : S.memory === "panda" ? "亡霊の加護：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : S.memory === "panda" ? "#b58cff" : "#4ce39a" }); return 0; }
   if (src && src.side === 1 && tgt.side === 0 && n > 0 && S.memory && (S.hard ? MEMORIES[S.memory].hardDmg : MEMORIES[S.memory].enemyDmg)) { const x = n * (S.hard ? MEMORIES[S.memory].hardDmg : MEMORIES[S.memory].enemyDmg); n = Math.floor(x) + (rand(1000) < (x % 1) * 1000 ? 1 : 0); if (n <= 0) { fx("word", { u: tgt.uid, t: "かすり傷", c: "#c9c6d6" }); return 0; } }   // 難易度調整：メモリー側の与ダメージ倍率
   if (kuroSide(tgt.side) && n > 0) { const was = kpOf(tgt.side); S.kps[tgt.side] = Math.min(999, was + 5 * n); const now = S.kps[tgt.side]; if (now !== was) fx("st", { u: tgt.uid, t: `+${now - was}%（${now}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
@@ -1910,6 +1960,7 @@ function lose(c, opt = {}) {
   { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side) stOf(k).kills++; if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
   if (wzOn() && c.id === "wholo" && c.side === 1) wHoloLost(c);
+  if (S.pd && c.id !== "pandaron") pdLost(c);
   if (kuroSide(c.side) && S.winner === null) { const was = kpOf(c.side); S.kps[c.side] = Math.min(999, was + 100); const k = members(c.side).find(x => x.id === "kuroichigo" && alive(x)) || c; fx("st", { u: k.uid, t: `仲間ロスト +${S.kps[c.side] - was}%（${S.kps[c.side]}%）`, c: "#ff2f6a" }); log(`わがまま：仲間のロストでパーセント+100%（${S.kps[c.side]}%）`, c.side === 0 ? "a" : "e"); }
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
   // 我慢: a member of the group was lost
@@ -1967,7 +2018,7 @@ function checkWin() {
   if (S.memory === "shadow") sgHalf();
   if (S.memory === "chii") chiiCry();
   if (S.winner !== null) return;
-  const l0 = lostCount(0) >= lostNeed(0), l1 = S.memory === "wither" ? members(1).some(x => x.id === "wither" && x.lost) : S.memory === "shadow" ? members(1).some(x => x.id === "shadow" && x.lost) : S.memory === "chii" ? members(1).every(x => x.lost) : lostCount(1) >= lostNeed(1);
+  const l0 = lostCount(0) >= lostNeed(0), l1 = S.memory === "wither" ? members(1).some(x => x.id === "wither" && x.lost) : S.memory === "shadow" ? members(1).some(x => x.id === "shadow" && x.lost) : S.memory === "panda" ? members(1).some(x => x.id === "pandaron" && x.lost) : S.memory === "chii" ? members(1).every(x => x.lost) : lostCount(1) >= lostNeed(1);
   if (l0 && l1) S.winner = "draw"; else if (l0) S.winner = 1; else if (l1) S.winner = 0;
 }
 
@@ -1993,6 +2044,7 @@ function abilityList(c) {   // own ability (unless sealed) + borrowed ones
   if (c.perm) out.push(c.perm);
   if (c.stolen) out.push(c.stolen);
   if (c.id === "morooka" && !c.abOff) for (const x of Object.values(S.c)) if (x.lost && !x.returned && x.side === c.side && x.id !== "morooka") out.push(x.id);
+  for (const id of pdNecro(c)) if (CH[id].ab) out.push(id);   // ぱんだろん［ネクロマンサー］
   return [...new Set(out)];
 }
 function chooseTargets(c, abId) {
@@ -2004,7 +2056,7 @@ function chooseTargets(c, abId) {
 // run an automatic ability (k: start) — returns nothing
 function runAuto(c, abId) {
   const a = CH[abId].ab;
-  const cut = to => { (c.abFired = c.abFired || []).push(abId); fx("cut", { u: c.uid, t: a.n, s: nlOn() && c.side === 1 ? "ability ・ 天啓" : "ability", c: nlOn() && c.side === 1 ? "#fff2a8" : "#ff4d5e", so: true }); if (nlOn() && c.side === 1) sfx("bell"); O({ type: "fx", fx: "ability", uid: c.uid, pid: PID[abId], to }); log(`${nm(c)}の[ability]${a.n}`, c.side === 0 ? "a" : "e"); };
+  const cut = to => { (c.abFired = c.abFired || []).push(abId); { const mc = memCut(c, "ab"); fx("cut", { u: c.uid, t: a.n, s: mc ? mc[0] : "ability", c: mc ? mc[1] : "#ff4d5e", so: true }); if (mc && mc[2]) sfx(mc[2]); } O({ type: "fx", fx: "ability", uid: c.uid, pid: PID[abId], to }); log(`${nm(c)}の[ability]${a.n}`, c.side === 0 ? "a" : "e"); };
   switch (abId) {
     case "kuroichigo": { cut(); const al = aliveOf(c.side).filter(x => x.uid !== c.uid); const t = al.length ? pick(al) : c; fx("word", { u: t.uid, t: "巻き込まれた", c: "#ff2f6a" }); hurt(t, 1, c); log(`黒苺のわがまま：${nm(t)}を巻き込んだ`, "e"); break; }
     case "wither": { cut(); wData(1, c); if (wzOn() && c.side === 1) wRoot(c); wDevMaybe(c); break; }
@@ -2012,6 +2064,11 @@ function runAuto(c, abId) {
     case "null": { const al = aliveOf(c.side).filter(x => x.hp < x.max); if (al.length) { const t = al.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; cut(t.uid); heal(t, 2, c); } break; }
     case "boku": { const al = aliveOf(c.side); if (al.length) { const t = al.sort((a, b) => a.s.armor - b.s.armor || a.hp - b.hp)[0]; cut(t.uid); addStatus(t, "armor", c, { n: 1 }); } break; }
     case "uru": { cut(); addStatus(c, "powR", c, { n: 1 }); break; }
+    case "pandaron": { if (c.side !== 1 || !S.pd) { const ts = aliveOf(foe(c.side)).filter(x => targetable(x) && !(x.s.restrain > 0)); if (ts.length) { const t = pick(ts); cut(t.uid); addStatus(t, "restrain", c, { n: 1, sleep: true }); } break; } cut(); pdTurn(c); break; }
+    case "ghost_b": { const al = aliveOf(c.side).map(x => [x, Math.min(x.max, x.pdSnap ?? x.hp) - x.hp]).filter(([, d]) => d > 0).sort((a, b) => b[1] - a[1]);
+      if (al.length) { const [t, d] = al[0]; cut(t.uid); t.hp += d; fx("heal", { u: t.uid, n: d, hp: t.hp, max: t.max }); fx("word", { u: t.uid, t: `巻き戻し +${d}`, c: "#7fd8ff", so: true }); if (pdOn()) fx("snd", { s: "rewind" }); log(`${nm(c)}の巻き戻し：${nm(t)}のHPをラウンド開始時に戻した（+${d}）`, c.side === 0 ? "a" : "e"); break; }
+      const db = aliveOf(c.side).filter(x => debuffCount(x)); if (db.length) { const t = db[0]; cut(t.uid); clearDebuffs(t); fx("word", { u: t.uid, t: "巻き戻し：状態異常なし", c: "#7fd8ff", so: true }); } break; }
+    case "ghost_r": { cut(); addStatus(c, "dash", c); if (pdOn()) fx("snd", { s: "ffwd" }); break; }
     case "morooka": {
       const got = Object.values(S.c).filter(x => x.lost && !x.returned && x.side === c.side && x.id !== "morooka");
       if (got.length) { cut(got[0].uid); log(`諸岡は${got.map(nm).join("・")}の力を降ろした`); }
@@ -2077,7 +2134,7 @@ function runAuto(c, abId) {
 function runChoose(c, abId, tgtUid, opt) {
   const a = CH[abId].ab, t = tgtUid ? ch(tgtUid) : null;
   (c.abFired = c.abFired || []).push(abId);
-  fx("cut", { u: c.uid, t: a.n, s: nlOn() && c.side === 1 ? "ability ・ 天啓" : "ability", c: nlOn() && c.side === 1 ? "#fff2a8" : "#ff4d5e", so: true }); if (nlOn() && c.side === 1) sfx("bell"); log(`${nm(c)}の[ability]${a.n}${t ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
+  { const mc = memCut(c, "ab"); fx("cut", { u: c.uid, t: a.n, s: mc ? mc[0] : "ability", c: mc ? mc[1] : "#ff4d5e", so: true }); if (mc && mc[2]) sfx(mc[2]); } log(`${nm(c)}の[ability]${a.n}${t ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
   if (abId !== "sakayori") O({ type: "fx", fx: "ability", uid: c.uid, pid: PID[abId], to: t ? t.uid : undefined });
   switch (abId) {
     case "sakayori": {
@@ -2139,6 +2196,7 @@ function skillList(c) {
   if (c.allSkills && c.omni) for (const id of IDS) add(id, "全能");   // 警察庁長官：［全能］を開いたターンだけ
   if (c.iro) add(c.iro, "色恋");
   if (c.id === "morooka" && !c.abOff) for (const x of Object.values(S.c)) if (x.lost && !x.returned && x.side === c.side && x.id !== "morooka") add(x.id, "降霊");
+  for (const id of pdNecro(c)) add(id, "ネクロマンス");
   const seen = new Set(); return out.filter(x => { const k = x.id + ":" + x.i; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 const skKey = (id, i) => id + ":" + i;
@@ -2149,7 +2207,7 @@ function canUseSkill(c, sk) {
   const used = c.used[key] || 0;
   if (used >= 1) return false;
   if (key === "shadow:1" && (c.healN || 0) >= 2) return false;
-  if (key === "null:3" && c.hp < NULL_CHARGE) return false;   // 天使の一撃：チャージ式（HP30で使える）
+  if (key === "null:3" && (c.nlCharge || 0) < NULL_CHARGE) return false;   // 天使の一撃：チャージ式（戦闘中に吸収した量が30で使える）
   const cost = costOf(c.side, sk.d.c, "sk:" + c.uid + ":" + key);
   if (!canPay(c.side, cost)) return false;
   return skillTargets(c, sk.d.tg, sk).length > 0 || ["none", "self"].includes(sk.d.tg);
@@ -2177,7 +2235,7 @@ function useSkill(c, sk, tgtUid) {
   c.used[key] = used + 1;
   const t = tgtUid ? ch(tgtUid) : null;
   if (t && t.side === c.side) stOf(c).sup++;
-  fx("cut", { u: c.uid, t: sk.d.n, s: (sk.via ? sk.via + "の" : "") + (nlOn() && c.side === 1 ? "skill ・ 天使の御業" : "skill"), c: nlOn() && c.side === 1 ? "#cfe0ff" : "#ffe45c", so: true, kind: "skill", big: sk.d.c >= 3 || /アトミック/.test(sk.d.n) });
+  fx("cut", { u: c.uid, t: sk.d.n, s: (sk.via ? sk.via + "の" : "") + (memCut(c, "sk") ? memCut(c, "sk")[0] : "skill"), c: memCut(c, "sk") ? memCut(c, "sk")[1] : "#ffe45c", so: true, kind: "skill", big: sk.d.c >= 3 || /アトミック/.test(sk.d.n) });
   O({ type: "fx", fx: "skill", uid: c.uid, to: t && t !== c ? t.uid : (t ? t.uid : undefined), text: sk.d.n });
   log(`${nm(c)}の[skill]${sk.d.n}${t && t !== c ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
   if (t && t.side !== c.side) fx("lunge", { u: c.uid });
@@ -2198,8 +2256,16 @@ const SKILL = {
     for (const x of all) { x.max = mx; if (x.maxBase) x.maxBase = mx; x.hp = Math.min(mx, hp); x.s.pow = pw; fx("heal", { u: x.uid, n: 0, hp: x.hp, max: x.max }); }
     fx("word", { u: c.uid, t: "平均化", c: "#8fb8ff", so: true }); log(`${nm(c)}の平均化：全員 最大HP${mx}・HP${hp}・パワー${pw}`, c.side === 0 ? "a" : "e"); },
   "null:2": (c, t) => { const d = damage(c, t, 2, { single: true }); if (d > 0 && !(S.memory === "null" && c.side === 1)) { const n = Math.min(d, Math.max(0, t.max - 1)); t.max -= n; if (t.maxBase) t.maxBase = Math.max(1, t.maxBase - n); t.hp = Math.min(t.hp, t.max); c.max += d; c.hp += d; fx("heal", { u: c.uid, n: d, hp: c.hp, max: c.max }); fx("st", { u: c.uid, t: `最大HP+${d}（吸収）`, c: "#fff2a8" }); } },
-  "null:3": (c, t) => { c.max = 1; if (c.maxBase) c.maxBase = 1; c.hp = 1; fx("dmg", { u: c.uid, n: 0, hp: 1, max: 1 }); fx("cut", { u: c.uid, t: "天使の一撃", s: "最大HP1と引き換えに", c: "#fff2a8", so: true }); fx("redout", {}); if (alive(t)) { fx("word", { u: t.uid, t: "天に召された", c: "#fff2a8", so: true }); log(`${nm(c)}の天使の一撃：${nm(t)}をロストさせた`, c.side === 0 ? "a" : "e"); lose(t, { src: c }); } },
+  "null:3": (c, t) => { c.nlCharge = 0; c.max = 1; if (c.maxBase) c.maxBase = 1; c.hp = 1; fx("dmg", { u: c.uid, n: 0, hp: 1, max: 1 }); fx("cut", { u: c.uid, t: "天使の一撃", s: "最大HP1と引き換えに", c: "#fff2a8", so: true }); fx("redout", {}); if (alive(t)) { fx("word", { u: t.uid, t: "天に召された", c: "#fff2a8", so: true }); log(`${nm(c)}の天使の一撃：${nm(t)}をロストさせた`, c.side === 0 ? "a" : "e"); lose(t, { src: c }); } },
   "boku:0": (c, t) => heal(t, 2, c),
+  "pandaron:0": (c, t) => { const zz = t.s.restrain > 0 && t.s.sleep; if (zz && pdOn()) fx("snd", { s: "lull" }); damage(c, t, zz ? 3 : 1, { single: true }); },
+  "pandaron:1": c => { const n = S.pd && S.pd.total >= 3 ? 2 : 1; for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, n); },
+  "pandaron:2": (c, t) => { const zz = t.s.restrain > 0 && t.s.sleep; damage(c, t, zz ? 4 : 2, { single: true }); },
+  "pandaron:3": (c, t) => { const zz = t.s.restrain > 0 && t.s.sleep; if (zz) fx("word", { u: t.uid, t: "永眠", c: "#b58cff", so: true }); damage(c, t, zz ? 7 : 4, { single: true }); },
+  "ghost_b:0": (c, t) => heal(t, 2, c),
+  "ghost_b:1": (c, t) => { damage(c, t, 1, { single: true }); addStatus(t, "down", c, { n: 1 }); },
+  "ghost_r:0": (c, t) => { damage(c, t, 2, { single: true }); },
+  "ghost_r:1": c => { for (let i = 0; i < 2; i++) { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) break; damage(c, pick(es), 1); } },
   "boku:1": (c, t) => addStatus(t, "panic", c, { n: 1 }),
   "boku:2": c => { for (const a of aliveOf(c.side)) { heal(a, 1, c); addStatus(a, "powR", c, { n: 1 }); } },
   "boku:3": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "down", c, { n: 1 }); },
@@ -2715,6 +2781,12 @@ const SFX = {
   register() { tone(2093, .1, "square", .06); tone(2637, .25, "sine", .08, null, .08); noise(.08, .2, "highpass", 4e3, .02); },
   cleanse() { tone(1568, .8, "sine", .08); tone(2349, .8, "sine", .05, null, .05); noise(.6, .12, "highpass", 4e3, .1, 9e3); },
   heartbeat() { for (const t of [0, .45]) { tone(70, .18, "sine", .55, 45, t); tone(60, .16, "sine", .45, 40, t + .16); } },
+  tick() { for (const t of [0, .5]) { tone(2600, .03, "square", .04, null, t); tone(1300, .05, "triangle", .05, null, t + .01); } },
+  gong() { [392, 494, 587, 784].forEach((f, i) => tone(f, 1.8, "sine", .06, null, i * .32)); tone(98, 2.2, "sine", .18, 92, 0); },
+  wail() { tone(330, 1.3, "sine", .05, 660); tone(336, 1.3, "sine", .04, 610, .05); noise(1.1, .05, "lowpass", 700, 0, 300); },
+  lull() { [784, 659, 523, 392].forEach((f, i) => tone(f, .7, "triangle", .05, null, i * .22)); },
+  rewind() { tone(1800, .6, "sine", .05, 300); for (let i = 0; i < 6; i++) tone(2400 - i * 300, .03, "square", .03, null, i * .08); },
+  ffwd() { tone(300, .45, "sine", .05, 2400); for (let i = 0; i < 6; i++) tone(1200 + i * 300, .03, "square", .03, null, i * .05); },
   seraph() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 1.6, "sine", .05, null, i * .09)); tone(2093, 1.2, "triangle", .02, 1568, .35); noise(.9, .05, "highpass", 6000, .1); },
   bell() { tone(1568, 1.1, "sine", .07); tone(2349, .9, "sine", .035, null, .01); tone(784, 1.3, "triangle", .03, null, .02); },
   stigma() { tone(392, .9, "sine", .09, 196); tone(1175, .5, "triangle", .04, 587, .05); noise(.35, .06, "bandpass", 2400); },
@@ -2800,7 +2872,8 @@ const TRACKS = [
   { id: "kurukuru", name: "Kuru kuru world", src: "bgm_kurukuru.mp3", hidden: true },  // ちいかわ
   { id: "strife", name: "Unwanted strife", src: "bgm_strife.mp3", hidden: true },  // ウィザー
   { id: "ordeal", name: "Graceful Ordeal", src: "bgm_ordeal.mp3", hidden: true },  // 黒苺
-  { id: "nemesis", name: "Nemesis", src: "bgm_nemesis.mp3", hidden: true }  // null-ヌル-
+  { id: "nemesis", name: "Nemesis", src: "bgm_nemesis.mp3", hidden: true },  // null-ヌル-
+  { id: "luna", name: "Luna Witch Parade", src: "bgm_luna.mp3", hidden: true }  // ぱんだろん
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -2897,7 +2970,7 @@ async function playFx() {
     if (e.k === "dmg") {
       const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
       retrig(elOf(e.u), "recoil");
-      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (krOn()) await sleep(140 + krHit(e)); else if (nlOn()) await sleep(140 + nlHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
+      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (krOn()) await sleep(140 + krHit(e)); else if (nlOn()) await sleep(140 + nlHit(e)); else if (pdOn()) await sleep(140 + pdHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
     } else if (e.k === "heal" && e.n > 0) {
       const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); if (ckOn()) ckHeal(e); else sfx("heal"); await sleep(120);
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
@@ -3019,7 +3092,9 @@ function statusList(c) {
   if (s.mark > 0) add("刻", "#a23be0", "影の刻印", "", `あと${s.mark}R`, "acc_dn", "影の刻印を刻まれ、狙われている");
   if (c.brainwashed) add("洗", "#e0559a", c.flipped ? "魅了：相手が操作中" : "魅了中", "", "", "charm", "魅了され、相手に操られている");
   if (c.id === "wither") { const d = (S.wd || [0, 0])[c.side] || 0; add("D", "#2bb673", `データ ${d}/${W_DATA}`, d, `${W_DATA}で完全ハック`, "", `ウィザーの特殊ゲージ。${W_DATA}たまると相手1人を1ラウンド完全ハックする`); o[o.length - 1].gauge = true; }
-  if (c.id === "null") add("✦", "#fff2a8", `天使の一撃 チャージ ${Math.min(c.hp, NULL_CHARGE)}/${NULL_CHARGE}`, Math.min(c.hp, NULL_CHARGE), "HP30で使える", "", "天使の一撃のチャージ（今のHP）。HPが30になると天使の一撃が使える"); if (c.id === "null") o[o.length - 1].gauge = true;
+  if (c.pdGhost && c.pdJob) add("霊", c.pdCol === "b" ? "#3f8cff" : "#ff3f5e", `ジョブ：${CH[c.pdJob].short}`, "", "この亡霊の間", "", `この亡霊は${CH[c.pdJob].name}のability・skillも使う`);
+  if (c.id === "pandaron" && S.pd) { const g = members(1).filter(x => x.pdGhost && alive(x)).length; if (g) add("護", "#b58cff", `亡霊の加護（${g}体）`, g, "亡霊がいる間", "", "亡霊が残っている間、ぱんだろんは狙えず、ダメージも入らない"); }
+  if (c.id === "null") add("✦", "#fff2a8", `天使の一撃 チャージ ${Math.min(c.nlCharge || 0, NULL_CHARGE)}/${NULL_CHARGE}`, Math.min(c.nlCharge || 0, NULL_CHARGE), "吸収30で使える", "", "天使の一撃のチャージ（ヌル側が戦闘中に吸収した量）。30たまると天使の一撃が使える"); if (c.id === "null") o[o.length - 1].gauge = true;
   if (c.id === "kuroichigo") { const k = kpOf(c.side); add("%", "#d6245a", `わがまま ${k}%`, k, "最大999%", "", "黒苺の特殊ゲージ（グループで共有）。1ダメージ受けるごとに+5%、仲間がロストすると+100%。グループ全員の攻撃に上乗せ"); o[o.length - 1].gauge = true; }
   if (c.hacked) add("H", B, "完全ハック", "", "1ラウンド", "seal", "ウィザーにability・skill・ジョブを奪われた（1ラウンドで戻る）");
   else if (S.memory === "wither" && c.side === 0) add("封", B, "エンヴィー・スクエア", "", "この戦いの間", "seal", "フィールドの効果：abilityを使えない");
@@ -3110,6 +3185,7 @@ function paintFighter(c, el) {
   k.toggle("poisoned", c.s.poison > 0); k.toggle("restrained", c.s.restrain > 0); k.toggle("ghost", c.returned);
   if (!(c.s.restrain > 0)) el.querySelectorAll(".fx.chains").forEach(x => x.remove());
   if (!c.lost) k.remove("gone");
+  k.toggle("pdgone", !!c.pdGhost && c.lost && !(d && !d.lost));   // ぱんだろん：ロストした亡霊は場から消える
   const hp = d ? d.hp : c.hp, mx = d ? d.max : c.max, lie = d ? d.lie : c.lie;
   const pct = lie ? 100 : Math.max(0, hp / mx * 100);
   el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
@@ -3147,6 +3223,7 @@ function renderStrip() {
   let gauges = "";
   if (S.memory === "shadow") { const kv = c.s.kage || 0; gauges = `<div class="bgz"><span>陰の実力者ゲージ</span><b class="${kv >= 5 ? "full-t" : ""}">${kv >= 5 ? "ATOMIC READY" : kv + " / 5"}</b>${pips(kv, 5)}</div>`; }
   else if (S.memory === "kuro") { const kp = kpOf(1); gauges = `<div class="bgz"><span>わがままパーセント（黒苺側の攻撃に上乗せ）</span><b class="${kp >= 300 ? "full-t" : ""}">${kp}%</b><div class="gpips"><i class="on" style="flex:none;width:${Math.min(100, kp / 9.99)}%"></i></div></div>`; }
+  else if (S.memory === "panda" && S.pd) { const gv = S.pd.gauge, gb = members(1).filter(x => x.pdGhost && alive(x)); gauges = `<div class="bgz"><span>ロストゲージ（3で亡霊+1）</span><b class="${gv >= 2 ? "full-t" : ""}">${gv} / 3</b>${pips(gv, 3)}</div><div class="bgz" style="--gc:#7fd8ff;flex:.7"><span>亡霊</span><b>${gb.length ? `青${gb.filter(x => x.pdCol === "b").length}・赤${gb.filter(x => x.pdCol === "r").length}` : "なし（本体を狙える）"}</b></div>`; }
   else if (S.memory === "wither") { const dv = (S.wd || [0, 0])[1]; gauges = `<div class="bgz"><span>データ（5で完全ハック）</span><b class="${dv >= 4 ? "full-t" : ""}">${dv} / 5</b>${pips(dv, 5)}</div><div class="bgz" style="--gc:#c77bff;flex:.6"><span>開発者コマンド</span><b>${S.wDev && S.wDev[1] ? "使用済み" : "未使用"}</b></div>`; }
   else if (S.memory === "chii") { const nk = S.naka || 0, dn = members(1).filter(x => x.ko || x.lost).length;
     gauges = `<div class="bgz"><span>TRIO SYNC なかよし</span><b class="${nk >= NAKA_MAX ? "full-t" : ""}">${nk >= NAKA_MAX ? "大騒ぎ！" : nk + " / " + NAKA_MAX}</b>${pips(nk, NAKA_MAX)}</div><div class="bgz" style="--gc:#ffd84a;flex:.55"><span>スタン</span><b>${dn} / 3</b>${pips(dn, 3)}</div>`; }
@@ -3644,7 +3721,8 @@ async function freeAbility(c) {
   await playFx();
 }
 async function endTurn(c) {
-  if (S.wQ && S.wQ.length && S.winner === null) { wRunQueue(); await playFx(); }   // ウィザー：ホログラムのロストで発動した開発者コマンド
+  if (S.wQ && S.wQ.length && S.winner === null) { wRunQueue(); await playFx(); }
+  if (S.pd && S.pd.q > 0 && S.winner === null) { pdRunQ(); await playFx(); }   // ぱんだろん：ロストゲージで亡霊が増える   // ウィザー：ホログラムのロストで発動した開発者コマンド
   if (c.brainwash === "use") { for (const x of Object.values(S.c)) x.brainwashed = false; c.stolenVia = null; }
   if (c.flipped) { c.side = c.homeSide; c.flipped = false; c.brainwashed = false; fx("word", { u: c.uid, t: "魅了が解けた", c: "#9fd8ff" }); }
   endTurnState(c);
@@ -3663,6 +3741,7 @@ async function runGame() {
       S.queue = buildOrder(); S.done = [];
       log(`── ラウンド${S.round} ──`, "r");
       if (Object.values(S.c).some(x => x.id === "wither")) wSnap();
+      if (S.pd) for (const x of Object.values(S.c)) x.pdSnap = x.hp;   // 青の亡霊［巻き戻し］の基準
       for (const x of Object.values(S.c)) if (x.hacked && x.hackUntil && S.round >= x.hackUntil) {   // 完全ハックは1ラウンドで戻る（ウィザーが奪った技はそのまま使える）
         x.hacked = false; x.abOff = false; if (x.wSaved) { x.jobs = x.wSaved.jobs; x.perm = x.wSaved.perm; x.wSaved = null; }
         fx("word", { u: x.uid, t: "ハック解除", c: "#4ce39a" }); log(`${nm(x)}の完全ハックが解けた`, x.side === 0 ? "a" : "e");
@@ -3728,12 +3807,13 @@ async function start(ally, enemy, opt = {}) {
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
   $("tout").innerHTML = ""; $("term").hidden = true;
-  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null");
+  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null"); pdSetup(opt.memory === "panda");
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
   if (intro && MEMORIES[opt.memory].intro === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "wither") { BGM.src = ""; bgmPlay(); await wzIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "kuro") { BGM.src = ""; bgmPlay(); await krIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "null") { BGM.src = ""; bgmPlay(); await nlIntro(); }
+  else if (intro && MEMORIES[opt.memory].intro === "panda") { BGM.src = ""; bgmPlay(); await pdIntro(); }
   else if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
@@ -3948,10 +4028,10 @@ const WDEV = {
       b.max = b.maxBase = b.hp = 10; Object.assign(b, { cutBoss: true, summoned: true }); S.sides[s].size++;
       return `${b.bossName || CH[id].name}（HP10）を召喚`;
     } },
-  random_team: { cmd: "./randomize_team --target enemy --force", n: "ランダムチーム", t: s => wSideTxt(s, "相手のキャラ1人を入れ替えた", "あなたのキャラ1人を入れ替えた"), ok: s => aliveOf(foe(s)).some(x => x.id !== "wither" && !(S.memory && x.boss)),
+  random_team: { cmd: "./randomize_team --target enemy --force", n: "ランダムチーム", t: s => wSideTxt(s, "相手のキャラ1人を入れ替えた", "あなたのキャラ1人を入れ替えた"), ok: s => aliveOf(foe(s)).some(x => x.id !== "wither" && !(S.memory && x.boss) && !x.pdGhost),
     run: s => {
       const used = new Set(Object.values(S.c).map(x => x.id)), pool = shuffle(IDS.filter(id => !used.has(id) && CH[id].sk && CH[id].sk.length)); const out = [];
-      for (const c of shuffle(aliveOf(foe(s)).filter(x => x.id !== "wither" && !(S.memory && x.boss))).slice(0, 1)) {   // メモリーのボスは入れ替えられない   // 1人だけ入れ替える
+      for (const c of shuffle(aliveOf(foe(s)).filter(x => x.id !== "wither" && !(S.memory && x.boss) && !x.pdGhost)).slice(0, 1)) {   // メモリーのボスは入れ替えられない   // 1人だけ入れ替える
         const id = pool.shift(); if (!id) break; const r = c.hp / c.max, old = def(c).name;
         Object.assign(c, { id, max: CH[id].hp, maxBase: CH[id].hp, jobs: [], used: {}, skOff: [], stolen: null, perm: null, art: null, abFired: [], boss: false, bossName: null, bossShort: null });
         c.hp = Math.max(1, Math.round(CH[id].hp * r)); elOf(c.uid)?.remove(); out.push(`${old}→${CH[id].name}`);
@@ -4068,9 +4148,10 @@ const nlOn = () => !!(S && S.memory === "null");
 const NULL_CHARGE = 30;
 // ヌル：最大HPを奪う／ボク：仲間を癒す（吸収）／ウル：最大HPごと削る（聖痕）
 function nlDrain(src, tgt, d) {
+  const chg = n => { if (n > 0) for (const x of aliveOf(src.side)) if (x.id === "null") x.nlCharge = (x.nlCharge || 0) + n; };   // 天使の一撃のチャージ：ヌル側が吸収した量
   const cut = n => { const k = Math.min(n, Math.max(0, tgt.max - 1)); if (k > 0) { tgt.max -= k; if (tgt.maxBase) tgt.maxBase = Math.max(1, tgt.maxBase - k); tgt.hp = Math.min(tgt.hp, tgt.max); } return k; };
-  if (src.id === "boku") { const al = aliveOf(src.side).filter(x => x.hp < x.max).sort((a, b) => a.hp / a.max - b.hp / b.max); if (al.length) { const h = Math.min(d, al[0].max - al[0].hp); al[0].hp += h; fx("heal", { u: al[0].uid, n: h, hp: al[0].hp, max: al[0].max }); fx("st", { u: al[0].uid, t: `吸収 +${h}`, c: "#bfe3ff" }); } return; }
-  const k = cut(d); if (!k) return;
+  if (src.id === "boku") { const al = aliveOf(src.side).filter(x => x.hp < x.max).sort((a, b) => a.hp / a.max - b.hp / b.max); if (al.length) { const h = Math.min(d, al[0].max - al[0].hp); al[0].hp += h; chg(h); fx("heal", { u: al[0].uid, n: h, hp: al[0].hp, max: al[0].max }); fx("st", { u: al[0].uid, t: `吸収 +${h}`, c: "#bfe3ff" }); } return; }
+  const k = cut(d); if (!k) return; chg(k);
   fx("st", { u: tgt.uid, t: `聖痕：最大HP−${k}`, c: "#fff2a8" });
   if (src.id === "null") { src.max += k; if (src.maxBase) src.maxBase += k; src.hp += k; fx("heal", { u: src.uid, n: k, hp: src.hp, max: src.max }); }
 }
@@ -4107,6 +4188,76 @@ function nlIntro() {   // 10 s：オレのターンッ！なんてね笑 → 天
     at(6600, () => d.classList.add("s4"));   // フェードアウト
     at(7600, () => { d.classList.add("s5"); sfx("seraph"); sfx("stigma"); sgFlash("#fff2a8", .6, .45); });
     at(10000, end);
+    d.querySelector(".sgi-skip").onclick = end;
+  });
+}
+/* ぱんだろん（ネクロマンサー）：墓地・時間・睡眠（亡霊・時計・Zzz） */
+const pdOn = () => !!(S && S.memory === "panda");
+const memCut = (c, kind) => c.side !== 1 ? null : nlOn() ? (kind === "ab" ? ["ability ・ 天啓", "#fff2a8", "bell"] : ["skill ・ 天使の御業", "#cfe0ff"]) : pdOn() ? (kind === "ab" ? ["ability ・ 降霊術", "#9fe8ff", "gong"] : ["skill ・ 墓守の魔法", "#c9a8ff"]) : null;
+const pdNecro = c => (S && S.memory === "panda" && (c.homeSide ?? c.side) === 1 && !c.hacked) ? [...new Set(members(0).filter(x => x.lost && !x.returned).map(x => x.id))] : [];
+const pdGhostHp = () => { const M = MEMORIES.panda, m = S.hard ? (M.hardHp || 1) : (M.enemyHp || 1); return Math.max(1, Math.round(CH.ghost_b.hp * m)); };
+function pdMake(g, col) {   // a ghost: fresh HP, a random job from the 17
+  const job = pick(IDS);
+  Object.assign(g, { pdGhost: true, pdCol: col, boss: false, ura: false, bossName: col === "b" ? "青の亡霊" : "赤の亡霊", bossShort: col === "b" ? "青の亡霊" : "赤の亡霊", art: `img/f_ghost_${col}.webp`,
+    jobs: [job], perm: job, pdJob: job, lost: false, returned: false, ko: false, used: {}, abOff: false, skOff: [], hacked: false, brainwashed: false, pdSnap: undefined });
+  Object.assign(g.s, { pow: 0, powT: 0, powR: [], down: [], armor: 0, ana: 0, evade: 0, inv: 0, cover: null, poison: 0, panic: 0, restrain: 0, sleep: false, dash: false, home: 0 });
+  g.max = g.maxBase = g.hp = pdGhostHp();
+  if (S.hard && MEMORIES.panda.hardArmor) g.superArmor = true;
+}
+function pdSummon(col, src, why) {
+  const same = members(1).filter(x => x.pdGhost && x.pdCol === col);
+  if (same.filter(alive).length >= 2) return null;
+  let g = same.find(x => x.lost);
+  if (!g) { if (same.length >= 2) return null; g = newChar(col === "b" ? "ghost_b" : "ghost_r", 1); S.sides[1].size++; }
+  pdMake(g, col);
+  O({ type: "fx", fx: "revive", uid: g.uid, n: g.hp }); fx("heal", { u: g.uid, n: g.hp, hp: g.hp, max: g.max });
+  fx("word", { u: g.uid, t: `${g.bossShort}（${CH[g.pdJob].short}）`, c: col === "b" ? "#7fb4ff" : "#ff7f9a", so: true }); if (pdOn()) fx("snd", { s: "wail" });
+  log(`${src ? nm(src) + "が" : ""}${g.bossShort}を呼び出した（ジョブ：${CH[g.pdJob].name}${why ? "・" + why : ""}）`, "e");
+  return g;
+}
+const pdFree = () => ["b", "r"].filter(col => members(1).filter(x => x.pdGhost && x.pdCol === col && alive(x)).length < 2);
+function pdTurn(c) {
+  if (S.pd.lostSince > 0) { S.pd.lostSince = 0; for (let i = 0; i < 2; i++) { const f = pdFree(); if (!f.length) break; pdSummon(pick(f), c, "降霊術"); } }
+  const ts = aliveOf(0).filter(x => targetable(x) && !(x.s.restrain > 0));
+  if (ts.length && !aliveOf(0).some(x => x.s.restrain > 0 && x.s.sleep)) /* 眠っている子がいる間は、新しく眠らせない */ { const t = pick(ts); addStatus(t, "restrain", c, { n: 1, sleep: true }); fx("word", { u: t.uid, t: "怠惰の時間操作：Zzz…", c: "#b58cff", so: true }); fx("snd", { s: "lull" }); log(`${nm(c)}の怠惰の時間操作：${nm(t)}は眠った`, "e"); }
+}
+function pdLost(c) {
+  const P = S.pd; P.total++; P.gauge++; if (c.pdGhost) P.lostSince++;
+  if (P.gauge >= 3) { P.gauge -= 3; P.q++; }
+}
+function pdRunQ() {
+  const src = members(1).find(x => x.id === "pandaron" && alive(x)); if (!src) { S.pd.q = 0; return; }
+  while (S.pd.q > 0) { S.pd.q--; const f = pdFree(); if (!f.length) continue; fx("banner", { t: "ロストゲージ MAX", s: "亡霊が1体増える", c: "#b58cff", so: true }); pdSummon(pick(f), src, "ロストゲージ"); }
+}
+function pdSetup(on) {
+  document.body.classList.toggle("pd", on);
+  if (!on) return;
+  if (pdSetup.t) return;
+  pdSetup.t = setInterval(() => { if (!document.body.classList.contains("pd")) { clearInterval(pdSetup.t); pdSetup.t = 0; return; }
+    if (Math.random() < .7) sgAdd("pd-wisp", { left: Math.random() * 100 + "vw", "--dx": (Math.random() * 16 - 8) + "vw", "--d": (7 + Math.random() * 5) + "s", "--h": Math.random() < .5 ? "#9fb8ff" : "#d6b8ff" }, 12500);
+    else sgAdd("pd-z", { left: (10 + Math.random() * 80) + "vw", top: (30 + Math.random() * 50) + "vh" }, 3600, "Z<small>z</small><small>z</small>"); }, 1100);
+}
+function pdHit(e) {
+  const t = ch(e.u); if (!t) return 0; const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
+  sgAdd("pd-clock", { left: p.x + "px", top: p.y + "px" }, 1100, "<i></i><b></b>");
+  for (let i = 0; i < 2 + Math.min(4, n); i++) sgAdd("pd-soul", { left: p.x + "px", top: p.y + "px", "--dx": (Math.random() * 140 - 70) + "px", "--dy": (-60 - Math.random() * 120) + "px" }, 1300);
+  if (mine && n >= 4) { sfx("gong"); sgShake("l"); sgFlash("#b58cff", .45, .5); return 240; }
+  sfx(mine ? "tick" : "wail"); if (mine) sgShake("s"); return 90;
+}
+function pdIntro() {   // 僕の奴隷にしてあげるね → 亡霊を破壊し、本体を倒せ
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "wzi pdi";
+    d.innerHTML = `<div class="pdi-img" style="background-image:url(img/pandaron_intro.webp)"></div><div class="pdi-clock"><i class="h"></i><i class="m"></i></div><p class="pdi-say"><small>MEMORY ・ ぱんだろん（ネクロマンサー）</small><span>僕の奴隷にしてあげるね</span></p><p class="pdi-order"><small>MISSION</small>亡霊を破壊し、本体を倒せ</p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const wi = setInterval(() => { const f = document.createElement("i"); f.className = "pd-wisp"; f.style.left = Math.random() * 100 + "vw"; f.style.setProperty("--dx", (Math.random() * 16 - 8) + "vw"); f.style.setProperty("--d", (5 + Math.random() * 3) + "s"); f.style.setProperty("--h", Math.random() < .5 ? "#9fb8ff" : "#d6b8ff"); d.append(f); setTimeout(() => f.remove(), 8000); }, 260);
+    const tk = setInterval(() => sfx("tick"), 1000);
+    const end = () => { if (done) return; done = true; clearInterval(wi); clearInterval(tk); T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
+    at(200, () => { d.classList.add("s1"); sfx("wail"); });
+    at(1900, () => { d.classList.add("s2"); sfx("lull"); });
+    at(5600, () => { d.classList.add("s3"); sfx("rewind"); });   // フェードアウト
+    at(6700, () => { d.classList.add("s4"); sfx("gong"); sgFlash("#b58cff", .5, .45); });
+    at(9500, end);
     d.querySelector(".sgi-skip").onclick = end;
   });
 }
