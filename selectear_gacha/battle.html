@@ -1315,6 +1315,10 @@ body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 
 
 /* CUSTOM: equipment */
 .custom .ceq { --sc: #3fe0ff; }
+.custom h1.mem span { color: #ffd84a; text-shadow: 0 0 14px #ffb800; } .custom h1.mem small { color: #ffe9a0; }
+.custom .cbl { justify-self: start; display: flex; gap: 8px; flex-wrap: wrap; } .custom .cbl button { white-space: nowrap; }
+@media (max-width: 720px) { .custom .cbl { flex-direction: column; gap: 6px; } .custom .cbl button { padding: 6px 10px; font-size: 11px; } .custom h1.mem span { font-size: 15px; letter-spacing: .06em; } } .custom .cuback2 { padding: 8px 14px; border: 1.5px solid #ffd84a; border-radius: 4px; background: rgba(255, 216, 74, .12); color: #fff; font: 800 12px var(--font-body); transform: skewX(-10deg); cursor: pointer; }
+.custom.memin { animation: cuMemIn .7s ease-out; } @keyframes cuMemIn { 0% { filter: brightness(3) hue-rotate(60deg); } 100% { filter: none; } }
 .custom .skswap { margin-left: auto; padding: 4px 12px; border: 1.5px solid #ff3b6a; border-radius: 4px; background: rgba(255, 59, 106, .14); color: #fff; font: 800 12px var(--font-body); cursor: pointer; }
 .custom .skswap:hover { background: rgba(255, 59, 106, .32); }
 .custom .csk.open { box-shadow: 0 0 0 1.5px #ff3b6a, 0 0 18px rgba(255, 59, 106, .35); }
@@ -2323,7 +2327,7 @@ function runChoose(c, abId, tgtUid, opt) {
 function skillList(c) {
   const out = [];
   if (c.hacked) return out;   // ウィザーに完全ハックされた
-  const add = (id, via) => CH[id].sk.forEach((d, i) => { if (d.c !== "auto" && !c.skOff.includes(id + ":" + i)) out.push({ id, i, d, via }); });
+  const add = (id, via) => skOf(c, id).forEach((d, i) => { if (d.c !== "auto" && !c.skOff.includes(id + ":" + i) && !c.skOff.includes(d.k)) out.push({ id, i, d, via, key: d.k }); });
   add(c.id, "");
   for (const j of c.jobs) add(j, "ジョブ");
   if (c.stolen) add(c.stolen, c.stolenVia || "盗んだ");
@@ -2332,13 +2336,14 @@ function skillList(c) {
   if (c.iro) add(c.iro, "色恋");
   if (c.id === "morooka" && !c.abOff) for (const x of Object.values(S.c)) if (x.lost && !x.returned && x.side === c.side && x.id !== "morooka") add(x.id, "降霊");
   for (const id of pdNecro(c)) add(id, "ネクロマンス");
-  const seen = new Set(); return out.filter(x => { const k = x.id + ":" + x.i; if (seen.has(k)) return false; seen.add(k); return true; });
+  const seen = new Set(); return out.filter(x => { const k = sKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
 }
+const sKey = x => x.key || skKey(x.id, x.i);
 const skKey = (id, i) => (CH[id] && CH[id].sk[i] && CH[id].sk[i].k) || id + ":" + i;
 function usesLeft(c, key) { return 1 - (c.used[key] || 0); }
 function canUseSkill(c, sk) {
   if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // 警察庁長官[平林 頼生]: 2 borrowed skills per turn
-  const key = skKey(sk.id, sk.i);
+  const key = sKey(sk);
   const used = c.used[key] || 0;
   if (used >= 1) return false;
   if (key === "shadow:1" && (c.healN || 0) >= 2) return false;
@@ -2363,7 +2368,7 @@ function skillTargets(c, tg, sk) {
   }
 }
 function useSkill(c, sk, tgtUid) {
-  const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key;
+  const key = sKey(sk), freeKey = "sk:" + c.uid + ":" + key;
   const cost = costOf(c.side, sk.d.c, freeKey);
   const used = c.used[key] || 0;
   pay(c.side, cost, c, freeKey);
@@ -2602,21 +2607,96 @@ const ALTSK = {
     { n: "ウイルス", c: 1, tg: "enemy", t: "敵1人に毒", f: (c, t) => addStatus(t, "poison", c) },
     { n: "ファイアウォール", c: 1, tg: "ally", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) }]
 };
+const shrinkMax = (t, n) => { t.max = Math.max(1, t.max - n); if (t.maxBase) t.maxBase = Math.max(1, t.maxBase - n); t.hp = Math.min(t.hp, t.max); fx("heal", { u: t.uid, n: 0, hp: t.hp, max: t.max }); fx("word", { u: t.uid, t: `最大HP-${n}`, c: "#ff6ec8" }); };
+const randFoe = c => { const es = aliveOf(foe(c.side)).filter(targetable); return es.length ? pick(es) : null; };
+Object.assign(ALTSK, {   // メモリーファイターズ（裏コマンド：カスタムで案内人を5回タップ）
+  null: [
+    { n: "天秤の祝福", c: 2, tg: "ally", t: "仲間1人を3回復", f: (c, t) => heal(t, 3, c) },
+    { n: "堕天の鎖", c: 2, tg: "enemy", t: "敵1人を拘束し、最大HP-1", f: (c, t) => { addStatus(t, "restrain", c, { n: 1 }); shrinkMax(t, 1); } },
+    { n: "調律", c: 1, tg: "none", t: "仲間全員の弱体化を消す", f: c => { for (const x of aliveOf(c.side)) x.s.down = []; fx("snd", { s: "cleanse" }); fx("word", { u: c.uid, t: "調律完了", c: "#9fe6ff" }); } }],
+  pandaron: [
+    { n: "子守唄", c: 2, tg: "enemy", t: "敵1人を1ラウンド眠らせる", f: (c, t) => addStatus(t, "restrain", c, { n: 1, sleep: true }) },
+    { n: "時を止める", c: 3, tg: "none", t: "敵全員を1/2ずつで眠らせる", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) if (rand(2) === 0) addStatus(t, "restrain", c, { n: 1, sleep: true }); else fx("word", { u: t.uid, t: "抵抗した", c: "#c9c6d6" }); } },
+    { n: "魂の収穫", c: 2, tg: "enemy", t: "敵1人に2ダメージ。ロストさせたら自分を3回復", f: (c, t) => { damage(c, t, 2, { single: true }); if (t.lost) heal(c, 3, c); } }],
+  sid: [
+    { n: "陰の一閃", c: 2, tg: "enemy", t: "敵1人に3ダメージ", f: (c, t) => damage(c, t, 3, { single: true }) },
+    { n: "実力隠し", c: 1, tg: "self", t: "自分に回避", f: c => addStatus(c, "evade", c) },
+    { n: "陰の采配", c: 2, tg: "allyOther", t: "仲間1人にパワー+1と装甲1", f: (c, t) => { addStatus(t, "powR", c, { n: 1 }); addStatus(t, "armor", c, { n: 1 }); } }],
+  chiikawa: [
+    { n: "泣いちゃった", c: 1, tg: "self", t: "自分を2回復", f: c => heal(c, 2, c) },
+    { n: "勇気のひと振り", c: 2, tg: "enemy", t: "敵1人に2ダメージ（自分のHPが3以下なら4）", f: (c, t) => damage(c, t, c.hp <= 3 ? 4 : 2, { single: true }) },
+    { n: "おにぎり", c: 1, tg: "allyOther", t: "仲間1人を1回復、カードを1枚引く", f: (c, t) => { heal(t, 1, c); draw(c.side, 1); } }],
+  wither: [
+    { n: "バックドア", c: 2, tg: "enemy", t: "敵1人に弱体化2", f: (c, t) => addStatus(t, "down", c, { n: 2 }) },
+    { n: "ゼロデイ", c: 3, tg: "enemy", t: "敵1人に装甲を無視して4ダメージ", f: (c, t) => damage(c, t, 4, { single: true, pierce: true }) },
+    { n: "ボットネット", c: 2, tg: "none", t: "ランダムな敵に1ダメージを3回", f: c => { for (let i = 0; i < 3; i++) { const t = randFoe(c); if (t) damage(c, t, 1); } } }],
+  kuroichigo: [
+    { n: "薔薇の棘", c: 1, tg: "enemy", t: "敵1人に1ダメージと毒", f: (c, t) => { damage(c, t, 1, { single: true }); addStatus(t, "poison", c); } },
+    { n: "王女の気まぐれ", c: 2, tg: "none", t: "ランダムな仲間1人を2回復してパワー+1", f: c => { const t = pick(aliveOf(c.side)); heal(t, 2, c); addStatus(t, "powR", c, { n: 1 }); } },
+    { n: "献上なさい", c: 1, tg: "none", t: "相手の◆を1奪う", f: c => { const f = sideOf(foe(c.side)), n = Math.min(1, Math.max(0, f.money)); f.money -= n; sideOf(c.side).money += n; fx("word", { u: c.uid, t: n ? "◆1を献上させた" : "何もなかった", c: "#f2c14e" }); } }],
+  alpha: [
+    { n: "七陰の連携", c: 2, tg: "none", t: "仲間全員にパワー+1", f: c => { for (const x of aliveOf(c.side)) addStatus(x, "powR", c, { n: 1 }); } },
+    { n: "剣技・閃", c: 2, tg: "enemy", t: "敵1人に2ダメージ", f: (c, t) => damage(c, t, 2, { single: true }) },
+    { n: "指令", c: 1, tg: "allyOther", t: "仲間1人に疾走", f: (c, t) => addStatus(t, "dash", c) }],
+  beta: [
+    { n: "影の筆", c: 1, tg: "enemy", t: "敵1人に弱体化1", f: (c, t) => addStatus(t, "down", c, { n: 1 }) },
+    { n: "狙撃", c: 3, tg: "enemy", t: "敵1人に装甲を無視して3ダメージ", f: (c, t) => damage(c, t, 3, { single: true, pierce: true }) },
+    { n: "献身", c: 2, tg: "allyOther", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) }],
+  usagi: [
+    { n: "ヤーッ！", c: 1, tg: "enemy", t: "敵1人に2ダメージ", f: (c, t) => damage(c, t, 2, { single: true }) },
+    { n: "フゥン", c: 1, tg: "self", t: "自分にパワー+1、◆+1", f: c => { addStatus(c, "powR", c, { n: 1 }); gainMoney(c, 1); } },
+    { n: "イヤッ", c: 2, tg: "none", t: "敵全員を1/2ずつで混乱させる", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) if (rand(2) === 0) addStatus(t, "panic", c); } }],
+  hachiware: [
+    { n: "歌う", c: 2, tg: "none", t: "仲間全員を1回復", f: c => { fx("snd", { s: "heal" }); for (const x of aliveOf(c.side)) heal(x, 1, c); } },
+    { n: "冷静な一手", c: 1, tg: "enemy", t: "敵1人の装甲と回避を消して1ダメージ", f: (c, t) => { t.s.armor = 0; t.s.evade = 0; damage(c, t, 1, { single: true }); } },
+    { n: "なんとかなる", c: 2, tg: "ally", t: "仲間1人の状態異常を全部消す", f: (c, t) => { clearDebuffs(t); fx("snd", { s: "cleanse" }); fx("word", { u: t.uid, t: "なんとかなった", c: "#9fe6ff" }); } }],
+  boku: [
+    { n: "シャッターチャンス", c: 1, tg: "enemy", t: "敵1人に1ダメージ。HPの一番低い仲間を1回復", f: (c, t) => { damage(c, t, 1, { single: true }); const a = aliveOf(c.side).sort((x, y) => x.hp / x.max - y.hp / y.max)[0]; if (a) heal(a, 1, c); } },
+    { n: "祈りの光", c: 2, tg: "ally", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) },
+    { n: "勇気の一歩", c: 2, tg: "enemy", t: "敵1人に3ダメージ（自分は弱体化1）", f: (c, t) => { damage(c, t, 3, { single: true }); addStatus(c, "down", null, { n: 1 }); } }],
+  uru: [
+    { n: "誘惑のウインク", c: 1, tg: "enemy", t: "敵1人を混乱させる", f: (c, t) => addStatus(t, "panic", c) },
+    { n: "堕天の羽", c: 2, tg: "none", t: "敵全員に1ダメージ", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 1); } },
+    { n: "聖痕刻印", c: 2, tg: "enemy", t: "敵1人の最大HP-2", f: (c, t) => shrinkMax(t, 2) }],
+  ghost_b: [
+    { n: "時戻し", c: 2, tg: "ally", t: "仲間1人の状態異常を全部消して1回復", f: (c, t) => { clearDebuffs(t); heal(t, 1, c); } },
+    { n: "停滞", c: 1, tg: "enemy", t: "敵1人を1ラウンド拘束", f: (c, t) => addStatus(t, "restrain", c, { n: 1 }) },
+    { n: "遅延の霧", c: 2, tg: "none", t: "敵全員に弱体化1", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) addStatus(t, "down", c, { n: 1 }); } }],
+  ghost_r: [
+    { n: "加速", c: 1, tg: "allyOther", t: "仲間1人に疾走", f: (c, t) => addStatus(t, "dash", c) },
+    { n: "早回しの刃", c: 2, tg: "enemy", t: "敵1人に3ダメージ", f: (c, t) => damage(c, t, 3, { single: true }) },
+    { n: "時の暴走", c: 2, tg: "none", t: "ランダムな敵に2ダメージ、自分に1ダメージ", f: c => { const t = randFoe(c); if (t) damage(c, t, 2); damage(null, c, 1, { pierce: true, raw: true }); } }],
+  chou_m: [
+    { n: "龍神降臨", c: 3, tg: "enemy", t: "敵1人に4ダメージ（拘束中なら6）", f: (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, t.s.restrain > 0 ? 6 : 4, { single: true }); } },
+    { n: "血の掟", c: 2, tg: "enemy", t: "敵1人に借金+2", f: (c, t) => addDebt(t, 2, c) },
+    { n: "鉄壁の構え", c: 1, tg: "self", t: "自分に装甲1と回避", f: c => { addStatus(c, "armor", c, { n: 1 }); addStatus(c, "evade", c); } }],
+  ohashi_m: [
+    { n: "ラストソング", c: 3, tg: "none", t: "仲間全員を2回復", f: c => { fx("snd", { s: "heal" }); for (const x of aliveOf(c.side)) heal(x, 2, c); } },
+    { n: "太客", c: 1, tg: "none", t: "◆+2", f: c => gainMoney(c, 2) },
+    { n: "色恋沙汰", c: 2, tg: "enemy", t: "敵1人を混乱させ、借金+1", f: (c, t) => { addStatus(t, "panic", c); addDebt(t, 1, c); } }],
+  hirabayashi_m: [
+    { n: "指名手配", c: 3, tg: "enemy", t: "敵1人を1ラウンド拘束し、弱体化1", f: (c, t) => { addStatus(t, "restrain", c, { n: 1 }); addStatus(t, "down", c, { n: 1 }); } },
+    { n: "職権乱用", c: 2, tg: "enemy", t: "敵1人のパワーアップ・装甲・回避を全部消す", f: (c, t) => { t.s.powR = []; t.s.powT = 0; t.s.armor = 0; t.s.evade = 0; fx("word", { u: t.uid, t: "押収", c: "#8fb8ff" }); } },
+    { n: "包囲網", c: 2, tg: "none", t: "敵全員に1ダメージ", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 1); } }]
+});
+const MEM_CU = ["null", "pandaron", "sid", "chiikawa", "wither", "kuroichigo", "chou_m", "ohashi_m", "hirabayashi_m", "alpha", "beta", "usagi", "hachiware", "boku", "uru", "ghost_b", "ghost_r"];
 for (const [id, L] of Object.entries(ALTSK)) { if (!CH[id]) continue; CH[id].base = CH[id].sk.slice(); CH[id].alts = L.map((d, j) => { const k = id + ":x" + j; SKILL[k] = d.f; return { n: d.n, c: d.c, tg: d.tg, t: d.t, k, alt: true }; }); }
 const SKSET_KEY = "selectearSkillSet";
 const skPool = id => [...(CH[id].base || CH[id].sk), ...(CH[id].spare || []), ...(CH[id].alts || [])];
 function skSetLoad() { try { return JSON.parse(localStorage.getItem(SKSET_KEY) || "{}") || {}; } catch { return {}; } }
 function skSetSave(v) { try { localStorage.setItem(SKSET_KEY, JSON.stringify(v)); } catch {} }
-// 保存されたスキル構成を CH に反映（自動skillは元の位置のまま固定）
+// 保存されたスキル構成（あなたのグループだけに反映。CPUやメモリーのボスは元のまま。自動skillは元の位置で固定）
+let SKSETS = {};
 function applySkillSets() {
-  const all = skSetLoad();
+  const all = skSetLoad(); SKSETS = {};
   for (const id of Object.keys(ALTSK)) {
     const d = CH[id]; if (!d || !d.base) continue; const set = all[id], P = skPool(id);
-    if (!Array.isArray(set) || set.length !== d.base.length) { d.sk = d.base.slice(); continue; }
+    if (!Array.isArray(set) || set.length !== d.base.length) continue;
     const L = set.map((k, i) => d.base[i].c === "auto" ? d.base[i] : P.find(x => x.k === k && x.c !== "auto"));
-    d.sk = L.every(Boolean) && new Set(L.map(x => x.k)).size === L.length ? L : d.base.slice();
+    if (L.every(Boolean) && new Set(L.map(x => x.k)).size === L.length) SKSETS[id] = L;
   }
 }
+const skOf = (c, id) => (c && c.side === 0 && SKSETS[id]) || CH[id].sk;
 applySkillSets();
 /* ---------- シャドウガーデン: 陰の実力者ゲージ / 影の刻印 / 覚醒 / I AM ATOMIC ---------- */
 const isKage = c => !!c && (c.id === "sid" || c.id === "shadow");
@@ -2766,7 +2846,7 @@ const CARD_FX = {
     if (rand(2) === 0) { fx("roul", { t: "パルプンテ", opts: ["毒", "skill"], res: 0 }); a.s.poison = Math.max(a.s.poison, 2); fx("st", { u: a.uid, t: "毒", c: "#b05cff", snd: "poison" }); return; }
     fx("roul", { t: "パルプンテ", opts: ["毒", "skill"], res: 1 });
     const all = []; for (const id of IDS) CH[id].sk.forEach((d, i) => { if (d.c !== "auto") all.push({ id, i, d }); });
-    for (let tries = 0; tries < 20; tries++) { const sk = pick(all); const ts = skillTargets(a, sk.d.tg, sk); if (ts.length || ["none", "self"].includes(sk.d.tg)) { const t = ts.length ? pick(ts) : a; fx("cut", { u: a.uid, t: sk.d.n, s: "パルプンテ", c: "#b05cff" }); log(`パルプンテ：${sk.d.n}`); SKILL[skKey(sk.id, sk.i)](a, t); return; } }
+    for (let tries = 0; tries < 20; tries++) { const sk = pick(all); const ts = skillTargets(a, sk.d.tg, sk); if (ts.length || ["none", "self"].includes(sk.d.tg)) { const t = ts.length ? pick(ts) : a; fx("cut", { u: a.uid, t: sk.d.n, s: "パルプンテ", c: "#b05cff" }); log(`パルプンテ：${sk.d.n}`); SKILL[sKey(sk)](a, t); return; } }
   },
   skip: s => { sideOf(foe(s)).skipNext = true; fx("banner", { t: "スキップ", s: "相手の次のターンを飛ばす", c: "#f2c14e" }); },
   reverse: (s, a) => { const es = aliveOf(foe(s)).filter(targetable); if (!es.length) return; const t = pick(es); const x = a.s; if (x.poison) addStatus(t, "poison", a); if (x.panic) addStatus(t, "panic", a); if (x.restrain) addStatus(t, "restrain", a, { n: x.restrain }); for (const d of x.down) addStatus(t, "down", a, { n: d.n }); clearDebuffs(a); fx("snd", { s: "whoosh" }); },
@@ -3510,7 +3590,7 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
   if (UI.cmd === "sk") {
     h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button>`;
     for (const sk of skillList(c)) {
-      const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
+      const key = sKey(sk), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
       const ok = canUseSkill(c, sk), used = (c.used[key] || 0) >= 1;
       h += `<button type="button" class="sk2${used ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"}><span class="t">${costTag(cost, cost === 0 && sk.d.c > 0)}${esc(sk.d.n)}${sk.via ? `<em>${esc(sk.via)}：${esc(CH[sk.id].short)}</em>` : used ? "<em>使用済み</em>" : ""}</span><p>${rich(sk.d.t)}</p></button>`;
     }
@@ -3521,7 +3601,7 @@ function renderCmd(c, mine, canAct, groups, autos, sys, foot) {
     h = `<button type="button" class="back" data-cmd="menu">◀ 戻る</button>${sys.join("")}`;
   } else {
     const a0 = CH[c.id].ab;
-    const left = skillList(c).filter(sk => usesLeft(c, skKey(sk.id, sk.i)) > 0).length;
+    const left = skillList(c).filter(sk => usesLeft(c, sKey(sk)) > 0).length;
     h = `<button type="button" class="cm k-ab" data-cmd="ab"><span class="jp">アビリティ<small>${esc(a0.n)}${abs.length > 1 ? ` ほか${abs.length - 1}` : ""}</small></span><span class="en">ABILITY</span></button>
       <button type="button" class="cm k-sk" data-cmd="sk"${usable ? "" : ' data-none="1"'}><span class="jp">スキル<small>残り ${left}</small></span><span class="en">SKILL</span></button>
       ${sys.length ? `<button type="button" class="cm k-etc" data-cmd="etc"><span class="jp">そのほか<small>${sys.length}</small></span><span class="en">EXTRA</span></button>` : ""}
@@ -3597,7 +3677,7 @@ function renderDock() {
   for (const sk of skillList(c)) {
     const label = sk.via ? `${sk.via}：${CH[sk.id].short}` : "自分のskill";
     if (!groups.has(label)) groups.set(label, []);
-    const key = skKey(sk.id, sk.i), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
+    const key = sKey(sk), freeKey = "sk:" + c.uid + ":" + key, cost = costOf(c.side, sk.d.c, freeKey);
     const ok = canAct && canUseSkill(c, sk), usedN = c.used[key] || 0, max = 1;
     const state = usedN >= max ? "使用済み" : usedN ? `残り${max - usedN}回` : "";
     groups.get(label).push(`<button type="button" class="sk${usedN >= max ? " used" : ""}" data-sk="${key}" ${ok ? "" : "disabled"} title="${esc(sk.d.t)}">${costTag(cost, cost === 0 && sk.d.c > 0)}</span>${esc(sk.d.n)}${state ? `<em>${state}</em>` : ""}</button>`);
@@ -3749,7 +3829,7 @@ async function afterHumanAction() {
   if (S.pendingStolen) { const id = S.pendingStolen; S.pendingStolen = null; await humanChoose(ch(S.turnUid), id); }
 }
 function onSkill(key) {
-  const c = ch(S.turnUid); const sk = skillList(c).find(x => skKey(x.id, x.i) === key); if (!sk || !canUseSkill(c, sk)) return;
+  const c = ch(S.turnUid); const sk = skillList(c).find(x => sKey(x) === key); if (!sk || !canUseSkill(c, sk)) return;
   sfx("click");
   if (["none", "self"].includes(sk.d.tg)) { reactThen(c, "skill", null, () => act(() => useSkill(c, sk, null))); return; }
   setTargets(skillTargets(c, sk.d.tg, sk), `「${sk.d.n}」の対象を選ぶ`, uid => reactThen(c, "skill", uid, () => act(() => useSkill(c, sk, uid))));
@@ -5010,13 +5090,14 @@ const EQ_SVG = {
 };
 const eqIcon = (slot, r) => `<i class="eqi" style="--rc:${r ? EQ_RC[r] : "rgba(255,255,255,.35)"}"><svg viewBox="0 0 24 24">${EQ_SVG[slot]}</svg></i>`;
 const LOOKS = { kazano: [["カード", null], ["立ち絵", "img/stand_kazano.webp"], ["後ろ姿", "img/extra/back_kazano.webp"]] };
-let cuLook = 0, cuSwap = null;
+let cuLook = 0, cuSwap = null, cuMem = false, cuTap = { n: 0, t: 0 };
 function openCustom(sel, pick) {
   applySkillSets();
   S = null; $("app").hidden = true; closeDrawer(); applyBg();
   let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
-  const ids = IDS.filter(id => CH[id].rank), cur = sel && CH[sel] ? sel : ids[0], d = CH[cur];
-  const abK = { start: "ターン開始時", passive: "常時", choose: "選んで発動" }[d.ab.k] || "";
+  const ids = cuMem ? MEM_CU : IDS.filter(id => CH[id].rank), cur = sel && ids.includes(sel) ? sel : ids[0], d = CH[cur], SL = SKSETS[cur] || d.sk;
+  const abK = d.ab ? { start: "ターン開始時", passive: "常時", choose: "選んで発動" }[d.ab.k] || "" : "";
+  const cImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp" })[id] || img(id);
   const eq = eqOf(cur), tot = eqTotal(cur), sum = eqSumText(tot), hpNow = Math.max(1, d.hp + tot.hp);
   const slots = EQ_SLOTS.map(([k, l], i) => { const e = eq[i] && EQUIP[eq[i]];
     return `<button type="button" class="eqslot${pick === k ? " open" : ""}${e ? " on" : ""}" data-slot="${k}" style="--rc:${e ? EQ_RC[e.r] : "rgba(63,224,255,.4)"}">${eqIcon(k, e && e.r)}<span><small>${l}</small><b>${e ? esc(e.n) : "なし"}</b>${e ? `<em>${esc(e.t)}</em>` : "<em>タップで装備</em>"}</span>${e ? `<u>${e.r}</u>` : ""}</button>`; }).join("");
@@ -5024,24 +5105,26 @@ function openCustom(sel, pick) {
       `<button type="button" data-eq="${id}" aria-pressed="${eq.includes(id)}" style="--rc:${EQ_RC[e.r]}">${eqIcon(e.s, e.r)}<span><b>${esc(e.n)}</b><em>${esc(e.t)}</em></span><u>${e.r}</u></button>`).join("")}
       <button type="button" class="eqoff" data-eq="">外す</button></div>` : "";
   const cnt = id => eqOf(id).filter(Boolean).length;
-  el.innerHTML = `<header><button type="button" class="cback" id="cuBack">◀ 戻る</button><h1><span>CUSTOM</span><small>キャラの装備・アビリティ・スキル</small></h1><i></i></header>
-    <div class="cbody"><nav class="clist">${ids.map(id => `<button type="button" data-cu="${id}" aria-pressed="${id === cur}"><img src="${img(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span><em>${CH[id].rank}</em>${cnt(id) ? `<s>装備${cnt(id)}</s>` : ""}</button>`).join("")}</nav>
+  el.innerHTML = `<header><span class="cbl"><button type="button" class="cback" id="cuBack">◀ 戻る</button>${cuMem ? '<button type="button" class="cuback2" id="cuNormal">通常へ ▶</button>' : ""}</span><h1${cuMem ? ' class="mem"' : ""}><span>${cuMem ? "MEMORY CUSTOM" : "CUSTOM"}</span><small>${cuMem ? "メモリーファイターズのスキル" : "キャラの装備・アビリティ・スキル"}</small></h1><i></i></header>
+    <div class="cbody"><nav class="clist">${ids.map(id => `<button type="button" data-cu="${id}" aria-pressed="${id === cur}"><img src="${cImg(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span><em>${CH[id].rank || "M"}</em>${cnt(id) ? `<s>装備${cnt(id)}</s>` : ""}</button>`).join("")}</nav>
     <article class="cdet"><div class="cartw">${(() => { const L = LOOKS[cur], i = L ? Math.min(cuLook, L.length - 1) : 0, u = L && L[i][1];
-      return `<div class="cart${u ? " stand" : ""}" style="background-image:url(${u || img(cur)})"></div>${L ? `<div class="clook">${L.map(([l], j) => `<button type="button" data-look="${j}" aria-pressed="${j === i}">${l}</button>`).join("")}</div>` : ""}`; })()}</div><div class="cinfo">
-      <div class="cname"><em>RANK ${d.rank}</em><h2>${esc(d.name)}</h2><span>HP ${hpNow}${tot.hp ? `<small>（${d.hp}${tot.hp > 0 ? "+" : ""}${tot.hp}）</small>` : ""}</span></div>
-      <section class="ceq"><h3><i>EQUIPMENT</i>装備<small>バトル開始時に反映 ・ 開発中は全部使える</small>${eq.some(Boolean) ? '<button type="button" class="eqclr" id="eqClr">全部外す</button>' : ""}</h3>
-        <div class="eqslots">${slots}</div>${picker}<p class="eqsum">${sum ? "合計：" + esc(sum) : "まだ何も装備していません"}</p></section>
-      <section class="cab"><h3><i>ABILITY</i>アビリティ<b>${esc(d.ab.n)}</b>${abK ? `<small>${abK}</small>` : ""}</h3><p>${rich(d.ab.t)}</p></section>
-      ${d.sk.map((k, i) => `<section class="csk${cuSwap === i ? " open" : ""}"><h3><i>SKILL ${i + 1}</i>${k.c === "auto" ? '<span class="auto">自動</span>' : costTag(k.c)}<b>${esc(k.n)}</b>${k.alt ? '<span class="skalt">入れ替え中</span>' : ""}${k.c === "auto" ? '<small class="sklock">固定</small>' : d.alts ? `<button type="button" class="skswap" data-sw="${i}">${cuSwap === i ? "閉じる" : "⇄ 入れ替え"}</button>` : ""}</h3><p>${rich(k.t)}</p></section>${cuSwap === i ? `<div class="skpick">${skPool(cur).filter(x => x.c !== "auto" && !d.sk.some(y => y.k === x.k)).map(x => `<button type="button" data-skp="${x.k}"><span class="skc">${costTag(x.c)}</span><span><b>${esc(x.n)}</b><em>${rich(x.t)}</em></span><u>${x.alt ? "候補" : "初期"}</u></button>`).join("")}</div>` : ""}`).join("")}
-      ${d.alts && d.sk.some((x, i) => x.k !== d.base[i].k) ? '<button type="button" class="skreset" id="skReset">初期スキルに戻す</button>' : ""}
+      return `<div class="cart${u ? " stand" : ""}" style="background-image:url(${u || cImg(cur)})"></div>${L ? `<div class="clook">${L.map(([l], j) => `<button type="button" data-look="${j}" aria-pressed="${j === i}">${l}</button>`).join("")}</div>` : ""}`; })()}</div><div class="cinfo">
+      <div class="cname"><em>${cuMem ? "MEMORY ・ " : ""}RANK ${d.rank || "S"}</em><h2>${esc(d.name)}</h2><span>HP ${hpNow}${tot.hp ? `<small>（${d.hp}${tot.hp > 0 ? "+" : ""}${tot.hp}）</small>` : ""}</span></div>
+      ${cuMem ? "" : `<section class="ceq"><h3><i>EQUIPMENT</i>装備<small>バトル開始時に反映 ・ 開発中は全部使える</small>${eq.some(Boolean) ? '<button type="button" class="eqclr" id="eqClr">全部外す</button>' : ""}</h3>
+        <div class="eqslots">${slots}</div>${picker}<p class="eqsum">${sum ? "合計：" + esc(sum) : "まだ何も装備していません"}</p></section>`}
+      ${d.ab ? `<section class="cab"><h3><i>ABILITY</i>アビリティ<b>${esc(d.ab.n)}</b>${abK ? `<small>${abK}</small>` : ""}</h3><p>${rich(d.ab.t)}</p></section>` : `<section class="cab"><h3><i>MEMORY</i>メモリーの追加skill</h3><p>${esc(CH[cur.replace(/_m$/, "")].name)}の本来のability・skill（通常カスタムで変更）に、この2つが加わります</p></section>`}
+      ${SL.map((k, i) => `<section class="csk${cuSwap === i ? " open" : ""}"><h3><i>SKILL ${i + 1}</i>${k.c === "auto" ? '<span class="auto">自動</span>' : costTag(k.c)}<b>${esc(k.n)}</b>${k.alt ? '<span class="skalt">入れ替え中</span>' : ""}${k.c === "auto" ? '<small class="sklock">固定</small>' : d.alts ? `<button type="button" class="skswap" data-sw="${i}">${cuSwap === i ? "閉じる" : "⇄ 入れ替え"}</button>` : ""}</h3><p>${rich(k.t)}</p></section>${cuSwap === i ? `<div class="skpick">${skPool(cur).filter(x => x.c !== "auto" && !SL.some(y => y.k === x.k)).map(x => `<button type="button" data-skp="${x.k}"><span class="skc">${costTag(x.c)}</span><span><b>${esc(x.n)}</b><em>${rich(x.t)}</em></span><u>${x.alt ? "候補" : "初期"}</u></button>`).join("")}</div>` : ""}`).join("")}
+      ${d.alts && SL.some((x, i) => x.k !== d.base[i].k) ? '<button type="button" class="skreset" id="skReset">初期スキルに戻す</button>' : ""}
       ${d.sp ? `<section class="csp"><h3><i>SPECIAL</i></h3><p>${rich(d.sp)}</p></section>` : ""}
       ${d.alts ? '<div class="csoon">⇄ でskillを入れ替え（自動skillは固定）。入れ替えはバトル開始時に反映されます</div>' : ""}
     </div></article></div>`;
   const keep = fn => { const y = el.querySelector(".clist").scrollTop, z = el.querySelector(".cdet").scrollTop; fn(); el.querySelector(".clist").scrollTop = y; el.querySelector(".cdet").scrollTop = z; };
-  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => { sfx("menu"); cuLook = 0; const y = el.querySelector(".clist").scrollTop; cuSwap = null; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
+  el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => {
+    if (b.dataset.cu === "kazano" && !cuMem) { const now = Date.now(); cuTap.n = now - cuTap.t < 700 ? cuTap.n + 1 : 1; cuTap.t = now; if (cuTap.n >= 5) { cuTap.n = 0; cuMem = true; cuSwap = null; cuLook = 0; sfx("cutin"); openCustom(MEM_CU[0]); el.classList.remove("memin"); void el.offsetWidth; el.classList.add("memin"); return; } }   // 裏コマンド：案内人を5回タップでメモリーカスタム
+    sfx("menu"); cuLook = 0; const y = el.querySelector(".clist").scrollTop; cuSwap = null; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
   el.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { sfx("menu"); cuSwap = cuSwap === +b.dataset.sw ? null : +b.dataset.sw; keep(() => openCustom(cur, pick)); });
   el.querySelectorAll("[data-skp]").forEach(b => b.onclick = () => {
-    const all = skSetLoad(), set = d.sk.map(x => x.k); set[cuSwap] = b.dataset.skp;
+    const all = skSetLoad(), set = SL.map(x => x.k); set[cuSwap] = b.dataset.skp;
     if (set.every((k, i) => k === d.base[i].k)) delete all[cur]; else all[cur] = set;
     skSetSave(all); applySkillSets(); sfx("decide"); cuSwap = null; keep(() => openCustom(cur, pick));
   });
@@ -5053,6 +5136,7 @@ function openCustom(sel, pick) {
     all[cur] = v; eqSave(all); sfx(b.dataset.eq ? "decide" : "click"); keep(() => openCustom(cur, null));
   });
   const clr = $("eqClr"); if (clr) clr.onclick = () => { const all = eqLoad(); delete all[cur]; eqSave(all); sfx("click"); keep(() => openCustom(cur, null)); };
+  { const nb = $("cuNormal"); if (nb) nb.onclick = () => { sfx("click"); cuMem = false; cuSwap = null; openCustom("kazano"); }; }
   $("cuBack").onclick = () => { sfx("click"); goTitle(); };
 }
 
