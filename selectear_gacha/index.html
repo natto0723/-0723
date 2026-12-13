@@ -476,6 +476,8 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .ms-tile[aria-pressed="true"] { border-color: var(--tc); }
 .ms-tile.ura { border-color: #ffd84a; }
 .ms-slots { position: absolute; z-index: 2; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(1100px, 98vw); height: clamp(170px, 36vh, 330px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 1.4vw, 18px); }
+.ms-slots.n5 { grid-template-columns: repeat(5, 1fr); gap: clamp(3px, .8vw, 12px); }
+.ms-slots.n5 .nm b { font-size: clamp(10px, 1.3vw, 16px); } .ms-slots.n5 .no { font-size: clamp(20px, 3vw, 40px); }
 .ms-slot { position: relative; padding: 0; border: 0; overflow: hidden; background: linear-gradient(180deg, #1a1426, #0a0712); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); cursor: default; }
 .ms-slot.on { cursor: pointer; background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 45%, #0a0712), #0a0712 80%); }
 .ms-slot::after { content: ""; position: absolute; inset: 0; clip-path: inherit; box-shadow: inset 0 0 0 3px var(--tc), inset 0 -60px 60px -30px color-mix(in srgb, var(--tc) 60%, transparent); pointer-events: none; }
@@ -752,7 +754,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ushida: { name: "黒苺", short: "黒苺", img: "img/f_kuroichigo.webp", style: "わがまま王女（巻き込み）", role: "わがまま王女", toId: "kuroichigo", hp: 14, abil: "わがまま王女：味方1人を巻き込んで1ダメージ", needClear: "kuro" }   // 黒苺メモリーを倒すと、牛田5連打で使える   // 秘密：小福田を5連打
   };
   // ドラえもんコラボ限定：メモリーキャラ（STANDARD版）も選べる
-  const MEMX = [["null", "null-ヌル-", "ヌル", "blue", "天使・調整", 16], ["pandaron", "ぱんだろん", "ぱんだろん", "purple", "ネクロマンサー", 14], ["sid", "シド", "シド", "purple", "陰の実力者", 9], ["chiikawa", "ちいかわ", "ちいかわ", "pink", "ちいさな勇気", 7],
+  const MEMX = [["alpha", "アルファ", "アルファ", "purple", "七陰（シドのサブ）", 9], ["beta", "ベータ", "ベータ", "purple", "七陰（シドのサブ）", 8], ["usagi", "うさぎ", "うさぎ", "pink", "ちいかわのサブ", 8], ["hachiware", "ハチワレ", "ハチワレ", "blue", "ちいかわのサブ", 8],
+    ["boku", "ボク", "ボク", "blue", "ヌルのサブ", 9], ["uru", "ウル", "ウル", "blue", "ヌルのサブ", 10], ["ghost_b", "青の亡霊", "青の亡霊", "blue", "ぱんだろんのサブ", 5], ["ghost_r", "赤の亡霊", "赤の亡霊", "red", "ぱんだろんのサブ", 5],["null", "null-ヌル-", "ヌル", "blue", "天使・調整", 16], ["pandaron", "ぱんだろん", "ぱんだろん", "purple", "ネクロマンサー", 14], ["sid", "シド", "シド", "purple", "陰の実力者", 9], ["chiikawa", "ちいかわ", "ちいかわ", "pink", "ちいさな勇気", 7],
     ["wither", "ウィザー", "ウィザー", "green", "ハッカー（完全掌握）", 16], ["kuroichigo", "黒苺", "黒苺", "red", "わがまま王女", 14], ["chou_m", "チャイナマフィア[超（スーパー）ヤン]", "超ヤン", "red", "チャイナマフィア", 36],
     ["ohashi_m", "キングホスト[大橋 央玲]", "キングホスト", "pink", "キングホスト", 10], ["hirabayashi_m", "警察庁長官[平林 頼生]", "警察庁長官", "gold", "警察庁長官", 10]]
     .map(([id, name, short, tone, role, hp]) => ({ id, name, short, kana: "", ...TONES[tone], style: role, role: "MEMORY ・ " + role, hp, abil: "", line: "", img: { null: "img/f_null.webp", pandaron: "img/f_pandaron.webp", chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp" }[id] || `img/f_${id}.webp`, memx: true }));
@@ -1141,8 +1144,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：チャイナマフィア[超（スーパー）ヤン]）／ヘルプなし", "相手が残り1人になったら勝ち（あなたも残り1人で負け）", "大橋［洗脳］毎ターン1人を洗脳し、そのキャラのability・skillを使う。連行監禁は2人拘束", "警察庁長官：全キャラのskillを自由に使い、毎ターン好きなabilityを1つ追加", "超ヤン：HP19・skillが全体攻撃・龍炎強化。反撃技とアーマー中の状態異常が効かない。HP13未満でアーマーが溶ける", "警察庁長官：ラウンドごとに縛りが変わる（回復禁止／ドロー禁止／コスト0）"] },
     { id: "wither", world: "envy", name: "エンヴィー・スクエア", sub: "機械と嫉妬の地", boss: "ウィザー", art: "img/f_wither.webp", bg: "img/bb_m_envy.webp", bgm: "Unwanted strife", hard: true, secret: true,
       rules: ["3人 vs 3人（ホログラム・ウィザー・ホログラム）／ヘルプはあなただけ", "勝利条件：ウィザー本体を倒すこと（全滅で負け）", "分身（ホログラム）や召喚された敵が残っている間、ウィザー本体は狙えない", "フィールド［エンヴィー・スクエア］：あなたのキャラはabilityを使えない。ウィザーとホログラムは、ターンごとにあなたのキャラのabilityから1つを選んで使う", "データが5たまると完全ハック：キャラ1人のability・skill・ジョブ、手札1枚、伏せたトラップを奪われる（キャラは1ラウンドで元に戻る。奪われた技はウィザーが使い続ける）", "ホログラム・ウィザーはターンが来るたびにrootコマンドを1回使う", "ホログラムのロストで開発者コマンド（1体目→タイムリープ／同じ1体目の2回目→ランダムチーム／2体目→スポーンボス）。ほかにも1回、裏コマンドを使う"] },
-    { id: "dora", world: "collab", name: "ドラえもん", sub: "ひみつ道具とウルトラミキサー", boss: "ドラえもん・のび太・しずか・ジャイアン・スネ夫", art: "img/f_dora.webp", bg: "img/bb_m_dora.webp", bgm: "Wings of Victory", hard: true, secret: true, veil: "img/mem_dora_sil.webp", hardOnly: true, danger: true, size: 5, memx: true,
-      rules: ["HARDモード限定・難易度［危険］。5人 vs 5人（ジャイアン・のび太・ドラえもん・しずか・スネ夫）／ヘルプなし。先に全滅した方の負け", "このステージ限定：メモリーキャラ（STANDARD版）を選べる。5回タップのメモリーファイターズも全員使える", "ドラえもん側は大量のひみつ道具を使う：ころばし屋Z（装甲貫通5連発）・改造空気砲・万病薬・スーパー手ぶくろ（常にパワー+5）・ひらりマント（1R完全反射）など", "2ラウンド経過でウルトラミキサー発動：シャドオ（スネ夫×シャドウ）・ドラウィザー（ドラえもん×ウィザー）・ダーク野比（のび太×黒苺）・超ジャイ・ヤン（ジャイアン×超ヤン）・シズ-Sizu-（しずか×ヌル）に強制融合（HARD版・サブなし）", "ドラウィザーがいる間：あなたのabilityは破壊（使えない）。シズがいる間：手札が幻惑（コストだけ見える）", "融合体がロストすると開発者モード［タイムベルト］：通常の姿に戻って1回だけ復活する"] },
+    { id: "dora", world: "collab", name: "ドラえもん", sub: "ひみつ道具とウルトラミキサー", boss: "ドラえもん・のび太・しずか・ジャイアン・スネ夫", art: "img/f_dora.webp", bg: "img/bb_m_dora.webp", bgm: "Case Theophilos → Wings of Victory", hard: true, secret: true, veil: "img/mem_dora_sil.webp", hardOnly: true, danger: true, size: 5, memx: true,
+      rules: ["HARDモード限定・難易度［危険］。5人 vs 5人（ジャイアン・のび太・ドラえもん・しずか・スネ夫）／ヘルプなし。先に全滅した方の負け", "このステージ限定：メモリーキャラ（STANDARD版）を選べる。5回タップのメモリーファイターズも全員使える", "ドラえもん側は大量のひみつ道具を使う：ころばし屋Z（装甲貫通5連発）・改造空気砲・万病薬・スーパー手ぶくろ（常にパワー+5）・ひらりマント（1R完全反射）など", "R2開始時にウルトラミキサー発動（倒れた仲間も全員復活）：シャドオ（スネ夫×シャドウ）・ドラウィザー（ドラえもん×ウィザー）・ダーク野比（のび太×黒苺）・超ジャイ・ヤン（ジャイアン×超ヤン）・シズ-Sizu-（しずか×ヌル）に強制融合（HARD版・サブなし）", "ドラウィザーがいる間：あなたのabilityは破壊（使えない）。シズがいる間：手札が幻惑（コストだけ見える）", "融合体がロストすると開発者モード［タイムベルト］：通常の姿に戻って1回だけ復活する"] },
     { id: "shadow", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_sil.webp", bg: "img/mem_sil.webp", bgm: "？？？", hard: true,
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
     { id: "chii", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
@@ -1204,6 +1207,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const M = mv(MEMS.find(m => m.id === memSel)), full = memTeam.length === TS();
     $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${memHard ? "HARD ・ " : ""}${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
     $("msGrid").innerHTML = pool().map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${memTeam.indexOf(r.id) + 1}</i>` : ""}</button>`; }).join("");
+    $("msSlots").classList.toggle("n5", TS() === 5);
     $("msSlots").innerHTML = [...Array(TS()).keys()].map(i => { const r0 = pool().find(x => x.id === memTeam[i]), r = r0 && view(r0);
       return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}</span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
         : `<div class="ms-slot" style="--tc:#5a5470"><span class="no">${i + 1}</span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");

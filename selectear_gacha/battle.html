@@ -1589,7 +1589,7 @@ const MEMORIES = {
     tag: "本体撃破 ・ 亡霊の加護 ・ ネクロマンサー ・ 時間操作",
     units: [{ bossName: "青の亡霊", bossShort: "青の亡霊", art: "img/f_ghost_b.webp" }, { bossName: "ぱんだろん（ネクロマンサー）", bossShort: "ぱんだろん", art: "img/f_pandaron.webp" }, { bossName: "赤の亡霊", bossShort: "赤の亡霊", art: "img/f_ghost_r.webp" }],
     rules: ["3人 vs 3人（青の亡霊・ぱんだろん・赤の亡霊）／ヘルプはあなただけ・蘇生あり。あなたは全滅で負け", "勝利条件：ぱんだろん本体を倒すこと。亡霊が1体でも残っている間、本体にはダメージが入らない", "亡霊はロストすると場から消え、ぱんだろんのターンに新しい亡霊が2体呼ばれる。亡霊のジョブは17人からランダム（HPは低め）", "ロストゲージ：場でロストが3回起こるたび、青か赤の亡霊が1体増える（最大 青2・赤2）", "青の亡霊［巻き戻し］：仲間のHPをラウンド開始時に戻す／赤の亡霊［早送り］：毎ターン2回動く", "ぱんだろん：攻撃は装甲・バリア・スーパーアーマーを貫通。毎ターン、眠っている子がいなければ1人を眠らせる。相手は全員、ロストしたあなたのキャラのability・skillを使ってくる"] },
-  dora: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "ドラえもん", sub: "ひみつ道具とウルトラミキサー", boss: "dora", enemy: ["gian", "nobita", "dora", "shizuka", "suneo"], bossName: "ドラえもん", noHelp: true, size: 5, loseAt: 99, bg: "bb_m_dora", bgm: "wings", intro: "dora", col: "#3fb6ff",
+  dora: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "ドラえもん", sub: "ひみつ道具とウルトラミキサー", boss: "dora", enemy: ["gian", "nobita", "dora", "shizuka", "suneo"], bossName: "ドラえもん", noHelp: true, size: 5, loseAt: 99, bg: "bb_m_dora", bgm: "theophilos", intro: "dora", col: "#3fb6ff",
     tag: "5 vs 5 ・ ひみつ道具 ・ ウルトラミキサー ・ 危険",
     units: [{ bossName: "ジャイアン", bossShort: "ジャイアン", art: "img/f_gian.webp" }, { bossName: "のび太", bossShort: "のび太", art: "img/f_nobita.webp" }, { bossName: "ドラえもん", bossShort: "ドラえもん", art: "img/f_dora.webp" }, { bossName: "しずか", bossShort: "しずか", art: "img/f_shizuka.webp" }, { bossName: "スネ夫", bossShort: "スネ夫", art: "img/f_suneo.webp" }],
     rules: ["5人 vs 5人／ヘルプなし。先に全滅した方の負け", "2ラウンド経過でウルトラミキサー：5人がメモリーと強制融合", "融合体はロストするとタイムベルトで通常の姿に戻って1回復活"] },
@@ -2014,6 +2014,7 @@ function hurt(tgt, n, src, opt = {}) {
   if (!alive(tgt)) return 0;
   if (wGuarded(tgt) && src && src.side !== tgt.side) { fx("word", { u: tgt.uid, t: S.memory === "kuro" ? "茨の守り：無効" : S.memory === "panda" ? "亡霊の加護：無効" : "ファイアウォール：無効", c: S.memory === "kuro" ? "#ff2f6a" : S.memory === "panda" ? "#b58cff" : "#4ce39a" }); return 0; }
   if (src && src.side === 1 && tgt.side === 0 && n > 0 && S.memory && (S.hard ? MEMORIES[S.memory].hardDmg : MEMORIES[S.memory].enemyDmg)) { const x = n * (S.hard ? MEMORIES[S.memory].hardDmg : MEMORIES[S.memory].enemyDmg); n = Math.floor(x) + (rand(1000) < (x % 1) * 1000 ? 1 : 0); if (n <= 0) { fx("word", { u: tgt.uid, t: "かすり傷", c: "#c9c6d6" }); return 0; } }   // 難易度調整：メモリー側の与ダメージ倍率
+  if (src && src.mixed && tgt.side === 0 && n > 0 && S.memory === "dora" && MEMORIES.dora.mixDmg) { const x = n * MEMORIES.dora.mixDmg; n = Math.max(1, Math.floor(x) + (rand(1000) < (x % 1) * 1000 ? 1 : 0)); }   // 融合体の与ダメージ調整
   if (kuroSide(tgt.side) && n > 0) { const was = kpOf(tgt.side); S.kps[tgt.side] = Math.min(999, was + 5 * n); const now = S.kps[tgt.side]; if (now !== was) fx("st", { u: tgt.uid, t: `+${now - was}%（${now}%）`, c: "#ff2f6a" }); }   // 共有パーセント   // ウィザー本体は分身がいる間ダメージを受けない
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
@@ -3015,7 +3016,8 @@ const TRACKS = [
   { id: "ordeal", name: "Graceful Ordeal", src: "bgm_ordeal.mp3", hidden: true },  // 黒苺
   { id: "nemesis", name: "Nemesis", src: "bgm_nemesis.mp3", hidden: true },  // null-ヌル-
   { id: "luna", name: "Luna Witch Parade", src: "bgm_luna.mp3", hidden: true },  // ぱんだろん
-  { id: "wings", name: "Wings of Victory", src: "bgm_wings.mp3", hidden: true }  // ドラえもん
+  { id: "wings", name: "Wings of Victory", src: "bgm_wings.mp3", hidden: true },  // ドラえもん（ウルトラミキサー後）
+  { id: "theophilos", name: "Case Theophilos", src: "bgm_theophilos.mp3", hidden: true }  // ドラえもん（ウルトラミキサー前）
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -3887,7 +3889,7 @@ async function runGame() {
       log(`── ラウンド${S.round} ──`, "r");
       if (Object.values(S.c).some(x => x.id === "wither")) wSnap();
       if (S.pd) for (const x of Object.values(S.c)) x.pdSnap = x.hp;
-      if (S.memory === "dora" && S.round === 3 && !S.drMixed) { S.drMixed = true; await playFx(); drUltraMix(); await playFx(); }   // 2ラウンド経過：ウルトラミキサー   // 青の亡霊［巻き戻し］の基準
+      if (S.memory === "dora" && S.round === 2 && !S.drMixed) { S.drMixed = true; await playFx(); S.bgmLock = "wings"; BGM.src = ""; bgmPlay(); drUltraMix(); await playFx(); }   // R2開始：ウルトラミキサー（倒れた仲間も復活して融合）＋曲切り替え   // 青の亡霊［巻き戻し］の基準
       for (const x of Object.values(S.c)) if (x.hacked && x.hackUntil && S.round >= x.hackUntil) {   // 完全ハックは1ラウンドで戻る（ウィザーが奪った技はそのまま使える）
         x.hacked = false; x.abOff = false; if (x.wSaved) { x.jobs = x.wSaved.jobs; x.perm = x.wSaved.perm; x.wSaved = null; }
         fx("word", { u: x.uid, t: "ハック解除", c: "#4ce39a" }); log(`${nm(x)}の完全ハックが解けた`, x.side === 0 ? "a" : "e");
@@ -4190,7 +4192,7 @@ const WDEV = {
   time_leap: { cmd: "git reset --hard HEAD~1  # round", n: "タイムリープ", t: () => "1ラウンド前に戻した", ok: () => !!(S.wSnapPrev || S.wSnapCur),
     run: () => {
       const sn = S.wSnapPrev || S.wSnapCur, keep = { wd: S.wd, wDev: S.wDev };
-      for (const [uid, c] of Object.entries(sn.c)) { if (S.c[uid]) { const w = S.c[uid].wStolen, j = S.c[uid].id === "wither" ? S.c[uid].jobs : null, hk = S.c[uid].hacked; Object.assign(S.c[uid], structuredClone(c)); if (S.c[uid].id === "wither") { S.c[uid].wStolen = w; S.c[uid].jobs = j; } if (hk) Object.assign(S.c[uid], { hacked: true, abOff: true, jobs: [] }); elOf(uid)?.remove(); } }
+      for (const [uid, c] of Object.entries(sn.c)) { if (S.c[uid]) { const w = S.c[uid].wStolen, j = S.c[uid].id === "wither" ? S.c[uid].jobs : null, hk = S.c[uid].hacked; Object.assign(S.c[uid], structuredClone(c)); if (S.c[uid].id === "wither") { S.c[uid].wStolen = w; S.c[uid].jobs = j || S.c[uid].jobs || []; } if (hk) Object.assign(S.c[uid], { hacked: true, abOff: true, jobs: [] }); elOf(uid)?.remove(); } }
       sn.sides.forEach((sd, i) => { const uids = S.sides[i].uids; Object.assign(S.sides[i], structuredClone(sd)); S.sides[i].uids = uids; });
       Object.assign(S, keep); S.round = Math.max(1, sn.round);
       return `ラウンド${sn.round}の開始時点に巻き戻した`;
@@ -4426,14 +4428,15 @@ const DRMIX = {
 };
 function drUltraMix() {
   fx("banner", { t: "ウルトラミキサー", s: "強制融合 ・ メモリーと1つになる", c: "#3fb6ff", so: true }); fx("snd", { s: "power" });
-  log("ウルトラミキサー発動！ ドラえもん側の5人がメモリーと融合した", "e");
+  log("ウルトラミキサー発動！ 倒れた仲間も復活し、ドラえもん側の5人がメモリーと融合した", "e");
   for (const c of members(1)) {
-    if (c.lost || !DRMIX[c.id]) continue;
+    if (!DRMIX[c.id]) continue;
+    if (c.lost) { c.lost = false; c.returned = false; c.hp = 1; O({ type: "fx", fx: "revive", uid: c.uid, n: 1 }); fx("snd", { s: "revive", so: true }); fx("word", { u: c.uid, t: "復活", c: "#3fb6ff", so: true }); log(`ウルトラミキサー：${CH[c.id].name}が復活`, "e"); }
     const base = c.id, [mid, name, art, mem, , , th] = DRMIX[base], M = MEMORIES[mem] || {};
     const unit = mid === "chou" ? { ...URA.chou } : {};
     c.drBase = base; c.id = mid; c.mixed = true; c.hirari = false;
     applyUnit(c, { ...unit, bossName: name, bossShort: name, art }, true);
-    c.max = c.maxBase = c.hp = Math.round(c.max * (M.hardHp || 1.5));   // メモリーのHARD版（サブなし）
+    c.max = c.maxBase = c.hp = Math.round(c.max * (M.hardHp || 1.5) * (MEMORIES.dora.mixHp ?? 1));   // メモリーのHARD版（サブなし）
     if (M.hardArmor) c.superArmor = true;
     if (mid === "shadow") c.shadowMode = true;
     if (base === "gian") c.s.pow = Math.max(0, c.s.pow - 5);   // 手ぶくろは超ヤンの剛腕に置き換わる
