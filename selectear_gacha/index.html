@@ -464,8 +464,9 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .ms-vs .v { font: 900 italic 26px var(--font-latin); color: #fff; text-shadow: 0 0 12px #ff2f5b; }
 .ms-vs img { width: 44px; height: 44px; object-fit: cover; object-position: center 18%; border-radius: 4px; border: 1.5px solid #fff; }
 .ms-vs .t { display: grid; overflow: hidden; } .ms-vs small { font: 700 10px var(--font-body); color: #ffc2cf; } .ms-vs b { font: 900 14px var(--font-body); color: #fff; overflow: hidden; text-overflow: ellipsis; }
-.ms-grid { position: absolute; z-index: 2; top: calc(130px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(960px, 96vw); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.ms-tile { position: relative; width: clamp(56px, 7.4vw, 84px); aspect-ratio: 1; padding: 0; border: 2px solid rgba(255, 255, 255, .18); background: #120d1c; overflow: hidden; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: transform .12s, border-color .12s, box-shadow .12s; }
+#memsel { --msh: clamp(170px, 36vh, 330px); }
+.ms-grid { position: absolute; z-index: 2; top: calc(130px + env(safe-area-inset-top, 0px)); bottom: calc(26px + var(--msh) + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: min(960px, 96vw); display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px; }
+.ms-tile { position: relative; flex: none; width: clamp(50px, min(7.4vw, 9vh), 84px); aspect-ratio: 1; padding: 0; border: 2px solid rgba(255, 255, 255, .18); background: #120d1c; overflow: hidden; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); transition: transform .12s, border-color .12s, box-shadow .12s; }
 .memc.masked img { filter: brightness(0) !important; }
 .memc.masked img { border-color: #333; box-shadow: 0 0 18px rgba(76, 227, 154, .35); }
 .ms-tile img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; filter: saturate(.9) brightness(.85); transition: filter .12s; }
@@ -475,7 +476,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .ms-tile:hover img, .ms-tile[aria-pressed="true"] img { filter: none; }
 .ms-tile[aria-pressed="true"] { border-color: var(--tc); }
 .ms-tile.ura { border-color: #ffd84a; }
-.ms-slots { position: absolute; z-index: 2; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(1100px, 98vw); height: clamp(170px, 36vh, 330px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 1.4vw, 18px); }
+.ms-slots { position: absolute; z-index: 2; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(1100px, 98vw); height: var(--msh); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 1.4vw, 18px); }
 .ms-slots.n5 { grid-template-columns: repeat(5, 1fr); gap: clamp(3px, .8vw, 12px); }
 .ms-slots.n5 .nm b { font-size: clamp(10px, 1.3vw, 16px); } .ms-slots.n5 .no { font-size: clamp(20px, 3vw, 40px); }
 .ms-slot { position: relative; padding: 0; border: 0; overflow: hidden; background: linear-gradient(180deg, #1a1426, #0a0712); clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); cursor: default; }
@@ -503,7 +504,7 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 @keyframes msBand { 0% { transform: rotate(-6deg) scaleY(0); } 100% { transform: rotate(-6deg) scaleY(1); } }
 @keyframes msWord { 0% { transform: scale(2.4); opacity: 0; filter: blur(6px); } 100% { transform: none; opacity: 1; filter: none; } }
 @keyframes msPulse { 50% { box-shadow: 0 0 70px #ff2f5b; } }
-@media (max-width: 600px) { #memsel .place small { display: none; } .ms-chal b { font-size: 40px; } .ms-grid { top: calc(134px + env(safe-area-inset-top, 0px)); gap: 4px; } .ms-vs { top: calc(64px + env(safe-area-inset-top, 0px)); padding-right: 12px; } .ms-vs b { font-size: 12px; max-width: 58vw; } .ms-slots { height: 28vh; } }
+@media (max-width: 600px) { #memsel .place small { display: none; } .ms-chal b { font-size: 40px; } .ms-grid { top: calc(134px + env(safe-area-inset-top, 0px)); gap: 4px; } .ms-vs { top: calc(64px + env(safe-area-inset-top, 0px)); padding-right: 12px; } .ms-vs b { font-size: 12px; max-width: 58vw; } #memsel { --msh: 28vh; } }
 
 .holos.busy .holo:not(.go) { pointer-events: none; opacity: .5; transition: opacity .3s; }
 .holo.go .proj { animation: holoGo .7s ease-in forwards !important; }
@@ -576,7 +577,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <div class="bgimg mbg" id="msBg"></div>
   <div class="topbar">
     <button class="btn-s" type="button" id="msBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
-    <div class="place"><b>SELECT FIGHTERS</b><small>挑むメンバーを3人（もう一度タップで外す）</small></div>
+    <div class="place"><b>SELECT FIGHTERS</b><small id="msPlaceSub">挑むメンバーを3人（もう一度タップで外す）</small></div>
     <span style="width:74px"></span>
   </div>
   <div class="ms-vs" id="msVs"></div>
@@ -1207,7 +1208,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const M = mv(MEMS.find(m => m.id === memSel)), full = memTeam.length === TS();
     $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${memHard ? "HARD ・ " : ""}${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
     $("msGrid").innerHTML = pool().map(r0 => { const r = view(r0), n = memTeam.filter(x => x === r.id).length; return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c}" aria-pressed="${n > 0}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${n ? `<i>${memTeam.indexOf(r.id) + 1}</i>` : ""}</button>`; }).join("");
-    $("msSlots").classList.toggle("n5", TS() === 5);
+    $("msSlots").classList.toggle("n5", TS() === 5); $("msPlaceSub").textContent = `挑むメンバーを${TS()}人（もう一度タップで外す）`;
     $("msSlots").innerHTML = [...Array(TS()).keys()].map(i => { const r0 = pool().find(x => x.id === memTeam[i]), r = r0 && view(r0);
       return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}</span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
         : `<div class="ms-slot" style="--tc:#5a5470"><span class="no">${i + 1}</span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");
