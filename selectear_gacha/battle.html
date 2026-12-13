@@ -764,6 +764,46 @@ body.pd.sh-s #app { animation: sgShakeS .32s linear; } body.pd.sh-l #app { anima
 .pdi-order { position: absolute; margin: 0; text-align: center; font: 900 clamp(22px, 5.6vw, 72px)/1.3 var(--font-display); letter-spacing: .06em; word-break: keep-all; color: #fff; text-shadow: 0 0 24px #b58cff, 0 0 70px #7fd8ff, 3px 3px 0 #1b1440; opacity: 0; transform: scale(1.3); filter: blur(10px); z-index: 3; padding: 0 16px; }
 .pdi-order small { display: block; font: 700 clamp(11px, 1.8vw, 15px) var(--font-body); letter-spacing: .5em; color: #9fe8ff; margin-bottom: 10px; }
 .pdi.s4 .pdi-order { opacity: 1; transform: none; filter: none; transition: all 1.1s cubic-bezier(.2, .8, .2, 1); }
+.mi5 { background: #000; }
+.mi5-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.12); transition: opacity .7s, transform 4s ease-out, filter .8s; }
+.mi5.s1 .mi5-img { opacity: 1; transform: scale(1); }
+.mi5.s3 .mi5-img, .mi5.s3 .mi5-say, .mi5.s3 .mi5-fx { opacity: 0 !important; transition: opacity .5s; }
+.mi5-fx { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.mi5.s1 .mi5-fx { opacity: 1; }
+.mi5-say { position: absolute; left: 0; right: 0; bottom: 10%; margin: 0; text-align: center; z-index: 3; }
+.mi5-say small { display: block; font: 700 clamp(11px, 1.8vw, 15px) var(--font-body); letter-spacing: .4em; color: #fff; opacity: .85; margin-bottom: 8px; }
+.mi5-say span { display: inline-block; font: 900 clamp(28px, 7vw, 84px)/1.2 var(--font-display); letter-spacing: .06em; color: #fff; padding: 4px 40px; -webkit-text-stroke: 1.5px var(--k2); paint-order: stroke fill; text-shadow: 3px 3px 0 #000, 0 0 22px var(--k1), 0 0 60px var(--k1); background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .65) 18%, rgba(0, 0, 0, .65) 82%, transparent); opacity: 0; transform: scale(1.5); }
+.mi5.s2 .mi5-say span { opacity: 1; transform: none; transition: transform .3s cubic-bezier(.2, 1.6, .4, 1), opacity .15s; }
+.mi5-order { position: absolute; margin: 0; padding: 0 16px; text-align: center; font: 900 clamp(26px, 6vw, 76px)/1.3 var(--font-display); letter-spacing: .08em; color: #fff; text-shadow: 3px 3px 0 #000, 0 0 24px var(--k1), 0 0 70px var(--k1); opacity: 0; transform: scale(1.3); filter: blur(10px); z-index: 3; word-break: keep-all; }
+.mi5-order small { display: block; font: 800 clamp(12px, 2vw, 18px) var(--font-num); letter-spacing: .6em; color: var(--k1); margin-bottom: 10px; }
+.mi5.s4 .mi5-order { opacity: 1; transform: none; filter: none; transition: all .6s cubic-bezier(.2, .8, .2, 1); }
+.mi5-ag { --k1: #ff2f3b; --k2: #8a0010; background: radial-gradient(circle at 50% 40%, #3a0006, #000 75%); }
+.mi5-ag .mi5-fx { background: repeating-linear-gradient(-45deg, transparent 0 40px, rgba(255, 30, 40, .08) 40px 60px); animation: agPulse 1s ease-in-out infinite; }
+.mi5-ag.s4 .mi5-order { animation: agShake .4s linear 2; }
+@keyframes agPulse { 50% { filter: brightness(1.6); } }
+@keyframes agShake { 25% { translate: -6px 3px; } 50% { translate: 5px -4px; } 75% { translate: -3px -2px; } }
+.mi5-pr { --k1: #8fb8ff; --k2: #1c2f6a; background: radial-gradient(circle at 50% 40%, #0d1838, #000 75%); }
+.mi5-pr .mi5-fx { background: linear-gradient(180deg, transparent 45%, rgba(170, 205, 255, .35) 50%, transparent 55%) 0 0 / 100% 200%; animation: prScanI 2s linear infinite; }
+@keyframes prScanI { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
+body.ag #sgfx, body.pr #sgfx { display: block; } body.ag #sgc, body.ag #sgvig, body.ag #sgeyes, body.ag #wzc, body.pr #sgc, body.pr #sgvig, body.pr #sgeyes, body.pr #wzc { display: none; }
+body.ag.sh-s #app, body.pr.sh-s #app { animation: sgShakeS .32s linear; } body.ag.sh-l #app, body.pr.sh-l #app { animation: sgShakeL .75s linear; }
+.ag-ember { position: absolute; bottom: -10px; width: var(--s, 4px); height: var(--s, 4px); border-radius: 50%; background: #ffb070; box-shadow: 0 0 8px #ff3b1f, 0 0 16px #ff1f2f; animation: agRise var(--d, 6s) linear forwards; pointer-events: none; }
+@keyframes agRise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx), -100vh); opacity: 0; } }
+.ag-trefoil { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 3px solid #ff2f3b; background: conic-gradient(from -30deg, rgba(255, 47, 59, .55) 0 60deg, transparent 60deg 120deg, rgba(255, 47, 59, .55) 120deg 180deg, transparent 180deg 240deg, rgba(255, 47, 59, .55) 240deg 300deg, transparent 300deg); -webkit-mask: radial-gradient(circle, transparent 14%, #000 15%, #000 62%, transparent 63%, transparent 70%, #000 71%); mask: radial-gradient(circle, transparent 14%, #000 15%, #000 62%, transparent 63%, transparent 70%, #000 71%); box-shadow: 0 0 20px #ff1f2f; animation: agTre .9s ease-out forwards; pointer-events: none; }
+@keyframes agTre { from { transform: scale(.4) rotate(0); opacity: 1; } to { transform: scale(1.4) rotate(120deg); opacity: 0; } }
+.ag-bolt { position: absolute; width: var(--l, 80px); height: 3px; transform-origin: 0 50%; transform: rotate(var(--r)); background: linear-gradient(90deg, #fff, #ff2f3b 40%, transparent); box-shadow: 0 0 10px #ff1f2f; animation: agBolt .42s steps(3) forwards; pointer-events: none; }
+@keyframes agBolt { 0% { opacity: 1; clip-path: inset(0 60% 0 0); } 60% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; } }
+.pr-light { position: absolute; top: -10vh; width: 26vw; height: 130vh; margin-left: -13vw; transform-origin: 50% 0; background: linear-gradient(180deg, rgba(200, 220, 255, .22), rgba(200, 220, 255, .05) 70%, transparent); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); animation: prSweep 7s ease-in-out infinite alternate; pointer-events: none; mix-blend-mode: screen; }
+@keyframes prSweep { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+.pr-scan { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, #bcd6ff, transparent); box-shadow: 0 0 18px #8fb8ff; opacity: .7; animation: prScan 3.2s linear forwards; pointer-events: none; }
+@keyframes prScan { from { transform: translateY(0); } to { transform: translateY(100vh); opacity: 0; } }
+.pr-cuff { position: absolute; width: 0; height: 0; pointer-events: none; }
+.pr-cuff i { position: absolute; width: 54px; height: 54px; margin: -27px; border-radius: 50%; border: 5px solid #dfe8ff; box-shadow: 0 0 12px #8fb8ff, inset 0 0 8px #8fb8ff; animation: prCuff .9s ease-out forwards; }
+.pr-cuff i + i { animation-name: prCuff2; }
+@keyframes prCuff { from { transform: translate(-60px, 0) scale(.6); opacity: 1; } 40% { transform: translate(-18px, 0) scale(1); } to { transform: translate(-18px, 0) scale(1.1); opacity: 0; } }
+@keyframes prCuff2 { from { transform: translate(60px, 0) scale(.6); opacity: 1; } 40% { transform: translate(18px, 0) scale(1); } to { transform: translate(18px, 0) scale(1.1); opacity: 0; } }
+.pr-stamp { position: absolute; margin: 0; translate: -50% -50%; font: 900 26px var(--font-display); letter-spacing: .2em; color: #dfe8ff; border: 3px solid #dfe8ff; border-radius: 6px; padding: 2px 10px; text-shadow: 0 0 8px #3f6bd8; box-shadow: 0 0 12px #3f6bd8; rotate: -12deg; animation: prStamp 1s ease-out forwards; pointer-events: none; }
+@keyframes prStamp { 0% { transform: scale(2.2); opacity: 0; } 20% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 .nli { background: radial-gradient(circle at 50% 40%, #1a2a5c, #05030c 75%); }
 .nli .nl-feather { z-index: 2; }
 .nli-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.08); transition: opacity 1.4s, transform 6s ease-out, filter 1s; }
@@ -785,7 +825,7 @@ body.pd.sh-s #app { animation: sgShakeS .32s linear; } body.pd.sh-l #app { anima
 .nli.s1 .nli-say small { opacity: 1; }
 .nli-say .a, .nli-say .b { display: block; font: 900 clamp(36px, 9vw, 96px)/1.15 var(--font-display); letter-spacing: .06em; text-shadow: 0 0 18px #8fb8ff, 0 0 50px #3a4fd8, 3px 3px 0 #1b1440; opacity: 0; transform: scale(1.6); }
 .nli.s2 .nli-say .a { opacity: 1; transform: none; transition: transform .35s cubic-bezier(.2, 1.6, .4, 1), opacity .2s; }
-.nli-say .b { font-size: clamp(22px, 5vw, 52px); color: #ffd6f0; text-shadow: 0 0 16px #ff8ad5; transform: translateY(16px); }
+.nli-say .b { font-size: clamp(30px, 6.8vw, 70px); color: #fff; -webkit-text-stroke: 1.5px #b0307a; paint-order: stroke fill; text-shadow: 0 2px 0 #5a1040, 0 0 14px #ff5fbf, 0 0 34px #ff8ad5; background: linear-gradient(90deg, transparent, rgba(30, 6, 30, .72) 20%, rgba(30, 6, 30, .72) 80%, transparent); width: fit-content; margin: 10px auto 0; padding: 4px 48px; transform: translateY(16px); }
 .nli.s3 .nli-say .b { opacity: 1; transform: none; transition: all .5s; }
 .nli.s3 .nli-say .a { transform: scale(.92); opacity: .75; transition: all .5s; }
 .nli-kneel { position: absolute; margin: 0; font: 900 clamp(44px, 12vw, 128px)/1 var(--font-display); letter-spacing: .3em; color: #fff; text-shadow: 0 0 24px #fff2a8, 0 0 70px #8fb8ff, 0 0 120px #fff; opacity: 0; transform: scale(1.25); filter: blur(8px); z-index: 4; }
@@ -1494,12 +1534,12 @@ const MEMORIES = {
     tag: "三体同時撃破 ・ ふっかつ ・ TRIO SYNC",
     units: [{ bossName: "うさぎ", bossShort: "うさぎ", art: "img/f_usagi.webp" }, { bossName: "ちいかわ", bossShort: "ちいかわ", art: "img/f_chiikawa.webp" }, { bossName: "ハチワレ", bossShort: "ハチワレ", art: "img/f_hachiware.webp" }],
     rules: ["3人 vs 3人（うさぎ・ちいかわ・ハチワレ）／ヘルプなし。あなたは全滅で負け",  "勝利条件：同じラウンドのうちに3体ともスタンさせること", "スタンした子は、ラウンドの終わりにHP1/3でふっかつする（スタンしなかった子のHPはそのまま）", "ちいかわ：仲間に小さなシールド・1度だけスタンを防ぐ／ハチワレ：解析と状態異常の無効化／うさぎ：先制と妨害", "TRIO SYNC：なかよしゲージが8たまると「みんなで大騒ぎ！」（3体同時攻撃・パワー+1・あなたの全員に状態異常）"] },
-  anger: { hardHp: 1.3, hardDmg: 1.5, enemyHp: 0.6, enemyDmg: 0.95, name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP22 ・ skill全体攻撃 ・ 反撃無効",
+  anger: { hardHp: 1.3, hardDmg: 1.5, enemyHp: 0.6, enemyDmg: 0.95, name: "アンガーコロシアム", sub: "戦と憤怒の監獄", boss: "chou", intro: "anger", bossName: "チャイナマフィア[超（スーパー）ヤン]", art: "img/f_chou_memory.webp", hpMul: 3, bg: "bb_m_anger", bgm: "naraku", tag: "スーパーアーマー ・ HP22 ・ skill全体攻撃 ・ 反撃無効",
     units: [{ bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }], col: "#ff2f5b",
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは22（メモリー用に強化）。skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
   love: { hardHp: 2.3, hardDmg: 1.3, hardArmor: true, enemyHp: 0.65, name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホスト[大橋 央玲]の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { hardHp: 1.6, hardDmg: 1.6, enemyHp: 0.52, enemyDmg: 0.33, name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
+  pride: { hardHp: 1.6, hardDmg: 1.6, enemyHp: 0.52, enemyDmg: 0.33, name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", intro: "pride", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
     units: [
       { bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
       { bossName: "警察庁長官[平林 頼生]", bossShort: "警察庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
@@ -1631,7 +1671,7 @@ const aliveOf = s => { const out = members(s).filter(c => alive(c) && c.side ===
 const targetable = c => alive(c) && c.s.home <= 0 && !wGuarded(c);
 // ウィザー: while a hologram or a summoned enemy is still up, the body cannot be targeted
 // 黒苺の共有パーセント: MEMORY の黒苺側、または黒苺（牛田5連打）がいるグループ
-const kuroSide = s => !!S && ((S.memory === "kuro" && s === 1) || members(s).some(x => x.id === "kuroichigo"));
+const kuroSide = s => !!S && members(s).some(x => x.id === "kuroichigo" && !x.lost);   // 黒苺がロストすると、共有パーセントは共有されなくなる
 const kpOf = s => ((S.kps = S.kps || [0, 0])[s]) || 0;
 const wGuarded = c => !!(S && ((S.memory === "wither" && c.id === "wither" && c.side === 1 && aliveOf(1).some(x => x.uid !== c.uid))
   || (S.memory === "kuro" && c.id === "kuroichigo" && c.side === 1 && !members(1).some(x => x.uid !== c.uid && x.lost))
@@ -2970,7 +3010,7 @@ async function playFx() {
     if (e.k === "dmg") {
       const p = centerOf(e.u); put("n-num", e.lie ? "1京" : String(e.n), { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#ff2f5b");
       retrig(elOf(e.u), "recoil");
-      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (krOn()) await sleep(140 + krHit(e)); else if (nlOn()) await sleep(140 + nlHit(e)); else if (pdOn()) await sleep(140 + pdHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
+      if (sgOn()) await sleep(140 + sgHit(e)); else if (wzOn()) await sleep(140 + wzHit(e)); else if (krOn()) await sleep(140 + krHit(e)); else if (nlOn()) await sleep(140 + nlHit(e)); else if (pdOn()) await sleep(140 + pdHit(e)); else if (agOn()) await sleep(140 + agHit(e)); else if (prOn()) await sleep(140 + prHit(e)); else if (ckOn()) await sleep(140 + ckHit(e)); else { sfx(e.n >= 4 ? "hitM" : "hitS"); await sleep(140); }
     } else if (e.k === "heal" && e.n > 0) {
       const p = centerOf(e.u); put("n-num", "+" + e.n, { left: p.x + "px", top: p.y + "px" }).style.setProperty("--c", "#5dff9a"); if (ckOn()) ckHeal(e); else sfx("heal"); await sleep(120);
     } else if ((e.k === "st" || e.k === "word") && e.u && !e.so) {
@@ -3807,13 +3847,15 @@ async function start(ally, enemy, opt = {}) {
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
   $("tout").innerHTML = ""; $("term").hidden = true;
-  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null"); pdSetup(opt.memory === "panda");
+  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null"); pdSetup(opt.memory === "panda"); agSetup(opt.memory === "anger"); prSetup(opt.memory === "pride");
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
   if (intro && MEMORIES[opt.memory].intro === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "wither") { BGM.src = ""; bgmPlay(); await wzIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "kuro") { BGM.src = ""; bgmPlay(); await krIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "null") { BGM.src = ""; bgmPlay(); await nlIntro(); }
   else if (intro && MEMORIES[opt.memory].intro === "panda") { BGM.src = ""; bgmPlay(); await pdIntro(); }
+  else if (intro && MEMORIES[opt.memory].intro === "anger") { BGM.src = ""; bgmPlay(); await memIntro5("ag", "img/anger_intro.webp", "MEMORY ・ アンガーコロシアム", "ガキが舐めてると潰すぞ", "中華マフィアのドン出現！<br>警戒して倒せ！", "WARNING"); }
+  else if (intro && MEMORIES[opt.memory].intro === "pride") { BGM.src = ""; bgmPlay(); await memIntro5("pr", "img/pride_intro.webp", "MEMORY ・ 警察庁長官", "完璧な計画は狂わない", "逃げ切れ", "ESCAPE"); }
   else if (intro) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && !intro) BGM.src = ""; bgmPlay();
   render();
@@ -4182,18 +4224,19 @@ function nlIntro() {   // 10 s：オレのターンッ！なんてね笑 → 天
     let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
     const fe = setInterval(() => { const f = document.createElement("i"); f.className = "nl-feather"; f.style.left = Math.random() * 100 + "vw"; f.style.setProperty("--dx", (Math.random() * 20 - 10) + "vw"); f.style.setProperty("--d", (4 + Math.random() * 3) + "s"); f.style.setProperty("--r", Math.random() * 360 + "deg"); d.append(f); setTimeout(() => f.remove(), 7000); }, 180);
     const end = () => { if (done) return; done = true; clearInterval(fe); T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
-    at(200, () => { d.classList.add("s1"); sfx("seraph"); });
-    at(1600, () => { d.classList.add("s2"); sfx("bell"); sgFlash("#ffffff", .5, .35); });
-    at(4000, () => { d.classList.add("s3"); sfx("revive"); });
+    at(200, () => d.classList.add("s1"));   // 戦闘前アニメーションはSEなし
+    at(1600, () => { d.classList.add("s2"); sgFlash("#ffffff", .5, .35); });
+    at(4000, () => d.classList.add("s3"));
     at(6600, () => d.classList.add("s4"));   // フェードアウト
-    at(7600, () => { d.classList.add("s5"); sfx("seraph"); sfx("stigma"); sgFlash("#fff2a8", .6, .45); });
+    at(7600, () => { d.classList.add("s5"); sgFlash("#fff2a8", .6, .45); });
     at(10000, end);
     d.querySelector(".sgi-skip").onclick = end;
   });
 }
 /* ぱんだろん（ネクロマンサー）：墓地・時間・睡眠（亡霊・時計・Zzz） */
 const pdOn = () => !!(S && S.memory === "panda");
-const memCut = (c, kind) => c.side !== 1 ? null : nlOn() ? (kind === "ab" ? ["ability ・ 天啓", "#fff2a8", "bell"] : ["skill ・ 天使の御業", "#cfe0ff"]) : pdOn() ? (kind === "ab" ? ["ability ・ 降霊術", "#9fe8ff", "gong"] : ["skill ・ 墓守の魔法", "#c9a8ff"]) : null;
+const memCut = (c, kind) => c.side !== 1 ? null : nlOn() ? (kind === "ab" ? ["ability ・ 天啓", "#fff2a8", "bell"] : ["skill ・ 天使の御業", "#cfe0ff"]) : pdOn() ? (kind === "ab" ? ["ability ・ 降霊術", "#9fe8ff", "gong"] : ["skill ・ 墓守の魔法", "#c9a8ff"])
+  : agOn() ? (kind === "ab" ? ["ability ・ ドンの掟", "#ff3b3b", "fire"] : ["skill ・ 龍の制裁", "#ff7a3b"]) : prOn() ? (kind === "ab" ? ["ability ・ 完璧な計画", "#9fc8ff", "siren"] : ["skill ・ 国家権力", "#dfe8ff"]) : null;
 const pdNecro = c => (S && S.memory === "panda" && (c.homeSide ?? c.side) === 1 && !c.hacked) ? [...new Set(members(0).filter(x => x.lost && !x.returned).map(x => x.id))] : [];
 const pdGhostHp = () => { const M = MEMORIES.panda, m = S.hard ? (M.hardHp || 1) : (M.enemyHp || 1); return Math.max(1, Math.round(CH.ghost_b.hp * m)); };
 function pdMake(g, col) {   // a ghost: fresh HP, a random job from the 17
@@ -4260,6 +4303,55 @@ function pdIntro() {   // 僕の奴隷にしてあげるね → 亡霊を破壊�
     at(9500, end);
     d.querySelector(".sgi-skip").onclick = end;
   });
+}
+/* 戦闘前アニメーション（5秒・SEなし）：台詞 → フェード → 指令 */
+function memIntro5(k, img, sub, say, order, tag) {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = `wzi mi5 mi5-${k}`;
+    d.innerHTML = `<div class="mi5-img" style="background-image:url(${img})"></div><div class="mi5-fx"></div><p class="mi5-say"><small>${sub}</small><span>${say}</span></p><p class="mi5-order"><small>${tag}</small>${order}</p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 450); };
+    at(100, () => d.classList.add("s1"));
+    at(700, () => d.classList.add("s2"));
+    at(2700, () => d.classList.add("s3"));   // フェードアウト
+    at(3200, () => { d.classList.add("s4"); sgFlash(k === "ag" ? "#ff2f3b" : "#bcd6ff", .45, .4); });
+    at(5000, end);
+    d.querySelector(".sgi-skip").onclick = end;
+  });
+}
+/* アンガーコロシアム：赤い火の粉・放射の紋・赤い稲妻 */
+const agOn = () => !!(S && S.memory === "anger");
+function agSetup(on) {
+  document.body.classList.toggle("ag", on);
+  if (!on || agSetup.t) return;
+  agSetup.t = setInterval(() => { if (!document.body.classList.contains("ag")) { clearInterval(agSetup.t); agSetup.t = 0; return; }
+    sgAdd("ag-ember", { left: Math.random() * 100 + "vw", "--dx": (Math.random() * 14 - 7) + "vw", "--d": (4 + Math.random() * 4) + "s", "--s": (3 + Math.random() * 5) + "px" }, 8500); }, 260);
+}
+function agHit(e) {
+  const t = ch(e.u); if (!t) return 0; const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
+  sgAdd("ag-trefoil", { left: p.x + "px", top: p.y + "px" }, 900);
+  for (let i = 0; i < 2 + Math.min(4, n); i++) sgAdd("ag-bolt", { left: p.x + "px", top: p.y + "px", "--r": (Math.random() * 360) + "deg", "--l": (50 + Math.random() * 70) + "px" }, 420);
+  if (mine && n >= 4) { sfx("heavy"); sgShake("l"); sgFlash("#ff1f2f", .5, .45); return 240; }
+  sfx(n >= 3 ? "hitM" : "hitS"); if (mine) sgShake("s"); return 90;
+}
+/* 警察庁長官：サーチライト・監視スキャン・検挙スタンプ */
+const prOn = () => !!(S && S.memory === "pride");
+function prSetup(on) {
+  document.body.classList.toggle("pr", on);
+  document.querySelectorAll(".pr-light").forEach(x => x.remove());
+  if (!on) return;
+  const fx2 = $("sgfx"); if (fx2) for (let i = 0; i < 2; i++) { const l = document.createElement("i"); l.className = "pr-light"; l.style.left = (i ? 78 : 22) + "vw"; l.style.animationDelay = (i * -3.5) + "s"; fx2.append(l); }
+  if (prSetup.t) return;
+  prSetup.t = setInterval(() => { if (!document.body.classList.contains("pr")) { clearInterval(prSetup.t); prSetup.t = 0; return; }
+    sgAdd("pr-scan", {}, 3200); }, 5200);
+}
+function prHit(e) {
+  const t = ch(e.u); if (!t) return 0; const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
+  sgAdd("pr-cuff", { left: p.x + "px", top: p.y + "px" }, 900, "<i></i><i></i>");
+  if (mine) sgAdd("pr-stamp", { left: p.x + "px", top: p.y + "px" }, 1000, n >= 4 ? "検挙" : "確保");
+  if (mine && n >= 4) { sfx("siren"); sgShake("l"); sgFlash("#bcd6ff", .5, .45); return 240; }
+  sfx(mine ? "chain" : "hitS"); if (mine) sgShake("s"); return 90;
 }
 /* the look: matrix rain, glitches, terminal scenes */
 function wzSetup(on) {
