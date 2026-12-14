@@ -469,6 +469,7 @@ body.p005 [data-holo="dev"], body.p005 [data-g="dev"] { display: none !important
   .device .side i { width: 26px; height: 26px; }
 }
 @media (max-height: 520px) { .card3d { width: min(52vh, 40vw); } .team { grid-template-columns: repeat(3, minmax(0, 150px)); } .device { width: min(420px, 60vw); } }
+@media (max-height: 620px) and (min-height: 521px) { .team { grid-template-columns: repeat(3, minmax(0, 180px)); } #result .wrap { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .draw::before, #summon .bg.charge, .cue, .sumtxt span { animation: none !important; } }
 
 /* the projector pad: a soft, lighter glow behind the card layer, blinking out of step per hologram */
@@ -748,6 +749,40 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     for (const el of document.querySelectorAll("[src]")) el.setAttribute("src", A(el.getAttribute("src")));
     for (const s of document.querySelectorAll("style")) s.textContent = s.textContent.replace(/url\((img\/[^)]+)\)/g, (m, q) => `url(${A(q)})`);
   }
+  /* iPhone：横画面はPC版と同じ配置（高さ560の仮想画面を縮小して表示）。縦に持ったときは横画面を90度回して表示する。
+     バトルは中のフレームが仮想画面の大きさになるので、そのままPCと同じ配置になる */
+  const PH = (() => {
+    const P = { on: false, vw: 0, vh: 0, k: 1, rot: false, tx: 0, ty: 0, pt: (x, y) => [x, y] };
+    let phone = false; try { phone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 500; } catch {}
+    if (!phone || /[?&#]nophone/.test(location.href)) return P;
+    P.on = true;
+    const VH = 560, styles = [...document.querySelectorAll("style")].map(el => ({ el, t: el.textContent }));
+    const unit = t => t.replace(/(-?\d*\.?\d+)(?:d|s|l)?v(w|h|min|max)\b/g, (m, n, u) => `calc(${n} * var(--pv${u}))`);
+    const mq = (t, vw, vh) => t.replace(/@media([^{]+)\{/g, (m, cond) => "@media" + cond.replace(/\(\s*(max-width|min-width|max-height|min-height|orientation)\s*:\s*([\w.]+)\s*\)/g, (mm, f, v) => {
+      const n = parseFloat(v), ok = f === "max-width" ? vw <= n : f === "min-width" ? vw >= n : f === "max-height" ? vh <= n : f === "min-height" ? vh >= n : (v === "landscape") === (vw >= vh);
+      return ok ? "(min-width: 0px)" : "(max-width: 0px)"; }) + "{");
+    let last = "";
+    function fit() {
+      const W = innerWidth, H = innerHeight; if (!W || !H) return;
+      const rot = H > W, sw = rot ? H : W, sh = rot ? W : H, vh = VH, vw = Math.max(1000, Math.round(VH * sw / sh)), k = Math.min(sw / vw, sh / vh);
+      const ox = (sw - vw * k) / 2, oy = (sh - vh * k) / 2;
+      Object.assign(P, { vw, vh, k, rot });
+      // 縦持ち：時計回りに90度（端末を左に倒すと正面）
+      if (rot) { P.tx = W - oy; P.ty = ox; P.pt = (x, y) => [(y - P.ty) / k, (P.tx - x) / k]; }
+      else { P.tx = ox; P.ty = oy; P.pt = (x, y) => [(x - P.tx) / k, (y - P.ty) / k]; }
+      const key = vw + "x" + vh;
+      if (key !== last) { last = key; for (const o of styles) o.el.textContent = mq(unit(o.t), vw, vh); }
+      const R = document.documentElement.style, B = document.body.style;
+      R.setProperty("--pvw", vw / 100 + "px"); R.setProperty("--pvh", vh / 100 + "px"); R.setProperty("--pvmin", Math.min(vw, vh) / 100 + "px"); R.setProperty("--pvmax", Math.max(vw, vh) / 100 + "px");
+      R.overflow = "hidden"; R.height = "100%"; R.background = "#000";
+      Object.assign(B, { position: "fixed", left: "0", top: "0", margin: "0", width: vw + "px", height: vh + "px", minHeight: "0", overflow: "hidden", transformOrigin: "0 0",
+        transform: `translate(${P.tx}px, ${P.ty}px) ${rot ? "rotate(90deg) " : ""}scale(${k})` });
+      document.body.classList.add("phone"); document.body.classList.toggle("phrot", rot);
+    }
+    fit(); addEventListener("resize", () => { fit(); setTimeout(fit, 300); }); addEventListener("orientationchange", () => setTimeout(fit, 300));
+    return P;
+  })();
+  window.__PH = PH;
   const $ = id => document.getElementById(id);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -952,9 +987,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 
   /* ---- sparks / confetti ---- */
   const cv = $("spark"), g = cv.getContext("2d"); let parts = [], cw = 0, ch = 0;
-  function cvSize() { const r = Math.min(devicePixelRatio || 1, 2); cw = innerWidth; ch = innerHeight; cv.width = cw * r; cv.height = ch * r; g.setTransform(r, 0, 0, r, 0, 0); }
+  function cvSize() { const r = Math.min(devicePixelRatio || 1, 2); cw = PH.on ? PH.vw : innerWidth; ch = PH.on ? PH.vh : innerHeight; cv.width = cw * r; cv.height = ch * r; g.setTransform(r, 0, 0, r, 0, 0); }
   cvSize(); addEventListener("resize", cvSize);
-  function burstAt(x, y, colors, n = 140, power = 14) { if (reduce) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = 2 + Math.random() * power; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, dec: .008 + Math.random() * .014, s: 2 + Math.random() * 5, c: colors[i % colors.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, kind: Math.random() < .5 ? 0 : 1 }); } }
+  function burstAt(x, y, colors, n = 140, power = 14) { if (reduce) return; [x, y] = PH.pt(x, y); for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = 2 + Math.random() * power; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, dec: .008 + Math.random() * .014, s: 2 + Math.random() * 5, c: colors[i % colors.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, kind: Math.random() < .5 ? 0 : 1 }); } }
   (function tick() { g.clearRect(0, 0, cw, ch); for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vx *= .985; p.vy = p.vy * .985 + .12; p.rot += p.vr; p.life -= p.dec; g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); if (p.kind) g.fillRect(-p.s, -p.s / 3, p.s * 2, p.s / 1.5); else { g.beginPath(); g.moveTo(0, -p.s * 1.6); g.lineTo(p.s * .5, 0); g.lineTo(0, p.s * 1.6); g.lineTo(-p.s * .5, 0); g.fill(); } g.restore(); } g.globalAlpha = 1; parts = parts.filter(p => p.life > 0); requestAnimationFrame(tick); })();
 
   /* ---- cracks and shatter ---- */
@@ -965,7 +1000,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   function shatter(oldBg) {
     const box = $("shards"); box.innerHTML = ""; $("cracks").innerHTML = "";
-    const cx = innerWidth > innerHeight ? 38 : 50, cy = innerWidth > innerHeight ? 47 : 38, N = 18, pts = [];
+    const land = PH.on || innerWidth > innerHeight, cx = land ? 38 : 50, cy = land ? 47 : 38, N = 18, pts = [];
     for (let i = 0; i < N; i++) { const a = i / N * 6.283 + Math.random() * .2; pts.push([cx + Math.cos(a) * 160, cy + Math.sin(a) * 160]); }
     for (let i = 0; i < N; i++) {
       const p1 = pts[i], p2 = pts[(i + 1) % N], el = document.createElement("i");
@@ -973,7 +1008,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       el.style.clipPath = `polygon(${cx}% ${cy}%, ${p1[0]}% ${p1[1]}%, ${p2[0]}% ${p2[1]}%)`;
       box.append(el);
       const mx = (p1[0] + p2[0]) / 2 - cx, my = (p1[1] + p2[1]) / 2 - cy, L = Math.hypot(mx, my);
-      requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("go"); el.style.transform = `translate(${mx / L * 70}vw, ${my / L * 70}vh) rotate(${(Math.random() - .5) * 120}deg) scale(${.6 + Math.random() * .5})`; el.style.opacity = "0"; }));
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add("go"); el.style.transform = `translate(calc(${mx / L * 70} * var(--pvw, 1vw)), calc(${my / L * 70} * var(--pvh, 1vh))) rotate(${(Math.random() - .5) * 120}deg) scale(${.6 + Math.random() * .5})`; el.style.opacity = "0"; }));
     }
     setTimeout(() => { box.innerHTML = ""; }, 1300);
   }
