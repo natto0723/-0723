@@ -340,7 +340,7 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .in { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - var(--top) - 12px); }
 .devset .dvbar { margin-top: auto !important; }
 .devset .dvtabs button[aria-pressed="true"] i.n { background: rgba(27, 21, 38, .25); color: #1b1526; }
-@media (max-width: 600px) { .devset header { padding-right: 150px; } .devset header .tag { display: none; } .devset .dvtabs button { flex: 1 1 0; padding: 8px 4px; font-size: 12px; } .devset .dvtabs .tl { display: none; } }
+@media (max-width: 600px) { .devset header { padding-right: 150px; } .devset header .tag { display: none; } .devset nav.dvtabs button { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 11.5px; letter-spacing: 0; } .devset nav.dvtabs i { margin-left: 2px; padding: 0 3px; min-width: 12px; } .devset nav.dvtabs .tl { display: none; } }
 @media (min-width: 601px) { .devset .dvtabs .ts { display: none; } }
 .devset header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(18px, 5.4vw, 30px); min-width: 0; }
 .devset header > button { flex: none; white-space: nowrap; }
@@ -406,6 +406,19 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .dvbar { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 8px; margin: 4px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(13, 10, 20, .96); border-top: 1px solid var(--line); backdrop-filter: blur(8px); }
 .devset .dvbar .sum { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; } .devset .dvbar .sum small { color: var(--silver); font-weight: 400; font-size: 11px; }
 .devset .dvbar button { padding: 12px 16px; font-weight: 900; } .devset .dvbar .pri { border-color: var(--yellow); background: var(--yellow); color: #1b1526; box-shadow: 0 0 14px rgba(255, 228, 92, .35); }
+.devset .uskc .cn { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--silver); padding: 0 4px; } .devset .uskc .cn b { min-width: 1.4ch; text-align: center; color: #fff; font-family: var(--font-num); } .devset .uskc .cn button { padding: 2px 7px; }
+.devset .seg button[data-ck][aria-pressed="true"] { background: var(--kc); border-color: var(--kc); color: #14101c; }
+.devset .ucprev { position: relative; width: 168px; min-height: 196px; box-sizing: border-box; padding: 34px 12px 12px; border-radius: 12px; border: 2px solid var(--kc); background: linear-gradient(160deg, color-mix(in srgb, var(--kc) 22%, #15101f), #0e0a15); box-shadow: 0 0 18px color-mix(in srgb, var(--kc) 35%, transparent); display: grid; align-content: start; gap: 6px; }
+.devset .ucprev > .cd { position: absolute; left: 8px; top: 8px; } .devset .ucprev .kind { position: absolute; right: 10px; top: 10px; font-size: 10px; font-weight: 800; color: var(--kc); }
+.devset .ucprev b { font-size: 15px; } .devset .ucprev p { margin: 0; font-size: 12px; color: var(--silver); line-height: 1.6; }
+.devset .hcards { display: flex; flex-wrap: wrap; gap: 6px; }
+.devset .hc { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--kc) 45%, transparent); font-size: 12px; }
+.devset .hc.on { background: color-mix(in srgb, var(--kc) 22%, transparent); border-color: var(--kc); }
+.devset .hc b { font-weight: 700; margin-right: 2px; } .devset .hc i { font-style: normal; min-width: 1.4ch; text-align: center; font: 800 12px var(--font-num); } .devset .hc button { padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+.devset .tiles.sm { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 5px; } .devset .tiles.sm span { font-size: 9px; }
+.devset .lbgrp { display: grid; gap: 6px; margin-top: 10px; } .devset .lbgrp:first-of-type { margin-top: 0; } .devset .lbgrp > small { font-size: 11px; font-weight: 800; color: var(--silver); }
+.result.lab button:not(.labclose) { visibility: hidden; }
+.result .labclose { position: absolute; right: 14px; bottom: 14px; z-index: 5; padding: 10px 16px; font-weight: 900; border-color: var(--yellow); }
 .custom .skalt.mine { background: #b05cff; } .custom .skpick u.mine { border-color: #d6a8ff; color: #d6a8ff; }
 .devset .pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; margin-top: 8px; }
 .devset .pal button { padding: 0; border-radius: 7px; overflow: hidden; border: 2px solid var(--tc); } .devset .pal img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; display: block; }
@@ -3004,7 +3017,7 @@ const UFX = {
   pow:      { l: "パワー＋", n: [1, 3, 1], t: n => `パワー+${n}`, f: (c, t, n) => addStatus(t, "powR", c, { n }) },
   armor:    { l: "装甲＋", n: [1, 3, 1], t: n => `装甲${n}`, f: (c, t, n) => addStatus(t, "armor", c, { n }) },
   evade:    { l: "回避", t: () => "回避", f: (c, t) => addStatus(t, "evade", c) },
-  dash:     { l: "疾走", t: () => "疾走", f: (c, t) => addStatus(t, "dash", c) },
+  dash:     { l: "疾走（自分以外）", t: () => "疾走", f: (c, t) => { if (t !== c) addStatus(t, "dash", c); } },   // 自分に疾走は無限行動になるので付けない
   cleanse:  { l: "状態解除", t: () => "状態異常の解除", f: (c, t) => { if (clearDebuffs(t)) fx("word", { u: t.uid, t: "解除", c: "#9fe6ff" }); } },
   debt:     { l: "借金＋", n: [1, 3, 1], t: n => `借金+${n}`, f: (c, t, n) => addDebt(t, n, c) },
   draw:     { l: "ドロー", n: [1, 3, 1], g: true, t: n => `カードを${n}枚引く`, f: (c, t, n) => draw(c.side, n) },
@@ -3617,14 +3630,14 @@ const skipFx = () => true;   // the animation system is gone: banners and cut-in
 /* ---------- cut-ins (big skill / first ability of each character / KO / MEMORY boss) ---------- */
 const CUTSEEN = new Set(), CUTIN_ON = false;   // カットインは一旦停止
 async function cutin(e) {
-  if (PREF.cutin === false || !S) return;
+  if ((PREF.cutin === false && !e.force) || !S) return;
   const c = ch(e.u); if (!c) return;
   let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "combo" ? "combo" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
   // a character's own cut-in art (案内人 only for now): plays for the ability, and later for combo finishers (fx("cut", { kind: "combo", ... }))
   const own = OWN_CUT[c.id] && (kind === "ability" || kind === "combo");
-  if (!CUTIN_ON && !own) return;   // the general cut-ins stay off; only the own art plays
+  if (!CUTIN_ON && !own && !e.force) return;   // the general cut-ins stay off; only the own art plays
   if (kind === "skill" && !e.big) return;
-  if (kind === "ability") { const key = c.uid + ":" + e.t; if (CUTSEEN.has(key)) return; CUTSEEN.add(key); }
+  if (kind === "ability" && !e.force) { const key = c.uid + ":" + e.t; if (CUTSEEN.has(key)) return; CUTSEEN.add(key); }
   const v = e.v && ch(e.v), side = c.side, col = side === 0 ? "#3fb6ff" : "#ff2f5b";
   const T = { combo: [e.t, "COMBO"], skill: [e.t, "SKILL"], ability: [e.t, "ABILITY"], special: [e.t, e.s || "SPECIAL"], ko: [v ? `${fullName(v)} 撃破` : "撃破", "K.O."], boss: [fullName(c), "MEMORY BOSS"] }[kind];
   const dur = { skill: 900, ability: 680, special: 900, ko: 950, boss: 1350, combo: 900 }[kind] / PREF.speed;
@@ -4536,6 +4549,10 @@ async function start(ally, enemy, opt = {}) {
   $("devset") && $("devset").remove();
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
+  if (opt.dev) {   // 開発者モード：開始時の手札（味方）と山札に足すカード
+    for (const [cid, n] of Object.entries(opt.hand || {})) if (CARDS[cid]) for (let i = 0; i < n; i++) sideOf(0).hand.push(card(cid));
+    for (const [cid, n] of Object.entries(opt.deck || {})) if (CARDS[cid]) for (const sd of S.sides) { for (let i = 0; i < n; i++) sd.deck.push(cid); sd.deck = shuffle(sd.deck); }
+  }
   $("tout").innerHTML = ""; $("term").hidden = true;
   sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null"); pdSetup(opt.memory === "panda"); drSetup(opt.memory === "dora"); agSetup(opt.memory === "anger"); prSetup(opt.memory === "pride");
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
@@ -4567,13 +4584,66 @@ document.addEventListener("pointerdown", () => ac(), { capture: true });
    DEVELOPER MODE
    ===================================================================== */
 const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
+/* ---------- カード工房（開発者モード）：スキル工房と同じ部品で作るカード。通常のデッキには入らない（入れたい時は ★要導入） ---------- */
+const UC_KEY = "selectearUserCards";
+const UCTG = { enemy: ["敵1人", "enemy"], enemyAll: ["敵全員", "none"], enemyRand: ["ランダムな敵1人", "none"], ally: ["仲間1人", "ally"], allyAll: ["仲間全員", "none"], self: ["使った人", "none"] };
+let USC = [];
+function loadUserCards() {
+  for (const k of Object.keys(CARDS)) if (CARDS[k].user) { delete CARDS[k]; delete CARD_FX[k]; }
+  try { USC = (JSON.parse(localStorage.getItem(UC_KEY) || "[]") || []).filter(u => u && u.id && u.n && Array.isArray(u.fx) && UCTG[u.tg]); } catch { USC = []; }
+  for (const u of USC) {
+    const cid = "uc_" + u.id, run = uskFn({ ...u, tg: u.tg });
+    CARDS[cid] = { n: u.n, k: ["アクション", "スペル", "アイテム"].includes(u.k) ? u.k : "アクション", c: u.c, q: 0, tg: UCTG[u.tg][1], t: uskText({ ...u, tg: u.tg }).replace(/^自分に/, "使った人に"), user: true };
+    CARD_FX[cid] = (s, a, t) => run(a, u.tg === "self" ? a : t);
+  }
+}
+function saveUserCards() { try { localStorage.setItem(UC_KEY, JSON.stringify(USC)); } catch {} loadUserCards(); }
+/* ---------- 検証（開発者モード）：カットイン・開幕・ウルトラミキサー・タイムベルト・リザルトを単体で再生 ---------- */
+let labBusy = false;
+async function labRun(fn) {
+  if (labBusy) return; labBusy = true;
+  try { await fn(); } catch (e) { console.warn(e); } finally { labBusy = false; if (!document.querySelector(".result")) { S = null; BGM.pause(); } }
+}
+const labTeam = () => DEV.side[0].slice(0, 3);
+function labCut(id, kind) {
+  return labRun(async () => {
+    const other = IDS.find(x => x !== id) || id;
+    newMatch([id], [other], { dev: true }); const me = members(0)[0], foe1 = members(1)[0], d = CH[id];
+    const sk = [...(d.base || d.sk)].filter(x => x.c !== "auto").sort((a, b) => b.c - a.c)[0];
+    if (kind === "ability") await cutin({ k: "cut", u: me.uid, t: d.ab ? d.ab.n : "ABILITY", s: "ability", force: true });
+    else if (kind === "skill") await cutin({ k: "cut", u: me.uid, t: sk ? sk.n : "SKILL", kind: "skill", big: true, force: true });
+    else if (kind === "combo") await cutin({ k: "cut", u: me.uid, t: "COMBO FINISH", kind: "combo", force: true });
+    else if (kind === "ko") await cutin({ k: "cutko", u: me.uid, v: foe1.uid, force: true });
+    else if (kind === "boss") { newMatch([other], [id], { dev: true }); await cutin({ k: "cutboss", u: members(1)[0].uid, force: true }); }
+  });
+}
+function labShow(what) {
+  return labRun(async () => {
+    if (what.startsWith("mo:")) { const mid = what.slice(3), M = MEMORIES[mid]; newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: mid }); await memOpening(mid); return; }
+    if (what === "shadowIntro") return shadowIntro();
+    if (what === "chiiIntro") return chiiIntro();
+    if (what === "drIntro") { await drIntro(); BGM.pause(); return; }
+    if (what === "mixer" || what === "belt") {
+      const M = MEMORIES.dora; newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: "dora" });
+      drUltraMix(); let e = S.fx.find(x => x.k === "drshow"); S.fx = [];
+      if (what === "mixer") { await drMixShow(e); return; }
+      const c = members(1).find(x => x.mixed); if (!c) return; drTimeBelt(c); e = S.fx.find(x => x.k === "drtb"); S.fx = []; if (e) await drTbShow(e); return;
+    }
+    if (what === "win" || what === "lose") {
+      newMatch(labTeam(), DEV.side[1].slice(0, 3), { dev: true }); S.winner = what === "win" ? 0 : 1; S.round = 3; showResult();
+      const r = document.querySelector(".result"); if (r) { r.classList.add("lab"); const dv = $("devset"); if (dv) dv.hidden = true; const b = document.createElement("button"); b.type = "button"; b.className = "labclose"; b.textContent = "✕ 検証に戻る"; b.onclick = () => { document.querySelectorAll(".result").forEach(x => x.remove()); document.body.classList.remove("sg-gray"); S = null; const dv = $("devset"); if (dv) dv.hidden = false; openDevSetup(); }; r.append(b); }
+    }
+  });
+}
 const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringify(DEV)); } catch {} };
 /* ★要導入：その場で反映できない要望（新しい仕組み・演出など）を書きためて、まとめてコピーして依頼する */
 const MARK_KEY = "selectearDevMarks";
 const markLoad = () => { try { return JSON.parse(localStorage.getItem(MARK_KEY) || "[]") || []; } catch { return []; } };
 const markSave = v => { try { localStorage.setItem(MARK_KEY, JSON.stringify(v)); } catch {} };
-const DVTABS = [["team", "編成", "編成"], ["chara", "キャラ調整", "調整"], ["skill", "スキル工房", "スキル"], ["bg", "背景", "背景"], ["mark", "★要導入", "★導入"]];
-let uDraft = null, dvToast = "";
+const DVTABS = [["team", "編成", "編成"], ["chara", "キャラ調整", "調整"], ["skill", "スキル工房", "スキル"], ["card", "カード工房", "カード"], ["lab", "検証", "検証"], ["mark", "★要導入", "★導入"]];
+let uDraft = null, cDraft = null, labCh = null, dvToast = "";
+const cNew = () => ({ id: "", n: "", k: "アクション", c: 1, tg: "enemy", fx: [{ k: "dmg", n: 2 }] });
+const dvCnt = (o, k) => (o && o[k]) || 0;
 const uSingle = k => { const b = skByKey(k); return !!b && !["none", "self"].includes(b.tg); };   // 元のスキルが1人を選ぶ型か
 const uNew = base => base ? { id: "", n: "", c: 2, base, xt: uSingle(base) ? "same" : "enemyRand", fx: [] } : { id: "", n: "", c: 2, tg: "enemy", fx: [{ k: "dmg", n: 2 }] };
 function openDevSetup() {
@@ -4594,7 +4664,8 @@ function openDevSetup() {
       <label>味方の最初の◆<input type="number" id="dvM0" value="${DEV.money[0]}" min="0" max="99"></label>
       <label>敵の最初の◆<input type="number" id="dvM1" value="${DEV.money[1]}" min="0" max="99"></label>
       <label>CPUの強さ<select id="dvCpu"><option value="easy"${DEV.cpu === "easy" ? " selected" : ""}>やさしい</option><option value="normal"${DEV.cpu === "normal" ? " selected" : ""}>ふつう</option><option value="hard"${DEV.cpu === "hard" ? " selected" : ""}>つよい</option></select></label>
-    </div></section>`;
+    </div></section>
+    <section><h2>バトル背景</h2>${bgPickHTML()}</section>`;
   else if (tab === "chara" && selId) {
     const d = CH[selId], base = d.base || d.sk, P = skPool(selId).filter(x => x.c !== "auto"), cur = Array.isArray(m.sk) && m.sk.length === base.length ? m.sk : base.map(x => x.k);
     body = `<section class="dvwho" style="--tc:${SIDE_C(ss)}"><div class="dvwart" style="background-image:url(${img(selId)})"></div><div><small>${ss === 0 ? "あなたのグループ" : "相手のグループ"} ・ ${si + 1}人目</small><b>${esc(d.name)}</b><span>HP ${d.hp}${d.ab ? ` ・ [ability] ${esc(d.ab.n)}` : ""}</span></div>
@@ -4634,7 +4705,40 @@ function openDevSetup() {
     }
     body = `<section><h2>作ったスキル<small class="dim">${USK.length}個</small><span class="sp"></span><button type="button" class="mini" id="uNew">＋ 新しく作る</button><button type="button" class="mini" id="uNewB">既存を元に作る</button></h2>
       ${USK.length ? `<div class="usklist">${list}</div>` : '<p class="dvhint">まだありません。「＋ 新しく作る」から、相手と効果を組み合わせて作れます</p>'}</section>${ed}`;
-  } else if (tab === "bg") body = `<section><h2>バトル背景</h2>${bgPickHTML()}</section>`;
+  } else if (tab === "card") {
+    const C = cDraft, list = USC.map(u => { const cid = "uc_" + u.id, d = CARDS[cid]; return `<div class="uskc${C && C.id === u.id ? " on" : ""}"><div class="h">${costTag(u.c)}<b>${esc(u.n)}</b><em style="border-color:${KIND_C[d.k]};color:${KIND_C[d.k]}">${d.k}</em></div><p>${rich(d.t)}</p>
+      <div class="a"><button type="button" data-ced="${u.id}">編集</button><button type="button" data-cdup="${u.id}">複製</button><span class="cn">手札<button type="button" data-ch="${cid}:-1">−</button><b>${dvCnt(DEV.hand, cid)}</b><button type="button" data-ch="${cid}:1">＋</button></span><span class="cn">山札<button type="button" data-cd="${cid}:-1">−</button><b>${dvCnt(DEV.deck, cid)}</b><button type="button" data-cd="${cid}:1">＋</button></span><button type="button" class="del" data-cdel="${u.id}">削除</button></div></div>`; }).join("");
+    let ed = "";
+    if (C) {
+      const fxOpts = k => Object.entries(UFX).map(([kk, F]) => `<option value="${kk}"${kk === k ? " selected" : ""}>${F.l}${F.g ? "（全体に1回）" : ""}</option>`).join("");
+      const prev = uskText({ ...C }).replace(/^自分に/, "使った人に");
+      ed = `<section class="usked"><h2>${C.id ? "カードを編集" : "新しいカードを作る"}<span class="sp"></span><button type="button" class="mini" id="cCancel">閉じる</button></h2>
+        <div class="uf"><label>名前<input type="text" id="cName" maxlength="14" value="${esc(C.n)}" placeholder="カード名（14文字まで）"></label>
+        <label>種類<span class="seg">${["アクション", "スペル", "アイテム"].map(k => `<button type="button" data-ck="${k}" aria-pressed="${C.k === k}" style="--kc:${KIND_C[k]}">${k}</button>`).join("")}</span></label>
+        <label>コスト<span class="seg">${[0, 1, 2, 3, 4, 5].map(n => `<button type="button" data-cc="${n}" aria-pressed="${C.c === n}">${n}</button>`).join("")}</span></label>
+        <label>相手<span class="seg">${Object.entries(UCTG).map(([k, [l]]) => `<button type="button" data-ctg="${k}" aria-pressed="${C.tg === k}">${l}</button>`).join("")}</span></label>
+        <div class="ufx"><div class="lab">効果<small>（3つまで）</small></div>${C.fx.map((e, i) => { const F = UFX[e.k]; return `<div class="row"><select data-cfk="${i}">${fxOpts(e.k)}</select>${F && F.n ? `<span class="num"><button type="button" data-cfn="${i}:-1">−</button><b>${e.n || 1}</b><button type="button" data-cfn="${i}:1">＋</button></span>` : '<span class="num"></span>'}<button type="button" class="x" data-cfx="${i}" aria-label="消す">✕</button></div>`; }).join("")}
+          ${C.fx.length < 3 ? '<button type="button" class="add" id="cAdd">＋ 効果を足す</button>' : ""}</div>
+        <div class="ucprev" style="--kc:${KIND_C[C.k]}">${costTag(C.c)}<span class="kind">${C.k}</span><b id="cPrevN">${esc(C.n || "（名前）")}</b><p>${rich(prev)}</p></div>
+        <p class="dvhint">保存したカードは、開発者モードの対戦で「手札」「山札」の数だけ入ります（バトル中の☰ → 開発 からも足せます）。通常のデッキに入れたい時は ★要導入 へ</p>
+        <div class="row2"><button type="button" class="pri" id="cSave">保存</button><button type="button" id="cMark">★通常デッキに入れたい</button></div></div></section>`;
+    }
+    body = `<section><h2>作ったカード<small class="dim">${USC.length}枚</small><span class="sp"></span><button type="button" class="mini" id="cNew">＋ 新しく作る</button></h2>
+      ${USC.length ? `<div class="usklist">${list}</div>` : '<p class="dvhint">まだありません。「＋ 新しく作る」から、種類・相手・効果を組み合わせて作れます</p>'}</section>${ed}`;
+  } else if (tab === "lab") {
+    const lc = labCh && CH[labCh] ? labCh : DEV.side[0][0], H = DEV.hand || {}, hn = Object.values(H).reduce((a, b) => a + b, 0);
+    body = `<section><h2>コンボ検証<small class="dim">開始時の手札（味方）</small><span class="sp"></span>${hn ? '<button type="button" class="mini" id="lbHandClr">空にする</button>' : ""}</h2>
+      <p class="dvhint">ここで手札、キャラ調整でHP・状態・スキル、編成で◆とメンバーを決めて「対戦開始」。流れはバトルログで確認できます</p>
+      <div class="hcards">${Object.entries(CARDS).filter(([k, d]) => k !== "skillcard" && d.tg !== "never").map(([k, d]) => `<span class="hc${H[k] ? " on" : ""}" style="--kc:${KIND_C[d.k] || "#888"}"><b>${d.user ? "★" : ""}${esc(d.n)}</b><button type="button" data-ch="${k}:-1" aria-label="減らす">−</button><i>${H[k] || 0}</i><button type="button" data-ch="${k}:1" aria-label="増やす">＋</button></span>`).join("")}</div></section>
+    <section><h2>カットイン<small class="dim">${esc(CH[lc].name)}</small></h2>
+      <div class="tiles sm">${IDS.map(id => `<button type="button" class="tile${id === lc ? " on" : ""}" data-lch="${id}"><img src="${img(id)}" alt="" loading="lazy"><span>${esc(CH[id].short || CH[id].name)}</span></button>`).join("")}</div>
+      <div class="row2" style="margin-top:10px">${OWN_CUT[lc] ? '<button type="button" class="pri" data-lcut="ability">専用カットイン</button>' : '<button type="button" data-lcut="ability">アビリティ</button>'}<button type="button" data-lcut="skill">大技スキル</button>${OWN_CUT[lc] ? '<button type="button" data-lcut="combo">コンボ</button>' : ""}<button type="button" data-lcut="ko">撃破</button><button type="button" data-lcut="boss">ボス登場</button></div>
+      <p class="dvhint" style="margin-top:8px">※ 汎用カットインは現在バトルでは止めています（ここでは確認用に再生します）</p></section>
+    <section><h2>演出を単体で再生</h2>
+      <div class="lbgrp"><small>メモリーの開幕</small><div class="row2">${Object.keys(MISSION).filter(k => MEMORIES[k]).map(k => `<button type="button" data-lshow="mo:${k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div></div>
+      <div class="lbgrp"><small>コラボの開幕</small><div class="row2"><button type="button" data-lshow="shadowIntro">シャドウ</button><button type="button" data-lshow="chiiIntro">ちいかわ</button><button type="button" data-lshow="drIntro">ドラえもん</button></div></div>
+      <div class="lbgrp"><small>バトル中の演出</small><div class="row2"><button type="button" data-lshow="mixer">ウルトラミキサー</button><button type="button" data-lshow="belt">タイムベルト</button><button type="button" data-lshow="win">勝利画面</button><button type="button" data-lshow="lose">敗北画面</button></div></div></section>`;
+  }
   else if (tab === "mark") body = `<section><h2>★要導入<small class="dim">その場で反映できない要望</small></h2>
       <p class="dvhint">新しい仕組みや演出など、ここで作れないものを書いておく場所です。「全部コピー」で貼り付けて依頼してもらえれば導入します。スキル工房・キャラ調整・背景はマークなしですぐ反映されます</p>
       <textarea id="mkIn" rows="3" placeholder="例：ウィザーのスキルに、手札を1枚捨てさせる効果を追加したい"></textarea>
@@ -4654,6 +4758,41 @@ function openDevSetup() {
   on("#dvBack", () => goTitle());
   q("[data-tab]").forEach(b => b.onclick = () => { DEV.tab = b.dataset.tab; saveDev(); sfx("menu"); el.scrollTop = 0; re(); el.scrollTop = 0; });
   bindBgPick(el, re);
+  // カード工房・検証の手札/山札の数
+  const bump = (o, key, d) => { DEV[o] = DEV[o] || {}; const v = Math.max(0, Math.min(9, (DEV[o][key] || 0) + d)); if (v) DEV[o][key] = v; else delete DEV[o][key]; saveDev(); sfx("click"); re(); };
+  q("[data-ch]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.ch.split(":"); bump("hand", k, +d); });
+  q("[data-cd]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.cd.split(":"); bump("deck", k, +d); });
+  on("#lbHandClr", () => { DEV.hand = {}; saveDev(); re(); });
+  q("[data-lch]").forEach(b => b.onclick = () => { labCh = b.dataset.lch; sfx("click"); re(); });
+  q("[data-lcut]").forEach(b => b.onclick = () => labCut(labCh && CH[labCh] ? labCh : DEV.side[0][0], b.dataset.lcut));
+  q("[data-lshow]").forEach(b => b.onclick = () => labShow(b.dataset.lshow));
+  on("#cNew", () => { cDraft = cNew(); sfx("menu"); re(); });
+  on("#cCancel", () => { cDraft = null; re(); });
+  q("[data-ced]").forEach(b => b.onclick = () => { cDraft = clone(USC.find(u => u.id === b.dataset.ced)); sfx("menu"); re(); });
+  q("[data-cdup]").forEach(b => b.onclick = () => { const u = clone(USC.find(x => x.id === b.dataset.cdup)); u.id = ""; u.n = (u.n + "・改").slice(0, 14); cDraft = u; sfx("menu"); re(); });
+  q("[data-cdel]").forEach(b => b.onclick = () => { const u = USC.find(x => x.id === b.dataset.cdel); if (!u || !confirm(`「${u.n}」を削除しますか？`)) return;
+    USC = USC.filter(x => x.id !== u.id); for (const o of ["hand", "deck"]) if (DEV[o]) delete DEV[o]["uc_" + u.id]; saveDev(); saveUserCards(); if (cDraft && cDraft.id === u.id) cDraft = null; dvToast = `「${u.n}」を削除しました`; sfx("click"); re(); });
+  if (cDraft) {
+    const C = cDraft, nm3 = el.querySelector("#cName");
+    nm3.oninput = () => { C.n = nm3.value; el.querySelector("#cPrevN").textContent = C.n || "（名前）"; };
+    q("[data-ck]").forEach(b => b.onclick = () => { C.k = b.dataset.ck; re(); });
+    q("[data-cc]").forEach(b => b.onclick = () => { C.c = +b.dataset.cc; re(); });
+    q("[data-ctg]").forEach(b => b.onclick = () => { C.tg = b.dataset.ctg; re(); });
+    q("[data-cfk]").forEach(s2 => s2.onchange = () => { const e = C.fx[+s2.dataset.cfk], F = UFX[s2.value]; e.k = s2.value; e.n = F.n ? Math.min(F.n[1], Math.max(F.n[0], e.n || F.n[2])) : 1; re(); });
+    q("[data-cfn]").forEach(b => b.onclick = () => { const [i, dd] = b.dataset.cfn.split(":").map(Number), e = C.fx[i], F = UFX[e.k]; e.n = Math.min(F.n[1], Math.max(F.n[0], (e.n || 1) + dd)); re(); });
+    q("[data-cfx]").forEach(b => b.onclick = () => { C.fx.splice(+b.dataset.cfx, 1); re(); });
+    on("#cAdd", () => { C.fx.push({ k: "poison", n: 1 }); re(); });
+    on("#cSave", () => {
+      C.n = nm3.value.trim().slice(0, 14);
+      if (!C.n) { dvToast = "名前を入れてください"; return re(); }
+      if (!C.fx.length) { dvToast = "効果を1つ以上入れてください"; return re(); }
+      const isNew = !C.id; if (isNew) C.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const i = USC.findIndex(x => x.id === C.id); if (i >= 0) USC[i] = clone(C); else USC.push(clone(C));
+      saveUserCards(); if (isNew) { DEV.hand = DEV.hand || {}; DEV.hand["uc_" + C.id] = 1; saveDev(); }
+      dvToast = `「${C.n}」を${isNew ? "作りました。開発者モードの対戦で手札に1枚入ります" : "保存しました"}`; cDraft = null; sfx("decide"); re();
+    });
+    on("#cMark", () => { const L = markLoad(); L.push({ t: `カード「${nm3.value || "名前未定"}」（${C.k}・◆${C.c}）：${uskText({ ...C })} ／ 通常のデッキに入れたい（枚数：　）`, at: Date.now() }); markSave(L); DEV.tab = "mark"; saveDev(); dvToast = "★要導入に追加しました。枚数などを書き足してください"; re(); });
+  }
   q("[data-slot]").forEach(b => b.onclick = () => { const [s, i] = b.dataset.slot.split(":").map(Number); DEV.sel = [s, i]; DEV.tab = "chara"; saveDev(); sfx("click"); re(); });
   q("[data-cnt]").forEach(b => b.onclick = () => { const [s, d] = b.dataset.cnt.split(":").map(Number); const L = DEV.side[s]; if (d > 0 && L.length < 17) { L.push(pick(IDS)); DEV.mods[s].push({}); } if (d < 0 && L.length > 1) { L.pop(); DEV.mods[s].pop(); } DEV.sel = [s, Math.min(DEV.sel[1], DEV.side[DEV.sel[0]].length - 1)]; saveDev(); re(); });
   q("[data-rnd]").forEach(b => b.onclick = () => { const v = b.dataset.rnd; for (const s of v === "both" ? [0, 1] : [+v]) { DEV.side[s] = DEV.side[s].map(() => pick(IDS)); DEV.mods[s] = DEV.side[s].map(() => ({})); } saveDev(); re(); });
@@ -4714,7 +4853,7 @@ function openDevSetup() {
     const fb = () => { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove(); ok(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
   });
-  const go = auto => { sfx("power"); start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money] }); };
+  const go = auto => { sfx("power"); start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], hand: clone(DEV.hand || {}), deck: clone(DEV.deck || {}) }); };
   on("#dvStart", () => go(false));
   on("#dvAuto", () => go(true));
 }
@@ -5753,6 +5892,7 @@ function openCustom(sel, pick) {
 
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
+  loadUserCards();
   const h = decodeURIComponent(location.hash.slice(1));
   const m = h.match(/^memory=(\w+)&team=([\w,]+)(&hard=1)?/);
   if (m && MEMORIES[m[1]]) {
