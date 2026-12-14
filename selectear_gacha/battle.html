@@ -491,6 +491,12 @@ body:has(#devset:not([hidden])) #bgmBtn, body:has(#devset:not([hidden])) #stPop 
 .devset .codein { display: flex; gap: 6px; } .devset .codein input { flex: 1; min-width: 0; font: 700 15px var(--font-body); background: #0f0b17; color: #fff; border: 1px solid #b05cff; border-radius: 10px; padding: 9px 12px; letter-spacing: .08em; }
 .devset button.armed { background: #ff4d5e !important; border-color: #ff8a95 !important; color: #fff !important; }
 .devset .rq.pin { border-color: #ffcf3a; box-shadow: 0 0 12px rgba(255, 207, 58, .25); } .devset .rq .pinm { --sc: #ffcf3a; } .devset .rq .ans { margin-top: 6px; } .devset .rq .ans b { font-size: 11px; color: #9fe6ff; } .devset .rq .ans p { margin: 2px 0 6px; font-size: 13px; } .devset .rq textarea { width: 100%; box-sizing: border-box; margin-top: 6px; }
+.devset .howto { padding: 12px; border-radius: 12px; background: rgba(63, 214, 255, .07); border: 1px solid rgba(63, 214, 255, .35); font-size: 13px; line-height: 1.7; } .devset .howto ol { margin: 6px 0; padding-left: 1.3em; } .devset .howto small { color: var(--silver); }
+.devset .filebtn { display: inline-flex; align-items: center; cursor: pointer; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); font-size: 13px; font-weight: 700; }
+.devset #ioTxt { width: 100%; box-sizing: border-box; font: 11px/1.4 monospace; }
+.devset .simres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; } .devset .simres .big { padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, .3); text-align: center; } .devset .simres .big b { display: block; font: 800 20px var(--font-num); } .devset .simres .big small { font-size: 10px; color: var(--silver); }
+.devset .simt { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; } .devset .simt th, .devset .simt td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; } .devset .simt th:first-child, .devset .simt td:first-child { text-align: left; } .devset .simt tr.s1 td:first-child { color: #ff8a95; } .devset .simt tr.s0 td:first-child { color: #8fd0ff; }
+.devset .simbar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; margin-top: 8px; } .devset .simbar i { display: block; height: 100%; background: linear-gradient(90deg, #b05cff, #3fd6ff); }
 .devset .prop { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); margin-bottom: 6px; }
 .devset .prop .chk { flex: 0 0 auto; width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 8px; font-weight: 900; } .devset .prop .chk[aria-pressed="true"] { background: #5dff9a; border-color: #5dff9a; color: #10241a; }
 .devset .prop .m { flex: 1; min-width: 0; } .devset .prop .h { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .devset .prop .h b { font-size: 14px; } .devset .prop .h em { font-style: normal; font-size: 10px; padding: 1px 7px; border-radius: 999px; border: 1px solid #b05cff; color: #d6a8ff; }
@@ -2199,6 +2205,7 @@ function newChar(id, side, mods = {}) {
     const P = skPool(id), L = mods.sk.map((k, i) => CH[id].base[i].c === "auto" ? CH[id].base[i] : P.find(x => x.k === k && x.c !== "auto"));
     if (L.every(Boolean) && new Set(L.map(x => x.k)).size === L.length) c.skx = { id, L };
   }
+  if (mods.form) c.formStart = true;
   c.ug = {}; for (const g of Object.values(OVR.gauges)) if (ovrOn(g, S.dev) && (g.chars || []).includes(id)) c.ug[g.id] = Math.min(g.max, g.init || 0);
   if (mods.ug) for (const [gid, v] of Object.entries(mods.ug)) if (OVR.gauges[gid]) c.ug[gid] = Math.min(OVR.gauges[gid].max, v || 0);
   S.c[uid] = c; S.sides[side].uids.push(uid);
@@ -2293,6 +2300,10 @@ function newMatch(allyIds, enemyIds, opt = {}) {
   }
   for (let i = 0; i < (S.eqHand || 0) && S.sides[0].deck.length; i++) S.sides[0].hand.push(card(S.sides[0].deck.shift()));
   wpStart(opt);
+  if (opt.dev) {   // 開発者モード：途中から始める（第2形態・開始ラウンド）
+    for (const c of Object.values(S.c)) if (c.formStart && FORMS[c.id]) FORMS[c.id].f(c);
+    if (opt.round > 1) { S.round = opt.round - 1; S.jump = true; log(`途中から開始：ラウンド${opt.round}`, "r"); }
+  }
   log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "panda" ? "亡霊を破壊し、ぱんだろん本体を倒せば勝ち。全滅で負け。" : S.memory === "dora" ? "先に全滅した方の負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
@@ -3192,6 +3203,8 @@ function gauge(c, n) {
   if (!c || !alive(c)) return; const was = c.s.kage || 0; c.s.kage = Math.min(5, was + n);
   if (c.s.kage !== was) fx("st", { u: c.uid, t: `陰の実力者 ${c.s.kage}/5`, c: "#b05cff" });
 }
+/* 開発者モード：第2形態から始められるキャラ */
+const FORMS = { sid: { l: "シャドウに覚醒した状態から", f: c => awaken(c) } };
 /* ---------- 自作ゲージ（開発者モード「ゲージ」）：たまる条件 → 満タンで効果 ---------- */
 const UG_ON = { hit: "攻撃を受けた", deal: "敵にダメージを与えた", turnEnd: "自分のターン終了", roundStart: "ラウンド開始", healed: "回復した", allyLost: "仲間がロスト", enemyLost: "敵がロスト" };
 const UG_TG = { self: "自分", enemyAll: "敵全員", enemyRand: "ランダムな敵1人", allyAll: "仲間全員" };
@@ -3694,7 +3707,8 @@ SFX.cutin = SFX.cutin || (() => SFX.abil());
 // fallbacks when a UI file is missing
 SFX.victory = SFX.victory || (() => SFX.win()); SFX.menu = SFX.menu || (() => SFX.click()); SFX.decide = SFX.decide || (() => SFX.turn()); SFX.start = SFX.start || (() => SFX.turn()); SFX.trap = SFX.trap || (() => SFX.click());
 SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
-const sfx = (k, a) => { try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
+let SIMRUN = false;   // 勝率シミュレーター中：演出・音・描画を飛ばして中身だけ回す
+const sfx = (k, a) => { if (SIMRUN) return; try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
 // the old effect engine's own sounds use the files too when present
 
 /* ---------- battle backgrounds ---------- */
@@ -3770,7 +3784,7 @@ document.addEventListener("pointerdown", () => { if (bgmWanted && PREF.bgmOn && 
    RESULT DISPLAY (no animation system: HP bars, numbers and words only)
    ===================================================================== */
 const FXL = $("fx");
-const sleep = ms => new Promise(r => setTimeout(r, ms / PREF.speed));
+const sleep = ms => SIMRUN ? Promise.resolve() : new Promise(r => setTimeout(r, ms / PREF.speed));
 const rectOf = uid => { const el = document.querySelector(`.f[data-u="${uid}"]`); return el ? el.getBoundingClientRect() : null; };
 const elOf = uid => document.querySelector(`.f[data-u="${uid}"]`);
 const retrig = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
@@ -3819,6 +3833,7 @@ async function cutin(e) {
   d.remove(); if (own) $("app").classList.remove("xo-shake");
 }
 async function playFx() {
+  if (SIMRUN) { S.fx = []; return; }
   const list = S.fx; S.fx = [];
   for (const e of list) {
     if (e.k === "o" || e.k === "snd") continue;
@@ -3859,7 +3874,7 @@ async function playFx() {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && !sideOf(ch(S.turnUid).side).cpu && UI.mode === "main";
 
-function render() { paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); renderBLog(); renderCStat(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { if (SIMRUN) return; paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); renderBLog(); renderCStat(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `<small>ROUND</small>${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
@@ -4642,7 +4657,7 @@ async function runGame() {
   await playFx();
   while (S.winner === null) {
     if (!S.queue.length) {
-      if (S.round > 0) endRound();
+      if (S.round > 0 && !S.jump) endRound(); S.jump = false;
       S.round++;
       if (S.round > 50 && S.memory === "shadow") { S.winner = 1; log("時間切れ：影からは逃げられない", "e"); break; }
       if (S.round > 50) { const a = lostCount(0), b = lostCount(1); S.winner = a < b ? 0 : b < a ? 1 : (() => { const h0 = aliveOf(0).reduce((x, y) => x + y.hp, 0), h1 = aliveOf(1).reduce((x, y) => x + y.hp, 0); return h0 > h1 ? 0 : h1 > h0 ? 1 : "draw"; })(); break; }
@@ -4670,7 +4685,7 @@ async function runGame() {
     await doTurn(uid);
     if (S.winner === null) checkWin();
   }
-  S.turnUid = null; render(); showResult();
+  S.turnUid = null; if (SIMRUN) return; render(); showResult();
 }
 function showResult() {
   if (S.memory && S.winner === 0 && !S.dev && S.hard) { try { const k = "selectearMemClearHard", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }
@@ -4888,6 +4903,33 @@ function sePlay(k) {
   sfx(k, 0);
 }
 
+/* ---------- 勝率シミュレーター：検証の編成でオート対戦を最速でまとめて回す（ブラウザの中だけ・AIは使わない） ---------- */
+let simRes = null, simBusy = false, simN = 100;
+async function simRun(n, prog) {
+  if (simBusy) return; simBusy = true; SIMRUN = true;
+  const r = { n: 0, win: 0, lose: 0, draw: 0, rounds: 0, err: 0, ms: 0, ch: {} }, t0 = performance.now();
+  try {
+    for (let i = 0; i < n; i++) {
+      try {
+        newMatch([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto: true, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], world: DEV.world || "", round: DEV.round || 1 });
+        for (const [cid, k] of Object.entries(DEV.hand || {})) if (CARDS[cid]) for (let j = 0; j < k; j++) sideOf(0).hand.push(card(cid));
+        S.auto = true; for (const sd of S.sides) sd.cpu = true;
+        matchStart(); settle(); await runGame();
+        r.n++; if (S.winner === 0) r.win++; else if (S.winner === 1) r.lose++; else r.draw++; r.rounds += S.round;
+        for (const c of Object.values(S.c)) { const k = c.side + ":" + c.id, x = r.ch[k] = r.ch[k] || { side: c.side, id: c.id, n: 0, dmg: 0, kills: 0, lost: 0 }; const st = stOf(c); x.n++; x.dmg += st.dmg || 0; x.kills += st.kills || 0; if (c.lost) x.lost++; }
+      } catch (e) { r.err++; console.warn("sim", e); }
+      if (i % 4 === 3) { r.ms = performance.now() - t0; prog && prog(i + 1, n); await new Promise(res => setTimeout(res, 0)); }
+    }
+  } finally { SIMRUN = false; simBusy = false; S = null; }
+  r.ms = performance.now() - t0; simRes = r; return r;
+}
+/* ---------- 書き出し・読み込み：開発者モードで作ったものを1つのファイルにまとめる ---------- */
+const DEV_KEYS = ["selectearOverrides", "selectearDev2", "selectearUserSkills", "selectearUserCards", "selectearSkillSet", "selectearEquip", "selectearDevMarks", "selectearCodes"];
+function devExport() { const data = {}; for (const k of DEV_KEYS) { try { const v = localStorage.getItem(k); if (v != null) data[k] = v; } catch {} } return JSON.stringify({ app: "selectear-dev", v: 1, at: Date.now(), data }, null, 1); }
+function devImport(txt) { const o = JSON.parse(txt); if (!o || o.app !== "selectear-dev" || typeof o.data !== "object") throw new Error("SELECTEARの開発データではありません"); let n = 0; for (const [k, v] of Object.entries(o.data)) if (DEV_KEYS.includes(k) && typeof v === "string") { JSON.parse(v); localStorage.setItem(k, v); n++; } return n; }
+let ioText = null, ioMsg = "";
+addEventListener("message", e => { const d = e.data; if (!d || d.selectear !== "dl:res") return; if (d.ok) { ioMsg = "ファイルを保存しました"; ioText = null; } else { ioMsg = "この画面ではファイルで保存できませんでした。下の文字をすべてコピーして、メモ帳などに貼って保存してください"; ioText = devExport(); } if ($("devset") && DEV.tab === "save") openDevSetup(); });
+
 /* ---------- 演出（開発者モード）：カットイン・開幕・ウルトラミキサー・タイムベルト・リザルトを単体で再生 ---------- */
 let labBusy = false;
 async function labRun(fn, music) {
@@ -4955,7 +4997,7 @@ function reqDel(id) { if (REQ.online) { try { parent.postMessage({ selectear: "r
 /* ---------- 開発者モード：検証（編成・対戦）/ 調整 / スキル / カード / 演出 / 背景 / 依頼 ---------- */
 const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
 const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringify(DEV)); } catch {} };
-const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "能力", "能力"], ["card", "手札", "手札"], ["gauge", "蓄積", "蓄積"], ["world", "法則", "法則"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["prop", "提案", "提案"], ["req", "依頼", "依頼"]];
+const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "能力", "能力"], ["card", "手札", "手札"], ["gauge", "蓄積", "蓄積"], ["world", "法則", "法則"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["prop", "提案", "提案"], ["req", "依頼", "依頼"], ["save", "保存", "保存"]];
 /* 記憶（イベントコード「リレクターゼ」で開く。ホログラムに戻ると閉じる＝このページを開いている間だけ） */
 let rqEdit = null, rqAns = null, memOn = false, codeOpen = false, sheetView = null;
 const MEM_CODE = "リレクターゼ";
@@ -4986,6 +5028,10 @@ const dImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_
 const RANK_C = { S: "#ffcf3a", A: "#ff5b8a", B: "#5ab8ff", C: "#5dff9a" };
 let gDraft = null, wSel = null, wDraft = null;
 const gText = G => `${(G.fill || []).map(f => `${UG_ON[f.on]}で+${f.n || 1}`).join("・") || "（たまる条件なし）"}（最大${G.max}）。満タンで${(G.fx || []).length ? UG_TG[G.tg || "self"] + "に" + G.fx.map(e => UFX[e.k] ? UFX[e.k].t(e.n || 1) : "").join("と") : "（効果なし）"}${G.after === "keep" ? "。その後も満タンのまま" : "。その後0に戻る"}`;
+const simView = r => { const pct = x => Math.round(x / Math.max(1, r.n) * 1000) / 10; const L = Object.values(r.ch).sort((a, b) => a.side - b.side || b.dmg / b.n - a.dmg / a.n);
+  return `<div class="simres"><div class="big"><b>${pct(r.win)}%</b><small>あなたの勝率</small></div><div class="big"><b>${pct(r.lose)}%</b><small>相手の勝率</small></div><div class="big"><b>${pct(r.draw)}%</b><small>引き分け</small></div><div class="big"><b>${(r.rounds / Math.max(1, r.n)).toFixed(1)}</b><small>平均ラウンド</small></div></div>
+    <p class="dvhint">${r.n}戦 ・ ${(r.ms / 1000).toFixed(1)}秒（1戦 約${Math.round(r.ms / Math.max(1, r.n))}ms）${r.err ? ` ・ エラー ${r.err}戦（依頼に送ると調べます）` : ""}</p>
+    <table class="simt"><tr><th>キャラ</th><th>平均与ダメ</th><th>平均撃破</th><th>ロスト率</th></tr>${L.map(x => `<tr class="s${x.side}"><td>${x.side ? "相手" : "あなた"}・${esc(CH[x.id] ? CH[x.id].short || CH[x.id].name : x.id)}</td><td>${(x.dmg / x.n).toFixed(1)}</td><td>${(x.kills / x.n).toFixed(2)}</td><td>${Math.round(x.lost / x.n * 100)}%</td></tr>`).join("")}</table></div>`; };
 const worldMids = () => Object.keys(MEMORIES).filter(k => MISSION[k] || MEMORIES[k].rules);
 let uDraft = null, cDraft = null, cSel = null, cFilter = "all", labCh = null, dvChar = null, skPick = false, abReq = false, dvToast = "", bgView = null, stPlay = null;
 const uNew = base => base ? { id: "", n: "", c: 2, base, xt: uSingle(base) ? "same" : "enemyRand", fx: [] } : { id: "", n: "", c: 2, tg: "enemy", fx: [{ k: "dmg", n: 2 }] };
@@ -5026,11 +5072,16 @@ function openDevSetup() {
         <label>酔い<input type="number" data-st="drunk" value="${st.drunk ?? ""}" placeholder="0" min="0" max="3"></label>
         <label>我慢<input type="number" data-st="patience" value="${st.patience ?? ""}" placeholder="0" min="0" max="2"></label></div>
       <div class="chips">${[["poison", "毒"], ["panic", "混乱"], ["restrain", "拘束"], ["evade", "回避"], ["inv", "無敵の人"], ["dash", "疾走"]].map(([k, l]) => `<button type="button" data-sb="${k}" aria-pressed="${!!st[k]}">${l}</button>`).join("")}</div>
+      ${FORMS[selId] ? `<div class="chips"><button type="button" data-form aria-pressed="${!!m.form}">第2形態：${FORMS[selId].l}</button></div>` : ""}
       <div class="ugatt"><small>ゲージを付ける${Object.keys(OVR.gauges).length ? "" : "（「ゲージ」タブで作ると、ここで付けられます）"}</small>${Object.values(OVR.gauges).map(g => { const onv = m.ug && g.id in m.ug; return `<span class="ugc${onv ? " on" : ""}" style="--gc:${g.col}"><button type="button" data-ug="${g.id}" aria-pressed="${!!onv}">${esc(g.name)}</button>${onv ? `<label>初期<input type="number" data-ugv="${g.id}" min="0" max="${g.max}" value="${m.ug[g.id]}"></label>` : ""}</span>`; }).join("")}</div>
       <div class="dvsk"><small>この枠だけのスキル構成${Array.isArray(m.sk) ? ' <button type="button" class="mini" id="dvSkReset">初期に戻す</button>' : ""}</small>${base.map((b, i) => b.c === "auto" ? `<div class="row"><span class="no">${i + 1}</span><b>${esc(b.n)}</b><small>自動・固定</small></div>` : `<div class="row"><span class="no">${i + 1}</span><select data-sk="${i}">${P.map(x => `<option value="${x.k}"${x.k === cur[i] ? " selected" : ""}>${x.user ? "★" : ""}${esc(x.n)}（◆${x.c}）${x.k === b.k ? " ・初期" : ""}</option>`).join("")}</select></div>`).join("")}</div></details>` : ""}
     <details class="dvdet"${DEV.world ? " open" : ""}><summary>ワールドエフェクト：${DEV.world && MEMORIES[DEV.world] ? esc(MEMORIES[DEV.world].name) : "なし"}</summary><div class="chips"><button type="button" data-wlab="" aria-pressed="${!DEV.world}">なし</button>${worldMids().filter(k => OVR.world[k] && (OVR.world[k].parts || []).length).map(k => `<button type="button" data-wlab="${k}" aria-pressed="${DEV.world === k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div><p class="dvhint">「ワールド」タブで部品を付けたメモリーを選ぶと、その部品がこの対戦にかかります${DEV.world && OVR.world[DEV.world] ? "：" + esc((OVR.world[DEV.world].parts || []).map(wpText).join("／")) : ""}</p></details>
+    <details class="dvdet"${simRes || simBusy ? " open" : ""}><summary>勝率シミュレーター${simRes ? `：勝率 ${Math.round(simRes.win / Math.max(1, simRes.n) * 100)}%（${simRes.n}戦）` : ""}</summary>
+      <p class="dvhint">今の編成（開始状態・蓄積・法則も含む）で、オート対戦を演出なしでまとめて回します。ブラウザの中で計算するだけなので、AIは使いません。</p>
+      <div class="row2"><span class="seg">${[20, 50, 100, 300].map(n => `<button type="button" data-simn="${n}" aria-pressed="${simN === n}">${n}戦</button>`).join("")}</span><button type="button" class="pri" id="simGo"${simBusy ? " disabled" : ""}>${simBusy ? "計算中…" : "回す"}</button></div>
+      <div id="simOut">${simRes ? simView(simRes) : ""}</div></details>
     <details class="dvdet"><summary>まとめて・ルール</summary><div class="row2"><button type="button" data-rnd="both">ランダム（両方）</button><button type="button" data-rnd="1">敵だけランダム</button><button type="button" data-rnd="0">味方だけランダム</button><button type="button" data-all>全キャラ vs 全キャラ</button><button type="button" data-swap>敵と味方を入れ替え</button><button type="button" data-reset>開始状態をリセット</button></div>
-      <div class="ed" style="margin-top:10px"><label>味方の最初の◆<input type="number" id="dvM0" value="${DEV.money[0]}" min="0" max="99"></label><label>敵の最初の◆<input type="number" id="dvM1" value="${DEV.money[1]}" min="0" max="99"></label>
+      <div class="ed" style="margin-top:10px"><label>味方の最初の◆<input type="number" id="dvM0" value="${DEV.money[0]}" min="0" max="99"></label><label>敵の最初の◆<input type="number" id="dvM1" value="${DEV.money[1]}" min="0" max="99"></label><label>開始ラウンド<input type="number" id="dvRound" value="${DEV.round || 1}" min="1" max="20"></label>
       <label>CPUの強さ<select id="dvCpu"><option value="easy"${DEV.cpu === "easy" ? " selected" : ""}>やさしい</option><option value="normal"${DEV.cpu === "normal" ? " selected" : ""}>ふつう</option><option value="hard"${DEV.cpu === "hard" ? " selected" : ""}>つよい</option></select></label></div></details>
     <details class="dvdet"${hn ? " open" : ""}><summary>コンボ検証：開始時の手札（味方）${hn ? `<b class="pill">${hn}枚</b>` : ""}</summary>${hn ? '<button type="button" class="mini" id="lbHandClr">空にする</button>' : ""}
       <div class="hcards">${Object.entries(CARDS).filter(([k, d2]) => k !== "skillcard" && d2.tg !== "never").map(([k, d2]) => `<span class="hc${H[k] ? " on" : ""}" style="--kc:${KIND_C[d2.k] || "#888"}"><b>${d2.user ? "★" : ""}${esc(d2.n)}</b><button type="button" data-ch="${k}:-1" aria-label="減らす">−</button><i>${H[k] || 0}</i><button type="button" data-ch="${k}:1" aria-label="増やす">＋</button></span>`).join("")}</div></details>`;
@@ -5155,6 +5206,15 @@ function openDevSetup() {
     body = `<section><h2>背景<small class="dim">${L.length}枚 ・ タップで大きく確認</small></h2><div class="bggrid">${L.map(([k, n, g]) => `<button type="button" class="bgt${PREF.bg === k ? " on" : ""}" data-bgv="${k}" style="background-image:url(img/${k}.webp)"><small>${g}</small><b>${esc(n)}</b>${PREF.bg === k ? "<em>対戦で使用中</em>" : ""}</button>`).join("")}</div>
       <div class="row2" style="margin-top:10px"><button type="button" data-bg="random"${PREF.bg === "random" ? ' class="pri"' : ""}>対戦の背景：ランダム</button></div></section>
       ${bgView ? `<div class="bgview" id="bgView" style="background-image:url(img/${bgView}.webp)"><div class="bar"><b>${esc((L.find(x => x[0] === bgView) || [])[1] || "")}</b><span class="sp"></span>${BGS.some(b => b[0] === bgView) ? `<button type="button" class="pri" data-bg="${bgView}">開発の対戦で使う</button>` : '<small>メモリー専用</small>'}<button type="button" id="bgClose">閉じる</button></div></div>` : ""}`;
+  } else if (tab === "save") {
+    const sizes = DEV_KEYS.map(k => { try { return (localStorage.getItem(k) || "").length; } catch { return 0; } }).reduce((a, b) => a + b, 0);
+    body = `<section><h2>書き出し・読み込み<small class="dim">開発者モードで作ったものを、1つのファイルにまとめて保存・復元</small></h2>
+      <div class="howto"><b>使い方</b><ol><li><b>書き出し</b>：「ファイルに書き出す」を押すと、調整・自作の能力と手札・蓄積・法則・検証の編成・依頼の下書き・コードの履歴が、1つのファイル（selectear-dev-日付.json）で保存されます。</li><li><b>読み込み</b>：「ファイルを読み込む」でそのファイルを選ぶと、中身が元どおりに戻ります（今この端末にあるものは、ファイルの中身で上書きされます）。</li></ol>
+        <small>使う場面：スマホで作ったものをPCで続ける ／ 大きく変える前の保険 ／ ブラウザのデータを消してしまった時の復活</small></div>
+      <p class="dvhint">今この端末に保存されている開発データ：約${Math.max(1, Math.round(sizes / 1024))}KB</p>
+      <div class="row2"><button type="button" class="pri" id="ioOut">ファイルに書き出す</button><label class="filebtn">ファイルを読み込む<input type="file" id="ioFile" accept=".json,application/json,text/plain" hidden></label><button type="button" id="ioPaste">文字で読み込む</button></div>
+      ${ioMsg ? `<p class="dvtoast">${esc(ioMsg)}</p>` : ""}
+      ${ioText != null ? `<textarea id="ioTxt" rows="8" spellcheck="false" placeholder="書き出した文字をここに貼り付け">${esc(ioText)}</textarea><div class="row2">${ioText ? '<button type="button" id="ioCopy">すべてコピー</button>' : '<button type="button" class="pri" id="ioIn">この文字で読み込む</button>'}<button type="button" id="ioClose">閉じる</button></div>` : ""}</section>`;
   } else if (tab === "prop") {
     const L = PROP.items.map(x => x.pin ? { ...x, view: "📌 確認したいこと" } : x), by = v => L.filter(x => x.view === v && (propFilter === "all" || (propFilter === "open" ? !x.checked : x.checked)));
     const views = ["📌 確認したいこと", ...PROP_VIEWS, ...new Set(L.map(x => x.view).filter(v => !PROP_VIEWS.includes(v)))];
@@ -5211,6 +5271,8 @@ function openDevSetup() {
   q("[data-sk]").forEach(sel => sel.onchange = () => { const d = CH[selId], base = d.base || d.sk, m2 = mod(); const cur = Array.isArray(m2.sk) && m2.sk.length === base.length ? m2.sk.slice() : base.map(x => x.k), i = +sel.dataset.sk, j = cur.indexOf(sel.value);
     if (j >= 0 && j !== i) cur[j] = cur[i]; cur[i] = sel.value; if (cur.every((k, n) => k === base[n].k)) delete m2.sk; else m2.sk = cur; saveDev(); sfx("decide"); re(); });
   on("#dvSkReset", () => { delete mod().sk; saveDev(); re(); });
+  { const r = el.querySelector("#dvRound"); if (r) r.onchange = () => { DEV.round = Math.max(1, Math.min(20, Math.round(+r.value) || 1)); saveDev(); re(); }; }
+  q("[data-form]").forEach(b => b.onclick = () => { const m2 = mod(); if (m2.form) delete m2.form; else m2.form = true; saveDev(); sfx("click"); re(); });
   { const a = el.querySelector("#dvM0"); if (a) a.onchange = e => { DEV.money[0] = +e.target.value || 0; saveDev(); }; const b = el.querySelector("#dvM1"); if (b) b.onchange = e => { DEV.money[1] = +e.target.value || 0; saveDev(); }; const c = el.querySelector("#dvCpu"); if (c) c.onchange = e => { DEV.cpu = e.target.value; saveDev(); re(); }; }
   q("[data-ch]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.ch.split(":"); DEV.hand = DEV.hand || {}; const v = Math.max(0, Math.min(9, (DEV.hand[k] || 0) + +d)); if (v) DEV.hand[k] = v; else delete DEV.hand[k]; saveDev(); sfx("click"); re(); });
   on("#lbHandClr", () => { DEV.hand = {}; saveDev(); re(); });
@@ -5320,6 +5382,22 @@ function openDevSetup() {
     });
     on("#cMark", () => { reqAdd("手札", `カード「${C.n || (ORIG.cards[C.cid] || {}).n || "名前未定"}」：ほしい変更・効果：`); DEV.tab = "req"; saveDev(); cDraft = null; dvToast = "依頼に下書きを送りました"; re(); });
   }
+  // 勝率シミュレーター
+  q("[data-simn]").forEach(b => b.onclick = () => { simN = +b.dataset.simn; re(); });
+  on("#simGo", async () => { if (simBusy) return; sfx("power"); dvmTo(DEV_BGM); const keep = el.scrollTop; simRes = null; re(); el.scrollTop = keep;
+    const out = () => el.querySelector("#simOut"), btn = () => el.querySelector("#simGo");
+    await simRun(simN, (i, n) => { const o = out(); if (o) o.innerHTML = `<div class="simbar"><i style="width:${i / n * 100}%"></i></div><p class="dvhint">${i} / ${n}戦</p>`; if (btn()) btn().textContent = `計算中… ${i}/${n}`; });
+    sfx("decide"); const y = el.scrollTop; re(); el.scrollTop = y; });
+  // 書き出し・読み込み
+  on("#ioOut", () => { const txt = devExport(), name = "selectear-dev-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + ".json"; ioMsg = "保存しています…";
+    if (window.parent !== window) { try { parent.postMessage({ selectear: "dl:save", filename: name, data: txt }, "*"); } catch { ioText = txt; ioMsg = "下の文字をコピーして保存してください"; } }
+    else { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = name; a.click(); ioMsg = "ファイルを保存しました"; } catch { ioText = txt; } }
+    re(); });
+  { const f = el.querySelector("#ioFile"); if (f) f.onchange = async () => { const file = f.files && f.files[0]; if (!file) return; try { const n = devImport(await file.text()); ioMsg = `読み込みました（${n}項目）。画面を読み直します…`; re(); setTimeout(() => location.reload(), 900); } catch (e) { ioMsg = "読み込めませんでした：" + (e.message || "形式が違います"); re(); } }; }
+  on("#ioPaste", () => { ioText = ""; ioMsg = ""; re(); });
+  on("#ioIn", () => { try { const n = devImport(el.querySelector("#ioTxt").value); ioMsg = `読み込みました（${n}項目）。画面を読み直します…`; ioText = null; re(); setTimeout(() => location.reload(), 900); } catch (e) { ioMsg = "読み込めませんでした：" + (e.message || "形式が違います"); re(); } });
+  on("#ioCopy", async () => { const t = el.querySelector("#ioTxt"); t.select(); try { await navigator.clipboard.writeText(t.value); ioMsg = "コピーしました"; } catch { document.execCommand && document.execCommand("copy"); ioMsg = "選択しました。コピーしてください"; } re(); });
+  on("#ioClose", () => { ioText = null; ioMsg = ""; re(); });
   // コード・記憶
   on("[data-gomem]", () => { DEV.tab = "mem"; codeOpen = false; saveDev(); re(); });
   on("#dvCode", () => { codeOpen = !codeOpen; sfx("click"); re(); const x = el.querySelector("#dvCodeIn"); if (x) x.focus(); });
@@ -5407,7 +5485,7 @@ function openDevSetup() {
   q("[data-rqac]").forEach(b => b.onclick = () => { rqAns = null; re(); });
   q("[data-rqas]").forEach(b => b.onclick = () => { const t = el.querySelector("[data-rqat]").value.trim(); reqUpd(b.dataset.rqas, { ans: t }); const x = REQ.items.find(i => i.id === b.dataset.rqas); if (x) x.ans = t; rqAns = null; dvToast = "返事を送りました。私が読みます"; re(); });
   q("[data-rqx]").forEach(b => b.onclick = () => { if (!dvSure("この依頼を削除しますか？")) return; reqDel(b.dataset.rqx); REQ.items = REQ.items.filter(i => i.id !== b.dataset.rqx); setTimeout(re, REQ.online ? 400 : 0); });
-  const go = auto => { sfx("power"); dvmStop(400, true); stPlay = null; start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], hand: clone(DEV.hand || {}), world: DEV.world || "" }); };
+  const go = auto => { sfx("power"); dvmStop(400, true); stPlay = null; start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], hand: clone(DEV.hand || {}), world: DEV.world || "", round: DEV.round || 1 }); };
   on("#dvStart", () => go(false));
   on("#dvAuto", () => go(true));
 }

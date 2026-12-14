@@ -1104,7 +1104,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
   }
   function closeBattle() { const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
-  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && (k.startsWith("req:") || k.startsWith("prop:"))) reqBridge(e.data); });
+  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && (k.startsWith("req:") || k.startsWith("prop:"))) reqBridge(e.data); if (k === "dl:save") dlBridge(e.data); });
   /* 依頼：開発者モードの依頼を共有データベースに置く（Claude が直接読める） */
   const RQ = { db: null, ready: false, items: [], props: [], want: false, unsub: null };
   function rqPost() { const f = $("battleFrame"); if (!RQ.want || !f || !f.contentWindow) return; try { f.contentWindow.postMessage({ selectear: "req:data", online: !!RQ.db, items: RQ.items }, "*"); f.contentWindow.postMessage({ selectear: "prop:data", online: !!RQ.db, items: RQ.props }, "*"); } catch {} }
@@ -1127,6 +1127,11 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
         }, () => {});
       } catch { RQ.db = null; rqPost(); }
     })();
+  }
+  /* 開発データの書き出し：ファイル保存は親ページ（ダウンロードの許可）から */
+  async function dlBridge(d) {
+    const back = ok => { try { $("battleFrame").contentWindow.postMessage({ selectear: "dl:res", ok }, "*"); } catch {} };
+    try { const c = window.claude, dl = c && c.use ? await c.use("downloads") : null; if (!dl) return back(false); await dl.save({ filename: String(d.filename || "selectear-dev.json").slice(0, 80), data: String(d.data || "") }); back(true); } catch (err) { back(false); }
   }
   async function reqBridge(d) {
     if (d.selectear === "req:sub") { RQ.want = true; if (RQ.ready) rqPost(); else rqStart(); return; }
