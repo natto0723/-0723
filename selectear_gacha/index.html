@@ -722,10 +722,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <button type="button" class="gico" id="gSetBtn" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button type="button" class="gico" id="gMenuBtn" aria-label="メニュー"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 </div>
-<div class="gpop" id="gStPop" hidden role="dialog" aria-label="サウンドトラック"><h4>SOUNDTRACK</h4><div id="gStList" class="glist"></div><div class="grow"><button type="button" id="gStPlay">⏸ 止める</button><span>BGM</span><input type="range" id="gBgmVol" min="0" max="100" step="5"></div></div>
+<div class="gpop" id="gStPop" hidden role="dialog" aria-label="サウンドトラック"><h4>SOUNDTRACK</h4><div id="gStList" class="glist"></div><div class="grow"><button type="button" id="gStPlay">⏸ 止める</button><span>音量は ⚙ 設定で</span></div></div>
 <div class="gpop" id="gSetPop" hidden role="dialog" aria-label="設定"><h4>SETTINGS</h4>
-  <div class="grow"><span>音量</span><input type="range" id="gVol" min="0" max="100" step="5"></div>
-  <div class="grow"><span>効果音</span><button type="button" class="gtog" id="gSnd"></button></div>
+  <div class="grow"><span>BGM</span><input type="range" id="gBgmVol" min="0" max="100" step="5"></div>
+  <div class="grow"><span>効果音（SE）</span><input type="range" id="gVol" min="0" max="100" step="5"></div>
   <div class="grow"><span>振動（対応端末）</span><button type="button" class="gtog" id="gVib"></button></div>
   <div class="gslot" id="gSlot"></div>
 </div>
@@ -789,6 +789,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const st = Object.assign({ sound: true, vol: 70, vib: true }, store.get("selectear_settings2", {}));
+  /* 音の設定はホログラムからどのバトルまで共通（battle.html も同じ selectearSound を使う） */
+  const SNDK = "selectearSound";
+  const SND = (() => { const d = store.get(SNDK, null); if (d && typeof d.bgm === "number" && typeof d.se === "number") return { on: true, ...d };
+    let b = {}; try { b = JSON.parse(localStorage.getItem("selectearBattle2") || "{}") || {}; } catch {}
+    const o = { bgm: b.bgm ?? store.get("selectear_gacha_bgm", {}).level ?? 55, se: b.vol ?? st.vol ?? 70, on: true }; store.set(SNDK, o); return o; })();
+  const sndSave = () => store.set(SNDK, SND);
+  st.sound = true;   // 消音は音量0で（効果音のON/OFFは音量スライダーに統合）
+  Object.defineProperty(st, "vol", { get: () => SND.se, set: v => { SND.se = v; sndSave(); }, enumerable: false, configurable: true });
 
   /* =========================================================
      DATA (provisional — names from the talk spec; types are a first guess)
@@ -1159,12 +1167,22 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   /* BGM for the hologram select and the gacha (Relative brilliance) */
   const TRACKS = [["relative", "Relative brilliance", "bgm_relative.mp3"], ["37564", "37564", "bgm_37564.mp3"], ["404", "404:フリーズコード", "bgm_404.mp3"], ["haguruma", "動き出す歯車", "bgm_haguruma.mp3"], ["cyber", "cyber", "bgm_cyber.mp3"], ["naraku", "奈落の徘徊者", "bgm_naraku.mp3"], ["tsukikage", "月影の囁き", "bgm_tsukikage.mp3"]];
   const gb = Object.assign({ on: true, level: 60 }, store.get("selectear_gacha_bgm", {}), { track: "relative" });   // 01 at every start
+  Object.defineProperty(gb, "level", { get: () => SND.bgm, set: v => { SND.bgm = v; sndSave(); }, enumerable: false, configurable: true });
+  Object.defineProperty(gb, "on", { get: () => SND.on !== false, set: v => { SND.on = !!v; sndSave(); }, enumerable: false, configurable: true });
   const trackOf = id => TRACKS.find(t => t[0] === id) || TRACKS[0];
   const BGM = new Audio(A(trackOf(gb.track)[2])); BGM.loop = true; BGM.preload = "auto"; window.__bgm = BGM;
   let inBattle = false, duck = false;
-  function bgmVol() { BGM.volume = Math.max(0, Math.min(1, st.vol / 100 * gb.level / 100 * .75 * (duck ? .3 : 1))); }
+  function bgmVol() { BGM.volume = Math.max(0, Math.min(1, gb.level / 100 * .65 * (duck ? .3 : 1))); }
   function bgmPlay() { if (!st.sound || inBattle || !gb.on) return; bgmVol(); if (BGM.paused) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } }
-  document.addEventListener("pointerdown", bgmPlay, { capture: true });
+  // iPhone は pointerdown では音を出せない：指を離した時・クリックでも開始する（AudioContext もここで起こす）
+  const unlock = () => { try { audio(); } catch {} bgmPlay(); };
+  for (const ev of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(ev, unlock, { capture: true });
+  // バトル（中のフレーム）は、ここで既に鳴らせるようになった BGM と AudioContext を使う。iPhone でもバトル内をタップせずに音が出る
+  let bgmShared = false;
+  window.__sndHost = true;
+  window.__bgmShare = () => { bgmShared = true; return BGM; };
+  window.__sndAC = () => { try { audio(); } catch {} return ac; };
+  addEventListener("storage", e => { if (e.key !== SNDK || !e.newValue) return; try { Object.assign(SND, JSON.parse(e.newValue)); } catch {} bgmVol(); try { if (master) master.gain.value = st.vol / 100; } catch {} if (!gb.on) BGM.pause(); try { paintHud(); } catch {} });
   bgmPlay();
   let backTo = "holo";
   function openBattle(hash, from) {
@@ -1175,8 +1193,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
   }
   let netUnsubAll = () => {};
-  function closeBattle() { try { netUnsubAll(); } catch {} const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
-  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && (k.startsWith("req:") || k.startsWith("prop:"))) reqBridge(e.data); if (k === "dl:save") dlBridge(e.data); });
+  function closeBattle() { try { netUnsubAll(); } catch {} if (bgmShared) { bgmShared = false; BGM.pause(); BGM.loop = true; BGM.src = A(trackOf(gb.track)[2]); bgmVol(); } const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
+  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; if (!bgmShared) BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && (k.startsWith("req:") || k.startsWith("prop:"))) reqBridge(e.data); if (k === "dl:save") dlBridge(e.data); });
   /* 依頼：開発者モードの依頼を共有データベースに置く（Claude が直接読める） */
   const RQ = { db: null, ready: false, items: [], props: [], want: false, unsub: null };
   function rqPost() { const f = $("battleFrame"); if (!RQ.want || !f || !f.contentWindow) return; try { f.contentWindow.postMessage({ selectear: "req:data", online: !!RQ.db, items: RQ.items }, "*"); f.contentWindow.postMessage({ selectear: "prop:data", online: !!RQ.db, items: RQ.props }, "*"); } catch {} }
@@ -1250,7 +1268,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("gStList").innerHTML = TRACKS.map(([id, n], i) => `<button type="button" data-tr="${id}" aria-pressed="${id === gb.track}">${id === gb.track && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${n}</button>`).join("");
     $("gStList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { gb.track = b.dataset.tr; gb.on = true; saveGb(); BGM.src = A(trackOf(gb.track)[2]); bgmPlay(); paintHud(); });
     $("gStPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める"; $("gBgmVol").value = gb.level; $("gVol").value = st.vol;
-    for (const [id, k] of [["gSnd", "sound"], ["gVib", "vib"]]) { $(id).textContent = st[k] ? "ON" : "OFF"; $(id).classList.toggle("on", !!st[k]); }
+    for (const [id, k] of [["gVib", "vib"]]) { $(id).textContent = st[k] ? "ON" : "OFF"; $(id).classList.toggle("on", !!st[k]); }
   }
   BGM.addEventListener("play", paintHud); BGM.addEventListener("pause", paintHud);
   /* ログイン番号（セーブデータ）：000 きりたん／001 開発者共有データ（どの端末でも同じ）／002〜004 自由に命名／005 プレイヤーデータ
@@ -1328,8 +1346,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".gpop, .ghud")) closePops(); });
   $("gStPlay").onclick = () => { if (BGM.paused) { gb.on = true; bgmPlay(); } else { gb.on = false; BGM.pause(); } saveGb(); paintHud(); };
   $("gBgmVol").oninput = () => { gb.level = +$("gBgmVol").value; bgmVol(); saveGb(); };
-  $("gVol").oninput = () => { st.vol = +$("gVol").value; bgmVol(); saveSt2(); };
-  $("gSnd").onclick = () => { st.sound = !st.sound; saveSt2(); if (!st.sound) BGM.pause(); else bgmPlay(); paintHud(); };
+  $("gVol").oninput = () => { st.vol = +$("gVol").value; try { if (master) master.gain.value = st.vol / 100; } catch {} };
   $("gVib").onclick = () => { st.vib = !st.vib; saveSt2(); paintHud(); };
   for (const b of document.querySelectorAll("[data-g]")) b.onclick = () => {
     const g = b.dataset.g; closePops();

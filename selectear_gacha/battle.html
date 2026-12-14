@@ -1835,7 +1835,8 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 <aside class="drawer set" id="settings" aria-label="設定">
   <h2>設定 <button type="button" data-close>閉じる</button></h2>
   <div class="dbody">
-    <label for="vol">音量 <span id="volv"></span></label><input type="range" id="vol" min="0" max="100" step="5">
+    <label for="bgmVol">BGM <span id="bgmv"></span></label><input type="range" id="bgmVol" min="0" max="100" step="5">
+    <label for="vol">効果音（SE） <span id="volv"></span></label><input type="range" id="vol" min="0" max="100" step="5">
     <label>速さ</label><div class="seg" id="spdSeg"><button type="button" data-v="1">1倍</button><button type="button" data-v="2">2倍</button><button type="button" data-v="3">3倍</button></div>
     <label>配置</label><div class="seg" id="laySeg"><button type="button" data-v="mat">マット</button><button type="button" data-v="stage">舞台</button><button type="button" data-v="box">旧（箱）</button></div>
     <label>演出</label><div class="seg" id="fxSeg"><button type="button" data-k="tilt">カードの立体感</button></div>
@@ -1856,7 +1857,7 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 <div class="stpop" id="stPop" hidden role="dialog" aria-label="サウンドトラック">
   <h3>SOUNDTRACK <button type="button" id="stPopClose">閉じる</button></h3>
   <div id="stList" style="display:grid;gap:6px"></div>
-  <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>BGM</span><input type="range" id="bgmVol" min="0" max="100" step="5"></div>
+  <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>音量は ⚙ 設定で</span></div>
 </div>
 
 <script>
@@ -3642,10 +3643,19 @@ function jobOffer(c) { if (!c.offer) c.offer = shuffle(IDS.filter(id => id !== "
    ===================================================================== */
 const PREF = (() => { try { return { vol: 70, speed: 1, fx: "all", ...JSON.parse(localStorage.getItem("selectearBattle2") || "{}") }; } catch { return { vol: 70, speed: 1, fx: "all" }; } })();
 const savePref = () => { try { localStorage.setItem("selectearBattle2", JSON.stringify(PREF)); } catch {} };
+/* 音の設定はホログラムからどのバトルまで共通（index.html と同じ selectearSound）。PREF.vol=効果音、PREF.bgm=BGM、PREF.bgmOn=BGMを流す */
+const SNDK = "selectearSound";
+const SND = (() => { try { const d = JSON.parse(localStorage.getItem(SNDK) || "null"); if (d && typeof d.bgm === "number" && typeof d.se === "number") return { on: true, ...d }; } catch {}
+  const o = { bgm: PREF.bgm ?? 55, se: PREF.vol ?? 70, on: PREF.bgmOn ?? true }; try { localStorage.setItem(SNDK, JSON.stringify(o)); } catch {} return o; })();
+const sndSave = () => { try { localStorage.setItem(SNDK, JSON.stringify(SND)); } catch {} };
+for (const [k, f] of [["vol", "se"], ["bgm", "bgm"], ["bgmOn", "on"]]) Object.defineProperty(PREF, k, { get: () => f === "on" ? SND.on !== false : SND[f], set: v => { SND[f] = f === "on" ? !!v : v; sndSave(); }, enumerable: false, configurable: true });
+// 親ページ（ホログラム側）で鳴らせるようになった BGM・AudioContext・音声を使う：iPhone でもバトル内をタップせずに音が出る
+const HOST = (() => { try { return window.parent !== window && window.parent.__sndHost ? window.parent : null; } catch { return null; } })();
+const mkAudio = () => { try { if (HOST) return new HOST.Audio(); } catch {} return new Audio(); };
 let AC = null, MASTER = null;
 function ac() {
   try {
-    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); MASTER = AC.createGain(); MASTER.connect(AC.destination); }
+    if (!AC) { let H = null; try { H = HOST && HOST.__sndAC && HOST.__sndAC(); } catch {} if (H) AC = H; else { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } MASTER = AC.createGain(); MASTER.connect(AC.destination); if (H) addEventListener("pagehide", () => { try { MASTER.disconnect(); } catch {} }); }
     MASTER.gain.value = PREF.vol / 100 * .9;
     if (AC.state === "suspended") AC.resume();
     return PREF.vol > 0 && AC.state === "running" ? AC : null;
@@ -3738,7 +3748,7 @@ const SEFILE = {
 };
 const SEBUF = {};
 const SE_AVAILABLE = Object.values(SEFILE);   // files added to the page (names from SEFILE); the rest use the synthesised sounds
-for (const [k, f] of Object.entries(SEFILE)) { if (!SE_AVAILABLE.includes(f)) continue; const a = new Audio(); a.preload = "auto"; SEBUF[k] = a; a.addEventListener("error", () => { delete SEBUF[k]; }, { once: true }); a.src = f; }
+for (const [k, f] of Object.entries(SEFILE)) { if (!SE_AVAILABLE.includes(f)) continue; const a = mkAudio(); a.preload = "auto"; SEBUF[k] = a; a.addEventListener("error", () => { delete SEBUF[k]; }, { once: true }); a.src = f; }
 function playFile(k) { const a = SEBUF[k]; if (!a || PREF.vol <= 0) return false; try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100); const p = x.play(); if (p && p.catch) p.catch(() => {}); return true; } catch { return false; } }
 SFX.crit = SFX.crit || (() => { SFX.hitL(); tone(1800, .2, "square", .05, 600); });
 SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
@@ -3787,15 +3797,16 @@ const TRACKS = [
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
-const BGM = new Audio(); BGM.loop = true; BGM.preload = "auto";
+const BGM = (() => { try { if (HOST && HOST.__bgmShare) return HOST.__bgmShare(); } catch {} const a = new Audio(); a.loop = true; a.preload = "auto"; return a; })();   // 親と同じ1本（iPhone対策）
+const BGM_SHARED = !!(HOST && HOST.__bgmShare);
 let bgmWanted = false;
 const trackOf = id => TRACKS.find(t => t.id === id) || TRACKS[0];
-function bgmVolume() { BGM.volume = Math.max(0, Math.min(1, PREF.bgm / 100 * .6)); }
+function bgmVolume() { BGM.volume = Math.max(0, Math.min(1, PREF.bgm / 100 * .65)); }
 // inside 箱庭 the page's own music keeps playing into battle; the battle plays its own only in a MEMORY or after the soundtrack is touched
 const EMBED = window.parent !== window;
 let stTouched = false;
 function bgmPlay() {
-  if (EMBED && !(S && S.bgmLock) && !stTouched) { bgmWanted = false; BGM.pause(); renderST(); return; }
+  if (EMBED && !(S && S.bgmLock) && !stTouched) { bgmWanted = false; if (!BGM_SHARED) BGM.pause(); renderST(); return; }   // 共有中は親の曲を止めない
   bgmWanted = true; if (!PREF.bgmOn) return renderST();
   const t = trackOf(curTrack());
   if (!BGM.src.endsWith(t.src)) BGM.src = t.src;
@@ -3807,17 +3818,19 @@ function renderST() {
   $("stList").innerHTML = TRACKS.filter(t => !t.hidden || (S && S.bgmLock === t.id)).map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
   $("stList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { stTouched = true; PREF.track = b.dataset.tr; PREF.bgmOn = true; savePref(); BGM.src = trackOf(PREF.track).src; bgmPlay(); });
   $("stPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める";
-  $("bgmVol").value = PREF.bgm;
 }
 BGM.addEventListener("play", renderST); BGM.addEventListener("pause", renderST); renderST();
+addEventListener("pagehide", () => { try { BGM.removeEventListener("play", renderST); BGM.removeEventListener("pause", renderST); } catch {} });
 function paintStVis() { $("stBtn").hidden = true; if (!$("stPop").classList.contains("top")) $("stPop").hidden = true; }   // the old bottom-right ♪ sat on the intro skip buttons; the HUD ♪ replaces it   // ♪ only in developer mode / motion
 $("stBtn").onclick = () => { sfx("click"); $("stPop").classList.remove("top"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
 $("bgmBtn").onclick = () => { sfx("click"); $("stPop").classList.add("top"); $("stPop").hidden = !$("stPop").hidden; renderST(); };
 $("stPopClose").onclick = () => { $("stPop").hidden = true; };
 $("stPlay").onclick = () => { if (BGM.paused) { PREF.bgmOn = true; bgmPlay(); } else { PREF.bgmOn = false; BGM.pause(); } savePref(); renderST(); };
-$("bgmVol").oninput = () => { PREF.bgm = +$("bgmVol").value; bgmVolume(); savePref(); };
-// browsers start audio only after a tap inside the page
-document.addEventListener("pointerdown", () => { if (bgmWanted && PREF.bgmOn && BGM.paused) bgmPlay(); }, { capture: true });
+$("bgmVol").oninput = () => { PREF.bgm = +$("bgmVol").value; $("bgmv").textContent = PREF.bgm; bgmVolume(); };
+// browsers start audio only after a tap inside the page（iPhone は pointerdown では鳴らせないので、指を離した時・クリックでも）
+for (const ev of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(ev, () => { try { ac(); } catch {} if (bgmWanted && PREF.bgmOn && BGM.paused) bgmPlay(); }, { capture: true });
+// ほかの画面（ホログラム側・別タブ）で設定を変えたら、ここにもすぐ反映
+addEventListener("storage", e => { if (e.key !== SNDK || !e.newValue) return; try { Object.assign(SND, JSON.parse(e.newValue)); } catch {} bgmVolume(); try { if (MASTER) MASTER.gain.value = PREF.vol / 100 * .9; } catch {} if (PREF.bgmOn === false && !BGM.paused && bgmWanted) BGM.pause(); try { renderST(); } catch {} });
 
 /* =====================================================================
    RESULT DISPLAY (no animation system: HP bars, numbers and words only)
@@ -4409,7 +4422,7 @@ $("evForm").onsubmit = e => {
 };
 function renderSettings() {
   { const mem = !!(S && S.memory); $("bgSet").hidden = mem; $("bgSet").previousElementSibling.hidden = mem; if (!mem) { $("bgSet").innerHTML = bgPickHTML(); bindBgPick($("bgSet"), renderSettings); } }
-  $("vol").value = PREF.vol; $("volv").textContent = PREF.vol;
+  $("vol").value = PREF.vol; $("volv").textContent = PREF.vol; $("bgmVol").value = PREF.bgm; $("bgmv").textContent = PREF.bgm;
   document.querySelectorAll("#spdSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === PREF.speed)));
   document.querySelectorAll("#fxSeg button").forEach(b => b.setAttribute("aria-pressed", String(PREF[b.dataset.k] !== false)));
   document.querySelectorAll("#laySeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === layoutOf())));
@@ -4946,7 +4959,7 @@ function applyOverrides(dev) {
 /* ---------- 開発者モードのサウンド：専用BGM・サウンドトラック・演出確認。1本の再生機で、切り替えは必ずフェードで区切る（重ならない） ---------- */
 const DVM = new Audio(); DVM.loop = true; DVM.preload = "auto";
 let dvmFade = 0, dvmCur = "";
-const dvmVol = () => Math.max(0, Math.min(1, PREF.bgm / 100 * .6));
+const dvmVol = () => Math.max(0, Math.min(1, PREF.bgm / 100 * .65));
 function dvmTo(src, { loop = true, ms = 600, free = false } = {}) {   // 今の曲をフェードアウト → 次の曲をフェードイン
   cancelAnimationFrame(dvmFade);
   const go = () => {
@@ -4994,7 +5007,7 @@ const SE_LIST = () => {
     ["メモリー・コラボ演出（音源ファイル）", [...Object.entries(SGSE).map(([k, f]) => ["sg:" + k, SE_NAME["sg:" + k] || k, f]), ...Object.entries(CKSE).map(([k, f]) => ["ck:" + k, SE_NAME["ck:" + k] || k, f])]]].filter(g => g[1].length);
 };
 function sePlay(k) {
-  if (k.startsWith("sg:") || k.startsWith("ck:")) { const f = (k[0] === "s" ? SGSE : CKSE)[k.slice(3)]; if (!f || PREF.vol <= 0) return; try { const a = new Audio(f); a.volume = Math.min(1, PREF.vol / 100); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch {} return; }
+  if (k.startsWith("sg:") || k.startsWith("ck:")) { const f = (k[0] === "s" ? SGSE : CKSE)[k.slice(3)]; if (!f || PREF.vol <= 0) return; try { const a = mkAudio(); a.src = f; a.volume = Math.min(1, PREF.vol / 100); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch {} return; }
   sfx(k, 0);
 }
 
@@ -5117,7 +5130,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 113, HOLD_EVERY = 3;
+const BUILD = 114, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5839,7 +5852,7 @@ const krOn = () => !!(S && S.memory === "kuro");
 function krSetup(on) {
   document.body.classList.toggle("kr", on);
   if (!on) return;
-  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
   krPetals();
 }
 function krPetals() {
@@ -5883,7 +5896,7 @@ function nlDrain(src, tgt, d) {
 function nlSetup(on) {
   document.body.classList.toggle("nl", on);
   if (!on) return;
-  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
   nlFeathers();
 }
 function nlFeathers() {
@@ -6034,7 +6047,7 @@ function drTimeBelt(c) {   // 融合体がロスト → 通常の姿に戻って
 function drSetup(on) {
   document.body.classList.toggle("dr", on);
   if (!on) return;
-  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
   if (drSetup.t) return;
   drSetup.t = setInterval(() => { if (!document.body.classList.contains("dr")) { clearInterval(drSetup.t); drSetup.t = 0; return; }
     const mixed = S && S.drMixed; sgAdd(mixed ? "dr-glitch" : "dr-bell", { left: Math.random() * 100 + "vw", top: mixed ? Math.random() * 100 + "vh" : "", "--dx": (Math.random() * 16 - 8) + "vw", "--d": (6 + Math.random() * 4) + "s" }, mixed ? 900 : 10500); }, 1400);
@@ -6112,7 +6125,7 @@ function drMixFx(e) {   // 2枚のカードが重なって1枚になる
 /* ドラえもん：日常（はい/いいえ）→ 暗転 → グランドゼロクラス「全力で戦え」 */
 function drIntro() {
   return new Promise(res => {
-    for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+    for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
     BGM.pause(); BGM.src = "bgm_nichijou.mp3"; bgmWanted = true; bgmVolume(); if (PREF.bgmOn) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); }
     const d = document.createElement("div"); d.className = "wzi dri";
     d.innerHTML = `<div class="dri-img"></div><div class="dri-kira"></div><p class="dri-say" id="driSay"></p>
@@ -6271,7 +6284,7 @@ function prHit(e) {
 function wzSetup(on) {
   document.body.classList.toggle("wz", on); document.body.classList.remove("wz-glitch");
   if (!on) return;
-  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
   wzRain();
 }
 function wzRain() {
@@ -6382,7 +6395,7 @@ function sgSetup(on) {
   document.body.classList.toggle("sg", on); document.body.classList.remove("sg-red", "sg-gray", "sg-dark", "sh-s", "sh-l", "sh-x");
   $("sgvig").classList.remove("red"); $("sgvig").style.setProperty("--dread", 0);
   if (!on) return;
-  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
   sgParticles();
 }
 function sgSe(k, v = 1) {
@@ -6517,7 +6530,7 @@ const CKSFX = {
 function ckSetup(on) {
   document.body.classList.toggle("ck", on); document.body.classList.remove("ck-bounce");
   if (!on) return;
-  for (const [k, f] of Object.entries(CKSE)) if (!CKBUF[k]) { const a = new Audio(); a.preload = "auto"; a.src = f; CKBUF[k] = a; }
+  for (const [k, f] of Object.entries(CKSE)) if (!CKBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; CKBUF[k] = a; }
   ckParticles();
 }
 function ckSe(k, v = 1) { const a = CKBUF[k]; if (!a || PREF.vol <= 0) return; try { const x = a.cloneNode(); x.volume = Math.min(1, PREF.vol / 100 * v); const p = x.play(); if (p && p.catch) p.catch(() => {}); } catch {} }
