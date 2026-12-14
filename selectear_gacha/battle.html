@@ -51,6 +51,11 @@ button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 #board .mid .bk i { font-style: normal; color: var(--blue); text-shadow: 0 0 8px var(--blue); }
 #board .mid .bk.enemy { border-color: rgba(255, 47, 91, .5); } .mid .bk.ally { border-color: rgba(63, 182, 255, .5); }
 #board .mid .bk small { color: var(--muted); font-size: 10px; }
+/* 自作ゲージ（開発者モード） */
+#board .f .ugbar { position: absolute; z-index: 6; left: 4px; right: 4px; bottom: 4px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
+#board .f .ugr { display: flex; align-items: center; gap: 3px; padding: 1px 4px; border-radius: 5px; background: rgba(8, 6, 14, .8); border: 1px solid var(--gc); font: 700 8px var(--font-body); color: #fff; }
+#board .f .ugr b { max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; } #board .f .ugr span { flex: 1; display: flex; gap: 1px; } #board .f .ugr i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .15); } #board .f .ugr i.on { background: var(--gc); box-shadow: 0 0 4px var(--gc); }
+#board .f .ugr em { font: 700 8px var(--font-num); font-style: normal; } #board .f .ugr.full { animation: gpFull .8s infinite alternate; --gc2: var(--gc); }
 /* special gauges / boss bar */
 .gstrip { display: none; flex-shrink: 0; } .gstrip.on { display: block; }
 .gs { --gc: #b05cff; display: flex; gap: 14px; align-items: center; padding: 6px 12px; border-radius: 12px; background: rgba(10, 8, 16, .88); border: 1px solid var(--gc); box-shadow: 0 0 14px color-mix(in srgb, var(--gc) 35%, transparent); }
@@ -480,6 +485,17 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .mc.on { border-color: var(--yellow); box-shadow: 0 0 14px rgba(255, 228, 92, .35); }
 body:has(#devset:not([hidden])) #bgmBtn, body:has(#devset:not([hidden])) #stPop { display: none !important; }
 .devset .se-grp { margin-top: 10px; } .devset .se-grp > summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--silver); padding: 6px 2px; list-style: none; } .devset .se-grp > summary::before { content: "▾ "; } .devset .se-grp:not([open]) > summary::before { content: "▸ "; } .devset .se-grp > summary::-webkit-details-marker { display: none; }
+.devset .glist { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.devset .gitem { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; text-align: left; padding: 9px 10px; } .devset .gitem i { grid-row: 1 / 3; width: 12px; height: 100%; min-height: 28px; border-radius: 4px; background: var(--gc, #444); box-shadow: 0 0 8px var(--gc, transparent); }
+.devset .gitem b { font-size: 13px; } .devset .gitem small { font-size: 10px; color: var(--silver); } .devset .gitem.on { border-color: var(--yellow); } .devset .gitem.add i { background: none; border: 1px dashed var(--silver); box-shadow: none; }
+.devset .gedit .lrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; } .devset .seg .sw { min-width: 34px; padding: 5px; } .devset .seg .sw i { display: block; width: 20px; height: 20px; border-radius: 50%; margin: auto; }
+.devset .roster .rt.on { outline: 2px solid var(--yellow); outline-offset: -2px; }
+.devset .ugatt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; } .devset .ugatt > small { width: 100%; font-size: 11px; color: var(--silver); }
+.devset .ugc { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; } .devset .ugc button { font-size: 12px; padding: 6px 12px; border-radius: 999px; border-color: var(--gc); } .devset .ugc.on button { background: var(--gc); color: #120d1c; }
+.devset .ugc label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; } .devset .ugc input { width: 48px; font: 700 13px var(--font-num); background: #0f0b17; color: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 3px 4px; }
+.devset .wlist { display: grid; gap: 5px; } .devset .wt { text-align: left; display: grid; padding: 8px 10px; border-left: 4px solid var(--mc); position: relative; } .devset .wt b { font-size: 13px; } .devset .wt small { font-size: 10px; color: var(--silver); } .devset .wt.on { border-color: var(--yellow); border-left-color: var(--mc); } .devset .wt em { position: absolute; right: 8px; top: 8px; }
+.devset .ufx .wrow select { flex: 2 1 0; min-width: 110px; } .devset .ufx .wrow select + select { flex: 1 1 0; min-width: 76px; }
+.devset .gedit .ed label:first-child { grid-column: span 2; } .devset .gedit .ed input[type=text] { flex: 1; min-width: 0; font: 700 14px var(--font-body); background: #0f0b17; color: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 .devset .stl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
 .devset .stt { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 8px 10px; }
 .devset .stt i { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: rgba(255, 255, 255, .1); }
@@ -2166,6 +2182,8 @@ function newChar(id, side, mods = {}) {
     const P = skPool(id), L = mods.sk.map((k, i) => CH[id].base[i].c === "auto" ? CH[id].base[i] : P.find(x => x.k === k && x.c !== "auto"));
     if (L.every(Boolean) && new Set(L.map(x => x.k)).size === L.length) c.skx = { id, L };
   }
+  c.ug = {}; for (const g of Object.values(OVR.gauges)) if (ovrOn(g, S.dev) && (g.chars || []).includes(id)) c.ug[g.id] = Math.min(g.max, g.init || 0);
+  if (mods.ug) for (const [gid, v] of Object.entries(mods.ug)) if (OVR.gauges[gid]) c.ug[gid] = Math.min(OVR.gauges[gid].max, v || 0);
   S.c[uid] = c; S.sides[side].uids.push(uid);
   return c;
 }
@@ -2257,6 +2275,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (opt.hands && opt.hands[s]) for (const cid of opt.hands[s]) sd.hand.push(card(cid));
   }
   for (let i = 0; i < (S.eqHand || 0) && S.sides[0].deck.length; i++) S.sides[0].hand.push(card(S.sides[0].deck.shift()));
+  wpStart(opt);
   log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "panda" ? "亡霊を破壊し、ぱんだろん本体を倒せば勝ち。全滅で負け。" : S.memory === "dora" ? "先に全滅した方の負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
@@ -2367,9 +2386,10 @@ function heal(c, n, src) {
   if (!alive(c) || n <= 0) return 0;
   if (S.rule === "noheal") { fx("word", { u: c.uid, t: "回復禁止", c: "#c9c6d6" }); return 0; }
   const before = c.hp; c.hp = Math.min(c.max, c.hp + n);
-  if (c.abOff && c.hp >= c.max && !c.hacked) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
+  if (c.abOff && c.hp >= c.max && !c.hacked && !c.wBanAb) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
   const got = c.hp - before;
   fx("heal", { u: c.uid, n, hp: c.hp, max: c.max });
+  if (got > 0) ugAdd(c, "healed");
   return got;
 }
 function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt()
@@ -2457,6 +2477,7 @@ function hurt(tgt, n, src, opt = {}) {
   }
   // スーパーアーマー: melts once HP drops under 13 → new card art and skill ニュークリア
   if (tgt.superArmor && tgt.meltArt && tgt.hp > 0 && tgt.hp < 13) meltArmor(tgt);   // 融解は超ヤンだけ
+  if (n > 0) { ugAdd(tgt, "hit"); if (src && src.side !== tgt.side) ugAdd(src, "deal"); }
   if (tgt.hp <= 0) lethal(tgt, src);
   return n;
 }
@@ -2486,6 +2507,7 @@ function lose(c, opt = {}) {
   if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
   { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side) stOf(k).kills++; if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
+  for (const x of aliveOf(c.side)) ugAdd(x, "allyLost"); for (const x of aliveOf(foe(c.side))) ugAdd(x, "enemyLost");
   if (wzOn() && c.id === "wholo" && c.side === 1) wHoloLost(c);
   if (S.pd && c.id !== "pandaron") pdLost(c);
   if (kuroSide(c.side) && S.winner === null) { const was = kpOf(c.side); S.kps[c.side] = Math.min(999, was + 100); const k = members(c.side).find(x => x.id === "kuroichigo" && alive(x)) || c; fx("st", { u: k.uid, t: `仲間ロスト +${S.kps[c.side] - was}%（${S.kps[c.side]}%）`, c: "#ff2f6a" }); log(`わがまま：仲間のロストでパーセント+100%（${S.kps[c.side]}%）`, c.side === 0 ? "a" : "e"); }
@@ -3153,6 +3175,50 @@ function gauge(c, n) {
   if (!c || !alive(c)) return; const was = c.s.kage || 0; c.s.kage = Math.min(5, was + n);
   if (c.s.kage !== was) fx("st", { u: c.uid, t: `陰の実力者 ${c.s.kage}/5`, c: "#b05cff" });
 }
+/* ---------- 自作ゲージ（開発者モード「ゲージ」）：たまる条件 → 満タンで効果 ---------- */
+const UG_ON = { hit: "攻撃を受けた", deal: "敵にダメージを与えた", turnEnd: "自分のターン終了", roundStart: "ラウンド開始", healed: "回復した", allyLost: "仲間がロスト", enemyLost: "敵がロスト" };
+const UG_TG = { self: "自分", enemyAll: "敵全員", enemyRand: "ランダムな敵1人", allyAll: "仲間全員" };
+const UG_COL = ["#b05cff", "#ff4d5e", "#3fd6ff", "#4ce39a", "#f2c14e", "#ff8ac8", "#ffffff"];
+function ugAdd(c, on) {
+  if (!S || !c || !c.ug || c.ugBusy || !alive(c)) return;
+  for (const gid of Object.keys(c.ug)) {
+    const G = OVR.gauges[gid]; if (!G) continue;
+    const n = (G.fill || []).filter(f => f.on === on).reduce((a, f) => a + (f.n || 1), 0); if (!n) continue;
+    const was = c.ug[gid]; c.ug[gid] = Math.min(G.max, was + n); if (c.ug[gid] === was) continue;
+    fx("st", { u: c.uid, t: `${G.name} ${c.ug[gid]}/${G.max}`, c: G.col });
+    if (c.ug[gid] < G.max) continue;
+    c.ugBusy = true;
+    try {
+      fx("word", { u: c.uid, t: G.name + "：発動", c: G.col, so: true }); log(`${nm(c)}の${G.name}が満タン：発動`, c.side === 0 ? "a" : "e");
+      const ts = uTargets(c, G.tg || "self");
+      for (const e of G.fx || []) { const F = UFX[e.k]; if (!F) continue; if (F.g) F.f(c, null, e.n || 1); else for (const x of ts) if (alive(x)) F.f(c, x, e.n || 1, ts.length === 1); }
+    } catch (e) { console.warn(e); }
+    c.ugBusy = false;
+    if (G.after !== "keep") c.ug[gid] = 0;
+  }
+}
+/* ---------- ワールドエフェクト（開発者モード「ワールド」）：メモリーごとの部品 ---------- */
+const WP = { banAb: { l: "abilityを禁止" }, banSk: { l: "skillを禁止" }, poison: { l: "毎ラウンド毒" }, dmg: { l: "毎ラウンドダメージ", n: [1, 5, 1] }, heal: { l: "毎ラウンド回復", n: [1, 5, 1] }, income: { l: "収入◆±", n: [-3, 3, 1] }, banKind: { l: "カードの種類を禁止" } };
+const WP_SIDE = { ally: "あなた", enemy: "相手", both: "両方" };
+const wpText = p => { const W = WP[p.t]; if (!W) return ""; const who = WP_SIDE[p.side || "both"]; return p.t === "income" ? `${who}の収入 ◆${p.n >= 0 ? "+" : ""}${p.n}` : p.t === "banKind" ? `${who}は${p.k || "アイテム"}カードを使えない` : p.t === "dmg" ? `毎ラウンド、${who}に${p.n || 1}ダメージ` : p.t === "heal" ? `毎ラウンド、${who}のHP+${p.n || 1}` : `${who}：${W.l}`; };
+const wpOn = (p, s) => (p.side || "both") === "both" || (p.side === "ally") === (s === 0);
+const wpSum = (s, t) => ((S && S.wparts) || []).filter(p => p.t === t && wpOn(p, s)).reduce((a, p) => a + (p.n || 0), 0);
+function wpStart(opt) {
+  const L = [], o = S.memory && OVR.world[S.memory];
+  if (o && ovrOn(o, S.dev)) L.push(...(o.parts || []));
+  if (S.dev && opt.world && OVR.world[opt.world] && opt.world !== S.memory) L.push(...(OVR.world[opt.world].parts || []));
+  S.wparts = L; if (!L.length) return;
+  for (const p of L) for (const s of [0, 1]) { if (!wpOn(p, s)) continue;
+    if (p.t === "banAb") for (const c of members(s)) { c.abOff = true; c.wBanAb = true; }
+    if (p.t === "banSk") for (const c of members(s)) c.skOff.push(...skOf(c, c.id).map((d, i) => c.id + ":" + i));
+    if (p.t === "banKind") { const sd = sideOf(s), bad = cid => CARDS[cid] && CARDS[cid].k === (p.k || "アイテム"); sd.deck = sd.deck.filter(cid => !bad(cid)); const keep = sd.hand.filter(k => !bad(k.cid)); while (keep.length < sd.hand.length && sd.deck.length) keep.push(card(sd.deck.shift())); sd.hand = keep; }
+  }
+  log("ワールドエフェクト：" + L.map(wpText).join("／"), "r");
+}
+function wpRound() {
+  for (const p of (S.wparts || [])) for (const s of [0, 1]) { if (!wpOn(p, s)) continue;
+    for (const c of aliveOf(s)) { if (p.t === "poison") addStatus(c, "poison", null); else if (p.t === "dmg") damage(null, c, p.n || 1, { pierce: true, raw: true }); else if (p.t === "heal") heal(c, p.n || 1); } }
+}
 function mark(t, src) {
   if (!alive(t)) return false;
   if (guardDebuff(src, t)) return false;
@@ -3361,7 +3427,7 @@ function tickEvents() {
 // ◆ income: every turn ◆3, +1 for each round (round 1 = 3, round 2 = 4, ...)
 const turnIncomeOf = () => 2 + Math.max(1, S.round || 1);
 function turnIncome(c) {
-  const sd = sideOf(c.side), inc = turnIncomeOf();
+  const sd = sideOf(c.side), inc = Math.max(0, turnIncomeOf() + wpSum(c.side, "income"));
   sd.money += inc;
   log(`${sd.name}：収入 ◆+${inc}`);
   fx("money", { side: c.side, n: inc, u: c.uid });
@@ -3972,6 +4038,9 @@ function paintFighter(c, el) {
   el.querySelector(".hp span").textContent = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`;
   el.querySelector(".kgauge")?.remove();   // the special gauges live in the boss bar at the top
   el.querySelector(".mgauge")?.remove();
+  { let ub = el.querySelector(".ugbar"); const L = c.lost ? [] : Object.entries(c.ug || {}).filter(([g]) => OVR.gauges[g]);
+    if (!L.length) ub?.remove(); else { if (!ub) { ub = document.createElement("div"); ub.className = "ugbar"; el.querySelector(".art").append(ub); }
+      ub.innerHTML = L.map(([g, v]) => { const G = OVR.gauges[g]; return `<div class="ugr${v >= G.max ? " full" : ""}" style="--gc:${G.col}"><b>${esc(G.name)}</b><span>${Array.from({ length: G.max }, (_, i) => `<i${i < v ? ' class="on"' : ""}></i>`).join("")}</span><em>${v}/${G.max}</em></div>`; }).join(""); } }
 
   let si = el.querySelector(".sticons"); if (!si) { si = document.createElement("div"); si.className = "sticons"; el.querySelector(".art").after(si); }
   const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE" && !x.gauge), fit = Math.max(2, Math.floor((parseFloat(getComputedStyle(el).width) || 100) / (document.body.classList.contains("wide") ? 24 : 17)));
@@ -4546,6 +4615,7 @@ async function endTurn(c) {
   if (S.pd && S.pd.q > 0 && S.winner === null) { pdRunQ(); await playFx(); }   // ぱんだろん：ロストゲージで亡霊が増える   // ウィザー：ホログラムのロストで発動した開発者コマンド
   if (c.brainwash === "use") { for (const x of Object.values(S.c)) x.brainwashed = false; c.stolenVia = null; }
   if (c.flipped) { c.side = c.homeSide; c.flipped = false; c.brainwashed = false; fx("word", { u: c.uid, t: "魅了が解けた", c: "#9fd8ff" }); }
+  ugAdd(c, "turnEnd");
   endTurnState(c);
   await playFx();
   S.done.push(c.uid);
@@ -4568,7 +4638,7 @@ async function runGame() {
         x.hacked = false; x.abOff = false; if (x.wSaved) { x.jobs = x.wSaved.jobs; x.perm = x.wSaved.perm; x.wSaved = null; }
         fx("word", { u: x.uid, t: "ハック解除", c: "#4ce39a" }); log(`${nm(x)}の完全ハックが解けた`, x.side === 0 ? "a" : "e");
       }
-      roundIncome(0); roundIncome(1);   // interest once per round (the ◆ income comes every turn)
+      roundIncome(0); roundIncome(1); wpRound(); for (const x of Object.values(S.c)) if (alive(x)) ugAdd(x, "roundStart");   // interest once per round (the ◆ income comes every turn)
       if (!skipFx() && S.round > 1) fx("banner", { t: `ROUND ${S.round}`, s: "ラウンド", c: "#b05cff" });
       if (S.memory && MEMORIES[S.memory].fieldRule) {
         S.rule = pick(Object.keys(RULES).filter(k => S.round > 1 || k !== "free")); const R = RULES[S.rule];
@@ -4701,14 +4771,16 @@ function saveUserCards() { try { localStorage.setItem(UC_KEY, JSON.stringify(USC
 /* ---------- 上書きレイヤ（開発者モードの調整・スキル・カード）：項目ごとに「開発だけ」か「本番にも」を選ぶ ----------
    元の定義は ORIG に保存し、対戦のたびに 元 → 上書き の順で組み直す（開発者戦は両方、通常バトル・メモリーは「本番にも」だけ） */
 const OVR_KEY = "selectearOverrides";
-const ORIG = { ready: false, hp: {}, sk: {}, base: {}, cards: {}, cfx: {}, nm: {} };
-let OVR = (() => { try { const o = JSON.parse(localStorage.getItem(OVR_KEY) || "null"); if (o && typeof o === "object") return { chars: o.chars || {}, skills: o.skills || {}, cards: o.cards || {} }; } catch {} return { chars: {}, skills: {}, cards: {} }; })();
+const ORIG = { ready: false, hp: {}, sk: {}, base: {}, cards: {}, cfx: {}, nm: {}, mem: {} };
+const WNUM = [["enemyHp", "敵のHP倍率", .05, 3], ["enemyDmg", "敵の与ダメ倍率", .05, 3], ["hardHp", "HARD：敵のHP倍率", .05, 5], ["hardDmg", "HARD：敵の与ダメ倍率", .05, 5]];
+let OVR = (() => { try { const o = JSON.parse(localStorage.getItem(OVR_KEY) || "null"); if (o && typeof o === "object") return { chars: o.chars || {}, skills: o.skills || {}, cards: o.cards || {}, gauges: o.gauges || {}, world: o.world || {} }; } catch {} return { chars: {}, skills: {}, cards: {}, gauges: {}, world: {} }; })();
 function ovrSave() { try { localStorage.setItem(OVR_KEY, JSON.stringify(OVR)); } catch {} }
 const ovrOn = (o, dev) => !!o && (o.scope === "live" || dev);
 function captureOrig() {
   if (ORIG.ready) return;
   for (const id of Object.keys(CH)) { ORIG.nm[id] = [CH[id].name, CH[id].short]; ORIG.hp[id] = CH[id].hp; ORIG.sk[id] = (CH[id].sk || []).slice(); ORIG.base[id] = (CH[id].base || CH[id].sk || []).slice(); }
   for (const [cid, d] of Object.entries(CARDS)) if (!d.user) { ORIG.cards[cid] = { n: d.n, c: d.c, q: d.q, t: d.t }; ORIG.cfx[cid] = CARD_FX[cid]; }
+  for (const [mid, M] of Object.entries(MEMORIES)) ORIG.mem[mid] = Object.fromEntries(WNUM.map(([k]) => [k, M[k]]));
   ORIG.ready = true;
 }
 function origSk(k) { for (const id of Object.keys(ORIG.sk)) for (const d of [...ORIG.sk[id], ...(CH[id].alts || [])]) if (d.k === k) return d; return null; }
@@ -4728,6 +4800,7 @@ function applyOverrides(dev) {
   for (const id of Object.keys(ORIG.hp)) { [CH[id].name, CH[id].short] = ORIG.nm[id]; CH[id].hp = ORIG.hp[id]; CH[id].sk = ORIG.sk[id].slice(); CH[id].base = ORIG.base[id].slice(); }
   for (const [cid, o] of Object.entries(ORIG.cards)) { Object.assign(CARDS[cid], o); CARD_FX[cid] = ORIG.cfx[cid]; }
   for (const u of USC) { const d = CARDS["uc_" + u.id]; if (d) { d.n = u.n; d.c = u.c; d.q = 0; } }
+  for (const [mid, o] of Object.entries(ORIG.mem)) { const M = MEMORIES[mid]; for (const [k, v] of Object.entries(o)) { if (v === undefined) delete M[k]; else M[k] = v; } const w = OVR.world[mid]; if (w && ovrOn(w, dev) && w.nums) for (const [k, v] of Object.entries(w.nums)) if (v > 0) M[k] = v; }
   for (const [id, o] of Object.entries(OVR.chars)) if (CH[id] && ovrOn(o, dev)) { if (o.hp > 0) CH[id].hp = o.hp; if (o.name) { CH[id].name = o.name; CH[id].short = o.name; } }
   for (const [id, o] of Object.entries(OVR.skills)) if (CH[id] && ovrOn(o, dev) && Array.isArray(o.list)) {
     const L = o.list.map(e => resolveSk(id, e)).filter(Boolean); if (!L.length) continue;
@@ -4865,11 +4938,14 @@ function reqDel(id) { if (REQ.online) { try { parent.postMessage({ selectear: "r
 /* ---------- 開発者モード：検証（編成・対戦）/ 調整 / スキル / カード / 演出 / 背景 / 依頼 ---------- */
 const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
 const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringify(DEV)); } catch {} };
-const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "スキル", "スキル"], ["card", "カード", "カード"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["req", "依頼", "依頼"]];
+const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "スキル", "スキル"], ["card", "カード", "カード"], ["gauge", "ゲージ", "ゲージ"], ["world", "ワールド", "ワールド"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["req", "依頼", "依頼"]];
 const ALLC = () => Object.keys(CH);
 const MEMC = () => Object.keys(CH).filter(id => !IDS.includes(id));
 const dImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp", wholo: "img/f_wither.webp" })[id] || img(id);
 const RANK_C = { S: "#ffcf3a", A: "#ff5b8a", B: "#5ab8ff", C: "#5dff9a" };
+let gDraft = null, wSel = null, wDraft = null;
+const gText = G => `${(G.fill || []).map(f => `${UG_ON[f.on]}で+${f.n || 1}`).join("・") || "（たまる条件なし）"}（最大${G.max}）。満タンで${(G.fx || []).length ? UG_TG[G.tg || "self"] + "に" + G.fx.map(e => UFX[e.k] ? UFX[e.k].t(e.n || 1) : "").join("と") : "（効果なし）"}${G.after === "keep" ? "。その後も満タンのまま" : "。その後0に戻る"}`;
+const worldMids = () => Object.keys(MEMORIES).filter(k => MISSION[k] || MEMORIES[k].rules);
 let uDraft = null, cDraft = null, cSel = null, cFilter = "all", labCh = null, dvChar = null, skPick = false, abReq = false, dvToast = "", bgView = null, stPlay = null;
 const uNew = base => base ? { id: "", n: "", c: 2, base, xt: uSingle(base) ? "same" : "enemyRand", fx: [] } : { id: "", n: "", c: 2, tg: "enemy", fx: [{ k: "dmg", n: 2 }] };
 const uSingle = k => { const b = origSk(k) || skByKey(k); return !!b && !["none", "self"].includes(b.tg); };
@@ -4909,7 +4985,9 @@ function openDevSetup() {
         <label>酔い<input type="number" data-st="drunk" value="${st.drunk ?? ""}" placeholder="0" min="0" max="3"></label>
         <label>我慢<input type="number" data-st="patience" value="${st.patience ?? ""}" placeholder="0" min="0" max="2"></label></div>
       <div class="chips">${[["poison", "毒"], ["panic", "混乱"], ["restrain", "拘束"], ["evade", "回避"], ["inv", "無敵の人"], ["dash", "疾走"]].map(([k, l]) => `<button type="button" data-sb="${k}" aria-pressed="${!!st[k]}">${l}</button>`).join("")}</div>
+      <div class="ugatt"><small>ゲージを付ける${Object.keys(OVR.gauges).length ? "" : "（「ゲージ」タブで作ると、ここで付けられます）"}</small>${Object.values(OVR.gauges).map(g => { const onv = m.ug && g.id in m.ug; return `<span class="ugc${onv ? " on" : ""}" style="--gc:${g.col}"><button type="button" data-ug="${g.id}" aria-pressed="${!!onv}">${esc(g.name)}</button>${onv ? `<label>初期<input type="number" data-ugv="${g.id}" min="0" max="${g.max}" value="${m.ug[g.id]}"></label>` : ""}</span>`; }).join("")}</div>
       <div class="dvsk"><small>この枠だけのスキル構成${Array.isArray(m.sk) ? ' <button type="button" class="mini" id="dvSkReset">初期に戻す</button>' : ""}</small>${base.map((b, i) => b.c === "auto" ? `<div class="row"><span class="no">${i + 1}</span><b>${esc(b.n)}</b><small>自動・固定</small></div>` : `<div class="row"><span class="no">${i + 1}</span><select data-sk="${i}">${P.map(x => `<option value="${x.k}"${x.k === cur[i] ? " selected" : ""}>${x.user ? "★" : ""}${esc(x.n)}（◆${x.c}）${x.k === b.k ? " ・初期" : ""}</option>`).join("")}</select></div>`).join("")}</div></details>` : ""}
+    <details class="dvdet"${DEV.world ? " open" : ""}><summary>ワールドエフェクト：${DEV.world && MEMORIES[DEV.world] ? esc(MEMORIES[DEV.world].name) : "なし"}</summary><div class="chips"><button type="button" data-wlab="" aria-pressed="${!DEV.world}">なし</button>${worldMids().filter(k => OVR.world[k] && (OVR.world[k].parts || []).length).map(k => `<button type="button" data-wlab="${k}" aria-pressed="${DEV.world === k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div><p class="dvhint">「ワールド」タブで部品を付けたメモリーを選ぶと、その部品がこの対戦にかかります${DEV.world && OVR.world[DEV.world] ? "：" + esc((OVR.world[DEV.world].parts || []).map(wpText).join("／")) : ""}</p></details>
     <details class="dvdet"><summary>まとめて・ルール</summary><div class="row2"><button type="button" data-rnd="both">ランダム（両方）</button><button type="button" data-rnd="1">敵だけランダム</button><button type="button" data-rnd="0">味方だけランダム</button><button type="button" data-all>全キャラ vs 全キャラ</button><button type="button" data-swap>敵と味方を入れ替え</button><button type="button" data-reset>開始状態をリセット</button></div>
       <div class="ed" style="margin-top:10px"><label>味方の最初の◆<input type="number" id="dvM0" value="${DEV.money[0]}" min="0" max="99"></label><label>敵の最初の◆<input type="number" id="dvM1" value="${DEV.money[1]}" min="0" max="99"></label>
       <label>CPUの強さ<select id="dvCpu"><option value="easy"${DEV.cpu === "easy" ? " selected" : ""}>やさしい</option><option value="normal"${DEV.cpu === "normal" ? " selected" : ""}>ふつう</option><option value="hard"${DEV.cpu === "hard" ? " selected" : ""}>つよい</option></select></label></div></details>
@@ -4984,6 +5062,35 @@ function openDevSetup() {
     body = `<section><div class="cfil">${[["all", "全部"], ["アクション", "アクション"], ["スペル", "スペル"], ["アイテム", "アイテム"], ["トラップ", "トラップ"], ["user", "自作"]].map(([k, l]) => `<button type="button" data-cf="${k}" aria-pressed="${cFilter === k}" style="--kc:${KIND_C[k] || "#b05cff"}">${l}</button>`).join("")}<span class="sp"></span><button type="button" class="pri mini" id="cNew">＋ 新しく作る</button></div>
       ${ed}
       <div class="cgrid">${shown.map(([k, d2]) => { const o = OVR.cards[k]; return `<button type="button" class="mc${C && C.cid === k ? " on" : ""}" data-csel="${k}" style="--kc:${KIND_C[d2.k] || "#888"}">${costTag(d2.c)}<span class="kind">${d2.k}</span><b>${esc(d2.n)}</b><p>${rich(d2.t)}</p><i class="q">山札 ${d2.q}</i>${d2.user ? '<em class="t-u">自作</em>' : o ? '<em class="t-e">編集</em>' : ""}${o ? `<em class="sc">${o.scope === "live" ? "本番" : "開発"}</em>` : ""}</button>`; }).join("")}</div></section>`;
+  } else if (tab === "gauge") {
+    const G = gDraft, L = Object.values(OVR.gauges);
+    const BUILTIN = [["陰の実力者ゲージ", "シド（シャドウガーデン）", 5, "狙われた・トラップ・味方の補助・ターン終了で+1。I AM ATOMICの条件"], ["なかよしゲージ", "ちいかわ", 8, "がんばる・おともだち・作戦会議などで+1。8で「みんなで大騒ぎ！」"], ["ロストゲージ", "ぱんだろん", 3, "場でロストが3回起こるたび、亡霊が1体増える"]];
+    const ed = G ? `<div class="blk gedit"><h3>${G.id ? "ゲージを編集" : "新しいゲージ"}<span class="sp"></span><span class="seg scope">${[["dev", "開発だけ"], ["live", "本番にも"]].map(([v, l]) => `<button type="button" data-gscope="${v}" aria-pressed="${(G.scope || "dev") === v}">${l}</button>`).join("")}</span></h3>
+        <div class="ed"><label>名前<input type="text" id="gName" maxlength="12" value="${esc(G.name || "")}" placeholder="（名前）"></label><label>最大値<input type="number" id="gMax" min="1" max="20" value="${G.max}"></label><label>初期値<input type="number" id="gInit" min="0" max="20" value="${G.init || 0}"></label></div>
+        <label class="lrow">色<span class="seg">${UG_COL.map(c => `<button type="button" class="sw" data-gcol="${c}" aria-pressed="${G.col === c}" aria-label="${c}"><i style="background:${c}"></i></button>`).join("")}</span></label>
+        <div class="ufx"><div class="lab">たまる条件<small>（4つまで）</small></div>${G.fill.map((f, i) => `<div class="row"><select data-gon="${i}">${Object.entries(UG_ON).map(([k, l]) => `<option value="${k}"${f.on === k ? " selected" : ""}>${l}</option>`).join("")}</select><span class="num"><button type="button" data-gonn="${i}:-1">−</button><b>+${f.n || 1}</b><button type="button" data-gonn="${i}:1">＋</button></span><button type="button" class="x" data-gond="${i}" aria-label="消す">✕</button></div>`).join("")}${G.fill.length < 4 ? '<button type="button" class="add" data-gonadd>＋ 条件を足す</button>' : ""}</div>
+        <label class="lrow">満タンの時の相手<span class="seg">${Object.entries(UG_TG).map(([k, l]) => `<button type="button" data-gtg="${k}" aria-pressed="${(G.tg || "self") === k}">${l}</button>`).join("")}</span></label>
+        <div class="ufx"><div class="lab">満タンの時の効果<small>（3つまで）</small></div>${fxRows(G.fx, "g", 3)}</div>
+        <label class="lrow">満タンの後<span class="seg"><button type="button" data-gaf="reset" aria-pressed="${G.after !== "keep"}">0に戻す</button><button type="button" data-gaf="keep" aria-pressed="${G.after === "keep"}">満タンのまま</button></span></label>
+        <div class="ufx"><div class="lab">最初から持っているキャラ<small>（選ばなくても「検証」の枠ごとに付けて試せます）</small></div><div class="roster sm">${[...IDS, ...MEMC()].map(id => `<button type="button" class="rt${(G.chars || []).includes(id) ? " on" : ""}" data-gch="${id}" style="--rc:${RANK_C[CH[id].rank] || "#b05cff"}"><img src="${dImg(id)}" alt="" loading="lazy"><span>${esc(CH[id].short || CH[id].name)}</span></button>`).join("")}</div></div>
+        <div class="ucprev" style="--kc:${G.col}"><span class="kind">ゲージ</span><b id="gPrevN">${esc(G.name || "（名前）")}</b><p>${esc(gText(G))}</p></div>
+        <div class="row2"><button type="button" class="pri" id="gSave">保存</button>${G.id ? '<button type="button" class="del" id="gDel">削除</button>' : ""}<button type="button" id="gCancel">閉じる</button><button type="button" id="gMark">ここにない条件・効果を依頼</button></div></div>` : "";
+    body = `<section><h2>自作ゲージ<small class="dim">作ったゲージは「検証」の枠に付けて対戦で試せます</small></h2>
+      <div class="glist">${L.map(g => `<button type="button" class="gitem${G && G.id === g.id ? " on" : ""}" data-gsel="${g.id}" style="--gc:${g.col}"><i></i><b>${esc(g.name)}</b><small>最大${g.max}${g.scope === "live" ? " ・ 本番にも" : " ・ 開発だけ"}${(g.chars || []).length ? " ・ " + g.chars.map(id => CH[id] ? CH[id].short || CH[id].name : id).join("・") : ""}</small></button>`).join("")}<button type="button" class="gitem add" id="gNew"><i></i><b>＋ 新しいゲージ</b><small>名前・色・たまり方・満タンの効果を選ぶ</small></button></div>
+      ${ed}</section>
+    <section><h2>元からあるゲージ<small class="dim">数値や動きを変えたい時は依頼から</small></h2>${BUILTIN.map(([n, who, mx, t]) => `<p class="skl"><b>${esc(n)}</b><span>${esc(who)} ・ 最大${mx} ・ ${esc(t)}</span></p>`).join("")}<div class="row2"><button type="button" id="gReqB">元のゲージの変更を依頼</button></div></section>`;
+  } else if (tab === "world") {
+    const mids = worldMids(), mid = wSel && mids.includes(wSel) ? wSel : mids[0], M = MEMORIES[mid], O = OVR.world[mid];
+    if (!wDraft || wDraft.mid !== mid) wDraft = { mid, scope: (O && O.scope) || "dev", nums: { ...((O && O.nums) || {}) }, parts: clone((O && O.parts) || []) };
+    const W = wDraft, KINDS = ["アクション", "スペル", "アイテム", "トラップ"];
+    body = `<section class="split"><div class="pickcol"><div class="wlist">${mids.map(k => `<button type="button" class="wt${k === mid ? " on" : ""}" data-wsel="${k}" style="--mc:${MEMORIES[k].col || "#b05cff"}"><b>${esc(MEMORIES[k].name)}</b><small>${esc(MEMORIES[k].sub || "")}</small>${OVR.world[k] ? '<em class="t-e">編集</em>' : ""}</button>`).join("")}</div></div>
+      <div class="detcol"><div class="cdhead wh" style="--rc:${M.col || "#b05cff"}"><div class="art" style="background-image:url(${(MISSION[mid] && MISSION[mid].img) || ""})"></div><div><small>WORLD EFFECT</small><b>${esc(M.name)}</b><span class="dim">${esc(M.sub || "")}</span></div></div>
+        <div class="blk"><h3>今のルール<small class="dim">（元からある仕組み。変えたい時は依頼）</small></h3>${(M.rules || []).map(r => `<p class="skl"><span>${esc(r)}</span></p>`).join("") || '<p class="dvhint">説明なし</p>'}</div>
+        <div class="blk"><h3>数値<span class="sp"></span><span class="seg scope">${[["dev", "開発だけ"], ["live", "本番にも"]].map(([v, l]) => `<button type="button" data-wscope="${v}" aria-pressed="${W.scope === v}">${l}</button>`).join("")}</span></h3>
+          <div class="ed">${WNUM.filter(([k]) => ORIG.mem[mid] && ORIG.mem[mid][k] !== undefined).map(([k, l, st, mx]) => `<label>${l}<input type="number" data-wn="${k}" step="${st}" min="${st}" max="${mx}" value="${W.nums[k] ?? ""}" placeholder="${ORIG.mem[mid][k]}"></label>`).join("") || '<p class="dvhint">このメモリーには倍率の数値がありません</p>'}</div></div>
+        <div class="blk"><h3>部品<small class="dim">（このメモリーの対戦に足すルール）</small></h3><div class="ufx">${W.parts.map((p, i) => { const P = WP[p.t] || {}; return `<div class="row wrow"><select data-wpt="${i}">${Object.entries(WP).map(([k, x]) => `<option value="${k}"${p.t === k ? " selected" : ""}>${x.l}</option>`).join("")}</select><select data-wps="${i}">${Object.entries(WP_SIDE).map(([k, l]) => `<option value="${k}"${(p.side || "both") === k ? " selected" : ""}>${l}</option>`).join("")}</select>${p.t === "banKind" ? `<select data-wpk="${i}">${KINDS.map(k => `<option${(p.k || "アイテム") === k ? " selected" : ""}>${k}</option>`).join("")}</select>` : P.n ? `<span class="num"><button type="button" data-wpn="${i}:-1">−</button><b>${p.n ?? 1}</b><button type="button" data-wpn="${i}:1">＋</button></span>` : ""}<button type="button" class="x" data-wpx="${i}" aria-label="消す">✕</button></div>`; }).join("")}${W.parts.length < 6 ? '<button type="button" class="add" data-wpadd>＋ 部品を足す</button>' : ""}</div>
+          ${W.parts.length ? `<p class="dvhint">${W.parts.map(p => esc(wpText(p))).join(" ／ ")}</p>` : ""}</div>
+        <div class="row2"><button type="button" class="pri" id="wSave">保存</button>${O ? '<button type="button" class="del" id="wReset">元に戻す</button>' : ""}<button type="button" id="wLab">検証の対戦で使う</button><button type="button" id="wMark">ここにない部品を依頼</button></div></div></section>`;
   } else if (tab === "fx") {
     const lc = labCh && CH[labCh] ? labCh : DEV.side[0][0], ST = SOUNDTRACK();
     body = `<section><h2>サウンドトラック<small class="dim">開発者限定 ・ タップで試聴（切り替えはフェード）</small></h2>${ST_GROUPS(ST).map(([g, L]) => dvFold("st:" + g, g, `<div class="stl">${L.map(t => `<button type="button" class="stt${stPlay === t.id ? " on" : ""}" data-stp="${t.id}"><i>${stPlay === t.id ? (t.id === "mute" ? "■" : "❚❚") : "▶"}</i><b>${esc(t.name)}</b><small>${esc(t.use.join(" / ") || "―")}</small></button>`).join("")}</div>`)).join("")}${stPlay ? '<button type="button" class="mini" id="stBack">開発者BGMに戻す</button>' : ""}</section>
@@ -5149,6 +5256,54 @@ function openDevSetup() {
     });
     on("#cMark", () => { reqAdd("カード", `カード「${C.n || (ORIG.cards[C.cid] || {}).n || "名前未定"}」：ほしい変更・効果：`); DEV.tab = "req"; saveDev(); cDraft = null; dvToast = "依頼に下書きを送りました"; re(); });
   }
+  // 検証：ゲージ・ワールド
+  q("[data-ug]").forEach(b => b.onclick = () => { const m2 = mod(), g = OVR.gauges[b.dataset.ug]; m2.ug = m2.ug || {}; if (g.id in m2.ug) delete m2.ug[g.id]; else m2.ug[g.id] = g.init || 0; if (!Object.keys(m2.ug).length) delete m2.ug; saveDev(); sfx("click"); re(); });
+  q("[data-ugv]").forEach(x => x.onchange = () => { const m2 = mod(), g = OVR.gauges[x.dataset.ugv]; m2.ug[g.id] = Math.max(0, Math.min(g.max, +x.value || 0)); saveDev(); re(); });
+  q("[data-wlab]").forEach(b => b.onclick = () => { DEV.world = b.dataset.wlab || ""; saveDev(); sfx("click"); re(); });
+  // ゲージ
+  if (tab === "gauge") {
+    const G = gDraft, keep = () => { if (!G) return; const n = el.querySelector("#gName"), mx = el.querySelector("#gMax"), ini = el.querySelector("#gInit"); if (n) G.name = n.value.trim(); if (mx) G.max = Math.max(1, Math.min(20, Math.round(+mx.value) || 1)); if (ini) G.init = Math.max(0, Math.min(G.max, Math.round(+ini.value) || 0)); };
+    on("#gNew", () => { gDraft = { name: "", col: UG_COL[0], max: 5, init: 0, fill: [{ on: "hit", n: 1 }], tg: "enemyAll", fx: [{ k: "dmg", n: 2 }], after: "reset", chars: [], scope: "dev" }; sfx("decide"); re(); });
+    q("[data-gsel]").forEach(b => b.onclick = () => { gDraft = clone(OVR.gauges[b.dataset.gsel]); sfx("click"); re(); });
+    on("#gReqB", () => { reqAdd("ゲージ", "元からあるゲージ（陰の実力者／なかよし／ロスト）の変更："); DEV.tab = "req"; saveDev(); dvToast = "依頼に下書きを送りました"; re(); });
+    if (G) {
+      const nm4 = el.querySelector("#gName"); if (nm4) nm4.oninput = () => { G.name = nm4.value; const pv = el.querySelector("#gPrevN"); if (pv) pv.textContent = G.name || "（名前）"; };
+      for (const id of ["#gMax", "#gInit"]) { const x = el.querySelector(id); if (x) x.onchange = () => { keep(); re(); }; }
+      q("[data-gscope]").forEach(b => b.onclick = () => { keep(); G.scope = b.dataset.gscope; re(); });
+      q("[data-gcol]").forEach(b => b.onclick = () => { keep(); G.col = b.dataset.gcol; re(); });
+      q("[data-gon]").forEach(x => x.onchange = () => { keep(); G.fill[+x.dataset.gon].on = x.value; re(); });
+      q("[data-gonn]").forEach(b => b.onclick = () => { keep(); const [i, d] = b.dataset.gonn.split(":").map(Number), f = G.fill[i]; f.n = Math.max(1, Math.min(5, (f.n || 1) + d)); re(); });
+      q("[data-gond]").forEach(b => b.onclick = () => { keep(); G.fill.splice(+b.dataset.gond, 1); re(); });
+      on("[data-gonadd]", () => { keep(); G.fill.push({ on: "turnEnd", n: 1 }); re(); });
+      q("[data-gtg]").forEach(b => b.onclick = () => { keep(); G.tg = b.dataset.gtg; re(); });
+      q("[data-gaf]").forEach(b => b.onclick = () => { keep(); G.after = b.dataset.gaf; re(); });
+      q("[data-gfk]").forEach(x => x.onchange = () => { keep(); const e = G.fx[+x.dataset.gfk], F = UFX[x.value]; e.k = x.value; e.n = F.n ? Math.min(F.n[1], Math.max(F.n[0], e.n || F.n[2])) : 1; re(); });
+      q("[data-gfn]").forEach(b => b.onclick = () => { keep(); const [i, d] = b.dataset.gfn.split(":").map(Number), e = G.fx[i], F = UFX[e.k]; e.n = Math.min(F.n[1], Math.max(F.n[0], (e.n || 1) + d)); re(); });
+      q("[data-gfx]").forEach(b => b.onclick = () => { keep(); G.fx.splice(+b.dataset.gfx, 1); re(); });
+      on("[data-gadd]", () => { keep(); G.fx.push({ k: "dmg", n: 1 }); re(); });
+      q("[data-gch]").forEach(b => b.onclick = () => { keep(); const id = b.dataset.gch; G.chars = G.chars || []; const i = G.chars.indexOf(id); if (i >= 0) G.chars.splice(i, 1); else G.chars.push(id); sfx("click"); re(); });
+      on("#gCancel", () => { gDraft = null; re(); });
+      on("#gSave", () => { keep(); if (!G.name) { dvToast = "名前を入れてください"; re(); return; } const isNew = !G.id; if (isNew) G.id = "g" + Date.now().toString(36); OVR.gauges[G.id] = clone(G); ovrSave(); dvToast = `「${G.name}」を${isNew ? "作りました。「検証」の枠に付けて試せます" : "保存しました"}`; sfx("decide"); re(); });
+      on("#gDel", () => { if (!confirm(`「${G.name}」を削除しますか？`)) return; delete OVR.gauges[G.id]; for (const L of DEV.mods) for (const m2 of L) if (m2 && m2.ug) { delete m2.ug[G.id]; if (!Object.keys(m2.ug).length) delete m2.ug; } ovrSave(); saveDev(); gDraft = null; dvToast = "削除しました"; re(); });
+      on("#gMark", () => { reqAdd("ゲージ", `ゲージ「${G.name || "名前未定"}」：ほしい条件・効果：`); DEV.tab = "req"; saveDev(); dvToast = "依頼に下書きを送りました"; re(); });
+    }
+  }
+  // ワールド
+  if (tab === "world" && wDraft) {
+    const W = wDraft, keepN = () => q("[data-wn]").forEach(x => { const v = parseFloat(x.value); if (v > 0) W.nums[x.dataset.wn] = v; else delete W.nums[x.dataset.wn]; });
+    q("[data-wsel]").forEach(b => b.onclick = () => { wSel = b.dataset.wsel; wDraft = null; sfx("click"); re(); });
+    q("[data-wscope]").forEach(b => b.onclick = () => { keepN(); W.scope = b.dataset.wscope; re(); });
+    q("[data-wpt]").forEach(x => x.onchange = () => { keepN(); const p = W.parts[+x.dataset.wpt]; p.t = x.value; p.n = WP[p.t].n ? WP[p.t].n[2] : undefined; if (p.t === "banKind") p.k = p.k || "アイテム"; re(); });
+    q("[data-wps]").forEach(x => x.onchange = () => { keepN(); W.parts[+x.dataset.wps].side = x.value; re(); });
+    q("[data-wpk]").forEach(x => x.onchange = () => { keepN(); W.parts[+x.dataset.wpk].k = x.value; re(); });
+    q("[data-wpn]").forEach(b => b.onclick = () => { keepN(); const [i, d] = b.dataset.wpn.split(":").map(Number), p = W.parts[i], R = WP[p.t].n; p.n = Math.max(R[0], Math.min(R[1], (p.n ?? 1) + d)); if (p.t === "income" && p.n === 0) p.n += d; re(); });
+    q("[data-wpx]").forEach(b => b.onclick = () => { keepN(); W.parts.splice(+b.dataset.wpx, 1); re(); });
+    on("[data-wpadd]", () => { keepN(); W.parts.push({ t: "poison", side: "ally" }); re(); });
+    on("#wSave", () => { keepN(); if (!W.parts.length && !Object.keys(W.nums).length) delete OVR.world[W.mid]; else OVR.world[W.mid] = { scope: W.scope, nums: { ...W.nums }, parts: clone(W.parts) }; ovrSave(); applyOverrides(true); wDraft = null; dvToast = `${MEMORIES[W.mid].name}のワールドエフェクトを保存しました${W.scope === "live" ? "（本番にも反映）" : "（開発だけ）"}`; sfx("decide"); re(); });
+    on("#wReset", () => { if (!confirm("このメモリーのワールドエフェクトを元に戻しますか？")) return; delete OVR.world[W.mid]; if (DEV.world === W.mid) DEV.world = ""; ovrSave(); saveDev(); applyOverrides(true); wDraft = null; dvToast = "元に戻しました"; re(); });
+    on("#wLab", () => { keepN(); OVR.world[W.mid] = { scope: W.scope, nums: { ...W.nums }, parts: clone(W.parts) }; ovrSave(); DEV.world = W.mid; DEV.tab = "lab"; saveDev(); wDraft = null; dvToast = `「${MEMORIES[W.mid].name}」の部品を検証の対戦にかけます`; re(); });
+    on("#wMark", () => { reqAdd("ワールド", `${MEMORIES[W.mid].name}のワールドエフェクト：ほしい部品・ルール：`); DEV.tab = "req"; saveDev(); dvToast = "依頼に下書きを送りました"; re(); });
+  }
   // 演出・サウンドトラック
   q("[data-stp]").forEach(b => b.onclick = () => { const t = SOUNDTRACK().find(x => x.id === b.dataset.stp); if (!t) return; if (stPlay === t.id) { stPlay = null; dvmTo(DEV_BGM); } else { stPlay = t.id; dvmTo(t.src); } re(); });
   on("#stBack", () => { stPlay = null; dvmTo(DEV_BGM); re(); });
@@ -5166,7 +5321,7 @@ function openDevSetup() {
   on("#rqUp", () => { const L = markLoad(); for (const x of L.filter(x => !x.done)) reqAdd(x.kind || "一般", x.t); markSave(L.filter(x => x.done)); dvToast = "送りました"; setTimeout(re, 500); });
   q("[data-rqd]").forEach(b => b.onclick = () => { reqUpd(b.dataset.rqd, { status: "done" }); setTimeout(re, REQ.online ? 400 : 0); });
   q("[data-rqx]").forEach(b => b.onclick = () => { if (!confirm("この依頼を削除しますか？")) return; reqDel(b.dataset.rqx); setTimeout(re, REQ.online ? 400 : 0); });
-  const go = auto => { sfx("power"); dvmStop(400, true); stPlay = null; start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], hand: clone(DEV.hand || {}) }); };
+  const go = auto => { sfx("power"); dvmStop(400, true); stPlay = null; start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], hand: clone(DEV.hand || {}), world: DEV.world || "" }); };
   on("#dvStart", () => go(false));
   on("#dvAuto", () => go(true));
 }
