@@ -112,6 +112,16 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .memc .hardnote { margin-top: 4px; font: 800 11px var(--font-body); color: #ff6f8e; }
 .memc .bgm { margin-top: 4px; font: 700 11px var(--font-body); color: var(--dim); }
 @media (max-width: 600px) { .memc { grid-template-columns: 84px 1fr; } .memc img { width: 84px; } }
+/* 詳細の枠：全員同じ高さ。説明は要点（最初の3行）だけ、選んだ時に全文 */
+.memc { height: 232px; overflow: hidden; align-items: start; }
+.memc > div { min-width: 0; }
+.memc ul li:nth-child(n+4) { display: none; }
+.memc ul li { max-height: 3.4em; overflow: hidden; }
+.memc[aria-pressed="true"] { height: auto; min-height: 232px; }
+.memc[aria-pressed="true"] ul li { max-height: none; }
+.memc[aria-pressed="true"] ul li:nth-child(n+4) { display: list-item; }
+.memc img { align-self: center; }
+@media (max-width: 600px) { .memc { height: 214px; } .memc[aria-pressed="true"] { min-height: 214px; } }
 .holo-hint { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; font: 700 13px var(--font-body); color: var(--ice); animation: blink 2.4s ease-in-out infinite; }
 
 /* ---------- MENU ---------- */
@@ -1189,11 +1199,18 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("memMode").querySelectorAll("[data-mm]").forEach(b => b.onclick = () => { memHard = b.dataset.mm === "hard"; store.set("selectearMemMode", memHard ? "hard" : "std"); if (!memHard) ura.clear(); se("switch"); if (memHard) toast("HARD MODE：ファイターズメモリーカード使用推奨"); paintMemory(); });
   // 秘密のメモリー：最初は真っ黒の？？？。1回タップで情報開示（保存。アップデートしても黒には戻らない）
   const memSeen = new Set(store.get("selectearMemSeen2", []));
-  const mv = m => m.secret && !memSeen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "タップして情報を開示"], bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true }
+  // コラボ以外の7つ：最初は黒＋？？？。STANDARD／HARDでクリアすると詳細が開示される（イベントコードで戻す／開ける）
+  if (store.get("selectearMemOpen", null) === null) store.set("selectearMemOpen", store.get("selectearMemClear", []));
+  const memOpen = new Set(store.get("selectearMemOpen", []));
+  const isCollab = m => m.world === "collab";
+  const mv = m => !isCollab(m) && !memOpen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "クリアすると詳細が開示されます"], art: "img/mem_sil.webp", bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true, locked: true }
+    : isCollab(m) && m.secret && !memSeen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "タップして情報を開示"], bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true }
     : m.veil ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？"], art: m.veil, veiled: true } : m;   // 開示後も詳細は伏せたまま（専用アイコン）
   document.querySelector(".holos").classList.add("four");
   function openMemory() { closePops(); const s = MEMS.find(m => m.id === memSel); if (s) memWorld = s.world; paintMemory(); show("memory"); }
   function paintMemory() {
+    { const now = store.get("selectearMemOpen", []), fresh = now.filter(id => !memOpen.has(id)); memOpen.clear(); now.forEach(id => memOpen.add(id));
+      if (fresh.length) { const f = MEMS.find(m => m.id === fresh[0]); if (f) { se("reveal"); flash(); toast(`情報開示：${f.name}`); } } }
     const M = MEMS.find(m => m.id === memSel);
     { const Wb = WORLDS.find(w => w.id === memWorld); $("memBg").style.backgroundImage = `url(${A(M.world === memWorld && !mv(M).masked ? M.bg : (Wb && Wb.bg) || M.bg)})`; }
     const W = WORLDS.find(w => w.id === memWorld) || WORLDS[0], inW = MEMS.filter(m => m.world === W.id);
@@ -1205,7 +1222,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked || (m.world === "collab" && !m.veiled) ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${m.danger && !m.masked ? " ・ ☠ 難易度：危険（HARDモード限定）" : memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${m.hardOnly && !memHard && !m.masked ? `<div class="hardnote">HARDモード限定：右上でHARDに切り替えて挑む</div>` : memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨・5回タップで全員メモリーファイターズに（調整前の強さ＋敵強化）</div>` : `<div class="hardnote" style="color:var(--dim)">STANDARD：メモリーファイターズ（5回タップ）は使えません</div>`}</div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem;
       const m = MEMS.find(x => x.id === memSel);
-      if (m.secret && !memSeen.has(m.id)) { memSeen.add(m.id); store.set("selectearMemSeen2", [...memSeen]); se("reveal"); buzz([20, 40, 80]); flash(); toast(`情報開示：${m.veil ? "？？？" : m.name}`); }
+      if (isCollab(m) && m.secret && !memSeen.has(m.id)) { memSeen.add(m.id); store.set("selectearMemSeen2", [...memSeen]); se("reveal"); buzz([20, 40, 80]); flash(); toast(`情報開示：${m.veil ? "？？？" : m.name}`); }
       else se("tap");
       paintMemory(); });
     $("memSlots").innerHTML = [...Array(TS()).keys()].map(i => { const r0 = pool().find(x => x.id === memTeam[i]), r = r0 && view(r0); return r ? `<button type="button" class="slot f" data-ms="${i}" style="--tc:${r.c}">${esc(r.short || r.name.split(" ")[0])}</button>` : `<span class="slot">${i + 1}人目</span>`; }).join("");
@@ -1213,7 +1230,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("memRoster").innerHTML = pool().map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
     $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id, true)) { if (i < 0) { if (memTeam.length >= TS()) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < TS()) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
     $("memMode").querySelectorAll("[data-mm]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.mm === "hard") === memHard)));
-    $("memGo").disabled = M.world !== memWorld || !!mv(M).masked || (M.hardOnly && !memHard);
+    $("memGo").disabled = M.world !== memWorld || (!!mv(M).masked && !mv(M).locked) || (M.hardOnly && !memHard);
     syncTeam();
     $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : M.hardOnly && !memHard && !mv(M).masked ? "このメモリーはHARDモード限定" : `${mv(M).name}：${mv(M).boss}`;
   }
@@ -1221,9 +1238,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   // ☰ イベントコード（表向き）＝ 開発者用チートコマンド（裏）。バトル用のコードはバトル中の☰で
   const BATTLE_CODES = ["SELECTEAR2026", "HEAL", "MONEY", "DRAW", "GOD", "KILL", "WIN", "LOSE"];
   const GCODES = {
-    CHEAT: () => [true, "コマンド一覧：OPENALL / VEIL / KOBUKUDA / SKIPINTRO / INTRO（バトル中の☰：HEAL MONEY DRAW GOD KILL WIN LOSE KOBUKUDA）"],
-    OPENALL: () => { for (const m of MEMS) memSeen.add(m.id); store.set("selectearMemSeen2", [...memSeen]); paintMemory(); return [true, "メモリーをすべて開示しました"]; },
-    VEIL: () => { memSeen.clear(); store.set("selectearMemSeen2", []); paintMemory(); return [true, "メモリーをすべて伏せ直しました"]; },
+    CHEAT: () => [true, "コマンド一覧：OPENALL / VEIL / KOBUKUDA / SKIPINTRO / INTRO / フィールド名＋番号＋？（初期化）か！（開示） 例 SLEEPBED01！（バトル中の☰：HEAL MONEY DRAW GOD KILL WIN LOSE KOBUKUDA）"],
+    OPENALL: () => { for (const m of MEMS) { memSeen.add(m.id); if (!isCollab(m)) memOpen.add(m.id); } store.set("selectearMemSeen2", [...memSeen]); store.set("selectearMemOpen", [...memOpen]); paintMemory(); return [true, "メモリーをすべて開示しました"]; },
+    VEIL: () => { memSeen.clear(); memOpen.clear(); store.set("selectearMemSeen2", []); store.set("selectearMemOpen", []); paintMemory(); return [true, "メモリーをすべて伏せ直しました"]; },
     KOBUKUDA: () => { setTimeout(() => { closePops(); openBattle("dev", "holo"); }, 500); return [true, "開発者モードを開きます"]; },
     SKIPINTRO: () => { const b = store.get("selectearBattle2", {}); b.noIntro = true; store.set("selectearBattle2", b); return [true, "メモリーの開幕演出：スキップ"]; },
     INTRO: () => { const b = store.get("selectearBattle2", {}); b.noIntro = false; store.set("selectearBattle2", b); return [true, "メモリーの開幕演出：表示に戻しました"]; }
@@ -1233,6 +1250,15 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const k = $("gEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("gEvMsg"); if (!k) return;
     const say = ([ok, t]) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
     if (GCODES[k]) { se("reveal"); say(GCODES[k]()); $("gEvIn").value = ""; return; }
+    // [フィールド名＋番号？] 初期状態に戻す／[フィールド名＋番号！] 詳細を開示する（例：sleepbed01？）
+    const fm = k.match(/^([A-Z]+)(\d{2})([？?！!])$/), FW = { SLEEPBED: "sloth", FLAREFACTORY: "gluttony", GOLDBANK: "greed", ENVYSQUARE: "envy", LOVENEON: "lust", ANGERSTREET: "wrath", PRIDENEO: "pride", GROUNDZERO: "zero", COLLAB: "collab" };
+    if (fm && FW[fm[1]]) {
+      const m = MEMS.filter(x => x.world === FW[fm[1]])[+fm[2] - 1], open = /[！!]/.test(fm[3]);
+      if (!m) { se("tap"); return say([false, "無効なコードです"]); }
+      const set = isCollab(m) ? memSeen : memOpen; open ? set.add(m.id) : set.delete(m.id);
+      store.set("selectearMemSeen2", [...memSeen]); store.set("selectearMemOpen", [...memOpen]); memSel = m.id; memWorld = m.world; paintMemory();
+      se(open ? "reveal" : "tap"); $("gEvIn").value = ""; return say([true, open ? `${m.name}：詳細を開示しました` : "メモリーを初期状態に戻しました"]);
+    }
     if (BATTLE_CODES.includes(k)) { se("tap"); return say([false, "このコードはバトル中の☰メニューから入力してください"]); }
     se("tap"); say([false, "無効なコードです"]);
   });

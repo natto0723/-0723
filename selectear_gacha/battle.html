@@ -4356,6 +4356,7 @@ async function runGame() {
 }
 function showResult() {
   if (S.memory && S.winner === 0 && !S.dev && S.hard) { try { const k = "selectearMemClearHard", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }
+  if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemOpen", v = JSON.parse(localStorage.getItem(k) || "null"); if (v && !v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // クリアで詳細開示
   if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemClear", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // MEMORY cleared (unlocks: 黒苺 → 牛田5連打)
   const w = S.winner, me = 0;
   const cls = w === "draw" ? "draw" : (S.auto ? (w === 0 ? "win" : "lose") : w === me ? "win" : "lose");
