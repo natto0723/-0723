@@ -1775,6 +1775,11 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 .onl .onteam { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .onl .ot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 12px; font-size: 12px; } .onl .ot img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; } .onl .ot.empty { border: 1px dashed rgba(255, 255, 255, .25); border-radius: 12px; display: grid; place-items: center; aspect-ratio: 3 / 4.6; opacity: .5; }
 .onl .onroster { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; } .onl .or { padding: 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; border-radius: 10px; } .onl .or img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; } .onl .or.on { border-color: #ff5fa8; background: rgba(255, 95, 168, .22); } .onl .or span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .onl .onact { display: flex; gap: 8px; align-items: center; } .onl .onact .pri { flex: 1; }
+.onl .onmode > small { font-size: 11px; opacity: .7; } .onl .onmode .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; } .onl .onmode .seg button { display: grid; gap: 2px; text-align: left; } .onl .onmode .seg button small { font-size: 11px; opacity: .75; } .onl .onmode .seg button[aria-pressed="true"] { border-color: #ff5fa8; background: rgba(255, 95, 168, .2); } .onl .onmode .seg button[aria-pressed="true"]:disabled { opacity: 1; }
+.onl .ot.sel { border-color: #ff5fa8; background: rgba(255, 95, 168, .25); box-shadow: 0 0 16px rgba(255, 95, 168, .6); } .onl .ot.re { animation: onRe .9s cubic-bezier(.2, .9, .3, 1.2) both; } @keyframes onRe { 0% { transform: rotateY(90deg) scale(.6); filter: brightness(3); } }
+.onl .onteam.ga .ot:not(:disabled):not(.sel) { animation: onPk 1.2s ease-in-out infinite; } @keyframes onPk { 50% { box-shadow: 0 0 12px rgba(255, 255, 255, .45); } }
+.onl .or.mx { border-color: rgba(255, 216, 74, .5); } .onl .or.mx.on { border-color: #ffd84a; background: rgba(255, 216, 74, .22); } .onl h4.onmx { margin: 4px 0 0; font-size: 13px; color: #ffd84a; letter-spacing: .1em; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.onl .onev { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .onl .onev input { width: 160px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; } .onl .onev .ok { color: #5dff9a; font-size: 12px; } .onl .onev .ng { color: #ff8aa6; font-size: 12px; }
 .netwait { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); translate: -50% 0; z-index: 60; padding: 6px 14px; border-radius: 99px; background: rgba(20, 12, 30, .88); border: 1px solid #ff5fa8; color: #ffd2e6; font-size: 12px; pointer-events: none; animation: netPulse 1.6s ease-in-out infinite; }
 @keyframes netPulse { 50% { opacity: .55; } }
 </style>
@@ -2305,7 +2310,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (M.allyHpPlus) for (const c of members(0)) { c.max += M.allyHpPlus; if (c.maxBase) c.maxBase += M.allyHpPlus; c.hp = c.max; }   // シャドウガーデン: 勝ちはシャドウを倒した時だけ
   }
   // 裏仕様: your own キングホスト / 超ヤン / 警察庁長官 (ids ending in "_m")
-  (opt.ura || []).forEach((on, i) => { const b = members(0)[i]; if (on && b && URA[b.id]) applyUnit(b, URA[b.id], false); });
+  (opt.uraS || [opt.ura || [], []]).forEach((L, s) => (L || []).forEach((on, i) => { const b = members(s)[i]; if (on && b && URA[b.id]) applyUnit(b, URA[b.id], false); }));   // オンラインは両側
   if (opt.money) { S.sides[0].money = opt.money[0] || 0; S.sides[1].money = opt.money[1] || 0; }
   if (!opt.noEquip) applyEquip();   // CUSTOM equipment (before the order: it can change max HP)
   // first group: the one whose member has the lowest max HP (ties drawn)
@@ -4827,10 +4832,13 @@ async function start(ally, enemy, opt = {}) {
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
   // 再戦（opt.again）は開幕なし。シャドウ・ちいかわ・ドラえもんは元の演出だけ（BGMは元演出に音楽があるものはそれ、ないものはメモリーのBGM）
   const IK = intro && !PREF.noIntro && !opt.again && MEMORIES[opt.memory].intro;
-  if (IK === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
+  const seenL = (() => { try { return JSON.parse(localStorage.getItem("selectearIntroSeen") || "[]"); } catch { return []; } })(), short = IK && seenL.includes(opt.memory);
+  if (short) { BGM.src = ""; bgmPlay(); await memOpening(opt.memory, true, true); }
+  else if (IK === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
   else if (IK === "dora") { if (await drIntro() === "no") { BGM.pause(); BGM.src = ""; drSetup(false); goTitle(); return; } BGM.pause(); BGM.src = ""; }
   else if (IK === true) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   else if (IK) { BGM.src = ""; bgmPlay(); await memOpening(opt.memory); }
+  if (IK && !short) try { localStorage.setItem("selectearIntroSeen", JSON.stringify([...seenL, opt.memory])); } catch {}   // 2回目からは短縮版（ボスカードと勝利条件だけ）
   bootCover(false);
   $("app").hidden = false; $("app").classList.remove("motion"); applyBg(opt.memory && MEMORIES[opt.memory] ? MEMORIES[opt.memory].bg : undefined); if (opt.memory && (!IK || IK === "chii" || IK === "dora")) BGM.src = ""; bgmPlay();
   if (opt.memory) { $("app").classList.remove("enter"); void $("app").offsetWidth; $("app").classList.add("enter"); setTimeout(() => $("app").classList.remove("enter"), 900); }   // 開幕 → バトル画面のつなぎ
@@ -6181,7 +6189,7 @@ function moKey(d, el, txt, k, col) {
   } else sgSe("dark", .6);
 }
 /* メモリーの開幕：トーク（約10秒）→ ボスカード（約5秒）→ 号令 → 勝利条件。tail=true はカードと勝利条件だけ */
-function memOpening(mid, tail = false) {
+function memOpening(mid, tail = false, quick = false) {
   const X = MISSION[mid], M = MEMORIES[mid]; if (!X || !S) return Promise.resolve();
   const boss = bossOf() || members(1)[Math.floor(members(1).length / 2)], col = M.col || "#b05cff";
   const art = boss ? imgC(boss) : X.img, bd = boss ? def(boss) : null;
@@ -6221,8 +6229,8 @@ function memOpening(mid, tail = false) {
     at(t + 900, () => sfx("power"));
     at(t + 2400, () => d.classList.add("glint"));
     if (!tail) { at(t + 5000, () => { d.classList.add("s3"); sfx("gong"); sgFlash("#fff", .6, .4); }); t += 2200; }   // 号令
-    at(t + 5000, () => { d.classList.add("s4"); sfx("decide"); });                              // 勝利条件
-    at(t + 8200, () => end());
+    at(t + (quick ? 2400 : 5000), () => { d.classList.add("s4"); sfx("decide"); });                              // 勝利条件
+    at(t + (quick ? 5000 : 8200), () => end());
     d.querySelector(".sgi-skip").onclick = () => end(true);
   });
 }
@@ -6649,7 +6657,11 @@ function openCustom(sel, pick) {
    ONLINE：ルームマッチ（部屋コードで1対1）。部屋と選択は共有データベース（親ページが中継）に置く
    ===================================================================== */
 const NETID = (() => { try { let v = localStorage.getItem("selectearNetId"); if (!v) { v = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem("selectearNetId", v); } return v; } catch { return "x" + Math.random().toString(36).slice(2, 12); } })();
-const ONL = { st: "menu", code: "", room: null, team: [], err: "", busy: false, db: null, got: new Map(), rid: 0, msg: "" };
+const ONL = { st: "menu", code: "", room: null, team: [], err: "", busy: false, db: null, got: new Map(), rid: 0, msg: "", mem: false, ev: "", gs: -1, roll: 0 };
+// 大乱闘の［memory］：ドラえもんステージと同じく、メモリーキャラ（STANDARD版）とメモリーファイターズを選べる（入力した人だけ）
+const ONL_MEMX = ["alpha", "beta", "usagi", "hachiware", "boku", "uru", "ghost_b", "ghost_r", "null", "pandaron", "sid", "chiikawa", "wither", "kuroichigo", "chou_m", "ohashi_m", "hirabayashi_m"];
+const onlBase = id => String(id).replace(/_m$/, "");
+const onlTeamOf = L => (L || []).filter(id => CH[onlBase(id)]).slice(0, 3);
 function netPost(m) { try { if (window.parent !== window) parent.postMessage(m, "*"); } catch {} }
 const netAsk = (m) => new Promise(res => { const rid = ++ONL.rid; ONL.got.set(rid, res); netPost({ ...m, rid }); setTimeout(() => { if (ONL.got.has(rid)) { ONL.got.delete(rid); res({ err: true }); } }, 12000); });
 addEventListener("message", e => {
@@ -6674,7 +6686,7 @@ async function onlCreate() {
     const code = String(1000 + Math.floor(Math.random() * 9000)), r = await netAsk({ selectear: "net:get", code });
     if (r.err) break;
     const old = r.exists && r.data; if (old && old.state !== "closed" && Date.now() - (old.at || 0) < 3 * 3600e3) continue;
-    const w = await netAsk({ selectear: "net:set", code, data: { code, build: BUILD, host: NETID, guest: "", hTeam: [], gTeam: [], hReady: false, gReady: false, game: 0, seed: 0, state: "wait", at: Date.now() } });
+    const w = await netAsk({ selectear: "net:set", code, data: { code, build: BUILD, host: NETID, guest: "", hTeam: [], gTeam: [], hReady: false, gReady: false, hRoll: 0, gRoll: 0, mode: "brawl", game: 0, seed: 0, state: "wait", at: Date.now() } });
     if (w.err) break;
     ONL.busy = false; onlEnter(code); return;
   }
@@ -6692,7 +6704,7 @@ async function onlJoin(code) {
   if (R.host !== NETID && R.guest !== NETID) netPost({ selectear: "net:upd", code, data: { guest: NETID, gReady: false, at: Date.now() } });
   onlEnter(code);
 }
-function onlEnter(code) { ONL.code = code; ONL.st = "room"; ONL.team = []; ONL.room = null; netPost({ selectear: "net:sub", code }); sfx("decide"); onlRender(); }
+function onlEnter(code) { ONL.code = code; ONL.st = "room"; ONL.team = []; ONL.roll = 0; ONL.gs = -1; ONL.room = null; netPost({ selectear: "net:sub", code }); sfx("decide"); onlRender(); }
 function onlLeave() {
   if (ONL.room) { if (onlRole() === 0) onlUpd({ state: "closed" }); else onlUpd({ guest: "", gReady: false, gTeam: [] }); }
   netPost({ selectear: "net:unsub" }); ONL.st = "menu"; ONL.code = ""; ONL.room = null; NET.on = false; RNG = Math.random; onlRender();
@@ -6702,6 +6714,8 @@ function onRoom(R) {
   if (!R) { if (ONL.st === "room") { ONL.err = "部屋が見つかりません"; ONL.st = "menu"; } onlRender(); return; }
   if (R.state === "closed" && onlRole() === 1) { if (S && NET.on) netWaitShow(true, "相手が部屋を閉じました（☰から抜けられます）"); else { ONL.err = "相手が部屋を閉じました"; ONL.st = "menu"; netPost({ selectear: "net:unsub" }); } onlRender(); return; }
   if (onlRole() === 1 && R.guest !== NETID && prev && prev.guest === NETID && ONL.st === "room") { ONL.err = "部屋から外れました"; ONL.st = "menu"; netPost({ selectear: "net:unsub" }); onlRender(); return; }
+  if (prev && (prev.mode || "brawl") !== (R.mode || "brawl")) { ONL.team = []; ONL.gs = -1; ONL.roll = 0; ONL.err = ""; }
+  if ((R.mode || "brawl") === "gacha" && ONL.st === "room") { const k = onlRole() === 0 ? "h" : "g"; if ((R[k + "Roll"] || 0) > ONL.roll && (R[k + "Team"] || []).length === 3) { ONL.roll = R[k + "Roll"]; ONL.team = R[k + "Team"].slice(); } }   // 入り直しても引いた結果のまま
   // ホスト：2人とも準備OKで開始
   if (onlRole() === 0 && R.state === "wait" && R.guest && R.hReady && R.gReady && (R.hTeam || []).length === 3 && (R.gTeam || []).length === 3) { onlUpd({ state: "play", seed: (Math.floor(Math.random() * 4294967296)) >>> 0, game: (R.game || 0) + 1, hReady: false, gReady: false }); return; }
   if (R.state === "play" && R.game > NET.game && ONL.st === "room") { onlStart(R); return; }
@@ -6712,22 +6726,32 @@ function onlStart(R) {
   Object.assign(NET, { on: true, me: onlRole(), code: ONL.code, game: R.game, i: 0, sets: [R.hSet || {}, R.gSet || {}], eq: [R.hEq || {}, R.gEq || {}] });
   NET.inbox.clear(); NET.wait.clear(); ONL.st = "play";
   RNG = seeded(R.seed >>> 0); sfx("power");
-  start(R.hTeam.filter(id => CH[id]).slice(0, 3), R.gTeam.filter(id => CH[id]).slice(0, 3), { online: true });
+  const hT = onlTeamOf(R.hTeam), gT = onlTeamOf(R.gTeam);
+  start(hT.map(onlBase), gT.map(onlBase), { online: true, uraS: [hT.map(id => id.endsWith("_m")), gT.map(id => id.endsWith("_m"))] });
 }
 function onlineBack() {   // 対戦が終わったら：部屋に戻って、もう一度準備から
   NET.on = false; RNG = Math.random; netWaitShow(false); for (const x of document.querySelectorAll(".result,.modal")) x.remove();
   document.body.classList.remove("rs-collapse"); S = null; $("app").hidden = true; ONL.st = "room";
-  const R = ONL.room; if (R) onlUpd(onlRole() === 0 ? { hReady: false, state: R.state === "closed" ? "closed" : "wait" } : { gReady: false });
+  const R = ONL.room, ga = R && (R.mode || "brawl") === "gacha"; if (ga) { ONL.team = []; ONL.gs = -1; ONL.roll = 0; }
+  if (R) onlUpd(onlRole() === 0 ? { hReady: false, state: R.state === "closed" ? "closed" : "wait", ...(ga ? { hRoll: 0, hTeam: [] } : {}) } : { gReady: false, ...(ga ? { gRoll: 0, gTeam: [] } : {}) });
   const el = $("online"); if (el) el.hidden = false; onlRender();
 }
 function onlReady() {
   const R = ONL.room; if (!R) return; const mine = R[onlKey("Ready")];
   if (mine) { onlUpd({ [onlKey("Ready")]: false }); sfx("click"); return; }
-  if (ONL.team.length !== 3) { ONL.err = "3人選んでください"; onlRender(); return; }
+  if (ONL.team.length !== 3) { ONL.err = (R.mode || "brawl") === "gacha" ? "先にガチャを引いてください" : "3人選んでください"; onlRender(); return; }
   const all = skSetLoad(), eq = eqLoad(), sets = {}, eqs = {};
-  for (const id of ONL.team) { if (Array.isArray(all[id]) && !all[id].some(k => String(k).startsWith("u:"))) sets[id] = all[id]; if (eq[id]) eqs[id] = eq[id]; }
+  for (const id of ONL.team.map(onlBase)) { if (Array.isArray(all[id]) && !all[id].some(k => String(k).startsWith("u:"))) sets[id] = all[id]; if (eq[id]) eqs[id] = eq[id]; }
   ONL.err = ""; sfx("decide");
   onlUpd({ [onlKey("Ready")]: true, [onlKey("Team")]: ONL.team.slice(), [onlKey("Set")]: sets, [onlKey("Eq")]: eqs });
+}
+function onlDraw() {   // ノーマルガチャ：17人から3人（ダブりあり）
+  if (ONL.roll) return; ONL.roll = 1; ONL.gs = -1; ONL.team = [0, 1, 2].map(() => IDS[Math.floor(Math.random() * IDS.length)]);
+  sfx("power"); onlUpd({ [onlKey("Team")]: ONL.team.slice(), [onlKey("Roll")]: 1 }); onlRender();
+}
+function onlReroll() {   // 1人だけ・1回だけ。引き直したらそのまま準備OK
+  if (ONL.roll !== 1 || ONL.gs < 0) return; ONL.roll = 2; ONL.team[ONL.gs] = IDS[Math.floor(Math.random() * IDS.length)]; ONL.lastRe = ONL.gs; ONL.gs = -1;
+  sfx("power"); onlUpd({ [onlKey("Team")]: ONL.team.slice(), [onlKey("Roll")]: 2 }); onlRender(); setTimeout(() => { if (ONL.room && !ONL.room[onlKey("Ready")]) onlReady(); }, 1400);
 }
 function onlRender() {
   const el = $("online"); if (!el || el.hidden) return;
@@ -6741,15 +6765,23 @@ function onlRender() {
   else if (!R) body = `<section class="onc"><h2>部屋 ${esc(ONL.code)}</h2><p class="dim">読み込み中…</p></section>`;
   else {
     const me = onlRole(), op = me === 0 ? "g" : "h", myReady = !!R[onlKey("Ready")], opIn = me === 0 ? !!R.guest : true, opReady = !!R[op + "Ready"];
-    const pickable = !myReady;
+    const pickable = !myReady, mode = R.mode || "brawl", ga = mode === "gacha", host = me === 0, lockMode = !host || !!R.hReady || !!R.gReady;
+    const tile = (id, attr, on, dis) => `<button type="button" class="or${on ? " on" : ""}${id.endsWith("_m") || !IDS.includes(id) ? " mx" : ""}" data-${attr}="${id}"${dis ? " disabled" : ""}><img src="${dImg(id)}" alt="" loading="lazy"><span>${esc((CH[id] && (CH[id].short || CH[id].name)) || (CH[onlBase(id)] && CH[onlBase(id)].short) || id)}</span></button>`;
+    const slots = `<div class="onteam${ga ? " ga" : ""}">${[0, 1, 2].map(i => { const id = ONL.team[i]; return id ? `<button type="button" class="ot${ga && ONL.gs === i ? " sel" : ""}${ga && ONL.lastRe === i && ONL.roll === 2 ? " re" : ""}" data-ont="${i}"${pickable && (!ga || ONL.roll === 1) ? "" : " disabled"}><img src="${dImg(id)}" alt=""><span>${esc(CH[id] ? CH[id].short || CH[id].name : id)}</span></button>` : `<span class="ot empty">${ga ? "?" : i + 1}</span>`; }).join("")}</div>`;
+    const modeRow = `<div class="onmode"><small>ルール${host ? "（ホストが決めます）" : ""}</small><div class="seg">${[["brawl", "大乱闘", "好きな3人を選ぶ"], ["gacha", "ガチャ", "3人を引く・1人だけ1回引き直し"]].map(([k, n, d]) => `<button type="button" data-onm="${k}" aria-pressed="${mode === k}"${lockMode ? " disabled" : ""}><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>`;
+    let pick = "";
+    if (ga) pick = `<h3>ガチャ（ノーマル）<small class="dim">${ONL.roll === 0 ? "17人から3人・ダブりあり" : ONL.roll === 1 ? "引き直すなら1人タップ（1回だけ）" : "引き直し済み"}</small></h3>${slots}
+      <div class="onact">${ONL.roll === 0 ? `<button type="button" class="pri big" id="onDraw"${opIn ? "" : " disabled"}>ガチャを引く</button>` : ONL.roll === 1 && !myReady ? `<button type="button" id="onRe"${ONL.gs < 0 ? " disabled" : ""}>${ONL.gs < 0 ? "引き直す1人をタップ" : "この1人を引き直す"}</button>` : ""}</div>`;
+    else pick = `<h3>チーム（3人）<small class="dim">${ONL.team.length}/3 ・ CUSTOMのスキル構成と装備で戦います</small></h3>${slots}
+      <div class="onroster">${IDS.map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>
+      ${ONL.mem ? `<h4 class="onmx">MEMORY FIGHTERS<small class="dim">［memory］入力済み・あなただけ使えます</small></h4><div class="onroster">${ONL_MEMX.filter(id => CH[onlBase(id)]).map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>` : ""}
+      <form class="onev" id="onEv"><input id="onEvIn" placeholder="イベントコード" autocomplete="off" maxlength="20"${pickable ? "" : " disabled"}><button type="submit"${pickable ? "" : " disabled"}>入力</button>${ONL.ev ? `<span class="${ONL.mem ? "ok" : "ng"}">${esc(ONL.ev)}</span>` : ""}</form>`;
     body = `<section class="onc"><div class="oncode"><small>部屋コード</small><b>${esc(ONL.code)}</b><small>${me === 0 ? "相手にこの4桁を伝えてください" : "入室しました"}</small></div>
       <div class="onmem"><div class="on${myReady ? " ok" : ""}"><b>あなた</b><small>${me === 0 ? "ホスト" : "ゲスト"} ・ ${myReady ? "準備OK" : "選んでいます"}</small></div><div class="on${opReady ? " ok" : ""}${opIn ? "" : " none"}"><b>相手</b><small>${!opIn ? "入室を待っています…" : opReady ? "準備OK" : "選んでいます"}</small></div></div>
-      <h3>チーム（3人）<small class="dim">${ONL.team.length}/3 ・ CUSTOMのスキル構成と装備で戦います</small></h3>
-      <div class="onteam">${[0, 1, 2].map(i => { const id = ONL.team[i]; return id ? `<button type="button" class="ot" data-ont="${i}"${pickable ? "" : " disabled"}><img src="${dImg(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span></button>` : `<span class="ot empty">${i + 1}</span>`; }).join("")}</div>
-      <div class="onroster">${IDS.map(id => `<button type="button" class="or${ONL.team.includes(id) ? " on" : ""}" data-onp="${id}"${pickable ? "" : " disabled"}><img src="${dImg(id)}" alt="" loading="lazy"><span>${esc(CH[id].short || CH[id].name)}</span></button>`).join("")}</div>
+      ${modeRow}${pick}
       ${ONL.err ? `<p class="err">${esc(ONL.err)}</p>` : ""}
-      <div class="onact"><button type="button" class="pri big" id="onReady">${myReady ? "準備を取り消す" : "準備OK"}</button><button type="button" class="mini" id="onLeave">部屋を出る</button></div>
-      <p class="dim">${!opIn ? "相手が入ると準備できます" : myReady && opReady ? "まもなく開始…" : myReady ? "相手の準備を待っています" : "3人選んで「準備OK」"}</p></section>`;
+      <div class="onact">${ga && ONL.roll === 0 ? "" : `<button type="button" class="pri big" id="onReady">${myReady ? "準備を取り消す" : ga ? "このチームで準備OK" : "準備OK"}</button>`}<button type="button" class="mini" id="onLeave">部屋を出る</button></div>
+      <p class="dim">${!opIn ? "相手が入ると準備できます" : myReady && opReady ? "まもなく開始…" : myReady ? "相手の準備を待っています" : ga ? (ONL.roll ? "引き直すか、このまま準備OK（引き直したら自動で準備OK）" : "ガチャを引いてチームを決めよう") : "3人選んで「準備OK」"}</p></section>`;
   }
   el.innerHTML = head + body;
   const q = s2 => el.querySelector(s2);
@@ -6759,8 +6791,12 @@ function onlRender() {
   if (q("#onJoin")) { const go = () => onlJoin(q("#onCode").value); q("#onJoin").onclick = go; q("#onCode").onkeydown = e => { if (e.key === "Enter") go(); }; }
   if (q("#onLeave")) q("#onLeave").onclick = () => { sfx("click"); onlLeave(); };
   if (q("#onReady")) q("#onReady").onclick = onlReady;
+  if (q("#onDraw")) q("#onDraw").onclick = onlDraw;
+  if (q("#onRe")) q("#onRe").onclick = onlReroll;
+  el.querySelectorAll("[data-onm]").forEach(b => b.onclick = () => { const R = ONL.room; if (!R || onlRole() !== 0 || b.disabled || (R.mode || "brawl") === b.dataset.onm) return; sfx("decide"); ONL.team = []; ONL.gs = -1; ONL.roll = 0; onlUpd({ mode: b.dataset.onm, hReady: false, gReady: false, hTeam: [], gTeam: [], hRoll: 0, gRoll: 0 }); });
+  if (q("#onEv")) q("#onEv").onsubmit = e => { e.preventDefault(); const k = q("#onEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""); if (!k) return; if (k === "MEMORY") { ONL.mem = true; ONL.ev = "MEMORY：メモリーキャラとメモリーファイターズが選べます"; sfx("power"); } else { ONL.ev = "無効なコードです"; sfx("click"); } onlRender(); };
   el.querySelectorAll("[data-onp]").forEach(b => b.onclick = () => { const id = b.dataset.onp, i = ONL.team.indexOf(id); if (i >= 0) ONL.team.splice(i, 1); else if (ONL.team.length < 3) ONL.team.push(id); else { ONL.err = "3人までです。外したい人をもう一度タップ"; onlRender(); return; } ONL.err = ""; sfx("click"); onlRender(); });
-  el.querySelectorAll("[data-ont]").forEach(b => b.onclick = () => { ONL.team.splice(+b.dataset.ont, 1); sfx("click"); onlRender(); });
+  el.querySelectorAll("[data-ont]").forEach(b => b.onclick = () => { const i = +b.dataset.ont; if (ONL.room && (ONL.room.mode || "brawl") === "gacha") { if (ONL.roll !== 1) return; ONL.gs = ONL.gs === i ? -1 : i; } else ONL.team.splice(i, 1); sfx("click"); onlRender(); });
 }
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {

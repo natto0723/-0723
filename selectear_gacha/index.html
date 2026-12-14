@@ -457,6 +457,9 @@ body.p005 [data-holo="dev"], body.p005 [data-g="dev"] { display: none !important
 .acts button.pri { border-color: #fff; background: linear-gradient(90deg, rgba(155, 92, 255, .8), rgba(79, 140, 255, .6)); box-shadow: 0 0 16px rgba(155, 92, 255, .6); }
 .acts button:disabled { opacity: .4; cursor: default; }
 .lockmsg { font: 700 12px var(--font-body); color: #ffb1c8; text-align: center; }
+#result.rpick .tcw { animation: rpk 1.1s ease-in-out infinite; } #result.rpick .tcw.sel { animation: none; transform: translateY(-10px) scale(1.04); filter: drop-shadow(0 0 18px #ff5fa8); } #result.rpick .tcw.sel .tc { outline: 3px solid #ff5fa8; outline-offset: 3px; border-radius: 10px; }
+@keyframes rpk { 50% { filter: drop-shadow(0 0 10px #fff); } }
+.tcw.reroll { animation: rerollIn .9s cubic-bezier(.2, .9, .3, 1.2) both !important; } @keyframes rerollIn { 0% { transform: rotateY(90deg) scale(.6); filter: brightness(3); } 100% { transform: none; filter: none; } }
 
 @media (max-width: 720px) {
   .modes { grid-template-columns: 1fr; }
@@ -641,7 +644,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     </div>
     <p class="hint" id="styleHint"></p>
     <div class="modes">
-      <button class="mode" type="button" data-mode="normal" aria-pressed="true" style="--mc:#c9b8ff"><span class="no">01 NORMAL</span><h3>ノーマルガチャ</h3><p>全員の排出率は同じ。誰が出るかはお楽しみ。</p><span class="rule">引き直し：できる</span></button>
+      <button class="mode" type="button" data-mode="normal" aria-pressed="true" style="--mc:#c9b8ff"><span class="no">01 NORMAL</span><h3>ノーマルガチャ</h3><p>全員の排出率は同じ。誰が出るかはお楽しみ。</p><span class="rule">引き直し：1人だけ1回</span></button>
       <button class="mode" type="button" data-mode="oshi" aria-pressed="false" style="--mc:#ff6ec8"><span class="no">02 OSHI</span><h3>推しガチャ</h3><p>好きな1人を確定で選べる。残り2人は誰が出るか分からない！</p><span class="rule warn">引き直し：できない！！</span></button>
     </div>
     <div class="opt" id="optOshi">
@@ -704,8 +707,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     <div class="mix" id="mix"></div>
     <div class="acts">
       <button type="button" class="pri" id="toBattle">このチームでバトル</button>
-      <button type="button" id="redraw">引き直す</button>
-      <button type="button" id="toMenu">ガチャ選択へ</button>
+      <button type="button" id="redraw">1人だけ引き直す</button>
     </div>
     <p class="lockmsg" id="lockMsg" hidden>推しガチャは引き直しできません！ このチームで戦おう。</p>
   </div>
@@ -1087,15 +1089,37 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
      RESULT
      ========================================================= */
   const MODE_JP = { normal: "ノーマルガチャ", oshi: "推しガチャ" };
+  const tcwHTML = m => { const t = m; return `<div class="tcw" role="button" tabindex="0" aria-label="${esc(m.name)}のカード（タップで裏表）" style="--tc:${t.c}"><div class="in"><div class="tc"><img class="art" src="${A(m.img)}" alt=""><span class="badge">HP ${m.hp}</span>${m.oshi ? '<span class="oshi">推し</span>' : ""}</div><div class="tb" style="background-image:url(${backOf(m)})"></div></div><div class="nm"><b>${esc(m.name)}${m.dup ? " ×2" : ""}</b><small>${esc(m.style)}</small></div></div>`; };
+  function bindFlip(w) { const f = () => { w.classList.toggle("flip"); se("switch"); }; w.addEventListener("click", f); w.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }); }
   function toResult() {
     vDoor.pause(); vMon.pause(); doorStage = 0;
     show("result"); se("decide");
     $("resMode").textContent = MODE_JP[lastMode] + " の結果";
-    $("team").innerHTML = team.map(m => { const t = m; return `<div class="tcw" role="button" tabindex="0" aria-label="${esc(m.name)}のカード（タップで裏表）" style="--tc:${t.c}"><div class="in"><div class="tc"><img class="art" src="${A(m.img)}" alt=""><span class="badge">HP ${m.hp}</span>${m.oshi ? '<span class="oshi">推し</span>' : ""}</div><div class="tb" style="background-image:url(${backOf(m)})"></div></div><div class="nm"><b>${esc(m.name)}${m.dup ? " ×2" : ""}</b><small>${esc(m.style)}</small></div></div>`; }).join("");
-    for (const w of $("team").querySelectorAll(".tcw")) { const f = () => { w.classList.toggle("flip"); se("switch"); }; w.addEventListener("click", f); w.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }); }
+    $("team").innerHTML = team.map(tcwHTML).join("");
+    for (const w of $("team").querySelectorAll(".tcw")) bindFlip(w);
     $("mix").innerHTML = `<span style="--tc:#c9b8ff">チームHP 合計 ${team.reduce((a, m) => a + m.hp, 0)}</span>`;
+    rr = { on: false, sel: -1, used: false };
     const locked = lastMode === "oshi";
-    $("redraw").disabled = locked; $("lockMsg").hidden = !locked;
+    $("redraw").disabled = locked; $("redraw").textContent = "1人だけ引き直す"; $("lockMsg").hidden = !locked; $("lockMsg").textContent = "推しガチャは引き直しできません！ このチームで戦おう。"; $("result").classList.remove("rpick");
+    bindTeam();
+  }
+  /* 引き直し：3人のうち1人だけ・1回だけ。引き直したらそのままバトルへ */
+  let rr = { on: false, sel: -1, used: false };
+  function bindTeam() {
+    $("team").querySelectorAll(".tcw").forEach((w, i) => { w.addEventListener("click", e => { if (!rr.on) return; e.stopImmediatePropagation(); rr.sel = i; se("tap"); $("team").querySelectorAll(".tcw").forEach((x, j) => x.classList.toggle("sel", j === i)); $("redraw").textContent = `${team[i].name} を引き直す`; $("redraw").disabled = false; }, true); });
+  }
+  function rerollOne() {
+    if (rr.used) return;
+    if (!rr.on) { rr.on = true; rr.sel = -1; $("result").classList.add("rpick"); $("team").querySelectorAll(".tcw.flip").forEach(x => x.classList.remove("flip")); $("redraw").textContent = "引き直す1人をタップ"; $("redraw").disabled = true; $("lockMsg").hidden = false; $("lockMsg").textContent = "引き直しは1回だけ。引き直した後はそのままバトルが始まります"; se("switch"); return; }
+    if (rr.sel < 0) return;
+    rr.used = true; rr.on = false; $("result").classList.remove("rpick");
+    const i = rr.sel, n = { ...pick(ROSTER) }; team[i] = n;
+    const w = $("team").querySelectorAll(".tcw")[i];
+    w.outerHTML = tcwHTML(n); const nw = $("team").querySelectorAll(".tcw")[i]; nw.classList.add("reroll"); bindFlip(nw);
+    $("mix").innerHTML = `<span style="--tc:#c9b8ff">チームHP 合計 ${team.reduce((a, m) => a + m.hp, 0)}</span>`;
+    $("redraw").disabled = true; $("redraw").textContent = "引き直し済み"; $("toBattle").disabled = true; $("lockMsg").textContent = `${n.name} が来た！ まもなくバトル開始…`;
+    se("reveal"); flash(); buzz([20, 40, 80]);
+    setTimeout(() => { $("toBattle").disabled = false; $("toBattle").click(); }, 2200);
   }
   /* BGM for the hologram select and the gacha (Relative brilliance) */
   const TRACKS = [["relative", "Relative brilliance", "bgm_relative.mp3"], ["37564", "37564", "bgm_37564.mp3"], ["404", "404:フリーズコード", "bgm_404.mp3"], ["haguruma", "動き出す歯車", "bgm_haguruma.mp3"], ["cyber", "cyber", "bgm_cyber.mp3"], ["naraku", "奈落の徘徊者", "bgm_naraku.mp3"], ["tsukikage", "月影の囁き", "bgm_tsukikage.mp3"]];
@@ -1157,8 +1181,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     } catch (err) { console.warn("依頼の保存に失敗", err); }
   }
   $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => teamId(m.id, m.ura)).join(","), "result"); });
-  $("redraw").addEventListener("click", () => { if ($("redraw").disabled) return; mode = lastMode; paintMode(); $("drawBtn").click(); });
-  $("toMenu").addEventListener("click", () => { se("tap"); show("menu"); });
+  $("redraw").addEventListener("click", () => { if ($("redraw").disabled && !(rr.on && rr.sel >= 0)) return; rerollOne(); });
 
   /* hologram select: SELECTEAR opens the gacha; the developer hologram comes later */
   // one tap only: the other holograms are locked until we come back, and the zoomed card stays zoomed until the next screen is up
