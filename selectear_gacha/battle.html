@@ -4753,7 +4753,7 @@ async function humanChoose(c, abId) {
   const t = await askTarget(`[ability] ${a.n}：${a.t}`, ts);
   await act(() => runChoose(c, abId, t));
 }
-async function cpuChoose(c, abId) { const r = cpuChooseAbility(c, abId); if (!r) return; runChoose(c, abId, r.t, r.opt); await playFx(); if (S.pendingStolen) { const id = S.pendingStolen; S.pendingStolen = null; await cpuChoose(c, id); } }
+async function cpuChoose(c, abId, depth = 0) { const r = cpuChooseAbility(c, abId); if (!r) return; runChoose(c, abId, r.t, r.opt); await playFx(); if (S.pendingStolen) { const id = S.pendingStolen; S.pendingStolen = null; if (depth < 2 && id !== abId) await cpuChoose(c, id, depth + 1); } }   // 盗んだabilityが同じ盗みを呼び続けないように（脱獄×小福田の無限ループ対策）
 
 /* =====================================================================
    GAME LOOP
