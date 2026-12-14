@@ -1383,6 +1383,45 @@ body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 
 .mo-cond p i { font: 900 11px var(--font-num); font-style: normal; letter-spacing: .14em; padding: 2px 8px; border-radius: 6px; color: #0a0810; }
 .mo-cond .w i { background: #ffd34d; } .mo-cond .l { font-size: clamp(13px, 3.6vw, 16px); color: #cfc8de; } .mo-cond .l i { background: #ff5b7a; }
 .mo-cond small { display: block; margin-top: 10px; font: 600 11px var(--font-body); color: #9a93ad; }
+/* ウルトラミキサー／タイムベルト演出 */
+.drx { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: rgba(4, 6, 16, 0); transition: background .5s, opacity .5s; overflow: hidden; }
+.drx.on { background: rgba(4, 6, 16, .62); } .drx.out { opacity: 0; }
+.drx-title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) scale(1.6); opacity: 0; text-align: center; font: 400 clamp(36px, 10vw, 84px)/1.1 var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 0 0 18px #3fb6ff, 0 0 40px #3fb6ff, 0 5px 0 #000; transition: transform .5s cubic-bezier(.2, .9, .3, 1.2), opacity .4s, top .5s; pointer-events: none; }
+.drx-title small { display: block; font: 800 13px var(--font-num); letter-spacing: .6em; color: #8fd4ff; text-shadow: none; }
+.drx-title span { display: block; margin-top: 6px; font: 700 14px var(--font-body); letter-spacing: .2em; color: #cfe8ff; text-shadow: 0 2px 4px #000; }
+.drx.on .drx-title { opacity: 1; transform: translateY(-50%) scale(1); }
+.drx.go .drx-title { top: 9%; transform: translateY(0) scale(.45); }
+.drx.tb .drx-title { text-shadow: 0 0 18px #4ce39a, 0 0 40px #4ce39a, 0 5px 0 #000; } .drx.tb .drx-title small { color: #9dffc9; }
+.drx-stage { --c: #3fb6ff; position: relative; width: min(84vw, 560px); height: min(56vh, 420px); }
+.drx-stage img { position: absolute; top: 50%; width: min(34vw, 190px); aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 12px; border: 2px solid var(--c); box-shadow: 0 0 20px var(--c); }
+.drx-a { left: 0; transform: translate(-60vw, -50%) rotate(-14deg); }
+.drx-b { right: 0; transform: translate(60vw, -50%) rotate(14deg); }
+.drx-stage.run .drx-a { animation: drxA .85s cubic-bezier(.5, 0, .9, .6) forwards; }
+.drx-stage.run .drx-b { animation: drxB .85s cubic-bezier(.5, 0, .9, .6) forwards; }
+@keyframes drxA { 0% { transform: translate(-60vw, -50%) rotate(-14deg); } 55% { transform: translate(0, -50%) rotate(-6deg); } 100% { left: 50%; transform: translate(-50%, -50%) rotate(0); } }
+@keyframes drxB { 0% { transform: translate(60vw, -50%) rotate(14deg); } 55% { transform: translate(0, -50%) rotate(6deg); } 100% { right: 50%; transform: translate(50%, -50%) rotate(0); } }
+.drx-x { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 42px var(--font-num); font-style: normal; color: #fff; text-shadow: 0 0 12px var(--c); opacity: .9; transition: opacity .2s; }
+.drx-stage.hit .drx-a, .drx-stage.hit .drx-b, .drx-stage.hit .drx-x { opacity: 0; transition: opacity .15s; }
+.drx-f { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+.drx-f img { position: static; transform: none; width: min(40vw, 220px); box-shadow: 0 0 30px var(--c), 0 0 60px var(--c); border-width: 3px; }
+.drx-f b { font: 900 clamp(16px, 4.4vw, 24px) var(--font-body); color: #fff; text-shadow: 0 0 10px var(--c), 0 2px 0 #000; white-space: nowrap; }
+.drx-f small { font: 700 12px var(--font-body); color: #d8e6ff; }
+.drx-stage.hit .drx-f { animation: drxF .45s cubic-bezier(.2, .9, .3, 1.3) forwards; }
+@keyframes drxF { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.drx-row { position: absolute; left: 50%; bottom: max(18px, 4vh); transform: translateX(-50%); display: flex; gap: 8px; width: max-content; max-width: calc(100vw - 24px); justify-content: center; transition: bottom .6s, transform .6s; }
+.drx-mini { width: min(17vw, 86px); display: flex; flex-direction: column; align-items: center; gap: 3px; animation: drxMini .4s cubic-bezier(.2, .9, .3, 1.3); }
+.drx-mini img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 8px; border: 2px solid var(--c); box-shadow: 0 0 12px var(--c); }
+.drx-mini b { font: 800 9.5px/1.2 var(--font-body); color: #fff; text-align: center; text-shadow: 0 1px 2px #000; }
+@keyframes drxMini { from { transform: translateY(30px) scale(.6); opacity: 0; } }
+.drx.all .drx-row { bottom: 50%; transform: translate(-50%, 50%) scale(1.5); }
+@media (max-width: 640px) { .drx-row { gap: 5px; } .drx-mini { width: 17vw; } .drx.all .drx-row { transform: translate(-50%, 50%) scale(1.05); } }
+.tb-card { position: relative; width: min(42vw, 200px); aspect-ratio: 3 / 4.2; margin-top: 8vh; opacity: 0; transition: opacity .4s; }
+.drx.go .tb-card, .drx.tb.on .tb-card { opacity: 1; }
+.drx.tb.on .drx-title { top: 12%; transform: translateY(0) scale(.55); transition-delay: .5s; }
+.tb-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; border: 2px solid #4ce39a; box-shadow: 0 0 24px #4ce39a; transition: opacity .5s, filter .5s; }
+.tb-card .n { opacity: 0; } .drx.swap .tb-card .o { opacity: 0; filter: brightness(3); } .drx.swap .tb-card .n { opacity: 1; }
+.tb-name { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; font: 800 clamp(15px, 4vw, 22px) var(--font-body); color: #fff; opacity: 0; transition: opacity .4s .6s; text-shadow: 0 2px 4px #000; }
+.drx.tb.on .tb-name { opacity: 1; } .tb-name s { color: #9aa3b5; text-decoration-color: #ff5b7a; } .tb-name i { font-style: normal; color: #4ce39a; } .tb-name b { opacity: .3; transition: opacity .4s; } .drx.swap .tb-name b { opacity: 1; color: #fff; text-shadow: 0 0 12px #4ce39a; }
 /* round + turn order: a framed strip that scrolls sideways like the hand (wheel / swipe), never under the boss bar */
 .top { gap: 0; }
 .top .round { flex: none; align-self: stretch; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 8px; border-radius: 12px 0 0 12px; background: linear-gradient(135deg, rgba(176, 92, 255, .35), rgba(20, 14, 34, .92)); border: 1px solid rgba(176, 92, 255, .6); border-right: 0; color: #fff; font-size: 14px; }
@@ -3416,6 +3455,8 @@ async function playFx() {
     else if (e.k === "lost") { if (sgOn()) { renderBoard(); await sleep(160 + sgLost(e)); } else { sfx("death"); renderBoard(); await sleep(160); } }
     else if (e.k === "sgturn") { sgTurn(e); await sleep(500); }
     else if (e.k === "drmix") { await sleep(drMixFx(e)); }
+    else if (e.k === "drshow") { renderBoard(); await drMixShow(e); }
+    else if (e.k === "drtb") { await drTbShow(e); }
     else if (e.k === "sgatom") { sgAtom(e); await sleep(900); }
     else if (e.k === "ckko") { renderBoard(); await sleep(ckKO(e)); }
     else if (e.k === "ckrev") { renderBoard(); await sleep(ckRev(e)); }
@@ -4747,7 +4788,8 @@ const DRMIX = {
   shizuka: ["null", "シズ-Sizu-", "img/f_sizu.webp", "null", ["ability ・ 降臨", "#fff2a8"], ["skill ・ 天使の御業", "#cfe0ff"], "angel"]
 };
 function drUltraMix() {
-  fx("banner", { t: "ウルトラミキサー", s: "強制融合 ・ メモリーと1つになる", c: "#3fb6ff", so: true }); fx("snd", { s: "power" });
+  const ORD = ["dora", "nobita", "shizuka", "gian", "suneo"], MART = { dora: "img/f_wither.webp", nobita: "img/f_kuroichigo.webp", shizuka: "img/f_null.webp", gian: "img/f_chou_memory.webp", suneo: "img/f_sid.webp" };
+  fx("drshow", { pairs: ORD.filter(b => members(1).some(c => c.id === b)).map(b => ({ a: CH[b].name, b: CH[DRMIX[b][0]].name, from: `img/f_${b}.webp`, mem: MART[b], to: DRMIX[b][2], name: `融合体［${DRMIX[b][1]}］`, c: DRMIX[b][5][1] })) });
   log("ウルトラミキサー発動！ 倒れた仲間も復活し、ドラえもん側の5人がメモリーと融合した", "e");
   for (const c of members(1)) {
     if (!DRMIX[c.id]) continue;
@@ -4755,25 +4797,23 @@ function drUltraMix() {
     const base = c.id, [mid, name, art, mem, , , th] = DRMIX[base], M = MEMORIES[mem] || {};
     const unit = mid === "chou" ? { ...URA.chou } : {};
     c.drBase = base; c.id = mid; c.mixed = true; c.hirari = false;
-    applyUnit(c, { ...unit, bossName: name, bossShort: name, art }, true);
+    applyUnit(c, { ...unit, bossName: `融合体［${name}］`, bossShort: `融合体［${name}］`, art }, true);
     c.max = c.maxBase = c.hp = Math.round(c.max * (M.hardHp || 1.5) * (MEMORIES.dora.mixHp ?? 1));   // メモリーのHARD版（サブなし）
     if (M.hardArmor) c.superArmor = true;
     if (mid === "shadow") c.shadowMode = true;
     if (base === "gian") c.s.pow = Math.max(0, c.s.pow - 5);   // 手ぶくろは超ヤンの剛腕に置き換わる
     clearDebuffs(c); c.used = {}; c.jobs = []; c.perm = null;
-    fx("drmix", { u: c.uid, from: `img/f_${base}.webp`, to: art, th }); fx("art", { u: c.uid, art });
+    fx("art", { u: c.uid, art });
     fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
-    fx("cut", { u: c.uid, t: name, s: "ウルトラミキサー ・ 融合", c: DRMIX[base][5][1], so: true });
     log(`${CH[base].name}×${CH[mid].name}＝${name}（HP${c.hp}）`, "e");
   }
 }
 function drTimeBelt(c) {   // 融合体がロスト → 通常の姿に戻って復活（1回）
-  const base = c.drBase; c.tbUsed = true; c.mixed = false; c.id = base;
+  const base = c.drBase, fromName = c.bossName || nm(c), fromArt = imgC(c); c.tbUsed = true; c.mixed = false; c.id = base;
   Object.assign(c, { shadowMode: false, superArmor: !!(S.hard && MEMORIES.dora.hardArmor), skillAoe: false, ryuenPlus: false, noCounter: false, meltArt: null });
   applyUnit(c, { bossName: CH[base].name, bossShort: CH[base].short, art: `img/f_${base}.webp` }, true);
   c.hp = c.max; c.lost = false; clearDebuffs(c); c.s.armor = 0; c.used = {}; if (base === "gian") c.s.pow = 5;
-  fx("banner", { t: "開発者モード［タイムベルト］", s: `${CH[base].short}：通常の姿に戻って復活`, c: "#4ce39a", so: true }); fx("snd", { s: "rewind" });
-  fx("drmix", { u: c.uid, from: imgC(c), to: `img/f_${base}.webp`, th: "error" }); fx("art", { u: c.uid, art: `img/f_${base}.webp` });
+  fx("drtb", { from: fromName, to: CH[base].name, fromArt, art: `img/f_${base}.webp` }); fx("art", { u: c.uid, art: `img/f_${base}.webp` });
   fx("heal", { u: c.uid, n: c.hp, hp: c.hp, max: c.max }); fx("word", { u: c.uid, t: "タイムベルト：復活", c: "#4ce39a", so: true });
   log(`タイムベルト：${CH[base].name}が通常の姿に戻って復活（HP${c.hp}）`, "e");
 }
@@ -4795,6 +4835,51 @@ function drHit(e) {
   const p = centerOf(e.u), n = e.n || 0, mine = t.side === 0;
   sgAdd("dr-pop", { left: p.x + "px", top: p.y + "px" }, 700, n >= 4 ? "ドカーン" : "ポカッ");
   sfx(n >= 4 ? "hitM" : "hitS"); if (mine && n >= 3) sgShake("s"); return 90;
+}
+/* ウルトラミキサー：少し暗転して題字 → 5組を順番に融合（約10秒）→ 融合体が並ぶ */
+function drMixShow(e) {
+  return new Promise(res => {
+    const P = e.pairs || []; if (!P.length) return res();
+    for (const p of P) for (const u of [p.from, p.mem, p.to]) { const im = new Image(); im.src = u; }
+    const d = document.createElement("div"); d.className = "drx";
+    d.innerHTML = `<div class="drx-title"><small>ULTRA MIXER</small>ウルトラミキサー<span>強制融合 ・ メモリーと1つになる</span></div><div class="drx-stage"></div><div class="drx-row"></div><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    const st = d.querySelector(".drx-stage"), row = d.querySelector(".drx-row");
+    let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
+    at(60, () => { d.classList.add("on"); sfx("power"); });
+    const t0 = 1700, step = 2000;
+    at(t0 - 300, () => d.classList.add("go"));
+    P.forEach((p, i) => {
+      const t = t0 + i * step;
+      at(t, () => {
+        st.style.setProperty("--c", p.c);
+        st.innerHTML = `<img class="drx-a" src="${p.from}" alt=""><img class="drx-b" src="${p.mem}" alt=""><i class="drx-x">×</i><div class="drx-f"><img src="${p.to}" alt=""><b>${esc(p.name)}</b><small>${esc(p.a)} × ${esc(p.b)}</small></div>`;
+        st.classList.remove("hit"); void st.offsetWidth; st.classList.add("run"); sfx("whoosh");
+      });
+      at(t + 850, () => { st.classList.add("hit"); sgFlash(p.c, .55, .35); sgShake("s"); sfx("heavy"); });
+      at(t + 1850, () => { const c = document.createElement("div"); c.className = "drx-mini"; c.style.setProperty("--c", p.c); c.innerHTML = `<img src="${p.to}" alt=""><b>${esc(p.name)}</b>`; row.append(c); });
+    });
+    const tEnd = t0 + P.length * step;
+    at(tEnd, () => { st.innerHTML = ""; d.classList.add("all"); sfx("gong"); });
+    at(tEnd + 1500, end);
+    d.querySelector(".sgi-skip").onclick = end;
+  });
+}
+/* タイムベルト：少し暗転して題字 → 融合体［…］→ 通常の名前に戻る */
+function drTbShow(e) {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "drx tb";
+    d.innerHTML = `<div class="drx-title"><small>TIME BELT</small>タイムベルト<span>通常の姿に戻って復活</span></div><div class="tb-card"><img class="o" src="${e.fromArt}" alt=""><img class="n" src="${e.art}" alt=""></div><p class="tb-name"><s>${esc(e.from)}</s><i>→</i><b>${esc(e.to)}</b></p>`;
+    document.body.append(d);
+    let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 450); };
+    at(60, () => { d.classList.add("on"); sfx("rewind"); });
+    at(1100, () => d.classList.add("swap"));
+    at(1500, () => { sgFlash("#4ce39a", .45, .35); sfx("heal"); });
+    at(3000, end);
+    d.addEventListener("click", end);
+  });
 }
 function drMixFx(e) {   // 2枚のカードが重なって1枚になる
   const p = centerOf(e.u); if (!p) return 0;
