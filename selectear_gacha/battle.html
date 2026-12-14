@@ -419,6 +419,80 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .lbgrp { display: grid; gap: 6px; margin-top: 10px; } .devset .lbgrp:first-of-type { margin-top: 0; } .devset .lbgrp > small { font-size: 11px; font-weight: 800; color: var(--silver); }
 .result.lab button:not(.labclose) { visibility: hidden; }
 .result .labclose { position: absolute; right: 14px; bottom: 14px; z-index: 5; padding: 10px 16px; font-weight: 900; border-color: var(--yellow); }
+/* 開発者モード v2：ファイターズ風の編成・キャラ一覧・スキル/カード編集・サウンドトラック・背景・依頼 */
+.devset details.dvdet { padding: 0; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.devset details.dvdet > summary { cursor: pointer; padding: 12px 14px; font-weight: 800; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; }
+.devset details.dvdet > summary::before { content: "▸"; color: var(--yellow); transition: transform .2s; } .devset details.dvdet[open] > summary::before { transform: rotate(90deg); }
+.devset details.dvdet > :not(summary) { margin: 0 14px 12px; }
+.devset .pill { font: 800 11px var(--font-num); padding: 1px 8px; border-radius: 999px; background: var(--yellow); color: #1b1526; }
+.devset .fsel { background: linear-gradient(180deg, rgba(40, 8, 20, .55), rgba(13, 10, 20, .85)); }
+.devset .fhead { text-align: center; margin-bottom: 10px; } .devset .fhead b { display: block; font: 900 clamp(16px, 4.6vw, 22px) var(--font-num); letter-spacing: .25em; color: #f4ecff; text-shadow: 0 0 12px rgba(176, 92, 255, .6); } .devset .fhead small { font-size: 11px; color: var(--silver); }
+.devset .fteam { margin-bottom: 10px; } .devset .fth { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .devset .fth > b { flex: 1; font: 900 12px var(--font-num); letter-spacing: .15em; }
+.devset .fteam.enemy .fth > b { color: #ff5b7a; } .devset .fteam.ally .fth > b { color: #5ab8ff; }
+.devset .fslots { display: flex; gap: 8px; overflow-x: auto; padding: 4px 8px 6px; scrollbar-width: thin; }
+.devset .fslot { flex: none; position: relative; width: 84px; padding: 0; border-radius: 8px; overflow: hidden; transform: skewX(-6deg); border: 2px solid var(--tc, #5ab8ff); background: #120d1a; }
+.devset .fteam.enemy .fslot { --tc: #ff2f5b; } .devset .fteam.ally .fslot { --tc: #3fb6ff; }
+.devset .fslot img { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; display: block; transform: skewX(6deg) scale(1.08); }
+.devset .fslot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 4px 3px; font-size: 10px; font-weight: 800; text-align: center; background: linear-gradient(transparent, rgba(5, 4, 10, .95) 55%); transform: skewX(6deg); }
+.devset .fslot .no { position: absolute; left: 4px; top: 3px; font: italic 900 13px var(--font-num); color: var(--tc); text-shadow: 0 0 6px #000; transform: skewX(6deg); }
+.devset .fslot .mod { position: absolute; right: 3px; top: 3px; font: 700 9px var(--font-num); font-style: normal; background: var(--yellow); color: #221; border-radius: 4px; padding: 0 4px; transform: skewX(6deg); }
+.devset .fslot.sel { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow), 0 0 16px rgba(255, 228, 92, .5); }
+.devset .rgrp { margin-top: 8px; } .devset .rgrp > small { display: inline-flex; gap: 6px; align-items: center; font: 900 11px var(--font-num); letter-spacing: .2em; padding: 2px 10px; background: #f4ecff; color: #160f22; transform: skewX(-12deg); margin-bottom: 6px; } .devset .rgrp > small b { font-size: 10px; opacity: .6; }
+.devset .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 4px; padding: 6px; border-radius: 10px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); }
+.devset .roster.sm { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+.devset .rt { position: relative; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #120d1a; outline: 2px solid transparent; outline-offset: -2px; }
+.devset .rt img { width: 100%; aspect-ratio: 1 / 1.05; object-fit: cover; object-position: top; display: block; transition: transform .2s, filter .2s; }
+.devset .rt span { display: block; padding: 2px 2px; font-size: 10px; font-weight: 800; text-align: center; background: color-mix(in srgb, var(--rc) 55%, #120d1a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.devset .rt:hover img { transform: scale(1.06); } .devset .rt.on { outline-color: var(--yellow); z-index: 1; } .devset .rt.on img { filter: brightness(1.15); }
+.devset .split { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 760px) { .devset .split { grid-template-columns: 1fr; } .devset .pickcol .roster.sm { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); } .devset .pickcol { max-height: 236px; overflow-y: auto; } }
+.devset .pickcol { position: sticky; top: 52px; } .devset .detcol { display: grid; gap: 12px; min-width: 0; }
+.devset .cdhead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .devset .cdhead .art { width: 64px; aspect-ratio: 5 / 7; border-radius: 8px; background: center / cover; border: 2px solid var(--rc); flex: none; }
+.devset .cdhead small { display: block; font-size: 11px; color: var(--rc); font-weight: 800; } .devset .cdhead b { font-size: 20px; } .devset .sp { flex: 1; }
+.devset .tagc { font-style: normal; font-size: 10px; margin-left: 8px; padding: 1px 6px; border-radius: 3px; background: var(--yellow); color: #221; vertical-align: middle; }
+.devset .blk { padding: 12px; border-radius: 12px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); display: grid; gap: 8px; }
+.devset .blk h3, .devset .usked h3, .devset .skadd h3 { margin: 0; font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.devset .abc { padding: 10px; border-radius: 10px; border: 1px solid rgba(176, 92, 255, .5); background: rgba(176, 92, 255, .1); } .devset .abc b { font-size: 15px; margin-right: 8px; } .devset .abc small { font-size: 11px; color: #d6a8ff; } .devset .abc p { margin: 4px 0 0; font-size: 12px; color: var(--silver); line-height: 1.6; }
+.devset .skl { margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 12px; } .devset .skl b { flex: none; } .devset .skl span:last-child { color: var(--silver); }
+.devset .auto { font-size: 10px; padding: 1px 6px; border-radius: 3px; border: 1px solid #7ee0ff; color: #7ee0ff; flex: none; }
+.devset .seg.scope button { font-size: 11px; padding: 4px 10px; } .devset .seg.scope button[aria-pressed="true"] { background: #ff3b6a; border-color: #ff8aa6; } .devset .seg.scope button:first-child[aria-pressed="true"] { background: #3f6bff; border-color: #8fb8ff; }
+.devset .sklist { display: grid; gap: 6px; }
+.devset .skrow { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); }
+.devset .skrow.on { border-color: var(--yellow); } .devset .skrow .no { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .1); font: 800 11px var(--font-num); }
+.devset .skrow .h { display: flex; gap: 6px; align-items: center; } .devset .skrow .h b { font-size: 14px; } .devset .skrow p { margin: 3px 0 0; font-size: 12px; color: var(--silver); line-height: 1.5; }
+.devset .skrow .a { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; } .devset .skrow .a button { font-size: 11px; padding: 4px 8px; }
+@media (max-width: 520px) { .devset .skrow { grid-template-columns: 22px 1fr; } .devset .skrow .a { grid-column: 1 / -1; justify-content: flex-start; } }
+.devset em.t-u, .devset em.t-e, .devset em.t-o, .devset em.t-x { font-style: normal; font-size: 10px; padding: 0 6px; border-radius: 3px; border: 1px solid; }
+.devset em.t-u { color: #d6a8ff; } .devset em.t-e { color: var(--yellow); } .devset em.t-o { color: var(--silver); } .devset em.t-x { color: #7ee0ff; }
+.devset .usked { padding: 12px; border-radius: 12px; border: 1px solid rgba(176, 92, 255, .6); background: rgba(176, 92, 255, .06); display: grid; gap: 10px; }
+.devset .skadd { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
+.devset .skg > small { font-size: 11px; font-weight: 800; color: var(--silver); } .devset .skg > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 5px; margin-top: 4px; }
+.devset .skg button { display: flex; gap: 8px; align-items: flex-start; text-align: left; padding: 6px 8px; font-size: 12px; } .devset .skg button span { display: grid; } .devset .skg em { font-style: normal; font-size: 11px; color: var(--silver); } .devset .skg button:disabled { opacity: .35; }
+.devset .cfil { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; } .devset .cfil button { font-size: 12px; padding: 5px 11px; border-radius: 999px; } .devset .cfil button[aria-pressed="true"] { background: var(--kc); border-color: var(--kc); color: #14101c; }
+.devset .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.devset .mc { position: relative; text-align: left; padding: 30px 10px 26px; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--kc) 70%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--kc) 18%, #15101f), #0e0a15); display: grid; gap: 4px; align-content: start; min-height: 150px; }
+.devset .mc > .cd { position: absolute; left: 7px; top: 6px; } .devset .mc .kind { position: absolute; right: 8px; top: 8px; font-size: 10px; font-weight: 800; color: var(--kc); }
+.devset .mc b { font-size: 13px; } .devset .mc p { margin: 0; font-size: 11px; color: var(--silver); line-height: 1.5; max-height: 6em; overflow: hidden; }
+.devset .mc .q { position: absolute; left: 8px; bottom: 6px; font: 700 10px var(--font-num); font-style: normal; color: var(--silver); }
+.devset .mc em.t-u, .devset .mc em.t-e { position: absolute; right: 6px; bottom: 6px; } .devset .mc em.sc { position: absolute; right: 44px; bottom: 6px; font-style: normal; font-size: 9px; color: #fff; }
+.devset .mc.on { border-color: var(--yellow); box-shadow: 0 0 14px rgba(255, 228, 92, .35); }
+.devset .stl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.devset .stt { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 8px 10px; }
+.devset .stt i { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: rgba(255, 255, 255, .1); }
+.devset .stt b { font-size: 13px; } .devset .stt small { font-size: 10px; color: var(--silver); } .devset .stt.on { border-color: var(--yellow); } .devset .stt.on i { background: var(--yellow); color: #1b1526; animation: bootPulse 1.2s ease-in-out infinite; }
+.devset .bggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.devset .bgt { position: relative; aspect-ratio: 16 / 10; padding: 0; border-radius: 10px; overflow: hidden; background: center / cover; border: 2px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; text-align: left; }
+.devset .bgt small, .devset .bgt b { position: relative; padding: 0 8px; } .devset .bgt::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); }
+.devset .bgt small { z-index: 1; font: 800 9px var(--font-num); letter-spacing: .2em; color: var(--silver); } .devset .bgt b { z-index: 1; font-size: 13px; padding-bottom: 6px; }
+.devset .bgt em { position: absolute; z-index: 1; top: 6px; right: 6px; font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 3px; background: var(--yellow); color: #221; } .devset .bgt.on { border-color: var(--yellow); }
+.devset .bgview { position: fixed; inset: 0; z-index: 60; background: #000 center / cover no-repeat; display: flex; align-items: flex-end; animation: fadeIn .25s; }
+.devset .bgview .bar { width: 100%; display: flex; gap: 8px; align-items: center; padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0, 0, 0, .85)); } .devset .bgview .bar small { color: var(--silver); font-size: 11px; }
+.devset .rqlist { display: grid; gap: 8px; margin-top: 12px; }
+.devset .rq { padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); }
+.devset .rq .h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .devset .rq .h em { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--sc); color: var(--sc); }
+.devset .rq > p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; } .devset .rq .rep { margin-top: 8px; padding: 8px 10px; border-left: 3px solid #b05cff; background: rgba(176, 92, 255, .1); border-radius: 0 8px 8px 0; }
+.devset .rq .rep b { font: 800 11px var(--font-num); color: #d6a8ff; } .devset .rq .rep p { margin: 2px 0 0; font-size: 12px; line-height: 1.6; }
+#rqKind { margin-bottom: 8px; }
 .custom .skalt.mine { background: #b05cff; } .custom .skpick u.mine { border-color: #d6a8ff; color: #d6a8ff; }
 .devset .pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; margin-top: 8px; }
 .devset .pal button { padding: 0; border-radius: 7px; overflow: hidden; border: 2px solid var(--tc); } .devset .pal img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; display: block; }
@@ -2132,7 +2206,7 @@ function applyEquip() {   // your side only, once at the start of a battle
 }
 
 function newMatch(allyIds, enemyIds, opt = {}) {
-  applySkillSets();
+  applyOverrides(!!opt.dev); applySkillSets();
   for (const r of ["rowE", "rowA"]) { const el = document.getElementById(r); if (el) el.replaceChildren(); }
   document.querySelectorAll(".xlayer > *").forEach(x => x.remove());
   S = { c: {}, sides: [], seq: 1, round: 0, queue: [], done: [], turnUid: null, winner: null, log: [], fx: [], events: [], sim: false,
@@ -4295,6 +4369,9 @@ function trapFor(actor, kind, tgtUid) {
       return [x, t];
     }
   }
+  const ut = ts.filter(x => CARDS[x.cid] && CARDS[x.cid].user && CARDS[x.cid].trig);   // 自作トラップ
+  if (kind === "スペル") { const x = ut.find(x => CARDS[x.cid].trig === "spell"); if (x) return [x, null]; }
+  if (t && t.side === s && alive(t)) { const x = ut.find(x => CARDS[x.cid].trig === "target"); if (x) return [x, t]; }
   return null;
 }
 async function springTrap(actor, kind, tgtUid) {
@@ -4304,7 +4381,7 @@ async function springTrap(actor, kind, tgtUid) {
   const reactor = t || aliveOf(s)[0];
   sfx("trap"); fx("banner", { t: "TRAP発動！", s: d.n, c: "#3dffb0" }); fx("cast", { side: s, cid: x.cid, name: d.n, by: nm(reactor), cost: 0 });
   log(`トラップ発動：「${d.n}」${t ? " → " + nm(t) : ""}`, s === 0 ? "a" : "e");
-  CARD_FX[x.cid](s, reactor, t);
+  S.trapActor = actor; try { CARD_FX[x.cid](s, reactor, t); } finally { S.trapActor = null; }
   const kg = kageOf(s); if (kg) gauge(kg, 1);
   settle(); await playFx();
 }
@@ -4543,7 +4620,7 @@ function showResult() {
 /* ---------- start ---------- */
 let LAST = null;
 async function start(ally, enemy, opt = {}) {
-  CUTSEEN.clear();
+  CUTSEEN.clear(); if (typeof dvmStop === "function" && !DVM.paused) dvmStop(400, true);
   LAST = { ally, enemy, opt };
   document.querySelectorAll(".result,.modal").forEach(x => x.remove());
   $("devset") && $("devset").remove();
@@ -4583,31 +4660,124 @@ document.addEventListener("pointerdown", () => ac(), { capture: true });
 /* =====================================================================
    DEVELOPER MODE
    ===================================================================== */
-const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
-/* ---------- カード工房（開発者モード）：スキル工房と同じ部品で作るカード。通常のデッキには入らない（入れたい時は ★要導入） ---------- */
+/* ---------- カード（開発者モード）：スキルと同じ部品で作るカード。トラップも作れる。山札の枚数と反映先（開発だけ／本番にも）はカードごと ---------- */
 const UC_KEY = "selectearUserCards";
 const UCTG = { enemy: ["敵1人", "enemy"], enemyAll: ["敵全員", "none"], enemyRand: ["ランダムな敵1人", "none"], ally: ["仲間1人", "ally"], allyAll: ["仲間全員", "none"], self: ["使った人", "none"] };
+const TRIG = { target: "味方が狙われたら", spell: "相手がスペルを使ったら" };
+const TRTG = { victim: "狙われた味方", attacker: "仕掛けてきた相手", enemyAll: "敵全員", allyAll: "仲間全員" };
 let USC = [];
+function ucText(u) {
+  if (u.k === "トラップ") {
+    const per = u.fx.filter(e => UFX[e.k] && !UFX[e.k].g), grp = u.fx.filter(e => UFX[e.k] && UFX[e.k].g), tx = e => UFX[e.k].t(e.n || 1);
+    const parts = []; if (per.length) parts.push(`${TRTG[u.tg] || "狙われた味方"}に${per.map(tx).join("と")}`); parts.push(...grp.map(tx));
+    return `伏せておく。${TRIG[u.trig] || TRIG.target}、${parts.join("。") || "（効果なし）"}`;
+  }
+  return uskText({ ...u, tg: UTG[u.tg] ? u.tg : "enemy" }).replace(/^自分に/, "使った人に");
+}
 function loadUserCards() {
   for (const k of Object.keys(CARDS)) if (CARDS[k].user) { delete CARDS[k]; delete CARD_FX[k]; }
-  try { USC = (JSON.parse(localStorage.getItem(UC_KEY) || "[]") || []).filter(u => u && u.id && u.n && Array.isArray(u.fx) && UCTG[u.tg]); } catch { USC = []; }
+  try { USC = (JSON.parse(localStorage.getItem(UC_KEY) || "[]") || []).filter(u => u && u.id && u.n && Array.isArray(u.fx)); } catch { USC = []; }
   for (const u of USC) {
-    const cid = "uc_" + u.id, run = uskFn({ ...u, tg: u.tg });
-    CARDS[cid] = { n: u.n, k: ["アクション", "スペル", "アイテム"].includes(u.k) ? u.k : "アクション", c: u.c, q: 0, tg: UCTG[u.tg][1], t: uskText({ ...u, tg: u.tg }).replace(/^自分に/, "使った人に"), user: true };
-    CARD_FX[cid] = (s, a, t) => run(a, u.tg === "self" ? a : t);
+    const cid = "uc_" + u.id, trap = u.k === "トラップ";
+    if (trap) {
+      CARDS[cid] = { n: u.n, k: "トラップ", c: u.c, q: 0, tg: "none", quick: true, trig: u.trig === "spell" ? "spell" : "target", t: ucText(u), user: true };
+      CARD_FX[cid] = (s, a, t) => { try {   // a：反応した味方 / t：狙われた味方 / S.trapActor：仕掛けてきた相手
+        const atk = S.trapActor && alive(S.trapActor) ? S.trapActor : null;
+        const ts = u.tg === "attacker" ? [atk].filter(Boolean) : u.tg === "enemyAll" ? aliveOf(foe(s)).filter(targetable) : u.tg === "allyAll" ? aliveOf(s) : [t || a].filter(Boolean);
+        for (const e of u.fx) { const F = UFX[e.k]; if (!F) continue; if (F.g) F.f(a, null, e.n || 1); else for (const x of ts) if (alive(x)) F.f(a, x, e.n || 1, false); }
+      } catch (err) { console.warn(err); log(`（${u.n}：うまく発動しなかった）`); } };
+    } else {
+      if (!UCTG[u.tg]) continue;
+      const run = uskFn({ ...u });
+      CARDS[cid] = { n: u.n, k: ["アクション", "スペル", "アイテム"].includes(u.k) ? u.k : "アクション", c: u.c, q: 0, tg: UCTG[u.tg][1], t: ucText(u), user: true };
+      CARD_FX[cid] = (s, a, t) => run(a, u.tg === "self" ? a : t);
+    }
   }
 }
-function saveUserCards() { try { localStorage.setItem(UC_KEY, JSON.stringify(USC)); } catch {} loadUserCards(); }
-/* ---------- 検証（開発者モード）：カットイン・開幕・ウルトラミキサー・タイムベルト・リザルトを単体で再生 ---------- */
+function saveUserCards() { try { localStorage.setItem(UC_KEY, JSON.stringify(USC)); } catch {} loadUserCards(); applyOverrides(false); }
+/* ---------- 上書きレイヤ（開発者モードの調整・スキル・カード）：項目ごとに「開発だけ」か「本番にも」を選ぶ ----------
+   元の定義は ORIG に保存し、対戦のたびに 元 → 上書き の順で組み直す（開発者戦は両方、通常バトル・メモリーは「本番にも」だけ） */
+const OVR_KEY = "selectearOverrides";
+const ORIG = { ready: false, hp: {}, sk: {}, base: {}, cards: {}, cfx: {} };
+let OVR = (() => { try { const o = JSON.parse(localStorage.getItem(OVR_KEY) || "null"); if (o && typeof o === "object") return { chars: o.chars || {}, skills: o.skills || {}, cards: o.cards || {} }; } catch {} return { chars: {}, skills: {}, cards: {} }; })();
+function ovrSave() { try { localStorage.setItem(OVR_KEY, JSON.stringify(OVR)); } catch {} }
+const ovrOn = (o, dev) => !!o && (o.scope === "live" || dev);
+function captureOrig() {
+  if (ORIG.ready) return;
+  for (const id of Object.keys(CH)) { ORIG.hp[id] = CH[id].hp; ORIG.sk[id] = (CH[id].sk || []).slice(); ORIG.base[id] = (CH[id].base || CH[id].sk || []).slice(); }
+  for (const [cid, d] of Object.entries(CARDS)) if (!d.user) { ORIG.cards[cid] = { n: d.n, c: d.c, q: d.q, t: d.t }; ORIG.cfx[cid] = CARD_FX[cid]; }
+  ORIG.ready = true;
+}
+function origSk(k) { for (const id of Object.keys(ORIG.sk)) for (const d of [...ORIG.sk[id], ...(CH[id].alts || [])]) if (d.k === k) return d; return null; }
+function resolveSk(id, e) {   // 上書きリストの1行 → スキル定義
+  if (!e || !e.k) return null;
+  if (e.k.startsWith("u:")) return USKO.find(x => x.k === e.k) || null;
+  const o = origSk(e.k); if (!o) return null;
+  const d = { ...o, n: e.n || o.n, c: e.c ?? o.c };
+  if (o.c !== "auto" && Array.isArray(e.fx) && e.fx.length) {   // 元の効果＋追加の部品
+    const key = "o:" + id + ":" + e.k, u = { n: d.n, base: e.k, xt: e.xt || "same", fx: e.fx };
+    SKILL[key] = uskFn(u); d.k = key; d.t = uskText(u); d.ovr = true;
+  } else if (e.n || e.c != null) d.ovr = true;
+  return d;
+}
+function applyOverrides(dev) {
+  if (!ORIG.ready) return;
+  for (const id of Object.keys(ORIG.hp)) { CH[id].hp = ORIG.hp[id]; CH[id].sk = ORIG.sk[id].slice(); CH[id].base = ORIG.base[id].slice(); }
+  for (const [cid, o] of Object.entries(ORIG.cards)) { Object.assign(CARDS[cid], o); CARD_FX[cid] = ORIG.cfx[cid]; }
+  for (const u of USC) { const d = CARDS["uc_" + u.id]; if (d) { d.n = u.n; d.c = u.c; d.q = 0; } }
+  for (const [id, o] of Object.entries(OVR.chars)) if (CH[id] && ovrOn(o, dev) && o.hp > 0) CH[id].hp = o.hp;
+  for (const [id, o] of Object.entries(OVR.skills)) if (CH[id] && ovrOn(o, dev) && Array.isArray(o.list)) {
+    const L = o.list.map(e => resolveSk(id, e)).filter(Boolean); if (!L.length) continue;
+    CH[id].sk = L; CH[id].base = L.slice();
+  }
+  for (const [cid, o] of Object.entries(OVR.cards)) {
+    const d = CARDS[cid]; if (!d || !ovrOn(o, dev)) continue;
+    if (o.n) d.n = o.n; if (o.c != null) d.c = o.c; if (o.q != null) d.q = o.q;
+    if (!d.user && Array.isArray(o.fx) && o.fx.length && !d.quick) {   // 既存カード：元の効果のあとに部品を足す
+      const base = ORIG.cfx[cid], xt = o.xt || "same", fxl = o.fx;
+      CARD_FX[cid] = (s, a, t, opt) => { base(s, a, t, opt); try { const ts = xt === "same" ? (t ? [t] : []) : uTargets(a, xt, t); for (const e of fxl) { const F = UFX[e.k]; if (!F) continue; if (F.g) F.f(a, null, e.n || 1); else for (const x of ts) if (alive(x)) F.f(a, x, e.n || 1, false); } } catch (err) { console.warn(err); } };
+      d.t = ORIG.cards[cid].t + "。さらに" + uskText({ n: d.n, tg: xt === "same" ? "enemy" : xt, fx: fxl }).replace(/^敵1人に/, "同じ相手に");
+    }
+  }
+}
+/* ---------- 開発者モードのサウンド：専用BGM・サウンドトラック・演出確認。1本の再生機で、切り替えは必ずフェードで区切る（重ならない） ---------- */
+const DVM = new Audio(); DVM.loop = true; DVM.preload = "auto";
+let dvmFade = 0, dvmCur = "";
+const dvmVol = () => Math.max(0, Math.min(1, PREF.bgm / 100 * .6));
+function dvmTo(src, { loop = true, ms = 600, free = false } = {}) {   // 今の曲をフェードアウト → 次の曲をフェードイン
+  cancelAnimationFrame(dvmFade);
+  const go = () => {
+    if (!src || PREF.bgmOn === false) { DVM.pause(); dvmCur = src || ""; if (!src && free && BGM.paused && !(S && S.bgmLock) && window.parent !== window) { try { parent.postMessage({ selectear: "devMusicOff" }, "*"); } catch {} } return; }
+    if (dvmCur !== src || DVM.paused) { DVM.src = src; DVM.currentTime = 0; }
+    dvmCur = src; DVM.loop = loop; DVM.volume = 0; const p = DVM.play(); if (p && p.catch) p.catch(() => {});
+    try { if (window.parent !== window) parent.postMessage({ selectear: "bgm" }, "*"); } catch {}
+    const t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / ms); DVM.volume = dvmVol() * k; if (k < 1) dvmFade = requestAnimationFrame(f); }; dvmFade = requestAnimationFrame(f);
+  };
+  if (DVM.paused || !DVM.src) return go();
+  if (dvmCur === src) return;
+  const v0 = DVM.volume, t0 = performance.now(), f = () => { const k = Math.min(1, (performance.now() - t0) / ms); DVM.volume = v0 * (1 - k); if (k < 1) dvmFade = requestAnimationFrame(f); else { DVM.pause(); go(); } }; dvmFade = requestAnimationFrame(f);
+}
+const dvmStop = (ms = 500, free = false) => dvmTo("", { ms, free });   // free：本編のBGM（親ページ）に戻す
+const DEV_BGM = "bgm_dev.mp3";
+addEventListener("pointerdown", () => { if ($("devset") && !$("devset").hidden && dvmCur && DVM.paused && PREF.bgmOn !== false) { const p = DVM.play(); if (p && p.catch) p.catch(() => {}); DVM.volume = dvmVol(); } }, { capture: true });
+// サウンドトラック：通常BGM・メモリーBGM・演出の曲
+const SOUNDTRACK = () => {
+  const use = {}; for (const [k, m] of Object.entries(MEMORIES)) if (m.bgm) (use[m.bgm] = use[m.bgm] || []).push(m.name);
+  use.moonlight = ["シャドウ覚醒後"]; use.wings = ["ドラえもん・ウルトラミキサー後"];
+  return [{ id: "dev", name: "Hologram Dialogue", src: DEV_BGM, use: ["開発者モード"] }, ...TRACKS.map(t => ({ ...t, use: use[t.id] || (t.hidden ? [] : ["通常バトル"]) })), { id: "nichijou", name: "ドラえもんの開幕", src: "bgm_nichijou.mp3", use: ["ドラえもん・開幕"] }];
+};
+
+/* ---------- 演出（開発者モード）：カットイン・開幕・ウルトラミキサー・タイムベルト・リザルトを単体で再生 ---------- */
 let labBusy = false;
-async function labRun(fn) {
+async function labRun(fn, music) {
   if (labBusy) return; labBusy = true;
-  try { await fn(); } catch (e) { console.warn(e); } finally { labBusy = false; if (!document.querySelector(".result")) { S = null; BGM.pause(); } }
+  if (music !== undefined) dvmTo(music);
+  try { await fn(); } catch (e) { console.warn(e); } finally { labBusy = false; if (!document.querySelector(".result")) { S = null; BGM.pause(); if ($("devset") && !$("devset").hidden) dvmTo(DEV_BGM); } }
 }
 const labTeam = () => DEV.side[0].slice(0, 3);
 function labCut(id, kind) {
   return labRun(async () => {
-    const other = IDS.find(x => x !== id) || id;
+    const other = Object.keys(CH).find(x => x !== id) || id;
     newMatch([id], [other], { dev: true }); const me = members(0)[0], foe1 = members(1)[0], d = CH[id];
     const sk = [...(d.base || d.sk)].filter(x => x.c !== "auto").sort((a, b) => b.c - a.c)[0];
     if (kind === "ability") await cutin({ k: "cut", u: me.uid, t: d.ab ? d.ab.n : "ABILITY", s: "ability", force: true });
@@ -4618,242 +4788,339 @@ function labCut(id, kind) {
   });
 }
 function labShow(what) {
-  return labRun(async () => {
-    if (what.startsWith("mo:")) { const mid = what.slice(3), M = MEMORIES[mid]; newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: mid }); await memOpening(mid); return; }
-    if (what === "shadowIntro") return shadowIntro();
-    if (what === "chiiIntro") return chiiIntro();
-    if (what === "drIntro") { await drIntro(); BGM.pause(); return; }
-    if (what === "mixer" || what === "belt") {
-      const M = MEMORIES.dora; newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: "dora" });
-      drUltraMix(); let e = S.fx.find(x => x.k === "drshow"); S.fx = [];
-      if (what === "mixer") { await drMixShow(e); return; }
-      const c = members(1).find(x => x.mixed); if (!c) return; drTimeBelt(c); e = S.fx.find(x => x.k === "drtb"); S.fx = []; if (e) await drTbShow(e); return;
-    }
-    if (what === "win" || what === "lose") {
-      newMatch(labTeam(), DEV.side[1].slice(0, 3), { dev: true }); S.winner = what === "win" ? 0 : 1; S.round = 3; showResult();
-      const r = document.querySelector(".result"); if (r) { r.classList.add("lab"); const dv = $("devset"); if (dv) dv.hidden = true; const b = document.createElement("button"); b.type = "button"; b.className = "labclose"; b.textContent = "✕ 検証に戻る"; b.onclick = () => { document.querySelectorAll(".result").forEach(x => x.remove()); document.body.classList.remove("sg-gray"); S = null; const dv = $("devset"); if (dv) dv.hidden = false; openDevSetup(); }; r.append(b); }
-    }
+  const trk = id => (TRACKS.find(t => t.id === id) || {}).src || "";
+  if (what.startsWith("mo:")) { const mid = what.slice(3), M = MEMORIES[mid]; return labRun(async () => { newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: mid }); await memOpening(mid); }, trk(M.bgm)); }
+  if (what === "shadowIntro") return labRun(() => shadowIntro(), trk(MEMORIES.shadow.bgm));
+  if (what === "chiiIntro") return labRun(() => chiiIntro(), "");
+  if (what === "drIntro") return labRun(async () => { await drIntro(); BGM.pause(); }, "");
+  if (what === "mixer" || what === "belt") return labRun(async () => {
+    const M = MEMORIES.dora; newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: "dora" });
+    drUltraMix(); let e = S.fx.find(x => x.k === "drshow"); S.fx = []; S.bgmLock = null;
+    if (what === "mixer") { dvmTo(trk("wings")); await drMixShow(e); return; }
+    const c = members(1).find(x => x.mixed); if (!c) return; drTimeBelt(c); e = S.fx.find(x => x.k === "drtb"); S.fx = []; if (e) await drTbShow(e);
+  }, what === "mixer" ? "" : trk("wings"));
+  if (what === "win" || what === "lose") return labRun(async () => {
+    dvmStop(300); newMatch(labTeam(), DEV.side[1].slice(0, 3), { dev: true }); S.winner = what === "win" ? 0 : 1; S.round = 3; showResult();
+    const r = document.querySelector(".result"); if (r) { r.classList.add("lab"); const dv = $("devset"); if (dv) dv.hidden = true; const b = document.createElement("button"); b.type = "button"; b.className = "labclose"; b.textContent = "✕ 演出に戻る"; b.onclick = () => { document.querySelectorAll(".result").forEach(x => x.remove()); document.body.classList.remove("sg-gray"); S = null; const dv = $("devset"); if (dv) dv.hidden = false; openDevSetup(); }; r.append(b); }
   });
 }
+
+/* ---------- 依頼：Claudeとの仲介。公開ページ（親）の共有データに保存し、Claudeが読んで実行・質問を返す。共有できない時はこの端末に保存 ---------- */
+const REQ = { online: false, items: [], asked: false };
+const REQ_KIND = ["一般", "アビリティ", "スキル", "カード", "ゲージ", "ワールド", "演出", "不具合"];
+const REQ_ST = { new: ["未確認", "#c9c6d6"], doing: ["対応中", "#3fb6ff"], question: ["質問あり", "#ffcf3a"], done: ["完了", "#5dff9a"] };
+const markLoad = () => { try { return JSON.parse(localStorage.getItem("selectearDevMarks") || "[]") || []; } catch { return []; } };
+const markSave = v => { try { localStorage.setItem("selectearDevMarks", JSON.stringify(v)); } catch {} };
+function reqAsk() { if (REQ.asked || window.parent === window) return; REQ.asked = true; try { parent.postMessage({ selectear: "req:sub" }, "*"); } catch {} }
+addEventListener("message", e => { const d = e.data; if (!d || d.selectear !== "req:data") return; REQ.online = !!d.online; REQ.items = Array.isArray(d.items) ? d.items : []; if ($("devset") && DEV.tab === "req") openDevSetup(); else if ($("devset")) { const b = document.querySelector('[data-tab="req"] i'); if (b) b.textContent = reqOpen() || ""; } });
+const reqOpen = () => (REQ.online ? REQ.items : markLoad()).filter(x => (x.status || (x.done ? "done" : "new")) !== "done").length;
+function reqAdd(kind, t) {
+  t = String(t || "").trim().slice(0, 2000); if (!t) return false;
+  if (REQ.online) { try { parent.postMessage({ selectear: "req:add", item: { kind, t } }, "*"); } catch {} return true; }
+  const L = markLoad(); L.push({ kind, t, at: Date.now(), status: "new" }); markSave(L); return true;
+}
+function reqUpd(id, patch) { if (REQ.online) { try { parent.postMessage({ selectear: "req:upd", id, patch }, "*"); } catch {} return; } const L = markLoad(), x = L[+id]; if (x) { Object.assign(x, patch); markSave(L); } }
+function reqDel(id) { if (REQ.online) { try { parent.postMessage({ selectear: "req:del", id }, "*"); } catch {} return; } const L = markLoad(); L.splice(+id, 1); markSave(L); }
+
+/* ---------- 開発者モード：検証（編成・対戦）/ 調整 / スキル / カード / 演出 / 背景 / 依頼 ---------- */
+const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
 const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringify(DEV)); } catch {} };
-/* ★要導入：その場で反映できない要望（新しい仕組み・演出など）を書きためて、まとめてコピーして依頼する */
-const MARK_KEY = "selectearDevMarks";
-const markLoad = () => { try { return JSON.parse(localStorage.getItem(MARK_KEY) || "[]") || []; } catch { return []; } };
-const markSave = v => { try { localStorage.setItem(MARK_KEY, JSON.stringify(v)); } catch {} };
-const DVTABS = [["team", "編成", "編成"], ["chara", "キャラ調整", "調整"], ["skill", "スキル工房", "スキル"], ["card", "カード工房", "カード"], ["lab", "検証", "検証"], ["mark", "★要導入", "★導入"]];
-let uDraft = null, cDraft = null, labCh = null, dvToast = "";
-const cNew = () => ({ id: "", n: "", k: "アクション", c: 1, tg: "enemy", fx: [{ k: "dmg", n: 2 }] });
-const dvCnt = (o, k) => (o && o[k]) || 0;
-const uSingle = k => { const b = skByKey(k); return !!b && !["none", "self"].includes(b.tg); };   // 元のスキルが1人を選ぶ型か
+const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "スキル", "スキル"], ["card", "カード", "カード"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["req", "依頼", "依頼"]];
+const ALLC = () => Object.keys(CH);
+const MEMC = () => Object.keys(CH).filter(id => !IDS.includes(id));
+const dImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp", wholo: "img/f_wither.webp" })[id] || img(id);
+const RANK_C = { S: "#ffcf3a", A: "#ff5b8a", B: "#5ab8ff", C: "#5dff9a" };
+let uDraft = null, cDraft = null, cSel = null, cFilter = "all", labCh = null, dvChar = null, skPick = false, abReq = false, dvToast = "", bgView = null, stPlay = null;
 const uNew = base => base ? { id: "", n: "", c: 2, base, xt: uSingle(base) ? "same" : "enemyRand", fx: [] } : { id: "", n: "", c: 2, tg: "enemy", fx: [{ k: "dmg", n: 2 }] };
+const uSingle = k => { const b = origSk(k) || skByKey(k); return !!b && !["none", "self"].includes(b.tg); };
+const cNew = () => ({ id: "", n: "", k: "アクション", c: 1, tg: "enemy", trig: "target", fx: [{ k: "dmg", n: 2 }] });
+const scopeSeg = (key, o) => `<span class="seg scope">${[["dev", "開発だけ"], ["live", "本番にも"]].map(([v, l]) => `<button type="button" data-scope="${key}:${v}" aria-pressed="${((o && o.scope) || "dev") === v}">${l}</button>`).join("")}</span>`;
+const fxOpts = k => Object.entries(UFX).map(([kk, F]) => `<option value="${kk}"${kk === k ? " selected" : ""}>${F.l}${F.g ? "（全体に1回）" : ""}</option>`).join("");
+const fxRows = (L, pre, max) => `${L.map((e, i) => { const F = UFX[e.k]; return `<div class="row"><select data-${pre}fk="${i}">${fxOpts(e.k)}</select>${F && F.n ? `<span class="num"><button type="button" data-${pre}fn="${i}:-1">−</button><b>${e.n || 1}</b><button type="button" data-${pre}fn="${i}:1">＋</button></span>` : '<span class="num"></span>'}<button type="button" class="x" data-${pre}fx="${i}" aria-label="消す">✕</button></div>`; }).join("")}${L.length < max ? `<button type="button" class="add" data-${pre}add>＋ 効果を足す</button>` : ""}`;
+const charGrid = (cur, attr, small) => [["FIGHTERS", IDS], ["MEMORY", MEMC()]].map(([lab, L]) => `<div class="rgrp"><small>${lab}<b>${L.length}</b></small><div class="roster${small ? " sm" : ""}">${L.map(id => `<button type="button" class="rt${id === cur ? " on" : ""}" data-${attr}="${id}" style="--rc:${RANK_C[CH[id].rank] || "#b05cff"}"><img src="${dImg(id)}" alt="" loading="lazy"><span>${esc(CH[id].short || CH[id].name)}</span></button>`).join("")}</div></div>`).join("");
+// スキル一覧の上書き（OVR.skills[id].list）
+const skList = id => { const o = OVR.skills[id]; return o && Array.isArray(o.list) ? o.list : ORIG.sk[id].map(d => ({ k: d.k })); };
+function skListSet(id, L) {
+  const o = OVR.skills[id] || { scope: "dev" }, plain = L.length === ORIG.sk[id].length && L.every((e, i) => e.k === ORIG.sk[id][i].k && !e.n && e.c == null && !(e.fx && e.fx.length));
+  if (plain) delete OVR.skills[id]; else OVR.skills[id] = { scope: o.scope || "dev", list: L };
+  ovrSave(); applyOverrides(true);
+}
 function openDevSetup() {
-  bootCover(false); S = null; $("app").hidden = true; $("app").classList.remove("motion"); closeDrawer(); applyBg();
-  let el = $("devset"); if (!el) { el = document.createElement("div"); el.id = "devset"; el.className = "devset"; document.body.append(el); }
-  const keepY = el.scrollTop;
-  const tab = DVTABS.some(t => t[0] === DEV.tab) ? DEV.tab : "team";
-  const marks = markLoad(), openMarks = marks.filter(x => !x.done).length;
+  bootCover(false); S = null; $("app").hidden = true; $("app").classList.remove("motion"); closeDrawer(); applyBg(); BGM.pause();
+  applyOverrides(true); reqAsk();
+  let el = $("devset"); const first = !el; if (!el) { el = document.createElement("div"); el.id = "devset"; el.className = "devset"; document.body.append(el); }
+  if (first || DVM.paused && !labBusy && dvmCur !== DEV_BGM && !stPlay) dvmTo(DEV_BGM);
+  const keepY = el.scrollTop, tab = DVTABS.some(t => t[0] === DEV.tab) ? DEV.tab : "lab";
   const [ss, si] = DEV.sel, selId = DEV.side[ss] && DEV.side[ss][si], m = (DEV.mods[ss] && DEV.mods[ss][si]) || {}, st = m.st || {};
-  const slot = (s, i) => { const id = DEV.side[s][i], mm = DEV.mods[s][i] || {}; const mod = Object.keys(mm).length; return `<button type="button" class="slot${ss === s && si === i ? " sel" : ""}" data-slot="${s}:${i}" style="--tc:${SIDE_C(s)}"><img src="${img(id)}" alt="">${mod ? '<i class="mod">調整</i>' : ""}<span>${esc(CH[id].short || CH[id].name)}</span></button>`; };
-  const sec = (s, label, cls) => `<section class="${cls}"><h2>${label}<span class="sp"></span><span class="cnt"><button type="button" data-cnt="${s}:-1" aria-label="減らす">−</button><b>${DEV.side[s].length}</b><button type="button" data-cnt="${s}:1" aria-label="増やす">＋</button></span></h2><div class="slots">${DEV.side[s].map((_, i) => slot(s, i)).join("")}</div></section>`;
-  const tile = (id, on) => `<button type="button" class="tile${on ? " on" : ""}" data-pick="${id}"><img src="${img(id)}" alt="" loading="lazy"><span>${esc(CH[id].short || CH[id].name)}</span>${CH[id].rank ? `<em>${CH[id].rank}</em>` : ""}</button>`;
   let body = "";
-  if (tab === "team") body = `<p class="dvhint">枠をタップすると、そのキャラの調整に移ります</p>
-    <div class="cols">${sec(1, "相手のグループ", "enemy")}${sec(0, "あなたのグループ", "ally")}</div>
-    <section><h2>まとめて</h2><div class="row2"><button type="button" data-rnd="both">ランダム（両方）</button><button type="button" data-rnd="1">敵だけランダム</button><button type="button" data-rnd="0">味方だけランダム</button><button type="button" data-all>全キャラ vs 全キャラ</button><button type="button" data-swap>敵と味方を入れ替え</button><button type="button" data-reset>調整をリセット</button></div></section>
-    <section><h2>ルール</h2><div class="ed">
-      <label>味方の最初の◆<input type="number" id="dvM0" value="${DEV.money[0]}" min="0" max="99"></label>
-      <label>敵の最初の◆<input type="number" id="dvM1" value="${DEV.money[1]}" min="0" max="99"></label>
-      <label>CPUの強さ<select id="dvCpu"><option value="easy"${DEV.cpu === "easy" ? " selected" : ""}>やさしい</option><option value="normal"${DEV.cpu === "normal" ? " selected" : ""}>ふつう</option><option value="hard"${DEV.cpu === "hard" ? " selected" : ""}>つよい</option></select></label>
-    </div></section>
-    <section><h2>バトル背景</h2>${bgPickHTML()}</section>`;
-  else if (tab === "chara" && selId) {
-    const d = CH[selId], base = d.base || d.sk, P = skPool(selId).filter(x => x.c !== "auto"), cur = Array.isArray(m.sk) && m.sk.length === base.length ? m.sk : base.map(x => x.k);
-    body = `<section class="dvwho" style="--tc:${SIDE_C(ss)}"><div class="dvwart" style="background-image:url(${img(selId)})"></div><div><small>${ss === 0 ? "あなたのグループ" : "相手のグループ"} ・ ${si + 1}人目</small><b>${esc(d.name)}</b><span>HP ${d.hp}${d.ab ? ` ・ [ability] ${esc(d.ab.n)}` : ""}</span></div>
-      <div class="dvmini">${[1, 0].map(s => `<div style="--tc:${SIDE_C(s)}">${DEV.side[s].map((id, i) => `<button type="button" data-slot="${s}:${i}" class="${ss === s && si === i ? "sel" : ""}" aria-label="${esc(CH[id].name)}"><img src="${img(id)}" alt=""></button>`).join("")}</div>`).join("")}</div></section>
-    <section><h2>キャラを選ぶ<span class="sp"></span><small class="dim">タップで入れ替え</small></h2><div class="tiles">${IDS.map(id => tile(id, id === selId)).join("")}</div></section>
-    <section><h2>ステータス</h2><div class="ed">
+  if (tab === "lab") {
+    const slot = (s, i) => { const id = DEV.side[s][i], mm = DEV.mods[s][i] || {}; return `<button type="button" class="fslot${ss === s && si === i ? " sel" : ""}" data-slot="${s}:${i}"><i class="no">${i + 1}${s ? "E" : "P"}</i><img src="${dImg(id)}" alt="">${Object.keys(mm).length ? '<em class="mod">調整</em>' : ""}<span>${esc(CH[id].short || CH[id].name)}</span></button>`; };
+    const team = (s, label) => `<div class="fteam ${s ? "enemy" : "ally"}"><div class="fth"><b>${label}</b><span class="cnt"><button type="button" data-cnt="${s}:-1" aria-label="減らす">−</button><b>${DEV.side[s].length}</b><button type="button" data-cnt="${s}:1" aria-label="増やす">＋</button></span></div><div class="fslots">${DEV.side[s].map((_, i) => slot(s, i)).join("")}</div></div>`;
+    const d = selId && CH[selId], base = d ? (d.base || d.sk) : [], P = d ? skPool(selId).filter(x => x.c !== "auto") : [], cur = Array.isArray(m.sk) && m.sk.length === base.length ? m.sk : base.map(x => x.k), H = DEV.hand || {}, hn = Object.values(H).reduce((a, b) => a + b, 0);
+    body = `<section class="fsel"><div class="fhead"><b>SELECT FIGHTERS</b><small>枠を選んで、下のキャラをタップで入れ替え</small></div>${team(1, "相手 ENEMY")}${team(0, "あなた ALLY")}
+      ${charGrid(selId, "pick")}</section>
+    ${d ? `<details class="dvdet" open><summary>この枠の開始状態：${esc(d.name)}（${ss ? "相手" : "あなた"}${si + 1}）</summary><div class="ed">
         <label>HP（今）<input type="number" data-m="hp" value="${m.hp ?? ""}" placeholder="${d.hp}" min="1" max="99"></label>
         <label>最大HP<input type="number" data-m="max" value="${m.max ?? ""}" placeholder="${d.hp}" min="1" max="99"></label>
-        <label>パワー（ずっと）<input type="number" data-m="pow" value="${m.pow ?? ""}" placeholder="0" min="-9" max="9"></label>
+        <label>パワー<input type="number" data-m="pow" value="${m.pow ?? ""}" placeholder="0" min="-9" max="9"></label>
         <label>装甲<input type="number" data-m="armor" value="${m.armor ?? ""}" placeholder="0" min="0" max="3"></label>
         <label>分析<input type="number" data-st="ana" value="${st.ana ?? ""}" placeholder="0" min="0" max="9"></label>
         <label>借金<input type="number" data-st="debt" value="${st.debt ?? ""}" placeholder="0" min="0" max="2"></label>
         <label>酔い<input type="number" data-st="drunk" value="${st.drunk ?? ""}" placeholder="0" min="0" max="3"></label>
-        <label>我慢<input type="number" data-st="patience" value="${st.patience ?? ""}" placeholder="0" min="0" max="2"></label>
-      </div><div class="chips">${[["poison", "毒"], ["panic", "混乱"], ["restrain", "拘束"], ["evade", "回避"], ["inv", "無敵の人"], ["dash", "疾走"]].map(([k, l]) => `<button type="button" data-sb="${k}" aria-pressed="${!!st[k]}">${l}</button>`).join("")}</div></section>
-    <section><h2>スキル構成<span class="sp"></span>${Array.isArray(m.sk) ? '<button type="button" class="mini" id="dvSkReset">初期に戻す</button>' : ""}</h2><p class="dvhint">この枠のキャラだけに効きます（敵側も可）。スキル工房で作ったスキルもここで試せます</p>
-      <div class="dvsk">${base.map((b, i) => b.c === "auto" ? `<div class="row"><span class="no">${i + 1}</span><b>${esc(b.n)}</b><small>自動・固定</small></div>` : `<div class="row"><span class="no">${i + 1}</span><select data-sk="${i}">${P.map(x => `<option value="${x.k}"${x.k === cur[i] ? " selected" : ""}>${x.user ? "★" : ""}${esc(x.n)}（◆${x.c}）${x.k === b.k ? " ・初期" : ""}</option>`).join("")}</select></div>`).join("")}</div>
-      <div class="dvskt">${cur.map(k => P.find(x => x.k === k) || base.find(x => x.k === k)).filter(Boolean).map(x => `<p><b>${esc(x.n)}</b>${rich(x.t)}</p>`).join("")}</div></section>`;
-  } else if (tab === "chara") body = `<section><p>編成タブで枠を選んでください</p></section>`;
-  else if (tab === "skill") {
-    const U = uDraft, list = USK.map(u => { const o = USKO.find(x => x.k === "u:" + u.id); return `<div class="uskc${U && U.id === u.id ? " on" : ""}"><div class="h">${costTag(u.c)}<b>${esc(u.n)}</b>${u.base ? '<em>改造</em>' : '<em>新規</em>'}</div><p>${rich(o ? o.t : uskText(u))}</p><div class="a"><button type="button" data-ued="${u.id}">編集</button><button type="button" data-udup="${u.id}">複製</button><button type="button" data-utry="${u.id}">試す</button><button type="button" class="del" data-udel="${u.id}">削除</button></div></div>`; }).join("");
+        <label>我慢<input type="number" data-st="patience" value="${st.patience ?? ""}" placeholder="0" min="0" max="2"></label></div>
+      <div class="chips">${[["poison", "毒"], ["panic", "混乱"], ["restrain", "拘束"], ["evade", "回避"], ["inv", "無敵の人"], ["dash", "疾走"]].map(([k, l]) => `<button type="button" data-sb="${k}" aria-pressed="${!!st[k]}">${l}</button>`).join("")}</div>
+      <div class="dvsk"><small>この枠だけのスキル構成${Array.isArray(m.sk) ? ' <button type="button" class="mini" id="dvSkReset">初期に戻す</button>' : ""}</small>${base.map((b, i) => b.c === "auto" ? `<div class="row"><span class="no">${i + 1}</span><b>${esc(b.n)}</b><small>自動・固定</small></div>` : `<div class="row"><span class="no">${i + 1}</span><select data-sk="${i}">${P.map(x => `<option value="${x.k}"${x.k === cur[i] ? " selected" : ""}>${x.user ? "★" : ""}${esc(x.n)}（◆${x.c}）${x.k === b.k ? " ・初期" : ""}</option>`).join("")}</select></div>`).join("")}</div></details>` : ""}
+    <details class="dvdet"><summary>まとめて・ルール</summary><div class="row2"><button type="button" data-rnd="both">ランダム（両方）</button><button type="button" data-rnd="1">敵だけランダム</button><button type="button" data-rnd="0">味方だけランダム</button><button type="button" data-all>全キャラ vs 全キャラ</button><button type="button" data-swap>敵と味方を入れ替え</button><button type="button" data-reset>開始状態をリセット</button></div>
+      <div class="ed" style="margin-top:10px"><label>味方の最初の◆<input type="number" id="dvM0" value="${DEV.money[0]}" min="0" max="99"></label><label>敵の最初の◆<input type="number" id="dvM1" value="${DEV.money[1]}" min="0" max="99"></label>
+      <label>CPUの強さ<select id="dvCpu"><option value="easy"${DEV.cpu === "easy" ? " selected" : ""}>やさしい</option><option value="normal"${DEV.cpu === "normal" ? " selected" : ""}>ふつう</option><option value="hard"${DEV.cpu === "hard" ? " selected" : ""}>つよい</option></select></label></div></details>
+    <details class="dvdet"${hn ? " open" : ""}><summary>コンボ検証：開始時の手札（味方）${hn ? `<b class="pill">${hn}枚</b>` : ""}</summary>${hn ? '<button type="button" class="mini" id="lbHandClr">空にする</button>' : ""}
+      <div class="hcards">${Object.entries(CARDS).filter(([k, d2]) => k !== "skillcard" && d2.tg !== "never").map(([k, d2]) => `<span class="hc${H[k] ? " on" : ""}" style="--kc:${KIND_C[d2.k] || "#888"}"><b>${d2.user ? "★" : ""}${esc(d2.n)}</b><button type="button" data-ch="${k}:-1" aria-label="減らす">−</button><i>${H[k] || 0}</i><button type="button" data-ch="${k}:1" aria-label="増やす">＋</button></span>`).join("")}</div></details>`;
+  } else if (tab === "chara") {
+    const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0], d = CH[id], o = OVR.chars[id], ab = d.ab;
+    body = `<section class="split"><div class="pickcol">${charGrid(id, "dch", true)}</div>
+      <div class="detcol"><div class="cdhead" style="--rc:${RANK_C[d.rank] || "#b05cff"}"><div class="art" style="background-image:url(${dImg(id)})"></div><div><small>${IDS.includes(id) ? "FIGHTER" : "MEMORY"} ・ RANK ${d.rank || "-"}</small><b>${esc(d.name)}</b>${o ? '<em class="tagc">調整中</em>' : ""}</div></div>
+      <div class="blk"><h3>ステータス<span class="sp"></span>${scopeSeg("char:" + id, o)}</h3><div class="ed"><label>最大HP（元 ${ORIG.hp[id]}）<input type="number" id="chHp" value="${o && o.hp ? o.hp : ""}" placeholder="${ORIG.hp[id]}" min="1" max="99"></label></div>${o ? '<button type="button" class="mini" id="chReset">元に戻す</button>' : ""}</div>
+      <div class="blk"><h3>アビリティ</h3>${ab ? `<div class="abc"><b>${esc(ab.n)}</b><small>${({ start: "ターン開始時", passive: "常時", choose: "選んで発動" })[ab.k] || ab.k}</small><p>${rich(ab.t)}</p></div>` : '<p class="dvhint">アビリティなし（メモリーの追加skill）</p>'}
+        <p class="dvhint">アビリティは新しい仕組みのコードになるので、追加・変更は依頼から私が入れます</p>
+        ${abReq ? `<textarea id="abIn" rows="3" placeholder="例：${esc(d.short || d.name)}のアビリティを「…」に変えたい／新しいアビリティ「…」を追加したい"></textarea><div class="row2"><button type="button" class="pri" id="abSend">依頼に送る</button><button type="button" id="abCancel">やめる</button></div>` : '<button type="button" id="abOpen">＋ アビリティの追加・変更を依頼</button>'}</div>
+      <div class="blk"><h3>スキル<span class="sp"></span><button type="button" class="mini" data-goskill="${id}">スキルで編集 ›</button></h3>${d.sk.map(x => `<p class="skl">${x.c === "auto" ? '<span class="auto">自動</span>' : costTag(x.c)}<b>${esc(x.n)}</b><span>${rich(x.t)}</span></p>`).join("")}</div></div></section>`;
+  } else if (tab === "skill") {
+    const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0], d = CH[id], o = OVR.skills[id], L = skList(id), U = uDraft;
+    const row = (e, i) => { const r = resolveSk(id, e) || { n: "（見つからないスキル）", c: 0, t: "", k: e.k }; const orig = ORIG.sk[id].some(x => x.k === e.k), user = e.k.startsWith("u:"), auto = r.c === "auto";
+      const tag = user ? '<em class="t-u">自作</em>' : r.ovr ? '<em class="t-e">編集</em>' : orig ? '<em class="t-o">初期</em>' : '<em class="t-x">追加</em>';
+      return `<div class="skrow${U && U.row === i ? " on" : ""}"><span class="no">${i + 1}</span><div class="m"><div class="h">${auto ? '<span class="auto">自動</span>' : costTag(r.c)}<b>${esc(r.n)}</b>${tag}</div><p>${rich(r.t)}</p></div>
+        <div class="a">${auto ? '<button type="button" data-skreq="' + i + '">依頼</button>' : `<button type="button" data-sked="${i}">編集</button>`}<button type="button" data-skmv="${i}:-1" aria-label="上へ"${i ? "" : " disabled"}>↑</button><button type="button" data-skmv="${i}:1" aria-label="下へ"${i < L.length - 1 ? "" : " disabled"}>↓</button>${auto ? "" : `<button type="button" class="del" data-skdel="${i}">削除</button>`}</div></div>`; };
     let ed = "";
     if (U) {
-      const allSk = IDS.map(id => [id, [...(CH[id].base || CH[id].sk), ...(CH[id].alts || [])].filter(x => x.c !== "auto")]).filter(([, L]) => L.length);
-      const maxFx = U.base ? 2 : 3, prev = uskText(U), fxOpts = k => Object.entries(UFX).map(([kk, F]) => `<option value="${kk}"${kk === k ? " selected" : ""}>${F.l}${F.g ? "（全体に1回）" : ""}</option>`).join("");
-      ed = `<section class="usked"><h2>${U.id ? "スキルを編集" : U.base ? "既存スキルを元に作る" : "新しいスキルを作る"}<span class="sp"></span><button type="button" class="mini" id="uCancel">閉じる</button></h2>
+      const maxFx = U.base ? 2 : 3;
+      ed = `<div class="usked"><h3>${U.row != null && !U.user ? "スキルを編集（元の効果に足す）" : U.id ? "自作スキルを編集" : "新しいスキルを作る"}<span class="sp"></span><button type="button" class="mini" id="uCancel">閉じる</button></h3>
         <div class="uf"><label>名前<input type="text" id="uName" maxlength="14" value="${esc(U.n)}" placeholder="スキル名（14文字まで）"></label>
         <label>コスト<span class="seg">${[0, 1, 2, 3, 4, 5].map(n => `<button type="button" data-uc="${n}" aria-pressed="${U.c === n}">${n}</button>`).join("")}</span></label>
-        ${U.base ? `<label>元のスキル<select id="uBase">${allSk.map(([id, L]) => `<optgroup label="${esc(CH[id].name)}">${L.map(x => `<option value="${x.k}"${x.k === U.base ? " selected" : ""}>${esc(x.n)}（◆${x.c}）</option>`).join("")}</optgroup>`).join("")}</select></label>
-          <label>追加効果の相手<span class="seg">${Object.entries(UXT).filter(([k]) => k !== "same" || uSingle(U.base)).map(([k, l]) => `<button type="button" data-uxt="${k}" aria-pressed="${U.xt === k}">${l}</button>`).join("")}</span></label>`
-        : `<label>相手<span class="seg">${Object.entries(UTG).map(([k, [l]]) => `<button type="button" data-utg="${k}" aria-pressed="${U.tg === k}">${l}</button>`).join("")}</span></label>`}
-        <div class="ufx"><div class="lab">${U.base ? "追加する効果" : "効果"}<small>（${maxFx}つまで）</small></div>${U.fx.map((e, i) => { const F = UFX[e.k]; return `<div class="row"><select data-ufk="${i}">${fxOpts(e.k)}</select>${F && F.n ? `<span class="num"><button type="button" data-ufn="${i}:-1">−</button><b>${e.n || 1}</b><button type="button" data-ufn="${i}:1">＋</button></span>` : '<span class="num"></span>'}<button type="button" class="x" data-ufx="${i}" aria-label="消す">✕</button></div>`; }).join("")}
-          ${U.fx.length < maxFx ? '<button type="button" class="add" id="uAdd">＋ 効果を足す</button>' : ""}</div>
-        <div class="uprev"><small>PREVIEW</small><div class="h">${costTag(U.c)}<b id="uPrevN">${esc(U.n || "（名前）")}</b></div><p>${rich(prev)}</p></div>
-        <p class="dvhint">保存すると、カスタムの「⇄ 入れ替え」で全キャラが使えるようになります（すぐ反映）。ここにない効果がほしい時は ★要導入 へ</p>
-        <div class="row2"><button type="button" class="pri" id="uSave">保存</button><button type="button" id="uMark">★要導入に書く</button></div></div></section>`;
+        ${U.base ? `<p class="dvhint">元の効果：${rich((origSk(U.base) || {}).t || "")}</p><label>追加効果の相手<span class="seg">${Object.entries(UXT).filter(([k]) => k !== "same" || uSingle(U.base)).map(([k, l]) => `<button type="button" data-uxt="${k}" aria-pressed="${U.xt === k}">${l}</button>`).join("")}</span></label>`
+          : `<label>相手<span class="seg">${Object.entries(UTG).map(([k, [l]]) => `<button type="button" data-utg="${k}" aria-pressed="${U.tg === k}">${l}</button>`).join("")}</span></label>`}
+        <div class="ufx"><div class="lab">${U.base ? "追加する効果" : "効果"}<small>（${maxFx}つまで）</small></div>${fxRows(U.fx, "u", maxFx)}</div>
+        <div class="uprev"><small>PREVIEW</small><div class="h">${costTag(U.c)}<b id="uPrevN">${esc(U.n || "（名前）")}</b></div><p>${rich(uskText(U))}</p></div>
+        <div class="row2"><button type="button" class="pri" id="uSave">保存</button><button type="button" id="uMark">ここにない効果を依頼</button></div></div></div>`;
     }
-    body = `<section><h2>作ったスキル<small class="dim">${USK.length}個</small><span class="sp"></span><button type="button" class="mini" id="uNew">＋ 新しく作る</button><button type="button" class="mini" id="uNewB">既存を元に作る</button></h2>
-      ${USK.length ? `<div class="usklist">${list}</div>` : '<p class="dvhint">まだありません。「＋ 新しく作る」から、相手と効果を組み合わせて作れます</p>'}</section>${ed}`;
+    const pick = skPick ? `<div class="skadd"><h3>既存のスキルから追加<span class="sp"></span><button type="button" class="mini" id="skPickX">閉じる</button></h3>${[["自作", USKO.map(x => [x, "★"])], ...ALLC().map(cid => [CH[cid].name, [...ORIG.sk[cid], ...(CH[cid].alts || [])].filter(x => x.c !== "auto").map(x => [x, ""])])].filter(([, X]) => X.length).map(([g, X]) => `<div class="skg"><small>${esc(g)}</small><div>${X.map(([x, mk]) => `<button type="button" data-skadd="${x.k}"${L.some(e => e.k === x.k) ? " disabled" : ""}>${costTag(x.c)}<span><b>${mk}${esc(x.n)}</b><em>${rich(x.t)}</em></span></button>`).join("")}</div></div>`).join("")}</div>` : "";
+    body = `<section class="split"><div class="pickcol">${charGrid(id, "dch", true)}</div>
+      <div class="detcol"><div class="cdhead" style="--rc:${RANK_C[d.rank] || "#b05cff"}"><div class="art" style="background-image:url(${dImg(id)})"></div><div><small>${esc(d.name)} のスキル</small><b>${L.length}個</b>${o ? '<em class="tagc">編集中</em>' : ""}</div><span class="sp"></span>${scopeSeg("skill:" + id, o)}</div>
+      ${o ? '<div class="row2"><button type="button" class="mini" id="skReset">元に戻す</button></div>' : ""}
+      <div class="sklist">${L.map(row).join("")}</div>${ed}
+      <div class="row2"><button type="button" class="pri" id="skNew">＋ 新しく作って追加</button><button type="button" id="skFrom">＋ 既存から追加</button></div>${pick}
+      <p class="dvhint">「開発だけ」は開発者モードの対戦だけ、「本番にも」はこの端末の通常バトル・メモリー・カスタムにも反映されます。自動スキル（仕組みに組み込み）の変更は依頼へ</p></div></section>
+    <section><h2>自作スキル<small class="dim">${USK.length}個 ・ カスタムで全キャラが入れ替えに使えます</small></h2>${USK.length ? `<div class="usklist">${USK.map(u => { const x = USKO.find(y => y.k === "u:" + u.id); return `<div class="uskc"><div class="h">${costTag(u.c)}<b>${esc(u.n)}</b>${u.base ? "<em>改造</em>" : "<em>新規</em>"}</div><p>${rich(x ? x.t : uskText(u))}</p><div class="a"><button type="button" data-ued="${u.id}">編集</button><button type="button" class="del" data-udel="${u.id}">削除</button></div></div>`; }).join("")}</div>` : '<p class="dvhint">まだありません</p>'}</section>`;
   } else if (tab === "card") {
-    const C = cDraft, list = USC.map(u => { const cid = "uc_" + u.id, d = CARDS[cid]; return `<div class="uskc${C && C.id === u.id ? " on" : ""}"><div class="h">${costTag(u.c)}<b>${esc(u.n)}</b><em style="border-color:${KIND_C[d.k]};color:${KIND_C[d.k]}">${d.k}</em></div><p>${rich(d.t)}</p>
-      <div class="a"><button type="button" data-ced="${u.id}">編集</button><button type="button" data-cdup="${u.id}">複製</button><span class="cn">手札<button type="button" data-ch="${cid}:-1">−</button><b>${dvCnt(DEV.hand, cid)}</b><button type="button" data-ch="${cid}:1">＋</button></span><span class="cn">山札<button type="button" data-cd="${cid}:-1">−</button><b>${dvCnt(DEV.deck, cid)}</b><button type="button" data-cd="${cid}:1">＋</button></span><button type="button" class="del" data-cdel="${u.id}">削除</button></div></div>`; }).join("");
+    const all = Object.entries(CARDS).filter(([k, d2]) => k !== "skillcard" && d2.tg !== "never"), F = { all: () => true, user: d2 => d2.user };
+    const shown = all.filter(([, d2]) => cFilter === "all" ? true : cFilter === "user" ? d2.user : d2.k === cFilter);
+    const C = cDraft;
     let ed = "";
     if (C) {
-      const fxOpts = k => Object.entries(UFX).map(([kk, F]) => `<option value="${kk}"${kk === k ? " selected" : ""}>${F.l}${F.g ? "（全体に1回）" : ""}</option>`).join("");
-      const prev = uskText({ ...C }).replace(/^自分に/, "使った人に");
-      ed = `<section class="usked"><h2>${C.id ? "カードを編集" : "新しいカードを作る"}<span class="sp"></span><button type="button" class="mini" id="cCancel">閉じる</button></h2>
-        <div class="uf"><label>名前<input type="text" id="cName" maxlength="14" value="${esc(C.n)}" placeholder="カード名（14文字まで）"></label>
-        <label>種類<span class="seg">${["アクション", "スペル", "アイテム"].map(k => `<button type="button" data-ck="${k}" aria-pressed="${C.k === k}" style="--kc:${KIND_C[k]}">${k}</button>`).join("")}</span></label>
-        <label>コスト<span class="seg">${[0, 1, 2, 3, 4, 5].map(n => `<button type="button" data-cc="${n}" aria-pressed="${C.c === n}">${n}</button>`).join("")}</span></label>
-        <label>相手<span class="seg">${Object.entries(UCTG).map(([k, [l]]) => `<button type="button" data-ctg="${k}" aria-pressed="${C.tg === k}">${l}</button>`).join("")}</span></label>
-        <div class="ufx"><div class="lab">効果<small>（3つまで）</small></div>${C.fx.map((e, i) => { const F = UFX[e.k]; return `<div class="row"><select data-cfk="${i}">${fxOpts(e.k)}</select>${F && F.n ? `<span class="num"><button type="button" data-cfn="${i}:-1">−</button><b>${e.n || 1}</b><button type="button" data-cfn="${i}:1">＋</button></span>` : '<span class="num"></span>'}<button type="button" class="x" data-cfx="${i}" aria-label="消す">✕</button></div>`; }).join("")}
-          ${C.fx.length < 3 ? '<button type="button" class="add" id="cAdd">＋ 効果を足す</button>' : ""}</div>
-        <div class="ucprev" style="--kc:${KIND_C[C.k]}">${costTag(C.c)}<span class="kind">${C.k}</span><b id="cPrevN">${esc(C.n || "（名前）")}</b><p>${rich(prev)}</p></div>
-        <p class="dvhint">保存したカードは、開発者モードの対戦で「手札」「山札」の数だけ入ります（バトル中の☰ → 開発 からも足せます）。通常のデッキに入れたい時は ★要導入 へ</p>
-        <div class="row2"><button type="button" class="pri" id="cSave">保存</button><button type="button" id="cMark">★通常デッキに入れたい</button></div></div></section>`;
+      const o = C.cid ? OVR.cards[C.cid] : null;
+      if (C.mode === "orig") {
+        const od = ORIG.cards[C.cid], trap = CARDS[C.cid].quick;
+        ed = `<div class="usked"><h3>カードを編集：${esc(od.n)}<span class="sp"></span>${scopeSeg("card:" + C.cid, o)}<button type="button" class="mini" id="cCancel">閉じる</button></h3><div class="uf">
+          <label>名前<input type="text" id="cName" maxlength="14" value="${esc(C.n)}" placeholder="${esc(od.n)}"></label>
+          <label>コスト（元 ${od.c}）<span class="seg">${[0, 1, 2, 3, 4, 5].map(n => `<button type="button" data-cc="${n}" aria-pressed="${C.c === n}">${n}</button>`).join("")}</span></label>
+          <label>山札の枚数（元 ${od.q}）<span class="seg">${[0, 1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-cq="${n}" aria-pressed="${C.q === n}">${n}</button>`).join("")}</span></label>
+          <p class="dvhint">元の効果：${rich(od.t)}</p>
+          ${trap ? '<p class="dvhint">トラップの効果の変更は依頼へ</p>' : `<label>追加効果の相手<span class="seg">${Object.entries(UXT).map(([k, l]) => `<button type="button" data-cxt="${k}" aria-pressed="${(C.xt || "same") === k}">${k === "same" ? "同じ相手" : l}</button>`).join("")}</span></label><div class="ufx"><div class="lab">追加する効果<small>（2つまで）</small></div>${fxRows(C.fx, "c", 2)}</div>`}
+          <div class="row2"><button type="button" class="pri" id="cSave">保存</button>${o ? '<button type="button" id="cReset">元に戻す</button>' : ""}<button type="button" id="cMark">ここにない変更を依頼</button></div></div></div>`;
+      } else {
+        const trap = C.k === "トラップ", prev = ucText(C);
+        ed = `<div class="usked"><h3>${C.id ? "自作カードを編集" : "新しいカードを作る"}<span class="sp"></span>${C.id ? scopeSeg("card:uc_" + C.id, o) : ""}<button type="button" class="mini" id="cCancel">閉じる</button></h3><div class="uf">
+          <label>名前<input type="text" id="cName" maxlength="14" value="${esc(C.n)}" placeholder="カード名（14文字まで）"></label>
+          <label>種類<span class="seg">${["アクション", "スペル", "アイテム", "トラップ"].map(k => `<button type="button" data-ck="${k}" aria-pressed="${C.k === k}" style="--kc:${KIND_C[k]}">${k}</button>`).join("")}</span></label>
+          <label>コスト<span class="seg">${[0, 1, 2, 3, 4, 5].map(n => `<button type="button" data-cc="${n}" aria-pressed="${C.c === n}">${n}</button>`).join("")}</span></label>
+          <label>山札の枚数<span class="seg">${[0, 1, 2, 3, 4].map(n => `<button type="button" data-cq="${n}" aria-pressed="${(C.q ?? 2) === n}">${n}</button>`).join("")}</span></label>
+          ${trap ? `<label>発動する時<span class="seg">${Object.entries(TRIG).map(([k, l]) => `<button type="button" data-ctr="${k}" aria-pressed="${C.trig === k}">${l}</button>`).join("")}</span></label>
+            <label>効果の相手<span class="seg">${Object.entries(TRTG).map(([k, l]) => `<button type="button" data-ctg="${k}" aria-pressed="${C.tg === k}">${l}</button>`).join("")}</span></label>`
+            : `<label>相手<span class="seg">${Object.entries(UCTG).map(([k, [l]]) => `<button type="button" data-ctg="${k}" aria-pressed="${C.tg === k}">${l}</button>`).join("")}</span></label>`}
+          <div class="ufx"><div class="lab">効果<small>（3つまで）</small></div>${fxRows(C.fx, "c", 3)}</div>
+          <div class="ucprev" style="--kc:${KIND_C[C.k]}">${costTag(C.c)}<span class="kind">${C.k}</span><b id="cPrevN">${esc(C.n || "（名前）")}</b><p>${rich(prev)}</p></div>
+          <div class="row2"><button type="button" class="pri" id="cSave">保存</button>${C.id ? '<button type="button" class="del" id="cDel">削除</button>' : ""}<button type="button" id="cMark">ここにない効果を依頼</button></div></div></div>`;
+      }
     }
-    body = `<section><h2>作ったカード<small class="dim">${USC.length}枚</small><span class="sp"></span><button type="button" class="mini" id="cNew">＋ 新しく作る</button></h2>
-      ${USC.length ? `<div class="usklist">${list}</div>` : '<p class="dvhint">まだありません。「＋ 新しく作る」から、種類・相手・効果を組み合わせて作れます</p>'}</section>${ed}`;
-  } else if (tab === "lab") {
-    const lc = labCh && CH[labCh] ? labCh : DEV.side[0][0], H = DEV.hand || {}, hn = Object.values(H).reduce((a, b) => a + b, 0);
-    body = `<section><h2>コンボ検証<small class="dim">開始時の手札（味方）</small><span class="sp"></span>${hn ? '<button type="button" class="mini" id="lbHandClr">空にする</button>' : ""}</h2>
-      <p class="dvhint">ここで手札、キャラ調整でHP・状態・スキル、編成で◆とメンバーを決めて「対戦開始」。流れはバトルログで確認できます</p>
-      <div class="hcards">${Object.entries(CARDS).filter(([k, d]) => k !== "skillcard" && d.tg !== "never").map(([k, d]) => `<span class="hc${H[k] ? " on" : ""}" style="--kc:${KIND_C[d.k] || "#888"}"><b>${d.user ? "★" : ""}${esc(d.n)}</b><button type="button" data-ch="${k}:-1" aria-label="減らす">−</button><i>${H[k] || 0}</i><button type="button" data-ch="${k}:1" aria-label="増やす">＋</button></span>`).join("")}</div></section>
-    <section><h2>カットイン<small class="dim">${esc(CH[lc].name)}</small></h2>
-      <div class="tiles sm">${IDS.map(id => `<button type="button" class="tile${id === lc ? " on" : ""}" data-lch="${id}"><img src="${img(id)}" alt="" loading="lazy"><span>${esc(CH[id].short || CH[id].name)}</span></button>`).join("")}</div>
-      <div class="row2" style="margin-top:10px">${OWN_CUT[lc] ? '<button type="button" class="pri" data-lcut="ability">専用カットイン</button>' : '<button type="button" data-lcut="ability">アビリティ</button>'}<button type="button" data-lcut="skill">大技スキル</button>${OWN_CUT[lc] ? '<button type="button" data-lcut="combo">コンボ</button>' : ""}<button type="button" data-lcut="ko">撃破</button><button type="button" data-lcut="boss">ボス登場</button></div>
-      <p class="dvhint" style="margin-top:8px">※ 汎用カットインは現在バトルでは止めています（ここでは確認用に再生します）</p></section>
-    <section><h2>演出を単体で再生</h2>
+    body = `<section><div class="cfil">${[["all", "全部"], ["アクション", "アクション"], ["スペル", "スペル"], ["アイテム", "アイテム"], ["トラップ", "トラップ"], ["user", "自作"]].map(([k, l]) => `<button type="button" data-cf="${k}" aria-pressed="${cFilter === k}" style="--kc:${KIND_C[k] || "#b05cff"}">${l}</button>`).join("")}<span class="sp"></span><button type="button" class="pri mini" id="cNew">＋ 新しく作る</button></div>
+      ${ed}
+      <div class="cgrid">${shown.map(([k, d2]) => { const o = OVR.cards[k]; return `<button type="button" class="mc${C && C.cid === k ? " on" : ""}" data-csel="${k}" style="--kc:${KIND_C[d2.k] || "#888"}">${costTag(d2.c)}<span class="kind">${d2.k}</span><b>${esc(d2.n)}</b><p>${rich(d2.t)}</p><i class="q">山札 ${d2.q}</i>${d2.user ? '<em class="t-u">自作</em>' : o ? '<em class="t-e">編集</em>' : ""}${o ? `<em class="sc">${o.scope === "live" ? "本番" : "開発"}</em>` : ""}</button>`; }).join("")}</div></section>`;
+  } else if (tab === "fx") {
+    const lc = labCh && CH[labCh] ? labCh : DEV.side[0][0], ST = SOUNDTRACK();
+    body = `<section><h2>サウンドトラック<small class="dim">開発者限定 ・ タップで試聴（切り替えはフェード）</small></h2><div class="stl">${ST.map(t => `<button type="button" class="stt${stPlay === t.id ? " on" : ""}" data-stp="${t.id}"><i>${stPlay === t.id ? "❚❚" : "▶"}</i><b>${esc(t.name)}</b><small>${esc(t.use.join(" / ") || "―")}</small></button>`).join("")}</div>${stPlay ? '<button type="button" class="mini" id="stBack">開発者BGMに戻す</button>' : ""}</section>
+    <section><h2>演出を単体で再生<small class="dim">その場面のBGMも一緒に流れます</small></h2>
       <div class="lbgrp"><small>メモリーの開幕</small><div class="row2">${Object.keys(MISSION).filter(k => MEMORIES[k]).map(k => `<button type="button" data-lshow="mo:${k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div></div>
       <div class="lbgrp"><small>コラボの開幕</small><div class="row2"><button type="button" data-lshow="shadowIntro">シャドウ</button><button type="button" data-lshow="chiiIntro">ちいかわ</button><button type="button" data-lshow="drIntro">ドラえもん</button></div></div>
-      <div class="lbgrp"><small>バトル中の演出</small><div class="row2"><button type="button" data-lshow="mixer">ウルトラミキサー</button><button type="button" data-lshow="belt">タイムベルト</button><button type="button" data-lshow="win">勝利画面</button><button type="button" data-lshow="lose">敗北画面</button></div></div></section>`;
+      <div class="lbgrp"><small>バトル中の演出</small><div class="row2"><button type="button" data-lshow="mixer">ウルトラミキサー</button><button type="button" data-lshow="belt">タイムベルト</button><button type="button" data-lshow="win">勝利画面</button><button type="button" data-lshow="lose">敗北画面</button></div></div></section>
+    <section><h2>カットイン<small class="dim">${esc(CH[lc].name)}</small></h2>${charGrid(lc, "lch", true)}
+      <div class="row2" style="margin-top:10px">${OWN_CUT[lc] ? '<button type="button" class="pri" data-lcut="ability">専用カットイン</button>' : '<button type="button" data-lcut="ability">アビリティ</button>'}<button type="button" data-lcut="skill">大技スキル</button>${OWN_CUT[lc] ? '<button type="button" data-lcut="combo">コンボ</button>' : ""}<button type="button" data-lcut="ko">撃破</button><button type="button" data-lcut="boss">ボス登場</button></div>
+      <p class="dvhint" style="margin-top:8px">※ 汎用カットインは今バトルでは止めています（ここでは確認用に再生）。UI/UX別の細かい確認は次の更新で入ります</p></section>`;
+  } else if (tab === "bg") {
+    const mem = Object.entries(MEMORIES).filter(([, M]) => M.bg).map(([k, M]) => [M.bg, M.name, "MEMORY"]);
+    const L = [...BGS.map(([k, n]) => [k, n, "BATTLE"]), ...mem.filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i)];
+    body = `<section><h2>背景<small class="dim">${L.length}枚 ・ タップで大きく確認</small></h2><div class="bggrid">${L.map(([k, n, g]) => `<button type="button" class="bgt${PREF.bg === k ? " on" : ""}" data-bgv="${k}" style="background-image:url(img/${k}.webp)"><small>${g}</small><b>${esc(n)}</b>${PREF.bg === k ? "<em>対戦で使用中</em>" : ""}</button>`).join("")}</div>
+      <div class="row2" style="margin-top:10px"><button type="button" data-bg="random"${PREF.bg === "random" ? ' class="pri"' : ""}>対戦の背景：ランダム</button></div></section>
+      ${bgView ? `<div class="bgview" id="bgView" style="background-image:url(img/${bgView}.webp)"><div class="bar"><b>${esc((L.find(x => x[0] === bgView) || [])[1] || "")}</b><span class="sp"></span>${BGS.some(b => b[0] === bgView) ? `<button type="button" class="pri" data-bg="${bgView}">開発の対戦で使う</button>` : '<small>メモリー専用</small>'}<button type="button" id="bgClose">閉じる</button></div></div>` : ""}`;
+  } else if (tab === "req") {
+    const items = REQ.online ? REQ.items.slice().sort((a, b) => (b.at || 0) - (a.at || 0)) : markLoad().map((x, i) => ({ ...x, id: String(i), status: x.status || (x.done ? "done" : "new") })).reverse(), local = REQ.online ? markLoad().filter(x => !x.done) : [];
+    body = `<section><h2>依頼<small class="dim">${REQ.online ? "共有中：Claudeが直接読みます" : "この端末だけに保存中（共有が使えない環境）"}</small></h2>
+      <p class="dvhint">ここで作れないもの（アビリティ・新しい仕組み・演出など）を書いてください。私が確認して、実行したら「完了」、分からない点は「質問あり」で返事を書きます</p>
+      <div class="seg" id="rqKind">${REQ_KIND.map((k, i) => `<button type="button" data-rk="${k}" aria-pressed="${(DEV.rk || "一般") === k}">${k}</button>`).join("")}</div>
+      <textarea id="rqIn" rows="3" placeholder="例：ウィザーのスキルに、手札を1枚捨てさせる効果を追加したい"></textarea>
+      <div class="row2"><button type="button" class="pri" id="rqAdd">依頼を送る</button>${local.length ? `<button type="button" id="rqUp">この端末の未送信 ${local.length}件を送る</button>` : ""}</div>
+      <div class="rqlist">${items.map(x => { const [sl, sc] = REQ_ST[x.status] || REQ_ST.new; return `<div class="rq"><div class="h"><em style="--sc:${sc}">${sl}</em><small>${esc(x.kind || "一般")}</small><small class="dim">${x.at ? new Date(x.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""}</small><span class="sp"></span>${x.status !== "done" ? `<button type="button" class="mini" data-rqd="${esc(x.id)}">完了にする</button>` : ""}<button type="button" class="mini del" data-rqx="${esc(x.id)}">削除</button></div><p>${esc(x.t).replace(/\n/g, "<br>")}</p>${x.reply ? `<div class="rep"><b>Claude</b><p>${esc(x.reply).replace(/\n/g, "<br>")}</p></div>` : ""}</div>`; }).join("") || '<p class="dvhint">まだありません</p>'}</div></section>`;
   }
-  else if (tab === "mark") body = `<section><h2>★要導入<small class="dim">その場で反映できない要望</small></h2>
-      <p class="dvhint">新しい仕組みや演出など、ここで作れないものを書いておく場所です。「全部コピー」で貼り付けて依頼してもらえれば導入します。スキル工房・キャラ調整・背景はマークなしですぐ反映されます</p>
-      <textarea id="mkIn" rows="3" placeholder="例：ウィザーのスキルに、手札を1枚捨てさせる効果を追加したい"></textarea>
-      <div class="row2"><button type="button" class="pri" id="mkAdd">★ 追加</button><button type="button" id="mkCopy"${marks.some(x => !x.done) ? "" : " disabled"}>未対応を全部コピー</button>${marks.some(x => x.done) ? '<button type="button" id="mkClean">導入済みを消す</button>' : ""}</div>
-      <ol class="mklist">${marks.map((x, i) => `<li class="${x.done ? "done" : ""}"><span>${esc(x.t).replace(/\n/g, "<br>")}</span><div><button type="button" data-mkd="${i}">${x.done ? "戻す" : "導入済み"}</button><button type="button" class="del" data-mkx="${i}">削除</button></div></li>`).join("") || '<p class="dvhint">まだありません</p>'}</ol></section>`;
+  const nReq = reqOpen();
   el.innerHTML = `<div class="in">
     <header><button type="button" id="dvBack">‹ 戻る</button><h1>開発者モード</h1><span class="tag">DEV</span></header>
-    <nav class="dvtabs">${DVTABS.map(([k, l, sl]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}"><span class="tl">${l}</span><span class="ts">${sl}</span>${k === "mark" && openMarks ? `<i>${openMarks}</i>` : ""}${k === "skill" && USK.length ? `<i class="n">${USK.length}</i>` : ""}</button>`).join("")}</nav>
+    <nav class="dvtabs">${DVTABS.map(([k, l, sl]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}"><span class="tl">${l}</span><span class="ts">${sl}</span>${k === "req" ? `<i>${nReq || ""}</i>` : ""}</button>`).join("")}</nav>
     ${dvToast ? `<p class="dvtoast">${esc(dvToast)}</p>` : ""}
     ${body}
-    <div class="dvbar"><span class="sum"><b style="color:${SIDE_C(0)}">味方${DEV.side[0].length}</b> vs <b style="color:${SIDE_C(1)}">敵${DEV.side[1].length}</b><small>CPU ${({ easy: "やさしい", normal: "ふつう", hard: "つよい" })[DEV.cpu]}</small></span><button type="button" id="dvAuto">オート</button><button type="button" class="pri" id="dvStart">対戦開始</button></div>
+    ${tab === "lab" ? `<div class="dvbar"><span class="sum"><b style="color:${SIDE_C(0)}">味方${DEV.side[0].length}</b> vs <b style="color:${SIDE_C(1)}">敵${DEV.side[1].length}</b><small>CPU ${({ easy: "やさしい", normal: "ふつう", hard: "つよい" })[DEV.cpu]}</small></span><button type="button" id="dvAuto">オート</button><button type="button" class="pri" id="dvStart">対戦開始</button></div>` : ""}
   </div>`;
   dvToast = "";
   const q = s => el.querySelectorAll(s), on = (s, fn) => { const x = el.querySelector(s); if (x) x.onclick = fn; };
   const re = () => openDevSetup();
   el.scrollTop = keepY;
-  on("#dvBack", () => goTitle());
-  q("[data-tab]").forEach(b => b.onclick = () => { DEV.tab = b.dataset.tab; saveDev(); sfx("menu"); el.scrollTop = 0; re(); el.scrollTop = 0; });
-  bindBgPick(el, re);
-  // カード工房・検証の手札/山札の数
-  const bump = (o, key, d) => { DEV[o] = DEV[o] || {}; const v = Math.max(0, Math.min(9, (DEV[o][key] || 0) + d)); if (v) DEV[o][key] = v; else delete DEV[o][key]; saveDev(); sfx("click"); re(); };
-  q("[data-ch]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.ch.split(":"); bump("hand", k, +d); });
-  q("[data-cd]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.cd.split(":"); bump("deck", k, +d); });
-  on("#lbHandClr", () => { DEV.hand = {}; saveDev(); re(); });
-  q("[data-lch]").forEach(b => b.onclick = () => { labCh = b.dataset.lch; sfx("click"); re(); });
-  q("[data-lcut]").forEach(b => b.onclick = () => labCut(labCh && CH[labCh] ? labCh : DEV.side[0][0], b.dataset.lcut));
-  q("[data-lshow]").forEach(b => b.onclick = () => labShow(b.dataset.lshow));
-  on("#cNew", () => { cDraft = cNew(); sfx("menu"); re(); });
-  on("#cCancel", () => { cDraft = null; re(); });
-  q("[data-ced]").forEach(b => b.onclick = () => { cDraft = clone(USC.find(u => u.id === b.dataset.ced)); sfx("menu"); re(); });
-  q("[data-cdup]").forEach(b => b.onclick = () => { const u = clone(USC.find(x => x.id === b.dataset.cdup)); u.id = ""; u.n = (u.n + "・改").slice(0, 14); cDraft = u; sfx("menu"); re(); });
-  q("[data-cdel]").forEach(b => b.onclick = () => { const u = USC.find(x => x.id === b.dataset.cdel); if (!u || !confirm(`「${u.n}」を削除しますか？`)) return;
-    USC = USC.filter(x => x.id !== u.id); for (const o of ["hand", "deck"]) if (DEV[o]) delete DEV[o]["uc_" + u.id]; saveDev(); saveUserCards(); if (cDraft && cDraft.id === u.id) cDraft = null; dvToast = `「${u.n}」を削除しました`; sfx("click"); re(); });
-  if (cDraft) {
-    const C = cDraft, nm3 = el.querySelector("#cName");
-    nm3.oninput = () => { C.n = nm3.value; el.querySelector("#cPrevN").textContent = C.n || "（名前）"; };
-    q("[data-ck]").forEach(b => b.onclick = () => { C.k = b.dataset.ck; re(); });
-    q("[data-cc]").forEach(b => b.onclick = () => { C.c = +b.dataset.cc; re(); });
-    q("[data-ctg]").forEach(b => b.onclick = () => { C.tg = b.dataset.ctg; re(); });
-    q("[data-cfk]").forEach(s2 => s2.onchange = () => { const e = C.fx[+s2.dataset.cfk], F = UFX[s2.value]; e.k = s2.value; e.n = F.n ? Math.min(F.n[1], Math.max(F.n[0], e.n || F.n[2])) : 1; re(); });
-    q("[data-cfn]").forEach(b => b.onclick = () => { const [i, dd] = b.dataset.cfn.split(":").map(Number), e = C.fx[i], F = UFX[e.k]; e.n = Math.min(F.n[1], Math.max(F.n[0], (e.n || 1) + dd)); re(); });
-    q("[data-cfx]").forEach(b => b.onclick = () => { C.fx.splice(+b.dataset.cfx, 1); re(); });
-    on("#cAdd", () => { C.fx.push({ k: "poison", n: 1 }); re(); });
-    on("#cSave", () => {
-      C.n = nm3.value.trim().slice(0, 14);
-      if (!C.n) { dvToast = "名前を入れてください"; return re(); }
-      if (!C.fx.length) { dvToast = "効果を1つ以上入れてください"; return re(); }
-      const isNew = !C.id; if (isNew) C.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      const i = USC.findIndex(x => x.id === C.id); if (i >= 0) USC[i] = clone(C); else USC.push(clone(C));
-      saveUserCards(); if (isNew) { DEV.hand = DEV.hand || {}; DEV.hand["uc_" + C.id] = 1; saveDev(); }
-      dvToast = `「${C.n}」を${isNew ? "作りました。開発者モードの対戦で手札に1枚入ります" : "保存しました"}`; cDraft = null; sfx("decide"); re();
-    });
-    on("#cMark", () => { const L = markLoad(); L.push({ t: `カード「${nm3.value || "名前未定"}」（${C.k}・◆${C.c}）：${uskText({ ...C })} ／ 通常のデッキに入れたい（枚数：　）`, at: Date.now() }); markSave(L); DEV.tab = "mark"; saveDev(); dvToast = "★要導入に追加しました。枚数などを書き足してください"; re(); });
-  }
-  q("[data-slot]").forEach(b => b.onclick = () => { const [s, i] = b.dataset.slot.split(":").map(Number); DEV.sel = [s, i]; DEV.tab = "chara"; saveDev(); sfx("click"); re(); });
-  q("[data-cnt]").forEach(b => b.onclick = () => { const [s, d] = b.dataset.cnt.split(":").map(Number); const L = DEV.side[s]; if (d > 0 && L.length < 17) { L.push(pick(IDS)); DEV.mods[s].push({}); } if (d < 0 && L.length > 1) { L.pop(); DEV.mods[s].pop(); } DEV.sel = [s, Math.min(DEV.sel[1], DEV.side[DEV.sel[0]].length - 1)]; saveDev(); re(); });
+  on("#dvBack", () => { dvmStop(400, true); stPlay = null; goTitle(); });
+  q("[data-tab]").forEach(b => b.onclick = () => { DEV.tab = b.dataset.tab; uDraft = null; cDraft = null; skPick = false; abReq = false; bgView = null; saveDev(); sfx("menu"); el.scrollTop = 0; re(); el.scrollTop = 0; });
+  bindBgPick(el, () => { bgView = null; re(); });
+  // 検証
+  q("[data-slot]").forEach(b => b.onclick = () => { const [s, i] = b.dataset.slot.split(":").map(Number); DEV.sel = [s, i]; saveDev(); sfx("click"); re(); });
+  q("[data-cnt]").forEach(b => b.onclick = () => { const [s, d] = b.dataset.cnt.split(":").map(Number); const L = DEV.side[s]; if (d > 0 && L.length < 17) { L.push(pick(IDS)); DEV.mods[s].push({}); } if (d < 0 && L.length > 1) { L.pop(); DEV.mods[s].pop(); } DEV.sel = [DEV.sel[0], Math.min(DEV.sel[1], DEV.side[DEV.sel[0]].length - 1)]; saveDev(); re(); });
   q("[data-rnd]").forEach(b => b.onclick = () => { const v = b.dataset.rnd; for (const s of v === "both" ? [0, 1] : [+v]) { DEV.side[s] = DEV.side[s].map(() => pick(IDS)); DEV.mods[s] = DEV.side[s].map(() => ({})); } saveDev(); re(); });
   on("[data-all]", () => { DEV.side = [[...IDS], [...IDS]]; DEV.mods = [IDS.map(() => ({})), IDS.map(() => ({}))]; DEV.sel = [0, 0]; saveDev(); re(); });
   on("[data-swap]", () => { DEV.side = [DEV.side[1], DEV.side[0]]; DEV.mods = [DEV.mods[1], DEV.mods[0]]; saveDev(); re(); });
-  on("[data-reset]", () => { DEV.mods = DEV.side.map(L => L.map(() => ({}))); saveDev(); dvToast = "調整をリセットしました"; re(); });
+  on("[data-reset]", () => { DEV.mods = DEV.side.map(L => L.map(() => ({}))); saveDev(); dvToast = "開始状態をリセットしました"; re(); });
   q("[data-pick]").forEach(b => b.onclick = () => { if (DEV.side[ss][si] === b.dataset.pick) return; DEV.side[ss][si] = b.dataset.pick; DEV.mods[ss][si] = {}; saveDev(); sfx("decide"); re(); });
   const mod = () => (DEV.mods[ss][si] = DEV.mods[ss][si] || {});
   q("[data-m]").forEach(inp => inp.onchange = () => { const m2 = mod(); if (inp.value === "") delete m2[inp.dataset.m]; else m2[inp.dataset.m] = +inp.value; saveDev(); });
   q("[data-st]").forEach(inp => inp.onchange = () => { const m2 = mod(); m2.st = m2.st || {}; if (inp.value === "") delete m2.st[inp.dataset.st]; else m2.st[inp.dataset.st] = +inp.value; if (!Object.keys(m2.st).length) delete m2.st; saveDev(); });
   q("[data-sb]").forEach(b => b.onclick = () => { const m2 = mod(); m2.st = m2.st || {}; const k = b.dataset.sb; if (m2.st[k]) delete m2.st[k]; else m2.st[k] = k === "dash" ? true : k === "poison" || k === "panic" ? 2 : 1; if (!Object.keys(m2.st).length) delete m2.st; saveDev(); sfx("click"); re(); });
   q("[data-sk]").forEach(sel => sel.onchange = () => { const d = CH[selId], base = d.base || d.sk, m2 = mod(); const cur = Array.isArray(m2.sk) && m2.sk.length === base.length ? m2.sk.slice() : base.map(x => x.k), i = +sel.dataset.sk, j = cur.indexOf(sel.value);
-    if (j >= 0 && j !== i) cur[j] = cur[i];   // 同じスキルが2つにならないよう入れ替える
-    cur[i] = sel.value; if (cur.every((k, n) => k === base[n].k)) delete m2.sk; else m2.sk = cur; saveDev(); sfx("decide"); re(); });
+    if (j >= 0 && j !== i) cur[j] = cur[i]; cur[i] = sel.value; if (cur.every((k, n) => k === base[n].k)) delete m2.sk; else m2.sk = cur; saveDev(); sfx("decide"); re(); });
   on("#dvSkReset", () => { delete mod().sk; saveDev(); re(); });
   { const a = el.querySelector("#dvM0"); if (a) a.onchange = e => { DEV.money[0] = +e.target.value || 0; saveDev(); }; const b = el.querySelector("#dvM1"); if (b) b.onchange = e => { DEV.money[1] = +e.target.value || 0; saveDev(); }; const c = el.querySelector("#dvCpu"); if (c) c.onchange = e => { DEV.cpu = e.target.value; saveDev(); re(); }; }
-  // スキル工房
-  on("#uNew", () => { uDraft = uNew(); sfx("menu"); re(); });
-  on("#uNewB", () => { const d = CH[selId || "kazano"]; uDraft = uNew((d.base || d.sk).find(x => x.c !== "auto").k); sfx("menu"); re(); });
-  on("#uCancel", () => { uDraft = null; re(); });
-  q("[data-ued]").forEach(b => b.onclick = () => { uDraft = clone(USK.find(u => u.id === b.dataset.ued)); sfx("menu"); re(); });
-  q("[data-udup]").forEach(b => b.onclick = () => { const u = clone(USK.find(x => x.id === b.dataset.udup)); u.id = ""; u.n = (u.n + "・改").slice(0, 14); uDraft = u; sfx("menu"); re(); });
-  q("[data-udel]").forEach(b => b.onclick = () => { const u = USK.find(x => x.id === b.dataset.udel); if (!u || !confirm(`「${u.n}」を削除しますか？（カスタムで付けていたキャラは初期スキルに戻ります）`)) return;
-    USK = USK.filter(x => x.id !== u.id); saveUserSkills(); if (uDraft && uDraft.id === u.id) uDraft = null; dvToast = `「${u.n}」を削除しました`; sfx("click"); re(); });
-  q("[data-utry]").forEach(b => b.onclick = () => {   // 選んでいる枠のキャラの、最初の入れ替えられるスキルに付けてキャラ調整へ
-    const [s, i] = DEV.sel, id = DEV.side[s][i], d = CH[id], base = d.base || d.sk, m2 = (DEV.mods[s][i] = DEV.mods[s][i] || {}), k = "u:" + b.dataset.utry;
-    const cur = Array.isArray(m2.sk) && m2.sk.length === base.length ? m2.sk.slice() : base.map(x => x.k); if (!cur.includes(k)) { const j = base.findIndex(x => x.c !== "auto"); if (j < 0) return; cur[j] = k; }
-    m2.sk = cur; DEV.tab = "chara"; saveDev(); dvToast = `${d.name}に付けました。対戦開始で試せます`; sfx("decide"); re(); });
+  q("[data-ch]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.ch.split(":"); DEV.hand = DEV.hand || {}; const v = Math.max(0, Math.min(9, (DEV.hand[k] || 0) + +d)); if (v) DEV.hand[k] = v; else delete DEV.hand[k]; saveDev(); sfx("click"); re(); });
+  on("#lbHandClr", () => { DEV.hand = {}; saveDev(); re(); });
+  // 調整・スキル共通：キャラを選ぶ
+  q("[data-dch]").forEach(b => b.onclick = () => { dvChar = b.dataset.dch; uDraft = null; skPick = false; abReq = false; sfx("click"); re(); });
+  q("[data-goskill]").forEach(b => b.onclick = () => { dvChar = b.dataset.goskill; DEV.tab = "skill"; saveDev(); el.scrollTop = 0; re(); });
+  q("[data-scope]").forEach(b => b.onclick = () => { const [kind, key, v] = b.dataset.scope.split(":"); const box = kind === "char" ? OVR.chars : kind === "skill" ? OVR.skills : OVR.cards;
+    const k2 = kind === "card" && b.dataset.scope.split(":").length > 3 ? b.dataset.scope.split(":").slice(1, -1).join(":") : key, val = b.dataset.scope.split(":").pop();
+    if (kind === "skill" && !box[k2]) box[k2] = { list: skList(k2) }; if (kind === "card" && !box[k2]) box[k2] = {}; if (kind === "char" && !box[k2]) box[k2] = {};
+    box[k2].scope = val; ovrSave(); applyOverrides(true); dvToast = val === "live" ? "本番（通常バトル・メモリー・カスタム）にも反映します" : "開発者モードの対戦だけに反映します"; sfx("click"); re(); });
+  // 調整
+  { const h = el.querySelector("#chHp"); if (h) h.onchange = () => { const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0], v = +h.value; if (!v || v === ORIG.hp[id]) { if (OVR.chars[id]) { delete OVR.chars[id].hp; if (!OVR.chars[id].hp) delete OVR.chars[id]; } } else OVR.chars[id] = { scope: (OVR.chars[id] || {}).scope || "dev", hp: Math.max(1, Math.min(99, v)) }; ovrSave(); applyOverrides(true); re(); }; }
+  on("#chReset", () => { const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0]; delete OVR.chars[id]; ovrSave(); applyOverrides(true); re(); });
+  on("#abOpen", () => { abReq = true; re(); setTimeout(() => { const t = el.querySelector("#abIn"); t && t.focus(); }, 30); });
+  on("#abCancel", () => { abReq = false; re(); });
+  on("#abSend", () => { const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0], t = el.querySelector("#abIn").value.trim(); if (!t) return; reqAdd("アビリティ", `［${CH[id].name}］${t}`); abReq = false; dvToast = "依頼に送りました"; sfx("decide"); re(); });
+  // スキル
+  const skId = () => dvChar && CH[dvChar] ? dvChar : DEV.side[0][0];
+  q("[data-skmv]").forEach(b => b.onclick = () => { const [i, d] = b.dataset.skmv.split(":").map(Number), L = skList(skId()).map(e => ({ ...e })), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; skListSet(skId(), L); sfx("click"); re(); });
+  q("[data-skdel]").forEach(b => b.onclick = () => { const i = +b.dataset.skdel, L = skList(skId()).map(e => ({ ...e })); if (L.length <= 1) { dvToast = "スキルは1つ以上必要です"; return re(); } const r = resolveSk(skId(), L[i]); if (!confirm(`「${r ? r.n : "このスキル"}」を${CH[skId()].name}から外しますか？`)) return; L.splice(i, 1); skListSet(skId(), L); uDraft = null; sfx("click"); re(); });
+  q("[data-skreq]").forEach(b => b.onclick = () => { const r = resolveSk(skId(), skList(skId())[+b.dataset.skreq]); DEV.tab = "req"; DEV.rk = "スキル"; saveDev(); re(); const t = el.querySelector("#rqIn"); if (t) { t.value = `［${CH[skId()].name}］自動スキル「${r ? r.n : ""}」を：`; t.focus(); } });
+  q("[data-sked]").forEach(b => b.onclick = () => { const i = +b.dataset.sked, e = skList(skId())[i];
+    if (e.k.startsWith("u:")) { const u = USK.find(x => "u:" + x.id === e.k); if (u) uDraft = { ...clone(u), row: i, user: true }; }
+    else { const o = origSk(e.k); uDraft = { id: "", row: i, n: e.n || o.n, c: e.c ?? o.c, base: e.k, xt: e.xt || (uSingle(e.k) ? "same" : "enemyRand"), fx: clone(e.fx || []) }; }
+    sfx("menu"); re(); });
+  on("#skReset", () => { if (!confirm(`${CH[skId()].name}のスキルを元に戻しますか？`)) return; delete OVR.skills[skId()]; ovrSave(); applyOverrides(true); uDraft = null; re(); });
+  on("#skNew", () => { uDraft = { ...uNew(), row: null, add: true }; skPick = false; sfx("menu"); re(); });
+  on("#skFrom", () => { skPick = !skPick; uDraft = null; re(); });
+  on("#skPickX", () => { skPick = false; re(); });
+  q("[data-skadd]").forEach(b => b.onclick = () => { const L = skList(skId()).map(e => ({ ...e })); L.push({ k: b.dataset.skadd }); skListSet(skId(), L); skPick = false; dvToast = "追加しました"; sfx("decide"); re(); });
+  q("[data-ued]").forEach(b => b.onclick = () => { const u = USK.find(x => x.id === b.dataset.ued); if (!u) return; uDraft = { ...clone(u), row: null, user: true }; DEV.tab = "skill"; re(); });
+  q("[data-udel]").forEach(b => b.onclick = () => { const u = USK.find(x => x.id === b.dataset.udel); if (!u || !confirm(`「${u.n}」を削除しますか？（付けていたキャラからも外れます）`)) return;
+    USK = USK.filter(x => x.id !== u.id); for (const [cid, o] of Object.entries(OVR.skills)) if (o.list) { o.list = o.list.filter(e => e.k !== "u:" + u.id); if (!o.list.length) delete OVR.skills[cid]; } ovrSave(); saveUserSkills(); applyOverrides(true); uDraft = null; dvToast = `「${u.n}」を削除しました`; re(); });
   if (uDraft) {
     const U = uDraft, nm2 = el.querySelector("#uName");
     nm2.oninput = () => { U.n = nm2.value; el.querySelector("#uPrevN").textContent = U.n || "（名前）"; };
-    q("[data-uc]").forEach(b => b.onclick = () => { U.c = +b.dataset.uc; re(); });
-    q("[data-utg]").forEach(b => b.onclick = () => { U.tg = b.dataset.utg; re(); });
-    q("[data-uxt]").forEach(b => b.onclick = () => { U.xt = b.dataset.uxt; re(); });
-    { const bs = el.querySelector("#uBase"); if (bs) bs.onchange = () => { U.base = bs.value; if (U.xt === "same" && !uSingle(U.base)) U.xt = "enemyRand"; re(); }; }
-    q("[data-ufk]").forEach(s2 => s2.onchange = () => { const e = U.fx[+s2.dataset.ufk], F = UFX[s2.value]; e.k = s2.value; e.n = F.n ? Math.min(F.n[1], Math.max(F.n[0], e.n || F.n[2])) : 1; re(); });
-    q("[data-ufn]").forEach(b => b.onclick = () => { const [i, dd] = b.dataset.ufn.split(":").map(Number), e = U.fx[i], F = UFX[e.k]; e.n = Math.min(F.n[1], Math.max(F.n[0], (e.n || 1) + dd)); re(); });
-    q("[data-ufx]").forEach(b => b.onclick = () => { U.fx.splice(+b.dataset.ufx, 1); re(); });
-    on("#uAdd", () => { U.fx.push({ k: U.base ? "dmg" : "poison", n: U.base ? 1 : 1 }); re(); });
+    q("[data-uc]").forEach(b => b.onclick = () => { U.c = +b.dataset.uc; U.n = nm2.value; re(); });
+    q("[data-utg]").forEach(b => b.onclick = () => { U.tg = b.dataset.utg; U.n = nm2.value; re(); });
+    q("[data-uxt]").forEach(b => b.onclick = () => { U.xt = b.dataset.uxt; U.n = nm2.value; re(); });
+    q("[data-ufk]").forEach(s2 => s2.onchange = () => { const e = U.fx[+s2.dataset.ufk], F = UFX[s2.value]; e.k = s2.value; e.n = F.n ? Math.min(F.n[1], Math.max(F.n[0], e.n || F.n[2])) : 1; U.n = nm2.value; re(); });
+    q("[data-ufn]").forEach(b => b.onclick = () => { const [i, dd] = b.dataset.ufn.split(":").map(Number), e = U.fx[i], F = UFX[e.k]; e.n = Math.min(F.n[1], Math.max(F.n[0], (e.n || 1) + dd)); U.n = nm2.value; re(); });
+    q("[data-ufx]").forEach(b => b.onclick = () => { U.fx.splice(+b.dataset.ufx, 1); U.n = nm2.value; re(); });
+    on("[data-uadd]", () => { U.fx.push({ k: U.base ? "dmg" : "poison", n: 1 }); U.n = nm2.value; re(); });
+    on("#uCancel", () => { uDraft = null; re(); });
     on("#uSave", () => {
       U.n = nm2.value.trim().slice(0, 14);
       if (!U.n) { dvToast = "名前を入れてください"; return re(); }
-      if (!U.base && !U.fx.length) { dvToast = "効果を1つ以上入れてください"; return re(); }
-      const isNew = !U.id; if (isNew) U.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      const i = USK.findIndex(x => x.id === U.id); if (i >= 0) USK[i] = clone(U); else USK.push(clone(U));
-      saveUserSkills(); dvToast = `「${U.n}」を${isNew ? "作りました" : "保存しました"}。カスタムで全キャラが使えます`; uDraft = null; sfx("decide"); re();
+      const id = skId();
+      if (U.row != null && !U.user) {   // 既存スキルの編集 → このキャラのリストの1行を上書き
+        const o = origSk(U.base), L = skList(id).map(e => ({ ...e })), e = { k: U.base };
+        if (U.n !== o.n) e.n = U.n; if (U.c !== o.c) e.c = U.c; if (U.fx.length) { e.fx = clone(U.fx); e.xt = U.xt; }
+        L[U.row] = e; skListSet(id, L); dvToast = `「${U.n}」を保存しました`;
+      } else {
+        if (!U.base && !U.fx.length) { dvToast = "効果を1つ以上入れてください"; return re(); }
+        const isNew = !U.id; if (isNew) U.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const rec = { id: U.id, n: U.n, c: U.c, fx: clone(U.fx) }; if (U.base) { rec.base = U.base; rec.xt = U.xt; } else rec.tg = U.tg;
+        const i = USK.findIndex(x => x.id === U.id); if (i >= 0) USK[i] = rec; else USK.push(rec); saveUserSkills();
+        if (U.add) { const L = skList(id).map(e => ({ ...e })); L.push({ k: "u:" + U.id }); skListSet(id, L); }
+        applyOverrides(true); dvToast = `「${U.n}」を${isNew ? "作りました" : "保存しました"}（カスタムでも全キャラが使えます）`;
+      }
+      uDraft = null; sfx("decide"); re();
     });
-    on("#uMark", () => { const L = markLoad(); L.push({ t: `スキル「${nm2.value || "名前未定"}」：${uskText(U)} ／ ほしい効果：（ここに書く）`, at: Date.now() }); markSave(L); DEV.tab = "mark"; saveDev(); dvToast = "★要導入に下書きを追加しました。ほしい効果を書き足してください"; re(); });
+    on("#uMark", () => { reqAdd("スキル", `［${CH[skId()].name}］スキル「${nm2.value || "名前未定"}」：${uskText(U)} ／ ほしい効果：`); DEV.tab = "req"; saveDev(); uDraft = null; dvToast = "依頼に下書きを送りました。続きは依頼タブで書き足せます"; re(); });
   }
-  // ★要導入
-  on("#mkAdd", () => { const t = el.querySelector("#mkIn").value.trim(); if (!t) return; const L = markLoad(); L.push({ t, at: Date.now() }); markSave(L); sfx("decide"); re(); });
-  q("[data-mkd]").forEach(b => b.onclick = () => { const L = markLoad(), x = L[+b.dataset.mkd]; x.done = !x.done; markSave(L); re(); });
-  q("[data-mkx]").forEach(b => b.onclick = () => { if (!confirm("このメモを削除しますか？")) return; const L = markLoad(); L.splice(+b.dataset.mkx, 1); markSave(L); re(); });
-  on("#mkClean", () => { markSave(markLoad().filter(x => !x.done)); re(); });
-  on("#mkCopy", () => {
-    const t = "【SELECTEAR ★要導入】\n" + markLoad().filter(x => !x.done).map((x, i) => `${i + 1}. ${x.t}`).join("\n");
-    const ok = () => { dvToast = "コピーしました。そのまま貼り付けて依頼してください"; re(); };
-    const fb = () => { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove(); ok(); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
-  });
-  const go = auto => { sfx("power"); start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], hand: clone(DEV.hand || {}), deck: clone(DEV.deck || {}) }); };
+  // カード
+  q("[data-cf]").forEach(b => b.onclick = () => { cFilter = b.dataset.cf; sfx("click"); re(); });
+  on("#cNew", () => { cDraft = { ...cNew(), q: 2 }; sfx("menu"); re(); });
+  q("[data-csel]").forEach(b => b.onclick = () => { const k = b.dataset.csel, d2 = CARDS[k], o = OVR.cards[k] || {};
+    if (d2.user) { const u = USC.find(x => "uc_" + x.id === k); if (u) cDraft = { ...clone(u), cid: k, q: o.q ?? 0, mode: "user" }; }
+    else { const od = ORIG.cards[k]; cDraft = { cid: k, mode: "orig", n: o.n || "", c: o.c ?? od.c, q: o.q ?? od.q, xt: o.xt || "same", fx: clone(o.fx || []) }; }
+    sfx("menu"); re(); el.querySelector(".usked") && el.querySelector(".usked").scrollIntoView({ block: "nearest" }); });
+  if (cDraft) {
+    const C = cDraft, nm3 = el.querySelector("#cName"), keepN = () => { if (nm3) C.n = nm3.value; };
+    if (nm3) nm3.oninput = () => { C.n = nm3.value; const p = el.querySelector("#cPrevN"); if (p) p.textContent = C.n || "（名前）"; };
+    q("[data-ck]").forEach(b => b.onclick = () => { keepN(); C.k = b.dataset.ck; if (C.k === "トラップ" && !TRTG[C.tg]) C.tg = "attacker"; if (C.k !== "トラップ" && !UCTG[C.tg]) C.tg = "enemy"; re(); });
+    q("[data-cc]").forEach(b => b.onclick = () => { keepN(); C.c = +b.dataset.cc; re(); });
+    q("[data-cq]").forEach(b => b.onclick = () => { keepN(); C.q = +b.dataset.cq; re(); });
+    q("[data-ctg]").forEach(b => b.onclick = () => { keepN(); C.tg = b.dataset.ctg; re(); });
+    q("[data-ctr]").forEach(b => b.onclick = () => { keepN(); C.trig = b.dataset.ctr; re(); });
+    q("[data-cxt]").forEach(b => b.onclick = () => { keepN(); C.xt = b.dataset.cxt; re(); });
+    q("[data-cfk]").forEach(s2 => s2.onchange = () => { keepN(); const e = C.fx[+s2.dataset.cfk], F = UFX[s2.value]; e.k = s2.value; e.n = F.n ? Math.min(F.n[1], Math.max(F.n[0], e.n || F.n[2])) : 1; re(); });
+    q("[data-cfn]").forEach(b => b.onclick = () => { keepN(); const [i, dd] = b.dataset.cfn.split(":").map(Number), e = C.fx[i], F = UFX[e.k]; e.n = Math.min(F.n[1], Math.max(F.n[0], (e.n || 1) + dd)); re(); });
+    q("[data-cfx]").forEach(b => b.onclick = () => { keepN(); C.fx.splice(+b.dataset.cfx, 1); re(); });
+    on("[data-cadd]", () => { keepN(); C.fx.push({ k: "poison", n: 1 }); re(); });
+    on("#cCancel", () => { cDraft = null; re(); });
+    on("#cReset", () => { delete OVR.cards[C.cid]; ovrSave(); applyOverrides(true); cDraft = null; dvToast = "元に戻しました"; re(); });
+    on("#cDel", () => { if (!confirm(`「${C.n}」を削除しますか？`)) return; USC = USC.filter(x => x.id !== C.id); delete OVR.cards["uc_" + C.id]; if (DEV.hand) delete DEV.hand["uc_" + C.id]; ovrSave(); saveDev(); saveUserCards(); applyOverrides(true); cDraft = null; dvToast = "削除しました"; re(); });
+    on("#cSave", () => {
+      keepN();
+      if (C.mode === "orig") {
+        const od = ORIG.cards[C.cid], o = { scope: (OVR.cards[C.cid] || {}).scope || "dev" }; const n = (C.n || "").trim();
+        if (n && n !== od.n) o.n = n.slice(0, 14); if (C.c !== od.c) o.c = C.c; if (C.q !== od.q) o.q = C.q; if (C.fx.length) { o.fx = clone(C.fx); o.xt = C.xt || "same"; }
+        if (Object.keys(o).length > 1) OVR.cards[C.cid] = o; else delete OVR.cards[C.cid];
+        ovrSave(); applyOverrides(true); dvToast = "保存しました"; cDraft = null; sfx("decide"); return re();
+      }
+      C.n = (C.n || "").trim().slice(0, 14);
+      if (!C.n) { dvToast = "名前を入れてください"; return re(); }
+      if (!C.fx.length) { dvToast = "効果を1つ以上入れてください"; return re(); }
+      const isNew = !C.id; if (isNew) C.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const rec = { id: C.id, n: C.n, k: C.k, c: C.c, tg: C.tg, fx: clone(C.fx) }; if (C.k === "トラップ") rec.trig = C.trig || "target";
+      const i = USC.findIndex(x => x.id === C.id); if (i >= 0) USC[i] = rec; else USC.push(rec);
+      const cid = "uc_" + C.id; OVR.cards[cid] = { scope: (OVR.cards[cid] || {}).scope || "dev", q: C.q ?? 2 }; ovrSave();
+      saveUserCards(); applyOverrides(true); dvToast = `「${C.n}」を${isNew ? "作りました（開発者モードの山札に入ります）" : "保存しました"}`; cDraft = null; sfx("decide"); re();
+    });
+    on("#cMark", () => { reqAdd("カード", `カード「${C.n || (ORIG.cards[C.cid] || {}).n || "名前未定"}」：ほしい変更・効果：`); DEV.tab = "req"; saveDev(); cDraft = null; dvToast = "依頼に下書きを送りました"; re(); });
+  }
+  // 演出・サウンドトラック
+  q("[data-stp]").forEach(b => b.onclick = () => { const t = SOUNDTRACK().find(x => x.id === b.dataset.stp); if (!t) return; if (stPlay === t.id) { stPlay = null; dvmTo(DEV_BGM); } else { stPlay = t.id; dvmTo(t.src); } re(); });
+  on("#stBack", () => { stPlay = null; dvmTo(DEV_BGM); re(); });
+  q("[data-lch]").forEach(b => b.onclick = () => { labCh = b.dataset.lch; sfx("click"); re(); });
+  q("[data-lcut]").forEach(b => b.onclick = () => labCut(labCh && CH[labCh] ? labCh : DEV.side[0][0], b.dataset.lcut));
+  q("[data-lshow]").forEach(b => b.onclick = () => { stPlay = null; labShow(b.dataset.lshow); });
+  // 背景
+  q("[data-bgv]").forEach(b => b.onclick = () => { bgView = b.dataset.bgv; sfx("click"); re(); });
+  on("#bgClose", () => { bgView = null; re(); });
+  // 依頼
+  q("[data-rk]").forEach(b => b.onclick = () => { const t = el.querySelector("#rqIn").value; DEV.rk = b.dataset.rk; saveDev(); re(); el.querySelector("#rqIn").value = t; });
+  on("#rqAdd", () => { const t = el.querySelector("#rqIn"); if (!reqAdd(DEV.rk || "一般", t.value)) return; t.value = ""; dvToast = REQ.online ? "送りました。私が確認します" : "この端末に保存しました"; sfx("decide"); setTimeout(re, REQ.online ? 400 : 0); });
+  on("#rqUp", () => { const L = markLoad(); for (const x of L.filter(x => !x.done)) reqAdd(x.kind || "一般", x.t); markSave(L.filter(x => x.done)); dvToast = "送りました"; setTimeout(re, 500); });
+  q("[data-rqd]").forEach(b => b.onclick = () => { reqUpd(b.dataset.rqd, { status: "done" }); setTimeout(re, REQ.online ? 400 : 0); });
+  q("[data-rqx]").forEach(b => b.onclick = () => { if (!confirm("この依頼を削除しますか？")) return; reqDel(b.dataset.rqx); setTimeout(re, REQ.online ? 400 : 0); });
+  const go = auto => { sfx("power"); dvmStop(400, true); stPlay = null; start([...DEV.side[0]], [...DEV.side[1]], { dev: true, auto, cpu: DEV.cpu, mods: clone(DEV.mods), money: [...DEV.money], hand: clone(DEV.hand || {}) }); };
   on("#dvStart", () => go(false));
   on("#dvAuto", () => go(true));
 }
@@ -5842,7 +6109,7 @@ const eqIcon = (slot, r) => `<i class="eqi" style="--rc:${r ? EQ_RC[r] : "rgba(2
 const LOOKS = { kazano: [["カード", null], ["立ち絵", "img/stand_kazano.webp"], ["後ろ姿", "img/extra/back_kazano.webp"]] };
 let cuLook = 0, cuSwap = null, cuMem = false, cuTap = { n: 0, t: 0 };
 function openCustom(sel, pick) {
-  bootCover(false); applySkillSets();
+  bootCover(false); applyOverrides(false); applySkillSets();
   S = null; $("app").hidden = true; closeDrawer(); applyBg();
   let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
   const ids = cuMem ? MEM_CU : IDS.filter(id => CH[id].rank), cur = sel && ids.includes(sel) ? sel : ids[0], d = CH[cur], SL = SKSETS[cur] || d.sk;
@@ -5892,7 +6159,7 @@ function openCustom(sel, pick) {
 
 /* ---------- boot: #battle=id,id,id (from the gacha) / #dev ---------- */
 (function boot() {
-  loadUserCards();
+  captureOrig(); loadUserCards(); applyOverrides(false); applySkillSets();
   const h = decodeURIComponent(location.hash.slice(1));
   const m = h.match(/^memory=(\w+)&team=([\w,]+)(&hard=1)?/);
   if (m && MEMORIES[m[1]]) {

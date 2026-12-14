@@ -1104,7 +1104,34 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
   }
   function closeBattle() { const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
-  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); });
+  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && k.startsWith("req:")) reqBridge(e.data); });
+  /* 依頼：開発者モードの依頼を共有データベースに置く（Claude が直接読める） */
+  const RQ = { db: null, ready: false, items: [], want: false, unsub: null };
+  function rqPost() { const f = $("battleFrame"); if (!RQ.want || !f || !f.contentWindow) return; try { f.contentWindow.postMessage({ selectear: "req:data", online: !!RQ.db, items: RQ.items }, "*"); } catch {} }
+  function rqStart() {
+    if (RQ.ready) return; RQ.ready = true;
+    const fall = setTimeout(rqPost, 10000);
+    (async () => {
+      try { const c = window.claude; RQ.db = c && c.use ? await c.use("db") : null; } catch { RQ.db = null; }
+      clearTimeout(fall);
+      if (!RQ.db) { rqPost(); return; }
+      try {
+        RQ.unsub = RQ.db.collection("requests").onSnapshot(snap => {
+          RQ.items = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, kind: String(v.kind || "other"), t: String(v.t || ""), at: +v.at || 0, status: String(v.status || "new"), reply: v.reply ? String(v.reply) : "" }; }).sort((a, b) => b.at - a.at);
+          rqPost();
+        }, () => { RQ.db = null; rqPost(); });
+      } catch { RQ.db = null; rqPost(); }
+    })();
+  }
+  async function reqBridge(d) {
+    if (d.selectear === "req:sub") { RQ.want = true; if (RQ.ready) rqPost(); else rqStart(); return; }
+    if (!RQ.db) return;
+    try {
+      if (d.selectear === "req:add" && d.item) await RQ.db.collection("requests").add({ kind: String(d.item.kind || "other").slice(0, 20), t: String(d.item.t || "").slice(0, 2000), at: Date.now(), status: "new" });
+      else if (d.selectear === "req:upd" && d.id) { const p = {}; if (d.patch && typeof d.patch.status === "string") p.status = d.patch.status.slice(0, 20); if (Object.keys(p).length) await RQ.db.doc("requests/" + d.id).update(p); }
+      else if (d.selectear === "req:del" && d.id) await RQ.db.doc("requests/" + d.id).delete();
+    } catch (err) { console.warn("依頼の保存に失敗", err); }
+  }
   $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => teamId(m.id, m.ura)).join(","), "result"); });
   $("redraw").addEventListener("click", () => { if ($("redraw").disabled) return; mode = lastMode; paintMode(); $("drawBtn").click(); });
   $("toMenu").addEventListener("click", () => { se("tap"); show("menu"); });
