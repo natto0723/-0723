@@ -1337,6 +1337,10 @@ body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 
 .mo-line { margin: 0; min-height: 2.6em; font: 700 clamp(17px, 4.4vw, 26px)/1.5 var(--font-body); color: #fff; letter-spacing: .06em; text-shadow: 0 2px 6px #000; }
 .mo.last .mo-line { font-family: var(--font-display); font-size: clamp(22px, 6vw, 36px); color: #fff; text-shadow: 0 0 14px var(--mc), 0 0 30px var(--mc), 0 3px 0 #000; }
 .mo-line.in { animation: moLine .35s ease-out; }
+.mo-talk { transition: opacity .6s, transform .6s cubic-bezier(.2, .8, .2, 1), background .4s, border-color .4s, box-shadow .4s, bottom .5s; }
+.mo.last .mo-talk { background: transparent; border-color: transparent; box-shadow: none; bottom: 38%; text-align: center; }
+.mo.last .mo-who, .mo.last .mo-next { opacity: 0; transition: opacity .3s; }
+.mo.last .mo-line { font-size: clamp(22px, 6.6vw, 60px); line-height: 1.3; }
 @keyframes moLine { from { opacity: 0; transform: translateY(6px); } }
 .mo-next { position: absolute; right: 18px; bottom: 8px; font-style: normal; color: var(--mc); font-size: 12px; animation: dot 1s infinite; }
 /* boss card */
@@ -1384,44 +1388,75 @@ body.wide > .gstrip .bossbar.in { animation: bbIn 1.1s cubic-bezier(.2, .8, .2, 
 .mo-cond .w i { background: #ffd34d; } .mo-cond .l { font-size: clamp(13px, 3.6vw, 16px); color: #cfc8de; } .mo-cond .l i { background: #ff5b7a; }
 .mo-cond small { display: block; margin-top: 10px; font: 600 11px var(--font-body); color: #9a93ad; }
 /* ウルトラミキサー／タイムベルト演出 */
-.drx { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: rgba(4, 6, 16, 0); transition: background .5s, opacity .5s; overflow: hidden; }
-.drx.on { background: rgba(4, 6, 16, .62); } .drx.out { opacity: 0; }
-.drx-title { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) scale(1.6); opacity: 0; text-align: center; font: 400 clamp(36px, 10vw, 84px)/1.1 var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 0 0 18px #3fb6ff, 0 0 40px #3fb6ff, 0 5px 0 #000; transition: transform .5s cubic-bezier(.2, .9, .3, 1.2), opacity .4s, top .5s; pointer-events: none; }
+.drx { --c: #3fb6ff; position: fixed; inset: 0; z-index: 300; overflow: hidden; background: rgba(4, 6, 16, 0); transition: background .45s, opacity .5s; }
+.drx.on { background: rgba(4, 6, 16, .66); } .drx.out { opacity: 0; }
+.drx-rays { position: absolute; left: 50%; top: 58%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 30%, transparent) 0 5deg, transparent 5deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 45%); mask-image: radial-gradient(circle, #000 0, transparent 45%); opacity: 0; transition: opacity .6s, background .4s; animation: moSpin 14s linear infinite; }
+.drx.on .drx-rays { opacity: 1; }
+.drx-title { position: absolute; left: 0; right: 0; top: 14%; text-align: center; font: 400 clamp(34px, 9vw, 76px)/1.1 var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 0 0 18px #3fb6ff, 0 0 40px #3fb6ff, 0 5px 0 #000; opacity: 0; transform: scale(1.8); transition: transform .5s cubic-bezier(.2, .9, .3, 1.3), opacity .35s, top .5s; pointer-events: none; }
 .drx-title small { display: block; font: 800 13px var(--font-num); letter-spacing: .6em; color: #8fd4ff; text-shadow: none; }
-.drx-title span { display: block; margin-top: 6px; font: 700 14px var(--font-body); letter-spacing: .2em; color: #cfe8ff; text-shadow: 0 2px 4px #000; }
-.drx.on .drx-title { opacity: 1; transform: translateY(-50%) scale(1); }
-.drx.go .drx-title { top: 9%; transform: translateY(0) scale(.45); }
-.drx.tb .drx-title { text-shadow: 0 0 18px #4ce39a, 0 0 40px #4ce39a, 0 5px 0 #000; } .drx.tb .drx-title small { color: #9dffc9; }
-.drx-stage { --c: #3fb6ff; position: relative; width: min(84vw, 560px); height: min(56vh, 420px); }
-.drx-stage img { position: absolute; top: 50%; width: min(34vw, 190px); aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 12px; border: 2px solid var(--c); box-shadow: 0 0 20px var(--c); }
-.drx-a { left: 0; transform: translate(-60vw, -50%) rotate(-14deg); }
-.drx-b { right: 0; transform: translate(60vw, -50%) rotate(14deg); }
-.drx-stage.run .drx-a { animation: drxA .85s cubic-bezier(.5, 0, .9, .6) forwards; }
-.drx-stage.run .drx-b { animation: drxB .85s cubic-bezier(.5, 0, .9, .6) forwards; }
-@keyframes drxA { 0% { transform: translate(-60vw, -50%) rotate(-14deg); } 55% { transform: translate(0, -50%) rotate(-6deg); } 100% { left: 50%; transform: translate(-50%, -50%) rotate(0); } }
-@keyframes drxB { 0% { transform: translate(60vw, -50%) rotate(14deg); } 55% { transform: translate(0, -50%) rotate(6deg); } 100% { right: 50%; transform: translate(50%, -50%) rotate(0); } }
-.drx-x { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 42px var(--font-num); font-style: normal; color: #fff; text-shadow: 0 0 12px var(--c); opacity: .9; transition: opacity .2s; }
-.drx-stage.hit .drx-a, .drx-stage.hit .drx-b, .drx-stage.hit .drx-x { opacity: 0; transition: opacity .15s; }
-.drx-f { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
-.drx-f img { position: static; transform: none; width: min(40vw, 220px); box-shadow: 0 0 30px var(--c), 0 0 60px var(--c); border-width: 3px; }
-.drx-f b { font: 900 clamp(16px, 4.4vw, 24px) var(--font-body); color: #fff; text-shadow: 0 0 10px var(--c), 0 2px 0 #000; white-space: nowrap; }
-.drx-f small { font: 700 12px var(--font-body); color: #d8e6ff; }
-.drx-stage.hit .drx-f { animation: drxF .45s cubic-bezier(.2, .9, .3, 1.3) forwards; }
-@keyframes drxF { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-.drx-row { position: absolute; left: 50%; bottom: max(18px, 4vh); transform: translateX(-50%); display: flex; gap: 8px; width: max-content; max-width: calc(100vw - 24px); justify-content: center; transition: bottom .6s, transform .6s; }
-.drx-mini { width: min(17vw, 86px); display: flex; flex-direction: column; align-items: center; gap: 3px; animation: drxMini .4s cubic-bezier(.2, .9, .3, 1.3); }
-.drx-mini img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 8px; border: 2px solid var(--c); box-shadow: 0 0 12px var(--c); }
-.drx-mini b { font: 800 9.5px/1.2 var(--font-body); color: #fff; text-align: center; text-shadow: 0 1px 2px #000; }
-@keyframes drxMini { from { transform: translateY(30px) scale(.6); opacity: 0; } }
-.drx.all .drx-row { bottom: 50%; transform: translate(-50%, 50%) scale(1.5); }
-@media (max-width: 640px) { .drx-row { gap: 5px; } .drx-mini { width: 17vw; } .drx.all .drx-row { transform: translate(-50%, 50%) scale(1.05); } }
-.tb-card { position: relative; width: min(42vw, 200px); aspect-ratio: 3 / 4.2; margin-top: 8vh; opacity: 0; transition: opacity .4s; }
-.drx.go .tb-card, .drx.tb.on .tb-card { opacity: 1; }
-.drx.tb.on .drx-title { top: 12%; transform: translateY(0) scale(.55); transition-delay: .5s; }
-.tb-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; border: 2px solid #4ce39a; box-shadow: 0 0 24px #4ce39a; transition: opacity .5s, filter .5s; }
-.tb-card .n { opacity: 0; } .drx.swap .tb-card .o { opacity: 0; filter: brightness(3); } .drx.swap .tb-card .n { opacity: 1; }
-.tb-name { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; font: 800 clamp(15px, 4vw, 22px) var(--font-body); color: #fff; opacity: 0; transition: opacity .4s .6s; text-shadow: 0 2px 4px #000; }
-.drx.tb.on .tb-name { opacity: 1; } .tb-name s { color: #9aa3b5; text-decoration-color: #ff5b7a; } .tb-name i { font-style: normal; color: #4ce39a; } .tb-name b { opacity: .3; transition: opacity .4s; } .drx.swap .tb-name b { opacity: 1; color: #fff; text-shadow: 0 0 12px #4ce39a; }
+.drx.on .drx-title { opacity: 1; transform: none; }
+.drx.go .drx-title { top: 3%; transform: scale(.5); }
+/* mixer */
+.drx-mixer { position: absolute; left: 50%; top: 58%; width: min(78vw, 440px); transform: translate(-50%, -50%) translateY(-120vh) rotate(-12deg); transition: transform .7s cubic-bezier(.3, 1.4, .4, 1), top .5s, width .5s; }
+.drx-mixer img { width: 100%; display: block; filter: drop-shadow(0 0 18px var(--c)) drop-shadow(0 10px 24px rgba(0, 0, 0, .6)); transition: filter .3s; }
+.drx.on .drx-mixer { transform: translate(-50%, -50%); }
+.drx.go .drx-mixer { top: 72%; width: min(64vw, 360px); }
+.drx-core { position: absolute; left: 50%; top: 52%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff, var(--c) 45%, transparent 70%); opacity: .35; mix-blend-mode: screen; animation: drxCore 1s ease-in-out infinite; }
+@keyframes drxCore { 50% { opacity: .8; transform: translate(-50%, -50%) scale(1.25); } }
+.drx-mixer.chug { animation: drxChug .45s linear; }
+@keyframes drxChug { 0%, 100% { transform: translate(-50%, -50%); } 20% { transform: translate(-52%, -49%) rotate(-3deg) scaleY(.94); } 40% { transform: translate(-48%, -51%) rotate(3deg) scaleY(1.06); } 60% { transform: translate(-51%, -50%) rotate(-2deg); } 80% { transform: translate(-49%, -50%) rotate(2deg); } }
+/* cards sucked into the funnel, fused card shoots out */
+.drx-stage { position: absolute; inset: 0; pointer-events: none; }
+.drx-stage > img { position: absolute; top: 30%; width: min(30vw, 160px); aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 10px; border: 2px solid var(--c); box-shadow: 0 0 18px var(--c); }
+.drx-a { left: 50%; transform: translate(-60vw, -50%) rotate(-20deg); }
+.drx-b { left: 50%; transform: translate(60vw, -50%) rotate(20deg); }
+.drx-stage.run .drx-a { animation: drxSuckA 1.05s cubic-bezier(.4, 0, .7, .3) forwards; }
+.drx-stage.run .drx-b { animation: drxSuckB 1.05s cubic-bezier(.4, 0, .7, .3) forwards; }
+@keyframes drxSuckA { 0% { transform: translate(-60vw, -50%) rotate(-20deg); } 45% { transform: translate(-115%, -50%) rotate(-8deg) scale(1); } 100% { top: 56%; transform: translate(-50%, -50%) rotate(-540deg) scale(.05); opacity: .4; } }
+@keyframes drxSuckB { 0% { transform: translate(60vw, -50%) rotate(20deg); } 45% { transform: translate(15%, -50%) rotate(8deg) scale(1); } 100% { top: 56%; transform: translate(-50%, -50%) rotate(540deg) scale(.05); opacity: .4; } }
+.drx-f { position: absolute; left: 50%; top: 34%; display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translate(-50%, 60%) scale(.1); opacity: 0; }
+.drx-f img { width: min(36vw, 200px); aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 12px; border: 3px solid var(--c); box-shadow: 0 0 30px var(--c), 0 0 70px var(--c); }
+.drx-f b { font: 900 clamp(15px, 4.2vw, 24px) var(--font-body); color: #fff; text-shadow: 0 0 10px var(--c), 0 2px 0 #000; white-space: nowrap; }
+.drx-f small { font: 700 12px var(--font-body); color: #d8e6ff; text-shadow: 0 1px 2px #000; }
+.drx-stage.hit .drx-f { animation: drxOut .55s cubic-bezier(.2, 1.3, .4, 1) forwards; }
+@keyframes drxOut { 0% { transform: translate(-50%, 60%) scale(.1); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.drx-spark { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px var(--c), 0 0 20px var(--c); animation: drxSpark .9s ease-out forwards; }
+@keyframes drxSpark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+/* final: the five come out together */
+.drx-row { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); display: flex; gap: 10px; width: max-content; max-width: calc(100vw - 20px); justify-content: center; }
+.drx-mini { width: min(17vw, 110px); display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0; transform: translateY(40vh) scale(.2); }
+.drx.all .drx-mini { animation: drxMini .6s cubic-bezier(.2, 1.3, .4, 1) forwards; }
+.drx.all .drx-mini:nth-child(2) { animation-delay: .08s; } .drx.all .drx-mini:nth-child(3) { animation-delay: .16s; } .drx.all .drx-mini:nth-child(4) { animation-delay: .24s; } .drx.all .drx-mini:nth-child(5) { animation-delay: .32s; }
+@keyframes drxMini { to { opacity: 1; transform: none; } }
+.drx-mini img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; border-radius: 9px; border: 2px solid var(--c); box-shadow: 0 0 16px var(--c); }
+.drx-mini b { font: 800 clamp(9px, 2.4vw, 12px)/1.25 var(--font-body); color: #fff; text-align: center; text-shadow: 0 1px 3px #000; }
+.drx.all .drx-mixer { top: 84%; width: min(44vw, 240px); opacity: .55; transition: top .5s, width .5s, opacity .5s; }
+@media (max-width: 640px) { .drx-row { gap: 5px; } .drx-mini { width: 18vw; } }
+/* time belt */
+.tb-rings { position: absolute; left: 50%; top: 52%; width: min(90vw, 560px); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.tb-rings i { position: absolute; inset: 0; border-radius: 50%; border: 3px dashed rgba(76, 227, 154, .55); box-shadow: 0 0 20px rgba(76, 227, 154, .35); animation: tbRing 6s linear infinite; }
+.tb-rings i:nth-child(2) { inset: 12%; border-style: dotted; border-color: rgba(255, 79, 216, .6); animation-duration: 4s; animation-direction: reverse; }
+.tb-rings i:nth-child(3) { inset: 26%; border-width: 2px; animation-duration: 3s; }
+@keyframes tbRing { to { transform: rotate(360deg); } }
+.drx.tb.on .tb-rings { opacity: 1; } .drx.tb.rew .tb-rings i { animation-duration: .7s; animation-direction: reverse; }
+.drx.tb .drx-title { text-shadow: 0 0 18px #4ce39a, 0 0 40px #ff4fd8, 0 5px 0 #000; } .drx.tb .drx-title small { color: #9dffc9; }
+.tb-belt { position: absolute; left: 50%; top: 42%; width: min(80vw, 440px); transform: translate(-50%, -50%) scale(.2) rotate(-30deg); opacity: 0; transition: transform .6s cubic-bezier(.2, 1.4, .4, 1), opacity .4s, top .5s, width .5s; }
+.tb-belt img { width: 100%; display: block; border-radius: 18px; -webkit-mask-image: radial-gradient(ellipse at center, #000 55%, transparent 72%); mask-image: radial-gradient(ellipse at center, #000 55%, transparent 72%); }
+.drx.tb.on .tb-belt { opacity: 1; transform: translate(-50%, -50%); }
+.drx.tb.rew .tb-belt { top: 84%; width: min(50vw, 260px); opacity: .7; }
+.drx.tb.rew .drx-title { top: 3%; transform: scale(.5); }
+.tb-card { position: absolute; left: 50%; top: 44%; width: min(42vw, 210px); aspect-ratio: 3 / 4.2; transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: opacity .4s, transform .5s cubic-bezier(.2, 1.3, .4, 1); }
+.drx.tb.rew .tb-card { opacity: 1; transform: translate(-50%, -50%); }
+.tb-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; border: 3px solid #4ce39a; box-shadow: 0 0 26px #4ce39a; transition: opacity .35s, filter .35s; }
+.drx.tb.rew .tb-card .o { animation: tbRew 1.2s steps(12) forwards; }
+@keyframes tbRew { 0% { filter: none; } 100% { filter: hue-rotate(-300deg) saturate(2) brightness(1.4); } }
+.tb-card .n { opacity: 0; } .drx.swap .tb-card .o { opacity: 0; } .drx.swap .tb-card .n { opacity: 1; animation: tbPop .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes tbPop { from { transform: scale(1.25); filter: brightness(2.5); } }
+.tb-scan { position: absolute; inset: 0; border-radius: 12px; background: repeating-linear-gradient(0deg, rgba(76, 227, 154, .25) 0 2px, transparent 2px 6px); opacity: 0; animation: tbScan .4s linear infinite; }
+.drx.tb.rew:not(.swap) .tb-scan { opacity: 1; } @keyframes tbScan { to { background-position: 0 12px; } }
+.tb-name { position: absolute; left: 0; right: 0; top: calc(44% + min(29vw, 147px) + 14px); margin: 0; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 12px; font: 800 clamp(15px, 4vw, 22px) var(--font-body); color: #fff; opacity: 0; transition: opacity .4s; text-shadow: 0 2px 4px #000; }
+.drx.tb.rew .tb-name { opacity: 1; } .tb-name s { color: #9aa3b5; text-decoration: none; transition: text-decoration-color .3s; } .drx.swap .tb-name s { text-decoration: line-through 2px #ff5b7a; }
+.tb-name i { font-style: normal; color: #4ce39a; } .tb-name b { opacity: .25; transition: opacity .4s, text-shadow .4s; } .drx.swap .tb-name b { opacity: 1; text-shadow: 0 0 14px #4ce39a, 0 2px 4px #000; }
 /* round + turn order: a framed strip that scrolls sideways like the hand (wheel / swipe), never under the boss bar */
 .top { gap: 0; }
 .top .round { flex: none; align-self: stretch; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 8px; border-radius: 12px 0 0 12px; background: linear-gradient(135deg, rgba(176, 92, 255, .35), rgba(20, 14, 34, .92)); border: 1px solid rgba(176, 92, 255, .6); border-right: 0; color: #fff; font-size: 14px; }
@@ -2294,6 +2329,7 @@ function checkWin() {
   if (S.memory === "chii") chiiCry();
   if (S.winner !== null) return;
   const l0 = lostCount(0) >= lostNeed(0), l1 = S.memory === "wither" ? members(1).some(x => x.id === "wither" && x.lost) : S.memory === "shadow" ? members(1).some(x => x.id === "shadow" && x.lost) : S.memory === "panda" ? members(1).some(x => x.id === "pandaron" && x.lost) : S.memory === "dora" ? members(1).every(x => x.lost) : S.memory === "chii" ? members(1).every(x => x.lost) : lostCount(1) >= lostNeed(1);
+  if (S.memory === "dora" && !S.drMixed && members(1).every(x => x.lost)) { S.drMixed = true; drUltraMix(); return; }   // 全滅した瞬間にウルトラミキサー
   if (S.memory === "dora") { const a = members(0).every(x => x.lost); if (a && l1) S.winner = "draw"; else if (a) S.winner = 1; else if (l1) S.winner = 0; return; }   // 先に全滅した方の負け
   if (l0 && l1) S.winner = "draw"; else if (l0) S.winner = 1; else if (l1) S.winner = 0;
 }
@@ -3636,6 +3672,7 @@ addEventListener("pointerdown", e => { TILT.x = e.clientX; TILT.y = e.clientY; T
 function setArt(el, url) { const a = el.querySelector(".art"); if (a) a.style.backgroundImage = `url(${url})`; el.dataset.art = url; }
 function fighterEl(c) {
   let el = elOf(c.uid);
+  if (el && el.dataset.nm !== fullName(c)) { el.dataset.nm = fullName(c); const q = el.querySelector(".nm"); if (q) q.textContent = fullName(c); }
   if (!el) {
     el = document.createElement("article");
     el.className = "f xf " + (c.side === 0 ? "ally" : "enemy"); el.dataset.u = c.uid; el.dataset.nm = fullName(c); el.tabIndex = 0; el.setAttribute("role", "button");
@@ -4024,11 +4061,12 @@ function onCard(kuid, el) {
   if (!humanTurn()) return;
   const c = ch(S.turnUid), s = c.side, k = sideOf(s).hand.find(x => x.uid === kuid); if (!k || !canPlay(s, k, c)) { sfx("click"); return; }
   const d = CARDS[k.cid]; sfx("click"); UI.pendingCard = kuid;
-  if (d.tg === "event") { askOptions("壊すイベントを選ぶ", S.events.map(e => [e.uid, `${e.name}（残り${e.left}）`]), true).then(v => { UI.pendingCard = null; reactThen(c, d.k, null, () => act(() => playCard(s, kuid, null, c, v))); }); return; }
-  if (d.tg === "hand") { UI.mode = "prompt"; UI.promptHTML = `<span>複製するカードをタップ</span><button type="button" data-cancel>やめる</button>`; UI.dubPick = v => { UI.pendingCard = null; UI.mode = "main"; act(() => playCard(s, kuid, null, c, v)); }; render(); return; }
+  const hid = genwaku(s);
+  if (d.tg === "event") { askOptions(hid ? "「？？？」の対象を選ぶ" : "壊すイベントを選ぶ", S.events.map(e => [e.uid, `${e.name}（残り${e.left}）`]), true).then(v => { UI.pendingCard = null; reactThen(c, d.k, null, () => act(() => playCard(s, kuid, null, c, v))); }); return; }
+  if (d.tg === "hand") { UI.mode = "prompt"; UI.promptHTML = `<span>${hid ? "「？？？」の対象のカードをタップ" : "複製するカードをタップ"}</span><button type="button" data-cancel>やめる</button>`; UI.dubPick = v => { UI.pendingCard = null; UI.mode = "main"; act(() => playCard(s, kuid, null, c, v)); }; render(); return; }
   const ts = cardTargets(s, k, c);
   if (d.tg === "none" || (k.cid === "skillcard" && !ts.length)) { UI.pendingCard = null; reactThen(c, d.k, null, () => act(() => playCard(s, kuid, null, c))); return; }
-  setTargets(ts, `「${k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]].n : d.n}」の対象を選ぶ`, uid => { UI.pendingCard = null; reactThen(c, d.k, uid, () => act(() => playCard(s, kuid, uid, c))); });
+  setTargets(ts, `「${hid ? "？？？" : k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]].n : d.n}」の対象を選ぶ`, uid => { UI.pendingCard = null; reactThen(c, d.k, uid, () => act(() => playCard(s, kuid, uid, c))); });
   render();
 }
 async function onRepay() {
@@ -4254,7 +4292,7 @@ async function runGame() {
       log(`── ラウンド${S.round} ──`, "r");
       if (Object.values(S.c).some(x => x.id === "wither")) wSnap();
       if (S.pd) for (const x of Object.values(S.c)) x.pdSnap = x.hp;
-      if (S.memory === "dora" && S.round === 2 && !S.drMixed) { S.drMixed = true; await playFx(); S.bgmLock = "wings"; BGM.src = ""; bgmPlay(); drUltraMix(); await playFx(); }   // R2開始：ウルトラミキサー（倒れた仲間も復活して融合）＋曲切り替え   // 青の亡霊［巻き戻し］の基準
+      if (S.memory === "dora" && S.round === 2 && !S.drMixed) { S.drMixed = true; await playFx(); drUltraMix(); await playFx(); }   // R2開始：ウルトラミキサー（倒れた仲間も復活して融合）＋曲切り替え   // 青の亡霊［巻き戻し］の基準
       for (const x of Object.values(S.c)) if (x.hacked && x.hackUntil && S.round >= x.hackUntil) {   // 完全ハックは1ラウンドで戻る（ウィザーが奪った技はそのまま使える）
         x.hacked = false; x.abOff = false; if (x.wSaved) { x.jobs = x.wSaved.jobs; x.perm = x.wSaved.perm; x.wSaved = null; }
         fx("word", { u: x.uid, t: "ハック解除", c: "#4ce39a" }); log(`${nm(x)}の完全ハックが解けた`, x.side === 0 ? "a" : "e");
@@ -4781,15 +4819,16 @@ const drField = id => !!(S && S.memory === "dora" && aliveOf(1).some(x => x.mixe
 const genwaku = s => s === 0 && !!S && (S.memory === "null" || drField("null"));   // カード幻惑（ヌル／シズ）
 // base → [memory id, fused name, art, memory (for its HARD numbers), ability cut, skill cut, theme]
 const DRMIX = {
-  suneo: ["shadow", "シャドオ", "img/f_shadoo.webp", "shadow", ["ability ・ 闇の主", "#b05cff"], ["skill ・ 闇の主君臨", "#c08cff"], "shadow"],
+  suneo: ["shadow", "シャドー･ネオ", "img/f_shadoo.webp", "shadow", ["ability ・ 闇の主", "#b05cff"], ["skill ・ 闇の主君臨", "#c08cff"], "shadow"],
   dora: ["wither", "ドラウィザー", "img/f_dorawither.webp", "wither", ["ability ・ ERROR", "#4ce39a"], ["skill ・ SYSTEM ERROR", "#4ce39a"], "error"],
-  nobita: ["kuroichigo", "ダーク野比", "img/f_darknobi.webp", "kuro", ["ability ・ 薔薇の王", "#ff2f6a"], ["skill ・ 黒薔薇", "#ff2f6a"], "rose"],
+  nobita: ["kuroichigo", "ダーク･ノヴィ", "img/f_darknobi.webp", "kuro", ["ability ・ 薔薇の王", "#ff2f6a"], ["skill ・ 黒薔薇", "#ff2f6a"], "rose"],
   gian: ["chou", "超ジャイ・ヤン", "img/f_chogian.webp", "anger", ["ability ・ 剛", "#ff7a3b"], ["skill ・ 龍の剛拳", "#ff3b3b"], "spark"],
   shizuka: ["null", "シズ-Sizu-", "img/f_sizu.webp", "null", ["ability ・ 降臨", "#fff2a8"], ["skill ・ 天使の御業", "#cfe0ff"], "angel"]
 };
 function drUltraMix() {
   const ORD = ["dora", "nobita", "shizuka", "gian", "suneo"], MART = { dora: "img/f_wither.webp", nobita: "img/f_kuroichigo.webp", shizuka: "img/f_null.webp", gian: "img/f_chou_memory.webp", suneo: "img/f_sid.webp" };
   fx("drshow", { pairs: ORD.filter(b => members(1).some(c => c.id === b)).map(b => ({ a: CH[b].name, b: CH[DRMIX[b][0]].name, from: `img/f_${b}.webp`, mem: MART[b], to: DRMIX[b][2], name: `融合体［${DRMIX[b][1]}］`, c: DRMIX[b][5][1] })) });
+  S.bgmLock = "wings";
   log("ウルトラミキサー発動！ 倒れた仲間も復活し、ドラえもん側の5人がメモリーと融合した", "e");
   for (const c of members(1)) {
     if (!DRMIX[c.id]) continue;
@@ -4836,49 +4875,52 @@ function drHit(e) {
   sgAdd("dr-pop", { left: p.x + "px", top: p.y + "px" }, 700, n >= 4 ? "ドカーン" : "ポカッ");
   sfx(n >= 4 ? "hitM" : "hitS"); if (mine && n >= 3) sgShake("s"); return 90;
 }
-/* ウルトラミキサー：少し暗転して題字 → 5組を順番に融合（約10秒）→ 融合体が並ぶ */
+/* ウルトラミキサー：少し暗転 → ミキサー登場（音声＋SE）→ 5組が漏斗に吸い込まれ、融合体が飛び出す（約10秒）→ 5体が並ぶ */
 function drMixShow(e) {
   return new Promise(res => {
     const P = e.pairs || []; if (!P.length) return res();
     for (const p of P) for (const u of [p.from, p.mem, p.to]) { const im = new Image(); im.src = u; }
-    const d = document.createElement("div"); d.className = "drx";
-    d.innerHTML = `<div class="drx-title"><small>ULTRA MIXER</small>ウルトラミキサー<span>強制融合 ・ メモリーと1つになる</span></div><div class="drx-stage"></div><div class="drx-row"></div><button type="button" class="sgi-skip">スキップ ›</button>`;
+    if (S && S.bgmLock === "wings") { BGM.src = ""; bgmPlay(); }
+    const d = document.createElement("div"); d.className = "drx mix";
+    d.innerHTML = `<div class="drx-rays"></div><div class="drx-mixer"><img src="img/dr_mixer.webp" alt=""><i class="drx-core"></i></div><div class="drx-title"><small>ULTRA MIXER</small>ウルトラミキサー</div><div class="drx-stage"></div><div class="drx-row"></div><button type="button" class="sgi-skip">スキップ ›</button>`;
     document.body.append(d);
-    const st = d.querySelector(".drx-stage"), row = d.querySelector(".drx-row");
+    const st = d.querySelector(".drx-stage"), row = d.querySelector(".drx-row"), mx = d.querySelector(".drx-mixer");
     let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
-    const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
-    at(60, () => { d.classList.add("on"); sfx("power"); });
-    const t0 = 1700, step = 2000;
-    at(t0 - 300, () => d.classList.add("go"));
+    const end = now => { if (done) return; done = true; T.forEach(clearTimeout); if (now) { d.remove(); res(); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
+    at(40, () => { d.classList.add("on"); sgSe("fanf", .9); sgSe("mixv", 1); sgFlash("#3fb6ff", .45, .5); });
+    const t0 = 2300, step = 2000;
+    at(t0 - 350, () => d.classList.add("go"));
     P.forEach((p, i) => {
       const t = t0 + i * step;
       at(t, () => {
-        st.style.setProperty("--c", p.c);
-        st.innerHTML = `<img class="drx-a" src="${p.from}" alt=""><img class="drx-b" src="${p.mem}" alt=""><i class="drx-x">×</i><div class="drx-f"><img src="${p.to}" alt=""><b>${esc(p.name)}</b><small>${esc(p.a)} × ${esc(p.b)}</small></div>`;
-        st.classList.remove("hit"); void st.offsetWidth; st.classList.add("run"); sfx("whoosh");
+        d.style.setProperty("--c", p.c);
+        st.innerHTML = `<img class="drx-a" src="${p.from}" alt=""><img class="drx-b" src="${p.mem}" alt=""><div class="drx-f"><img src="${p.to}" alt=""><b>${esc(p.name)}</b><small>${esc(p.a)} × ${esc(p.b)}</small></div>`;
+        st.className = "drx-stage"; void st.offsetWidth; st.classList.add("run"); sfx("whoosh");
       });
-      at(t + 850, () => { st.classList.add("hit"); sgFlash(p.c, .55, .35); sgShake("s"); sfx("heavy"); });
-      at(t + 1850, () => { const c = document.createElement("div"); c.className = "drx-mini"; c.style.setProperty("--c", p.c); c.innerHTML = `<img src="${p.to}" alt=""><b>${esc(p.name)}</b>`; row.append(c); });
+      at(t + 650, () => { mx.classList.remove("chug"); void mx.offsetWidth; mx.classList.add("chug"); sfx("power"); });
+      at(t + 1050, () => { st.classList.add("hit"); sgFlash(p.c, .6, .4); sgShake("s"); sfx("heavy");
+        for (let k = 0; k < 14; k++) sgAdd("drx-spark", { left: "50%", top: "46%", "--c": p.c, "--dx": (Math.random() * 360 - 180) + "px", "--dy": (Math.random() * -260 - 40) + "px" }, 900); });
+      const c = document.createElement("div"); c.className = "drx-mini"; c.style.setProperty("--c", p.c); c.innerHTML = `<img src="${p.to}" alt=""><b>${esc(p.name)}</b>`; row.append(c);
     });
     const tEnd = t0 + P.length * step;
-    at(tEnd, () => { st.innerHTML = ""; d.classList.add("all"); sfx("gong"); });
-    at(tEnd + 1500, end);
-    d.querySelector(".sgi-skip").onclick = end;
+    at(tEnd, () => { st.innerHTML = ""; d.classList.add("all"); sfx("gong"); sgFlash("#ffffff", .5, .4); });
+    at(tEnd + 1800, () => end());
+    d.querySelector(".sgi-skip").onclick = () => end(true);
   });
 }
-/* タイムベルト：少し暗転して題字 → 融合体［…］→ 通常の名前に戻る */
+/* タイムベルト：少し暗転 → ベルト登場（SE）→ 時計の輪が逆回転して巻き戻し → 融合体［…］→ 通常の名前 */
 function drTbShow(e) {
   return new Promise(res => {
     const d = document.createElement("div"); d.className = "drx tb";
-    d.innerHTML = `<div class="drx-title"><small>TIME BELT</small>タイムベルト<span>通常の姿に戻って復活</span></div><div class="tb-card"><img class="o" src="${e.fromArt}" alt=""><img class="n" src="${e.art}" alt=""></div><p class="tb-name"><s>${esc(e.from)}</s><i>→</i><b>${esc(e.to)}</b></p>`;
+    d.innerHTML = `<div class="tb-rings"><i></i><i></i><i></i></div><div class="tb-belt"><img src="img/dr_timebelt.webp" alt=""></div><div class="drx-title"><small>TIME BELT</small>タイムベルト</div><div class="tb-card"><img class="o" src="${e.fromArt}" alt=""><img class="n" src="${e.art}" alt=""><i class="tb-scan"></i></div><p class="tb-name"><s>${esc(e.from)}</s><i>▶</i><b>${esc(e.to)}</b></p><button type="button" class="sgi-skip">スキップ ›</button>`;
     document.body.append(d);
     let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
-    const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 450); };
-    at(60, () => { d.classList.add("on"); sfx("rewind"); });
-    at(1100, () => d.classList.add("swap"));
-    at(1500, () => { sgFlash("#4ce39a", .45, .35); sfx("heal"); });
-    at(3000, end);
-    d.addEventListener("click", end);
+    const end = now => { if (done) return; done = true; T.forEach(clearTimeout); if (now) { d.remove(); res(); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 450); };
+    at(40, () => { d.classList.add("on"); sgSe("fanf", .9); sgFlash("#4ce39a", .4, .45); });
+    at(1300, () => { d.classList.add("rew"); sfx("rewind"); });
+    at(2500, () => { d.classList.add("swap"); sgFlash("#ffffff", .6, .35); sgShake("s"); sfx("heal"); });
+    at(4300, () => end());
+    d.querySelector(".sgi-skip").onclick = ev => { ev.stopPropagation(); end(true); };
   });
 }
 function drMixFx(e) {   // 2枚のカードが重なって1枚になる
@@ -4963,7 +5005,7 @@ function memOpening(mid, tail = false) {
     document.body.append(d);
     let done = false; const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
     const pt = setInterval(() => { const f = document.createElement("i"); f.className = "mo-pt"; f.style.left = Math.random() * 100 + "vw"; f.style.setProperty("--dx", (Math.random() * 16 - 8) + "vw"); f.style.setProperty("--d", (4 + Math.random() * 3) + "s"); d.append(f); setTimeout(() => f.remove(), 7200); }, 220);
-    const end = () => { if (done) return; done = true; clearInterval(pt); T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
+    const end = now => { if (done) return; done = true; clearInterval(pt); T.forEach(clearTimeout); if (now) { d.remove(); res(); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
     let t = 150;
     if (!tail) {
       at(t, () => d.classList.add("s1"));
@@ -4977,8 +5019,8 @@ function memOpening(mid, tail = false) {
     at(t + 2400, () => d.classList.add("glint"));
     if (!tail) { at(t + 5000, () => { d.classList.add("s3"); sfx("gong"); sgFlash("#fff", .6, .4); }); t += 2200; }   // 号令
     at(t + 5000, () => { d.classList.add("s4"); sfx("decide"); });                              // 勝利条件
-    at(t + 8200, end);
-    d.querySelector(".sgi-skip").onclick = end;
+    at(t + 8200, () => end());
+    d.querySelector(".sgi-skip").onclick = () => end(true);
   });
 }
 /* アンガーコロシアム：赤い火の粉・放射の紋・赤い稲妻 */
@@ -5123,7 +5165,7 @@ async function scene(e) {
 }
 /* ---------- シャドウガーデン: 専用演出（会話でもらった効果音を低く・重く・残響つきに加工した sg_*.mp3） ---------- */
 const sgOn = () => !!(S && S.memory === "shadow");
-const SGSE = { slash: "sg_slash.mp3", hit: "sg_hit.mp3", boom: "sg_boom.mp3", ko: "sg_ko.mp3", glitch: "sg_glitch.mp3", dark: "sg_dark.mp3", brk: "sg_break.mp3", rise: "sg_rise.mp3" };
+const SGSE = { slash: "sg_slash.mp3", hit: "sg_hit.mp3", boom: "sg_boom.mp3", ko: "sg_ko.mp3", glitch: "sg_glitch.mp3", dark: "sg_dark.mp3", brk: "sg_break.mp3", rise: "sg_rise.mp3", mixv: "se_mixer_voice.mp3", fanf: "se_fanfare.mp3" };
 const SGBUF = {};
 function sgSetup(on) {
   document.body.classList.toggle("sg", on); document.body.classList.remove("sg-red", "sg-gray", "sg-dark", "sh-s", "sh-l", "sh-x");
