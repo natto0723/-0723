@@ -4959,6 +4959,7 @@ async function runGame() {
       }
       await playFx();
       if (S.memory === "chappy" && !S.cwDevDone) { for (const x of members(1).filter(cwCore)) x.cwMax0 = x.max; await cwDevStart(); }   // 最初のターン：開発者モード
+      if (S.memory === "chappy" && S.round > 1 && RNG() < CW_RESET) await cwGaugeReset();   // ラウンド開始：1/2でゲージリセット
     }
     let uid;
     if (S.interrupt && alive(ch(S.interrupt))) { uid = S.interrupt; S.interrupt = null; ch(uid).movedNow = true; }   // 段取り: moves now, its own turn is skipped later
@@ -6293,9 +6294,9 @@ const CWS = {
   load: { cmd: "load --slot 0 --execute", ok: () => !!S.cwSave,
     run: c => {
       const o = S.cwSave, F = cwFoes(), A = aliveOf(c.side);
-      const tgOf = tg => ["enemy", "enemyDebt", "enemyBuff", "any", "char"].includes(tg) ? pick(F) : ["ally", "allyOther", "allyAny", "self"].includes(tg) ? (A.length ? pick(A) : c) : null;
+      const tgOf = tg => ["enemy", "enemyDebt", "enemyBuff", "any", "char"].includes(tg) ? pick(F) : ["ally", "allyOther", "allyAny", "self", "allyAbility"].includes(tg) ? (A.length ? pick(A) : c) : !tg || ["none", "allyLost"].includes(tg) ? null : pick(F);
       try {
-        if (o.k === "sk") { const d = CH[o.id].sk[o.i], t = tgOf(d.tg); if (["enemy", "ally", "allyOther", "any", "char"].includes(d.tg) && !t) return "対象がいない"; SKILL[skKey(o.id, o.i)](c, t); }
+        if (o.k === "sk") { const d = CH[o.id].sk[o.i], t = tgOf(d.tg); if (d.tg && !["none", "self"].includes(d.tg) && !t) return "対象がいない"; SKILL[skKey(o.id, o.i)](c, t); }
         else if (o.k === "ab") { if (CH[o.id].ab.k === "start") runAuto(c, o.id); else { const p = cpuChooseAbility(c, o.id); if (p) runChoose(c, o.id, p.t, p.opt); } }
         else { const d = CARDS[o.cid], t = tgOf(d.tg); CARD_FX[o.cid](c.side, c, t); }
       } catch (e) { console.warn(e); }
@@ -6415,6 +6416,20 @@ async function cwDevStart() {
     for (const c of sa) { c.superArmor = false; c.meltArt = null; fx("word", { u: c.uid, t: "スーパーアーマー 破壊", c: "#e8e8e8", so: true }); }
     log(`開発者モード：${what}が破壊された（バトル中ずっと）`, "e");
   }
+  render(); await playFx();
+}
+/* ラウンド開始時（1/2の確率）：あなたのキャラのゲージとバフを0に戻す */
+const CW_RESET = .5;
+async function cwGaugeReset() {
+  if (S.winner !== null) return;
+  await cwDevCard(["ゲージリセットを実行します", { cmd: "reset --gauge --buff --target enemy" }], { red: !!S.cwPhase2 });
+  for (const c of members(0).filter(x => !x.lost)) {
+    for (const k of Object.keys(c.ug || {})) c.ug[k] = 0;
+    Object.assign(c.s, { kage: 0, data: 0, patience: 0, pow: 0, powT: 0, powR: [], armor: 0, ana: 0, evade: 0, inv: 0, dash: false }); c.nlCharge = 0;
+    fx("word", { u: c.uid, t: "ゲージリセット", c: "#e8e8e8", so: true });
+  }
+  if (S.wd) S.wd[0] = 0; if (S.kps) S.kps[0] = 0;
+  log("［ゲージリセット］あなたのキャラのゲージとバフが0になった", "e");
   render(); await playFx();
 }
 /* 2体撃破 → 世界がバグって崩壊 → 2体が復活（第2ラウンド：HP共有・それぞれ2回行動） */
