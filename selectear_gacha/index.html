@@ -352,7 +352,10 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .gtog { margin-left: auto; min-width: 64px; } .gtog.on { background: #9b5cff; border-color: #9b5cff; color: #fff; }
 .topbar > span[style] { width: 150px !important; }
 @media (max-width: 600px) { .gst { width: 42px; padding: 0; justify-content: center; } .gst span:last-child { display: none; } .topbar > span[style] { width: 142px !important; } .btn-s { padding: 0 10px; white-space: nowrap; } }
-.battleLayer iframe { width: 100%; height: 100%; border: 0; display: block; }
+.battleLayer iframe { width: 100%; height: 100%; border: 0; display: block; position: relative; transition: opacity .25s; }
+.battleLayer.wait iframe { opacity: 0; }
+.battleLayer::before { content: "LOADING"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 800 12px/1 system-ui, sans-serif; letter-spacing: .4em; color: #cdb8ff; animation: blWait 1.2s ease-in-out infinite; }
+@keyframes blWait { 50% { opacity: .35; } }
 .battleLayer.in { animation: blIn .5s ease-out; }
 @keyframes blIn { from { opacity: 0; transform: scale(1.04); filter: brightness(2); } }
 .cutin .band { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) scaleY(0); height: clamp(120px, 22vh, 170px); display: flex; align-items: center; justify-content: center; gap: clamp(14px, 3vw, 30px); padding: 0 max(18px, 6vw);
@@ -1097,10 +1100,11 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     backTo = from; holoSE(false); inBattle = hash.startsWith("memory="); if (inBattle) BGM.pause();   // the music keeps going into battle (a MEMORY has its own)
     $("ghud").hidden = true; closePops();   // the battle page has its own ♪ ⚙ ☰
     const L = $("battleLayer"), f = $("battleFrame");
+    L.classList.add("wait"); clearTimeout(openBattle.t); openBattle.t = setTimeout(() => L.classList.remove("wait"), 6000);   // 読み込みが終わるまでLOADINGを見せる
     f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
   }
   function closeBattle() { const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
-  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } });
+  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); });
   $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => teamId(m.id, m.ura)).join(","), "result"); });
   $("redraw").addEventListener("click", () => { if ($("redraw").disabled) return; mode = lastMode; paintMode(); $("drawBtn").click(); });
   $("toMenu").addEventListener("click", () => { se("tap"); show("menu"); });
@@ -1238,7 +1242,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   // ☰ イベントコード（表向き）＝ 開発者用チートコマンド（裏）。バトル用のコードはバトル中の☰で
   const BATTLE_CODES = ["SELECTEAR2026", "HEAL", "MONEY", "DRAW", "GOD", "KILL", "WIN", "LOSE"];
   const GCODES = {
-    CHEAT: () => [true, "コマンド一覧：OPENALL / VEIL / KOBUKUDA / SKIPINTRO / INTRO / フィールド名＋番号＋？（初期化）か！（開示） 例 SLEEPBED01！（バトル中の☰：HEAL MONEY DRAW GOD KILL WIN LOSE KOBUKUDA）"],
+    CHEAT: () => [true, "コマンド一覧：OPENALL / VEIL / KOBUKUDA / SKIPINTRO / INTRO / ALL！（全開示）/ ALL？（全部初期化）/ フィールド名＋番号＋？（初期化）か！（開示） 例 SLEEPBED01！（バトル中の☰：HEAL MONEY DRAW GOD KILL WIN LOSE KOBUKUDA）"],
     OPENALL: () => { for (const m of MEMS) { memSeen.add(m.id); if (!isCollab(m)) memOpen.add(m.id); } store.set("selectearMemSeen2", [...memSeen]); store.set("selectearMemOpen", [...memOpen]); paintMemory(); return [true, "メモリーをすべて開示しました"]; },
     VEIL: () => { memSeen.clear(); memOpen.clear(); store.set("selectearMemSeen2", []); store.set("selectearMemOpen", []); paintMemory(); return [true, "メモリーをすべて伏せ直しました"]; },
     KOBUKUDA: () => { setTimeout(() => { closePops(); openBattle("dev", "holo"); }, 500); return [true, "開発者モードを開きます"]; },
@@ -1250,6 +1254,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const k = $("gEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("gEvMsg"); if (!k) return;
     const say = ([ok, t]) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
     if (GCODES[k]) { se("reveal"); say(GCODES[k]()); $("gEvIn").value = ""; return; }
+    // all！ 全メモリーを開示／all？ 全メモリーを初期状態に戻す
+    if (/^ALL[！!]$/.test(k)) { se("reveal"); say(GCODES.OPENALL()); $("gEvIn").value = ""; return; }
+    if (/^ALL[？?]$/.test(k)) { se("tap"); say(GCODES.VEIL()); $("gEvIn").value = ""; return; }
     // [フィールド名＋番号？] 初期状態に戻す／[フィールド名＋番号！] 詳細を開示する（例：sleepbed01？）
     const fm = k.match(/^([A-Z]+)(\d{2})([？?！!])$/), FW = { SLEEPBED: "sloth", FLAREFACTORY: "gluttony", GOLDBANK: "greed", ENVYSQUARE: "envy", LOVENEON: "lust", ANGERSTREET: "wrath", PRIDENEO: "pride", GROUNDZERO: "zero", COLLAB: "collab" };
     if (fm && FW[fm[1]]) {
