@@ -5024,7 +5024,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 109, HOLD_EVERY = 3;
+const BUILD = 110, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5056,8 +5056,10 @@ const uSingle = k => { const b = origSk(k) || skByKey(k); return !!b && !["none"
 const cNew = () => ({ id: "", n: "", k: "アクション", c: 1, tg: "enemy", trig: "target", fx: [{ k: "dmg", n: 2 }] });
 // 反映先：［依頼］（私に本番化を頼む・押しても設定は変わらない）［開発］（開発者モードの対戦だけ）［本番］（この端末の通常バトル・メモリー・カスタムにも）
 let scKeep = null;
-const scReqLoad = () => { try { return JSON.parse(localStorage.getItem("selectearScopeReq")) || {}; } catch { return {}; } };
-const scopeUI = (key, cur, attr, label) => { const live = cur === "live", rq = scReqLoad()[key];
+const scReqText = (key, label) => `${label || key} を本番に正式に入れてほしい`;
+// 依頼済みは「依頼タブにその依頼が残っている間」だけ。依頼を消したら元に戻る
+const scReqHas = (key, label) => { const t = scReqText(key, label), L = REQ.online ? REQ.items : markLoad(); return L.some(x => x.t === t && (x.status || "new") !== "done"); };
+const scopeUI = (key, cur, attr, label) => { const live = cur === "live", rq = scReqHas(key, label);
   return `<span class="seg scope"><button type="button" class="sreq" data-sreq="${esc(key)}" data-slab="${esc(label || "")}" aria-pressed="${!!rq}" title="本番に正式に入れてほしいと依頼に送ります">${rq ? "依頼済み" : "依頼"}</button><button type="button" class="sdev" ${attr("dev")} aria-pressed="${!live}">開発</button><button type="button" ${attr("live")} aria-pressed="${live}" title="この端末の通常バトル・メモリー・カスタムにも反映">本番</button></span>`; };
 const scopeSeg = (key, o, label) => scopeUI(key, (o && o.scope) || "dev", v => `data-scope="${key}:${v}"`, label);
 const fxOpts = k => Object.entries(UFX).map(([kk, F]) => `<option value="${kk}"${kk === k ? " selected" : ""}>${F.l}${F.g ? "（全体に1回）" : ""}</option>`).join("");
@@ -5302,8 +5304,8 @@ function openDevSetup() {
   q("[data-dch]").forEach(b => b.onclick = () => { dvChar = b.dataset.dch; uDraft = null; skPick = false; abReq = false; sfx("click"); re(); });
   q("[data-goskill]").forEach(b => b.onclick = () => { dvChar = b.dataset.goskill; DEV.tab = "skill"; saveDev(); el.scrollTop = 0; re(); });
   scKeep = null;
-  q("[data-sreq]").forEach(b => b.onclick = () => { const k = b.dataset.sreq, R = scReqLoad(); if (R[k]) { dvToast = "依頼済みです。依頼タブで内容を確認・編集できます"; re(); return; } scKeep && scKeep();
-    if (!reqAdd("本番化", `${b.dataset.slab || k} を本番に正式に入れてほしい`)) return; R[k] = Date.now(); try { localStorage.setItem("selectearScopeReq", JSON.stringify(R)); } catch {} dvToast = "本番化の依頼を送りました（この端末では開発のまま）"; sfx("decide"); setTimeout(re, REQ.online ? 400 : 0); });
+  q("[data-sreq]").forEach(b => b.onclick = () => { const k = b.dataset.sreq; if (scReqHas(k, b.dataset.slab)) { dvToast = "依頼済みです。依頼タブで内容を確認・編集できます"; re(); return; } scKeep && scKeep();
+    if (!reqAdd("本番化", scReqText(k, b.dataset.slab))) return; if (REQ.online) REQ.items.unshift({ id: "tmp" + Date.now(), kind: "本番化", t: scReqText(k, b.dataset.slab), at: Date.now(), status: "new" }); dvToast = "本番化の依頼を送りました（この端末では開発のまま）"; sfx("decide"); setTimeout(re, REQ.online ? 400 : 0); });
   q("[data-scope]").forEach(b => b.onclick = () => { const [kind, key, v] = b.dataset.scope.split(":"); const box = kind === "char" ? OVR.chars : kind === "skill" ? OVR.skills : OVR.cards;
     const k2 = kind === "card" && b.dataset.scope.split(":").length > 3 ? b.dataset.scope.split(":").slice(1, -1).join(":") : key, val = b.dataset.scope.split(":").pop();
     if (kind === "skill" && !box[k2]) box[k2] = { list: skList(k2) }; if (kind === "card" && !box[k2]) box[k2] = {}; if (kind === "char" && !box[k2]) box[k2] = {};
