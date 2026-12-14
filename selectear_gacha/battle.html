@@ -485,6 +485,19 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .mc.on { border-color: var(--yellow); box-shadow: 0 0 14px rgba(255, 228, 92, .35); }
 body:has(#devset:not([hidden])) #bgmBtn, body:has(#devset:not([hidden])) #stPop { display: none !important; }
 .devset .se-grp { margin-top: 10px; } .devset .se-grp > summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--silver); padding: 6px 2px; list-style: none; } .devset .se-grp > summary::before { content: "▾ "; } .devset .se-grp:not([open]) > summary::before { content: "▸ "; } .devset .se-grp > summary::-webkit-details-marker { display: none; }
+.devset nav.dvtabs .codebtn { border-style: dashed; color: var(--silver); font-size: 11px; } .devset .memsec h2 { display: block; } .devset .memsec h2 small { display: block; margin-top: 2px; }
+@media (max-width: 600px) { .devset nav.dvtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; } .devset nav.dvtabs::-webkit-scrollbar { display: none; } .devset nav.dvtabs button { flex: 0 0 auto; min-width: 0; padding: 8px 11px; font-size: 12px; } } .devset .codein { display: flex; gap: 6px; margin: -4px 0 10px; } .devset .codein input { flex: 1; min-width: 0; font: 700 15px var(--font-body); background: #0f0b17; color: #fff; border: 1px solid #b05cff; border-radius: 10px; padding: 9px 12px; letter-spacing: .08em; }
+.devset .prop { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); margin-bottom: 6px; }
+.devset .prop .chk { flex: 0 0 auto; width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 8px; font-weight: 900; } .devset .prop .chk[aria-pressed="true"] { background: #5dff9a; border-color: #5dff9a; color: #10241a; }
+.devset .prop .m { flex: 1; min-width: 0; } .devset .prop .h { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .devset .prop .h b { font-size: 14px; } .devset .prop .h em { font-style: normal; font-size: 10px; padding: 1px 7px; border-radius: 999px; border: 1px solid #b05cff; color: #d6a8ff; }
+.devset .prop p { margin: 4px 0 6px; font-size: 12.5px; line-height: 1.6; color: #ddd8ea; } .devset .prop.done { opacity: .6; } .devset .prop.done .h b { text-decoration: line-through; }
+.devset .prop .nb { font-size: 11px; padding: 4px 10px; color: var(--silver); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .devset .prop textarea { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.devset .sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; } .devset .sh { display: grid; gap: 3px; padding: 6px; text-align: left; } .devset .sh img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: top; border-radius: 6px; }
+.devset .sh b { font-size: 12px; } .devset .sh small { font-size: 10px; color: var(--silver); } .devset .sh.none img { filter: grayscale(1) brightness(.4); } .devset .sh:not(.none) { border-color: #b05cff; box-shadow: 0 0 12px rgba(176, 92, 255, .35); }
+body:has(.sheetv) #hud, body:has(.sheetv) .hud { display: none !important; }
+.devset .sheetv { position: fixed; inset: 0; z-index: 400; background: rgba(6, 4, 12, .96); display: flex; flex-direction: column; } .devset .sheetv .sv-h { display: flex; gap: 8px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left)); } .devset .sheetv .sv-h b { flex: 1; font-size: 14px; }
+.devset .sheetv .sv-b { flex: 1; overflow: auto; display: grid; place-items: center; padding: 0 8px 12px; } .devset .sheetv .sv-b img { max-width: 100%; max-height: calc(100vh - 70px); object-fit: contain; cursor: zoom-in; }
+.devset .sheetv.zoom .sv-b { place-items: start center; } .devset .sheetv.zoom .sv-b img { max-width: none; max-height: none; width: min(1024px, 200vw); cursor: zoom-out; }
 .devset .glist { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin-bottom: 10px; }
 .devset .gitem { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; text-align: left; padding: 9px 10px; } .devset .gitem i { grid-row: 1 / 3; width: 12px; height: 100%; min-height: 28px; border-radius: 4px; background: var(--gc, #444); box-shadow: 0 0 8px var(--gc, transparent); }
 .devset .gitem b { font-size: 13px; } .devset .gitem small { font-size: 10px; color: var(--silver); } .devset .gitem.on { border-color: var(--yellow); } .devset .gitem.add i { background: none; border: 1px dashed var(--silver); box-shadow: none; }
@@ -4938,7 +4951,18 @@ function reqDel(id) { if (REQ.online) { try { parent.postMessage({ selectear: "r
 /* ---------- 開発者モード：検証（編成・対戦）/ 調整 / スキル / カード / 演出 / 背景 / 依頼 ---------- */
 const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
 const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringify(DEV)); } catch {} };
-const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "スキル", "スキル"], ["card", "カード", "カード"], ["gauge", "ゲージ", "ゲージ"], ["world", "ワールド", "ワールド"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["req", "依頼", "依頼"]];
+const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "スキル", "スキル"], ["card", "カード", "カード"], ["gauge", "ゲージ", "ゲージ"], ["world", "ワールド", "ワールド"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["prop", "提案", "提案"], ["req", "依頼", "依頼"]];
+/* 記憶（イベントコード「リレクターゼ」で開く。ホログラムに戻ると閉じる＝このページを開いている間だけ） */
+let memOn = false, codeOpen = false, sheetView = null;
+const MEM_CODE = "リレクターゼ";
+const SHEETS = { kazano: "img/sheet_kazano.webp" };
+const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
+/* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
+const PROP = { online: false, items: [], got: false };
+const PROP_VIEWS = ["製作者の目線", "プロのゲームクリエイターの目線", "初心者の目線", "慣れてきた人の目線", "プロゲーマーの目線", "Claudeの目線", "なんとなくの違和感"];
+let propFilter = "all", propNote = null;
+addEventListener("message", e => { const d = e.data; if (!d || d.selectear !== "prop:data") return; PROP.online = !!d.online; PROP.items = Array.isArray(d.items) ? d.items : []; PROP.got = true; if ($("devset") && !$("devset").hidden && DEV.tab === "prop") openDevSetup(); });
+function propUpd(id, patch) { const x = PROP.items.find(i => i.id === id); if (x) Object.assign(x, patch); try { parent.postMessage({ selectear: "prop:upd", id, patch }, "*"); } catch {} }
 const ALLC = () => Object.keys(CH);
 const MEMC = () => Object.keys(CH).filter(id => !IDS.includes(id));
 const dImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp", wholo: "img/f_wither.webp" })[id] || img(id);
@@ -4966,7 +4990,7 @@ function openDevSetup() {
   applyOverrides(true); reqAsk();
   let el = $("devset"); const first = !el; if (!el) { el = document.createElement("div"); el.id = "devset"; el.className = "devset"; document.body.append(el); }
   if (first || DVM.paused && !labBusy && dvmCur !== DEV_BGM && !stPlay) dvmTo(DEV_BGM);
-  const keepY = el.scrollTop, tab = DVTABS.some(t => t[0] === DEV.tab) ? DEV.tab : "lab";
+  const keepY = el.scrollTop, tab = dvTabs().some(t => t[0] === DEV.tab) ? DEV.tab : "lab";
   const [ss, si] = DEV.sel, selId = DEV.side[ss] && DEV.side[ss][si], m = (DEV.mods[ss] && DEV.mods[ss][si]) || {}, st = m.st || {};
   let body = "";
   if (tab === "lab") {
@@ -5108,6 +5132,21 @@ function openDevSetup() {
     body = `<section><h2>背景<small class="dim">${L.length}枚 ・ タップで大きく確認</small></h2><div class="bggrid">${L.map(([k, n, g]) => `<button type="button" class="bgt${PREF.bg === k ? " on" : ""}" data-bgv="${k}" style="background-image:url(img/${k}.webp)"><small>${g}</small><b>${esc(n)}</b>${PREF.bg === k ? "<em>対戦で使用中</em>" : ""}</button>`).join("")}</div>
       <div class="row2" style="margin-top:10px"><button type="button" data-bg="random"${PREF.bg === "random" ? ' class="pri"' : ""}>対戦の背景：ランダム</button></div></section>
       ${bgView ? `<div class="bgview" id="bgView" style="background-image:url(img/${bgView}.webp)"><div class="bar"><b>${esc((L.find(x => x[0] === bgView) || [])[1] || "")}</b><span class="sp"></span>${BGS.some(b => b[0] === bgView) ? `<button type="button" class="pri" data-bg="${bgView}">開発の対戦で使う</button>` : '<small>メモリー専用</small>'}<button type="button" id="bgClose">閉じる</button></div></div>` : ""}`;
+  } else if (tab === "prop") {
+    const L = PROP.items, by = v => L.filter(x => x.view === v && (propFilter === "all" || (propFilter === "open" ? !x.checked : x.checked)));
+    const views = [...PROP_VIEWS, ...new Set(L.map(x => x.view).filter(v => !PROP_VIEWS.includes(v)))];
+    const nDone = L.filter(x => x.checked).length;
+    body = `<section><h2>提案<small class="dim">${PROP.online ? `面白さと感動を基準に、いろんな目線で引っかかったところ ・ ${nDone}/${L.length} チェック済み` : PROP.got ? "共有データに繋がっていません（ホログラムから開いた時だけ読めます）" : "読み込み中…"}</small></h2>
+      <p class="dvhint">気になったものにチェック、思ったことはメモへ。チェックとメモは私も読めるので、次の作業の参考にします。</p>
+      <div class="cfil">${[["all", "全部"], ["open", "未チェック"], ["done", "チェック済み"]].map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${propFilter === k}">${l}</button>`).join("")}</div>
+      ${views.map(v => { const items = by(v), all = L.filter(x => x.view === v); if (!all.length) return ""; return dvFold("pv:" + v, `${v}（${all.filter(x => x.checked).length}/${all.length}）`, items.map(x => `<div class="prop${x.checked ? " done" : ""}"><button type="button" class="chk" data-pc="${esc(x.id)}" aria-pressed="${x.checked}" aria-label="チェック">${x.checked ? "✓" : ""}</button><div class="m"><div class="h"><b>${esc(x.title)}</b>${x.tag ? `<em>${esc(x.tag)}</em>` : ""}</div><p>${esc(x.t)}</p>
+          ${propNote === x.id ? `<textarea data-pnt="${esc(x.id)}" rows="2" placeholder="思ったこと・やってほしいこと">${esc(x.note)}</textarea><div class="row2"><button type="button" class="mini pri" data-pns="${esc(x.id)}">メモを保存</button><button type="button" class="mini" data-pnc>閉じる</button></div>` : `<button type="button" class="mini nb" data-pno="${esc(x.id)}">${x.note ? "メモ：" + esc(x.note.slice(0, 40)) + (x.note.length > 40 ? "…" : "") : "＋ メモ"}</button>`}</div></div>`).join("") || '<p class="dvhint">この絞り込みでは0件</p>'); }).join("")}</section>`;
+  } else if (tab === "mem") {
+    body = `<section class="memsec"><h2>記憶<small class="dim">RELECTASE ・ ストーリーとキャラクターデザイン ・ ホログラムに戻ると閉じます</small></h2>
+      <div class="lbgrp"><small>キャラクターシート</small></div>
+      <div class="sheets">${[...IDS].sort((a, b) => !!SHEETS[b] - !!SHEETS[a]).map(id => `<button type="button" class="sh${SHEETS[id] ? "" : " none"}" data-sheet="${id}"${SHEETS[id] ? "" : " disabled"}><img src="${SHEETS[id] || dImg(id)}" alt="" loading="lazy"><b>${esc(CH[id].short || CH[id].name)}</b><small>${SHEETS[id] ? "閲覧できます" : "準備中"}</small></button>`).join("")}</div>
+      <p class="dvhint">ストーリーやデザインを作る機能は、形を相談してからここに足していきます。</p></section>
+      ${sheetView && SHEETS[sheetView] ? `<div class="sheetv" id="sheetV"><div class="sv-h"><b>${esc(CH[sheetView].name)} ・ キャラクターシート</b><button type="button" id="sheetZ">拡大</button><button type="button" id="sheetX">閉じる</button></div><div class="sv-b"><img src="${SHEETS[sheetView]}" alt="${esc(CH[sheetView].name)}のキャラクターシート"></div></div>` : ""}`;
   } else if (tab === "req") {
     const items = REQ.online ? REQ.items.slice().sort((a, b) => (b.at || 0) - (a.at || 0)) : markLoad().map((x, i) => ({ ...x, id: String(i), status: x.status || (x.done ? "done" : "new") })).reverse(), local = REQ.online ? markLoad().filter(x => !x.done) : [];
     body = `<section><h2>依頼<small class="dim">${REQ.online ? "共有中：Claudeが直接読みます" : "この端末だけに保存中（共有が使えない環境）"}</small></h2>
@@ -5120,7 +5159,8 @@ function openDevSetup() {
   const nReq = reqOpen();
   el.innerHTML = `<div class="in">
     <header><button type="button" id="dvBack">‹ 戻る</button><h1>開発者モード</h1><span class="tag">DEV</span></header>
-    <nav class="dvtabs">${DVTABS.map(([k, l, sl]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}"><span class="tl">${l}</span><span class="ts">${sl}</span>${k === "req" ? `<i>${nReq || ""}</i>` : ""}</button>`).join("")}</nav>
+    ${codeOpen && !memOn ? `<div class="codein"><input type="text" id="dvCodeIn" maxlength="20" placeholder="イベントコードを入力" autocomplete="off"><button type="button" class="pri" id="dvCodeGo">入力</button></div>` : ""}
+    <nav class="dvtabs">${dvTabs().map(([k, l, sl]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}"><span class="tl">${l}</span><span class="ts">${sl}</span>${k === "req" ? `<i>${nReq || ""}</i>` : ""}</button>`).join("")}<button type="button" class="codebtn" id="dvCode" aria-label="イベントコード">${memOn ? "記憶 ✦" : "コード"}</button></nav>
     ${dvToast ? `<p class="dvtoast">${esc(dvToast)}</p>` : ""}
     ${body}
     ${tab === "lab" ? `<div class="dvbar"><span class="sum"><b style="color:${SIDE_C(0)}">味方${DEV.side[0].length}</b> vs <b style="color:${SIDE_C(1)}">敵${DEV.side[1].length}</b><small>CPU ${({ easy: "やさしい", normal: "ふつう", hard: "つよい" })[DEV.cpu]}</small></span><button type="button" id="dvAuto">オート</button><button type="button" class="pri" id="dvStart">対戦開始</button></div>` : ""}
@@ -5256,6 +5296,21 @@ function openDevSetup() {
     });
     on("#cMark", () => { reqAdd("カード", `カード「${C.n || (ORIG.cards[C.cid] || {}).n || "名前未定"}」：ほしい変更・効果：`); DEV.tab = "req"; saveDev(); cDraft = null; dvToast = "依頼に下書きを送りました"; re(); });
   }
+  // コード・記憶
+  on("#dvCode", () => { if (memOn) { DEV.tab = "mem"; saveDev(); re(); return; } codeOpen = !codeOpen; sfx("click"); re(); const x = el.querySelector("#dvCodeIn"); if (x) x.focus(); });
+  { const x = el.querySelector("#dvCodeIn"), go2 = () => { if (x.value.trim() === MEM_CODE) { memOn = true; codeOpen = false; DEV.tab = "mem"; saveDev(); sfx("decide"); dvToast = "記憶が開きました（ホログラムに戻ると閉じます）"; re(); } else { sfx("defeat"); x.value = ""; x.placeholder = "コードが違います"; } };
+    if (x) { x.onkeydown = e => { if (e.key === "Enter") go2(); }; on("#dvCodeGo", go2); } }
+  q("[data-sheet]").forEach(b => b.onclick = () => { sheetView = b.dataset.sheet; sfx("decide"); re(); });
+  on("#sheetX", () => { sheetView = null; re(); });
+  on("#sheetZ", () => { const v = el.querySelector("#sheetV"); v.classList.toggle("zoom"); el.querySelector("#sheetZ").textContent = v.classList.contains("zoom") ? "画面に合わせる" : "拡大"; });
+  { const im = el.querySelector("#sheetV .sv-b img"); if (im) im.onclick = () => el.querySelector("#sheetZ").click(); }
+  // 提案
+  if (tab === "prop") { if (!PROP.got) { reqAsk(); try { parent.postMessage({ selectear: "req:sub" }, "*"); } catch {} if (window.parent === window) PROP.got = true; } }
+  q("[data-pf]").forEach(b => b.onclick = () => { propFilter = b.dataset.pf; re(); });
+  q("[data-pc]").forEach(b => b.onclick = () => { const x = PROP.items.find(i => i.id === b.dataset.pc); if (!x) return; propUpd(x.id, { checked: !x.checked }); sfx(x.checked ? "decide" : "click"); re(); });
+  q("[data-pno]").forEach(b => b.onclick = () => { propNote = b.dataset.pno; re(); const t = el.querySelector("[data-pnt]"); if (t) t.focus(); });
+  q("[data-pnc]").forEach(b => b.onclick = () => { propNote = null; re(); });
+  q("[data-pns]").forEach(b => b.onclick = () => { const t = el.querySelector("[data-pnt]"); propUpd(b.dataset.pns, { note: t.value.trim() }); propNote = null; dvToast = "メモを保存しました"; re(); });
   // 検証：ゲージ・ワールド
   q("[data-ug]").forEach(b => b.onclick = () => { const m2 = mod(), g = OVR.gauges[b.dataset.ug]; m2.ug = m2.ug || {}; if (g.id in m2.ug) delete m2.ug[g.id]; else m2.ug[g.id] = g.init || 0; if (!Object.keys(m2.ug).length) delete m2.ug; saveDev(); sfx("click"); re(); });
   q("[data-ugv]").forEach(x => x.onchange = () => { const m2 = mod(), g = OVR.gauges[x.dataset.ugv]; m2.ug[g.id] = Math.max(0, Math.min(g.max, +x.value || 0)); saveDev(); re(); });
