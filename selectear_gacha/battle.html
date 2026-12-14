@@ -1778,7 +1778,7 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 .onl .onmode > small { font-size: 11px; opacity: .7; } .onl .onmode .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; } .onl .onmode .seg button { display: grid; gap: 2px; text-align: left; } .onl .onmode .seg button small { font-size: 11px; opacity: .75; } .onl .onmode .seg button[aria-pressed="true"] { border-color: #ff5fa8; background: rgba(255, 95, 168, .2); } .onl .onmode .seg button[aria-pressed="true"]:disabled { opacity: 1; }
 .onl .ot.sel { border-color: #ff5fa8; background: rgba(255, 95, 168, .25); box-shadow: 0 0 16px rgba(255, 95, 168, .6); } .onl .ot.re { animation: onRe .9s cubic-bezier(.2, .9, .3, 1.2) both; } @keyframes onRe { 0% { transform: rotateY(90deg) scale(.6); filter: brightness(3); } }
 .onl .onteam.ga .ot:not(:disabled):not(.sel) { animation: onPk 1.2s ease-in-out infinite; } @keyframes onPk { 50% { box-shadow: 0 0 12px rgba(255, 255, 255, .45); } }
-.onl .or.mx { border-color: rgba(255, 216, 74, .5); } .onl .or.mx.on { border-color: #ffd84a; background: rgba(255, 216, 74, .22); } .onl h4.onmx { margin: 4px 0 0; font-size: 13px; color: #ffd84a; letter-spacing: .1em; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.onl .or.mx { border-color: rgba(255, 216, 74, .5); } .onl .or.hd { border-color: rgba(255, 47, 91, .6); } .onl .or.hd.on { border-color: #ff2f5b; background: rgba(255, 47, 91, .22); } .onl .or .hhp { font-style: normal; font-size: 9.5px; color: #ff8aa6; } .onl h4.onmx.hd { color: #ff5f7e; } .onl .or.mx.on { border-color: #ffd84a; background: rgba(255, 216, 74, .22); } .onl h4.onmx { margin: 4px 0 0; font-size: 13px; color: #ffd84a; letter-spacing: .1em; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .onl .onev { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .onl .onev input { width: 160px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; } .onl .onev .ok { color: #5dff9a; font-size: 12px; } .onl .onev .ng { color: #ff8aa6; font-size: 12px; }
 .netwait { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); translate: -50% 0; z-index: 60; padding: 6px 14px; border-radius: 99px; background: rgba(20, 12, 30, .88); border: 1px solid #ff5fa8; color: #ffd2e6; font-size: 12px; pointer-events: none; animation: netPulse 1.6s ease-in-out infinite; }
 @keyframes netPulse { 50% { opacity: .55; } }
@@ -2312,6 +2312,8 @@ function newMatch(allyIds, enemyIds, opt = {}) {
   }
   // 裏仕様: your own キングホスト / 超ヤン / 警察庁長官 (ids ending in "_m")
   (opt.uraS || [opt.ura || [], []]).forEach((L, s) => (L || []).forEach((on, i) => { const b = members(s)[i]; if (on && b && URA[b.id]) applyUnit(b, URA[b.id], false); }));   // オンラインは両側
+  (opt.hardS || []).forEach((L, s) => (L || []).forEach((on, i) => { const b = members(s)[i], M = on && b && MEMORIES[memHardKey(b.id)]; if (!M) return;   // 大乱闘［hard］：メモリーHARDのボスと同じ強さ（HP倍率＋状態異常無効）
+    if (M.hardHp) b.max = b.maxBase = b.hp = Math.max(1, Math.round(b.max * M.hardHp)); if (M.hardArmor) b.superArmor = true; b.hardMem = true; }));
   if (opt.money) { S.sides[0].money = opt.money[0] || 0; S.sides[1].money = opt.money[1] || 0; }
   if (!opt.noEquip) applyEquip();   // CUSTOM equipment (before the order: it can change max HP)
   // first group: the one whose member has the lowest max HP (ties drawn)
@@ -5130,7 +5132,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 114, HOLD_EVERY = 3;
+const BUILD = 115, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -6670,10 +6672,13 @@ function openCustom(sel, pick) {
    ONLINE：ルームマッチ（部屋コードで1対1）。部屋と選択は共有データベース（親ページが中継）に置く
    ===================================================================== */
 const NETID = (() => { try { let v = localStorage.getItem("selectearNetId"); if (!v) { v = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem("selectearNetId", v); } return v; } catch { return "x" + Math.random().toString(36).slice(2, 12); } })();
-const ONL = { st: "menu", code: "", room: null, team: [], err: "", busy: false, db: null, got: new Map(), rid: 0, msg: "", mem: false, ev: "", gs: -1, roll: 0 };
+const ONL = { st: "menu", code: "", room: null, team: [], err: "", busy: false, db: null, got: new Map(), rid: 0, msg: "", mem: false, hard: false, ev: "", gs: -1, roll: 0 };
 // 大乱闘の［memory］：ドラえもんステージと同じく、メモリーキャラ（STANDARD版）とメモリーファイターズを選べる（入力した人だけ）
 const ONL_MEMX = ["alpha", "beta", "usagi", "hachiware", "boku", "uru", "ghost_b", "ghost_r", "null", "pandaron", "sid", "chiikawa", "wither", "kuroichigo", "chou_m", "ohashi_m", "hirabayashi_m"];
-const onlBase = id => String(id).replace(/_m$/, "");
+const onlBase = id => String(id).replace(/^h:/, "").replace(/_m$/, "");
+const onlId = id => String(id).replace(/^h:/, "");   // 見た目用（_m は残す）
+// そのキャラがボス（いなければ敵）として出るメモリー：HARD版の倍率に使う
+function memHardKey(id) { const E = Object.entries(MEMORIES); const b = E.find(([, M]) => M.boss === id) || E.find(([, M]) => (M.enemy || []).includes(id) && M.hardHp); return b ? b[0] : "_none"; }
 const onlTeamOf = L => (L || []).filter(id => CH[onlBase(id)]).slice(0, 3);
 function netPost(m) { try { if (window.parent !== window) parent.postMessage(m, "*"); } catch {} }
 const netAsk = (m) => new Promise(res => { const rid = ++ONL.rid; ONL.got.set(rid, res); netPost({ ...m, rid }); setTimeout(() => { if (ONL.got.has(rid)) { ONL.got.delete(rid); res({ err: true }); } }, 12000); });
@@ -6740,7 +6745,7 @@ function onlStart(R) {
   NET.inbox.clear(); NET.wait.clear(); ONL.st = "play";
   RNG = seeded(R.seed >>> 0); sfx("power");
   const hT = onlTeamOf(R.hTeam), gT = onlTeamOf(R.gTeam);
-  start(hT.map(onlBase), gT.map(onlBase), { online: true, uraS: [hT.map(id => id.endsWith("_m")), gT.map(id => id.endsWith("_m"))] });
+  start(hT.map(onlBase), gT.map(onlBase), { online: true, uraS: [hT.map(id => id.endsWith("_m")), gT.map(id => id.endsWith("_m"))], hardS: [hT.map(id => id.startsWith("h:")), gT.map(id => id.startsWith("h:"))] });
 }
 function onlineBack() {   // 対戦が終わったら：部屋に戻って、もう一度準備から
   NET.on = false; RNG = Math.random; netWaitShow(false); for (const x of document.querySelectorAll(".result,.modal")) x.remove();
@@ -6779,15 +6784,18 @@ function onlRender() {
   else {
     const me = onlRole(), op = me === 0 ? "g" : "h", myReady = !!R[onlKey("Ready")], opIn = me === 0 ? !!R.guest : true, opReady = !!R[op + "Ready"];
     const pickable = !myReady, mode = R.mode || "brawl", ga = mode === "gacha", host = me === 0, lockMode = !host || !!R.hReady || !!R.gReady;
-    const tile = (id, attr, on, dis) => `<button type="button" class="or${on ? " on" : ""}${id.endsWith("_m") || !IDS.includes(id) ? " mx" : ""}" data-${attr}="${id}"${dis ? " disabled" : ""}><img src="${dImg(id)}" alt="" loading="lazy"><span>${esc((CH[id] && (CH[id].short || CH[id].name)) || (CH[onlBase(id)] && CH[onlBase(id)].short) || id)}</span></button>`;
-    const slots = `<div class="onteam${ga ? " ga" : ""}">${[0, 1, 2].map(i => { const id = ONL.team[i]; return id ? `<button type="button" class="ot${ga && ONL.gs === i ? " sel" : ""}${ga && ONL.lastRe === i && ONL.roll === 2 ? " re" : ""}" data-ont="${i}"${pickable && (!ga || ONL.roll === 1) ? "" : " disabled"}><img src="${dImg(id)}" alt=""><span>${esc(CH[id] ? CH[id].short || CH[id].name : id)}</span></button>` : `<span class="ot empty">${ga ? "?" : i + 1}</span>`; }).join("")}</div>`;
+    const nm = id => { const v = onlId(id); return (CH[v] && (CH[v].short || CH[v].name)) || (CH[onlBase(id)] && CH[onlBase(id)].short) || v; };
+    const hpOf = id => { const M = MEMORIES[memHardKey(onlBase(id))], u = id.endsWith("_m") && URA[onlBase(id)], h = (CH[onlBase(id)] || {}).hp || 0, base = Math.round(h * ((u && u.hpMul) || 1)); return M && M.hardHp ? Math.max(1, Math.round(base * M.hardHp)) : base; };
+    const tile = (id, attr, on, dis) => `<button type="button" class="or${on ? " on" : ""}${id.startsWith("h:") ? " mx hd" : id.endsWith("_m") || !IDS.includes(id) ? " mx" : ""}" data-${attr}="${id}"${dis ? " disabled" : ""}><img src="${dImg(onlId(id))}" alt="" loading="lazy"><span>${esc(nm(id))}</span>${id.startsWith("h:") ? `<i class="hhp">HP${hpOf(id)}${(MEMORIES[memHardKey(onlBase(id))] || {}).hardArmor ? "・無効" : ""}</i>` : ""}</button>`;
+    const slots = `<div class="onteam${ga ? " ga" : ""}">${[0, 1, 2].map(i => { const id = ONL.team[i]; return id ? `<button type="button" class="ot${ga && ONL.gs === i ? " sel" : ""}${ga && ONL.lastRe === i && ONL.roll === 2 ? " re" : ""}" data-ont="${i}"${pickable && (!ga || ONL.roll === 1) ? "" : " disabled"}><img src="${dImg(onlId(id))}" alt=""><span>${id.startsWith("h:") ? "HARD " : ""}${esc(nm(id))}</span></button>` : `<span class="ot empty">${ga ? "?" : i + 1}</span>`; }).join("")}</div>`;
     const modeRow = `<div class="onmode"><small>ルール${host ? "（ホストが決めます）" : ""}</small><div class="seg">${[["brawl", "大乱闘", "好きな3人を選ぶ"], ["gacha", "ガチャ", "3人を引く・1人だけ1回引き直し"]].map(([k, n, d]) => `<button type="button" data-onm="${k}" aria-pressed="${mode === k}"${lockMode ? " disabled" : ""}><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>`;
     let pick = "";
     if (ga) pick = `<h3>ガチャ（ノーマル）<small class="dim">${ONL.roll === 0 ? "17人から3人・ダブりあり" : ONL.roll === 1 ? "引き直すなら1人タップ（1回だけ）" : "引き直し済み"}</small></h3>${slots}
       <div class="onact">${ONL.roll === 0 ? `<button type="button" class="pri big" id="onDraw"${opIn ? "" : " disabled"}>ガチャを引く</button>` : ONL.roll === 1 && !myReady ? `<button type="button" id="onRe"${ONL.gs < 0 ? " disabled" : ""}>${ONL.gs < 0 ? "引き直す1人をタップ" : "この1人を引き直す"}</button>` : ""}</div>`;
     else pick = `<h3>チーム（3人）<small class="dim">${ONL.team.length}/3 ・ CUSTOMのスキル構成と装備で戦います</small></h3>${slots}
       <div class="onroster">${IDS.map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>
-      ${ONL.mem ? `<h4 class="onmx">MEMORY FIGHTERS<small class="dim">［memory］入力済み・あなただけ使えます</small></h4><div class="onroster">${ONL_MEMX.filter(id => CH[onlBase(id)]).map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>` : ""}
+      ${ONL.hard ? `<h4 class="onmx hd">HARD MEMORY<small class="dim">［hard］入力済み・メモリーHARDのボスと同じ強さ（HP倍率・状態異常無効）・あなただけ使えます</small></h4><div class="onroster">${ONL_MEMX.filter(id => CH[onlBase(id)]).map(id => tile("h:" + id, "onp", ONL.team.includes("h:" + id), !pickable)).join("")}</div>`
+        : ONL.mem ? `<h4 class="onmx">MEMORY FIGHTERS<small class="dim">［memory］入力済み・あなただけ使えます</small></h4><div class="onroster">${ONL_MEMX.filter(id => CH[onlBase(id)]).map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>` : ""}
       <form class="onev" id="onEv"><input id="onEvIn" placeholder="イベントコード" autocomplete="off" maxlength="20"${pickable ? "" : " disabled"}><button type="submit"${pickable ? "" : " disabled"}>入力</button>${ONL.ev ? `<span class="${ONL.mem ? "ok" : "ng"}">${esc(ONL.ev)}</span>` : ""}</form>`;
     body = `<section class="onc"><div class="oncode"><small>部屋コード</small><b>${esc(ONL.code)}</b><small>${me === 0 ? "相手にこの4桁を伝えてください" : "入室しました"}</small></div>
       <div class="onmem"><div class="on${myReady ? " ok" : ""}"><b>あなた</b><small>${me === 0 ? "ホスト" : "ゲスト"} ・ ${myReady ? "準備OK" : "選んでいます"}</small></div><div class="on${opReady ? " ok" : ""}${opIn ? "" : " none"}"><b>相手</b><small>${!opIn ? "入室を待っています…" : opReady ? "準備OK" : "選んでいます"}</small></div></div>
@@ -6807,7 +6815,8 @@ function onlRender() {
   if (q("#onDraw")) q("#onDraw").onclick = onlDraw;
   if (q("#onRe")) q("#onRe").onclick = onlReroll;
   el.querySelectorAll("[data-onm]").forEach(b => b.onclick = () => { const R = ONL.room; if (!R || onlRole() !== 0 || b.disabled || (R.mode || "brawl") === b.dataset.onm) return; sfx("decide"); ONL.team = []; ONL.gs = -1; ONL.roll = 0; onlUpd({ mode: b.dataset.onm, hReady: false, gReady: false, hTeam: [], gTeam: [], hRoll: 0, gRoll: 0 }); });
-  if (q("#onEv")) q("#onEv").onsubmit = e => { e.preventDefault(); const k = q("#onEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""); if (!k) return; if (k === "MEMORY") { ONL.mem = true; ONL.ev = "MEMORY：メモリーキャラとメモリーファイターズが選べます"; sfx("power"); } else { ONL.ev = "無効なコードです"; sfx("click"); } onlRender(); };
+  if (q("#onEv")) q("#onEv").onsubmit = e => { e.preventDefault(); const k = q("#onEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""); if (!k) return; if (k === "MEMORY") { ONL.mem = true; ONL.ev = ONL.hard ? "MEMORY：入力済み（今はHARD版の一覧です）" : "MEMORY：メモリーキャラとメモリーファイターズが選べます"; sfx("power"); }
+      else if (k === "HARD") { ONL.hard = true; ONL.team = ONL.team.filter(id => IDS.includes(id)); ONL.ev = "HARD：メモリーの一覧がHARD版に切り替わりました"; sfx("power"); } else { ONL.ev = "無効なコードです"; sfx("click"); } onlRender(); };
   el.querySelectorAll("[data-onp]").forEach(b => b.onclick = () => { const id = b.dataset.onp, i = ONL.team.indexOf(id); if (i >= 0) ONL.team.splice(i, 1); else if (ONL.team.length < 3) ONL.team.push(id); else { ONL.err = "3人までです。外したい人をもう一度タップ"; onlRender(); return; } ONL.err = ""; sfx("click"); onlRender(); });
   el.querySelectorAll("[data-ont]").forEach(b => b.onclick = () => { const i = +b.dataset.ont; if (ONL.room && (ONL.room.mode || "brawl") === "gacha") { if (ONL.roll !== 1) return; ONL.gs = ONL.gs === i ? -1 : i; } else ONL.team.splice(i, 1); sfx("click"); onlRender(); });
 }
