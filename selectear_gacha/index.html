@@ -1214,7 +1214,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id, true)) { if (i < 0) { if (memTeam.length >= TS()) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < TS()) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
     $("memMode").querySelectorAll("[data-mm]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.mm === "hard") === memHard)));
     $("memGo").disabled = M.world !== memWorld || !!mv(M).masked || (M.hardOnly && !memHard);
-    if (memTeam.length > TS()) memTeam.length = TS();
+    syncTeam();
     $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : M.hardOnly && !memHard && !mv(M).masked ? "このメモリーはHARDモード限定" : `${mv(M).name}：${mv(M).boss}`;
   }
   $("memBack").addEventListener("click", () => { se("tap"); show("holo"); });
@@ -1238,7 +1238,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   });
   $("memGo").addEventListener("click", () => { if ($("memGo").disabled) return; se("decide"); buzz(30); flash(); openSel(); });
   /* fighter select */
-  function openSel() { if (memTeam.length > TS()) memTeam.length = TS(); $("memTeamTitle") && ($("memTeamTitle").textContent = `挑むメンバーを${TS()}人選ぶ（全キャラから）`); const M = MEMS.find(m => m.id === memSel); $("msBg").style.backgroundImage = `url(${A(M.bg)})`; paintSel(); show("memsel"); requestAnimationFrame(fitRoster); }
+  // メモリーを変えた時：そのメモリーで選べないキャラ（ドラえもん専用のメモリーファイターズなど）を外し、人数に合わせる
+  function syncTeam() { memTeam = memTeam.filter((id, i, a) => a.indexOf(id) === i && pool().some(x => x.id === id)); if (memTeam.length > TS()) memTeam.length = TS(); }
+  function openSel() { syncTeam(); $("memTeamTitle") && ($("memTeamTitle").textContent = `挑むメンバーを${TS()}人選ぶ（全キャラから）`); const M = MEMS.find(m => m.id === memSel); $("msBg").style.backgroundImage = `url(${A(M.bg)})`; paintSel(); show("memsel"); requestAnimationFrame(fitRoster); }
   /* ロースター：画面に収まる一番大きいタイルサイズと列数を探して、きれいな長方形に並べる */
   function fitRoster() {
     const g = $("msGrid"); if (!g || !g.offsetParent) return;
@@ -1257,6 +1259,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   addEventListener("resize", () => { if ($("memsel").classList.contains("on")) fitRoster(); });
   function paintSel() {
+    syncTeam();
     const M = mv(MEMS.find(m => m.id === memSel)), full = memTeam.length === TS();
     $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${memHard ? "HARD ・ " : ""}${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
     const PC = ["#ff3b4f", "#3f8cff", "#ffc93c", "#2fd47a", "#c06bff"];   // 1P〜5P の色
