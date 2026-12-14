@@ -4781,11 +4781,18 @@ const ST_GROUPS = ST => { const collab = new Set(["moonlight", "wings", "nichijo
   const G = [["開発者・無音", []], ["通常バトル", []], ["メモリー", []], ["コラボ", []]];
   for (const t of ST) G[t.id === "dev" || t.id === "mute" ? 0 : collab.has(t.id) ? 3 : t.use.includes("通常バトル") ? 1 : 2][1].push(t);
   return G.filter(g => g[1].length); };
-const SE_LIST = () => [
-  ["バトル（音源ファイル）", Object.keys(SEFILE).map(k => [k, SE_NAME[k] || k, SEFILE[k]])],
-  ["バトル（合成音）", Object.keys(SFX).filter(k => !SEFILE[k]).map(k => [k, SE_NAME[k] || k, "合成音"])],
-  ["メモリー・コラボ演出", [...Object.entries(SGSE).map(([k, f]) => ["sg:" + k, SE_NAME["sg:" + k] || k, f]), ...Object.entries(CKSE).map(([k, f]) => ["ck:" + k, SE_NAME["ck:" + k] || k, f])]]
+const SE_GROUP = [
+  ["UI・画面操作", ["click", "menu", "decide", "turn", "start", "victory", "defeat", "win", "lose"]],
+  ["攻撃・ダメージ", ["hitS", "hitM", "hitL", "crit", "heavy", "fire", "whoosh", "dodon", "clang", "guard", "shatter", "barrierBreak", "evade", "death"]],
+  ["強化・回復・状態", ["power", "powerUp", "buff", "charge", "barrier", "barrierUp", "ice", "heal", "cleanse", "revive", "poison", "chain"]],
+  ["skill・ability・カットイン", ["kyuin", "skillcut", "abil", "cutin", "trap"]]
 ];
+const SE_LIST = () => {
+  const row = k => [k, SE_NAME[k] || k, SEFILE[k] || "合成音"], used = new Set(SE_GROUP.flatMap(g => g[1]));
+  return [...SE_GROUP.map(([g, L]) => [g, L.filter(k => SEFILE[k] || SFX[k]).map(row)]),
+    ["メモリー・コラボ専用（合成音）", Object.keys(SFX).filter(k => !used.has(k) && !SEFILE[k]).map(row)],
+    ["メモリー・コラボ演出（音源ファイル）", [...Object.entries(SGSE).map(([k, f]) => ["sg:" + k, SE_NAME["sg:" + k] || k, f]), ...Object.entries(CKSE).map(([k, f]) => ["ck:" + k, SE_NAME["ck:" + k] || k, f])]]].filter(g => g[1].length);
+};
 function sePlay(k) {
   if (k.startsWith("sg:") || k.startsWith("ck:")) { const f = (k[0] === "s" ? SGSE : CKSE)[k.slice(3)]; if (!f || PREF.vol <= 0) return; try { const a = new Audio(f); a.volume = Math.min(1, PREF.vol / 100); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch {} return; }
   sfx(k, 0);
