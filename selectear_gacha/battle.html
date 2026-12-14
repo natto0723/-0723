@@ -475,7 +475,7 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .skadd { padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0, 0, 0, .25); display: grid; gap: 8px; max-height: 420px; overflow-y: auto; }
 .devset .skg > small { font-size: 11px; font-weight: 800; color: var(--silver); } .devset .skg > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 5px; margin-top: 4px; }
 .devset .skg button { display: flex; gap: 8px; align-items: flex-start; text-align: left; padding: 6px 8px; font-size: 12px; } .devset .skg button span { display: grid; } .devset .skg em { font-style: normal; font-size: 11px; color: var(--silver); } .devset .skg button:disabled { opacity: .35; }
-.devset .cfil { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; } .devset .cfil button { font-size: 12px; padding: 5px 11px; border-radius: 999px; } .devset .cfil button[aria-pressed="true"] { background: var(--kc); border-color: var(--kc); color: #14101c; }
+.devset .cfil { --kc: #c9b8ff; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; } .devset .cfil button { font-size: 12px; padding: 5px 11px; border-radius: 999px; } .devset .cfil button[aria-pressed="true"] { background: var(--kc); border-color: var(--kc); color: #14101c; }
 .devset .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
 .devset .mc { position: relative; text-align: left; padding: 30px 10px 26px; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--kc) 70%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--kc) 18%, #15101f), #0e0a15); display: grid; gap: 4px; align-content: start; min-height: 150px; }
 .devset .mc > .cd { position: absolute; left: 7px; top: 6px; } .devset .mc .kind { position: absolute; right: 8px; top: 8px; font-size: 10px; font-weight: 800; color: var(--kc); }
@@ -490,6 +490,7 @@ body:has(#devset:not([hidden])) #bgmBtn, body:has(#devset:not([hidden])) #stPop 
 .devset .codeit { padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .3); } .devset .codeit b { font-size: 14px; letter-spacing: .08em; color: #e3c4ff; } .devset .codeit em { font-style: normal; font-size: 11px; margin-left: 8px; color: var(--silver); } .devset .codeit p { margin: 4px 0; font-size: 12px; color: #ddd8ea; }
 .devset .codein { display: flex; gap: 6px; } .devset .codein input { flex: 1; min-width: 0; font: 700 15px var(--font-body); background: #0f0b17; color: #fff; border: 1px solid #b05cff; border-radius: 10px; padding: 9px 12px; letter-spacing: .08em; }
 .devset button.armed { background: #ff4d5e !important; border-color: #ff8a95 !important; color: #fff !important; }
+.devset .prop .pact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .devset .prop .pact .held { background: #5a4a12; border-color: #ffd27a; color: #ffe9a8; }
 .devset .qopts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .devset .qo { font-size: 12px; padding: 6px 10px; text-align: left; } .devset .qo.rec { border-color: #ffcf3a; } .devset .qo em { font-style: normal; font-size: 10px; margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: #ffcf3a; color: #222; } .devset .qo[aria-pressed="true"] { background: #2a7a4a; border-color: #7dffb0; }
 .devset .rq.pin { border-color: #ffcf3a; box-shadow: 0 0 12px rgba(255, 207, 58, .25); } .devset .rq .pinm { --sc: #ffcf3a; } .devset .rq .ans { margin-top: 6px; } .devset .rq .ans b { font-size: 11px; color: #9fe6ff; } .devset .rq .ans p { margin: 2px 0 6px; font-size: 13px; } .devset .rq textarea { width: 100%; box-sizing: border-box; margin-top: 6px; }
 .devset .howto { padding: 12px; border-radius: 12px; background: rgba(63, 214, 255, .07); border: 1px solid rgba(63, 214, 255, .35); font-size: 13px; line-height: 1.7; } .devset .howto ol { margin: 6px 0; padding-left: 1.3em; } .devset .howto small { color: var(--silver); }
@@ -5022,12 +5023,21 @@ const SHEETS = { kazano: "img/sheet_kazano.webp" };
 const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
+// 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
+const BUILD = 109, HOLD_EVERY = 3;
+// 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
+function holdCheck() {
+  if (!PROP.online) return;
+  for (const x of PROP.items) { if (!x.hold) continue; const hb = x.hb || BUILD, last = x.nb || hb;
+    if (BUILD - last < HOLD_EVERY) continue; x.nb = BUILD; propUpd(x.id, { nb: BUILD });
+    reqAdd("保留", `⏸ 保留中の提案「${x.title}」が${BUILD - hb}回のアップデートを越えました。忘れていませんか？${x.note ? `\nメモ：${x.note}` : ""}`); }
+}
 const PROP_VIEWS = ["製作者の目線", "プロのゲームクリエイターの目線", "初心者の目線", "慣れてきた人の目線", "プロゲーマーの目線", "Claudeの目線", "なんとなくの違和感"];
 let propFilter = "all", propNote = null;
 // 確認したいことの選択肢：「（推奨）」付きの案を目立たせる。選んだ答えは返事（依頼）／メモ（提案）に入る
 const optClean = o => String(o).replace(/[（(]推奨[）)]/g, "").trim();
 const optRow = (x, attr, cur) => x.opts && x.opts.length ? `<div class="qopts">${x.opts.map((o, i) => { const rec = /推奨/.test(o), on = !!cur && optClean(cur).split("\n")[0] === optClean(o); return `<button type="button" class="qo${rec ? " rec" : ""}" data-${attr}="${esc(x.id)}:${i}" aria-pressed="${on}">${esc(optClean(o))}${rec ? "<em>推奨</em>" : ""}</button>`; }).join("")}</div>` : "";
-addEventListener("message", e => { const d = e.data; if (!d || d.selectear !== "prop:data") return; PROP.online = !!d.online; PROP.items = Array.isArray(d.items) ? d.items : []; PROP.got = true; if ($("devset") && !$("devset").hidden && DEV.tab === "prop") openDevSetup(); });
+addEventListener("message", e => { const d = e.data; if (!d || d.selectear !== "prop:data") return; PROP.online = !!d.online; PROP.items = Array.isArray(d.items) ? d.items : []; PROP.got = true; holdCheck(); if ($("devset") && !$("devset").hidden && DEV.tab === "prop") openDevSetup(); });
 function propUpd(id, patch) { const x = PROP.items.find(i => i.id === id); if (x) Object.assign(x, patch); try { parent.postMessage({ selectear: "prop:upd", id, patch }, "*"); } catch {} }
 const ALLC = () => Object.keys(CH);
 const MEMC = () => Object.keys(CH).filter(id => !IDS.includes(id));
@@ -5228,14 +5238,14 @@ function openDevSetup() {
       ${ioMsg ? `<p class="dvtoast">${esc(ioMsg)}</p>` : ""}
       ${ioText != null ? `<textarea id="ioTxt" rows="8" spellcheck="false" placeholder="書き出した文字をここに貼り付け">${esc(ioText)}</textarea><div class="row2">${ioText ? '<button type="button" id="ioCopy">すべてコピー</button>' : '<button type="button" class="pri" id="ioIn">この文字で読み込む</button>'}<button type="button" id="ioClose">閉じる</button></div>` : ""}</section>`;
   } else if (tab === "prop") {
-    const L = PROP.items.map(x => x.pin ? { ...x, view: "📌 確認したいこと" } : x), by = v => L.filter(x => x.view === v && (propFilter === "all" || (propFilter === "open" ? !x.checked : x.checked)));
-    const views = ["📌 確認したいこと", ...PROP_VIEWS, ...new Set(L.map(x => x.view).filter(v => !PROP_VIEWS.includes(v)))];
+    const L = PROP.items.map(x => x.hold ? { ...x, view: "⏸ 保留中" } : x.pin ? { ...x, view: "📌 確認したいこと" } : x), by = v => L.filter(x => x.view === v && (propFilter === "all" || (propFilter === "hold" ? x.hold : propFilter === "open" ? !x.checked : x.checked)));
+    const views = ["⏸ 保留中", "📌 確認したいこと", ...PROP_VIEWS, ...new Set(L.map(x => x.view).filter(v => !PROP_VIEWS.includes(v)))];
     const nDone = L.filter(x => x.checked).length;
     body = `<section><h2>提案<small class="dim">${PROP.online ? `面白さと感動を基準に、いろんな目線で引っかかったところ ・ ${nDone}/${L.length} チェック済み` : PROP.got ? "共有データに繋がっていません（ホログラムから開いた時だけ読めます）" : "読み込み中…"}</small></h2>
-      <p class="dvhint">提案は私（Claude）からあなたへ。確認したいことも全部ここに出します（選択肢は（推奨）付き）。気になったものにチェック、思ったことはメモへ。チェックとメモは私も読めるので、次の作業の参考にします。</p>
-      <div class="cfil">${[["all", "全部"], ["open", "未チェック"], ["done", "チェック済み"]].map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${propFilter === k}">${l}</button>`).join("")}</div>
+      <p class="dvhint">提案は私（Claude）からあなたへ。確認したいことも全部ここに出します（選択肢は（推奨）付き）。気になったものにチェック、思ったことはメモへ。「メモごと依頼に転送」で依頼タブに送れます。「保留」にしたものは消えず、アップデート${HOLD_EVERY}回ごとに依頼へお知らせが届きます。チェックとメモは私も読めるので、次の作業の参考にします。</p>
+      <div class="cfil">${[["all", "全部"], ["open", "未チェック"], ["done", "チェック済み"], ["hold", "保留"]].map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${propFilter === k}">${l}</button>`).join("")}</div>
       ${views.map(v => { const items = by(v), all = L.filter(x => x.view === v); if (!all.length) return ""; return dvFold("pv:" + v, `${v}（${all.filter(x => x.checked).length}/${all.length}）`, items.map(x => `<div class="prop${x.checked ? " done" : ""}"><button type="button" class="chk" data-pc="${esc(x.id)}" aria-pressed="${x.checked}" aria-label="チェック">${x.checked ? "✓" : ""}</button><div class="m"><div class="h"><b>${esc(x.title)}</b>${x.tag ? `<em>${esc(x.tag)}</em>` : ""}</div><p>${esc(x.t)}</p>${optRow(x, "po", x.note)}
-          ${propNote === x.id ? `<textarea data-pnt="${esc(x.id)}" rows="2" placeholder="思ったこと・やってほしいこと">${esc(x.note)}</textarea><div class="row2"><button type="button" class="mini pri" data-pns="${esc(x.id)}">メモを保存</button><button type="button" class="mini" data-pnc>閉じる</button></div>` : `<button type="button" class="mini nb" data-pno="${esc(x.id)}">${x.note ? "メモ：" + esc(x.note.slice(0, 40)) + (x.note.length > 40 ? "…" : "") : "＋ メモ"}</button>`}</div></div>`).join("") || '<p class="dvhint">この絞り込みでは0件</p>'); }).join("")}</section>`;
+          ${propNote === x.id ? `<textarea data-pnt="${esc(x.id)}" rows="2" placeholder="思ったこと・やってほしいこと">${esc(x.note)}</textarea><div class="row2"><button type="button" class="mini pri" data-pns="${esc(x.id)}">メモを保存</button><button type="button" class="mini" data-pnc>閉じる</button></div>` : `<button type="button" class="mini nb" data-pno="${esc(x.id)}">${x.note ? "メモ：" + esc(x.note.slice(0, 40)) + (x.note.length > 40 ? "…" : "") : "＋ メモ"}</button>`}<div class="pact"><button type="button" class="mini" data-pfw="${esc(x.id)}">${x.fwd ? "転送済み・もう一度送る" : "↪ メモごと依頼に転送"}</button><button type="button" class="mini${x.hold ? " held" : ""}" data-phd="${esc(x.id)}">${x.hold ? `⏸ 保留中（${Math.max(0, BUILD - (x.hb || BUILD))}回経過）・解除` : "⏸ 保留"}</button></div></div></div>`).join("") || '<p class="dvhint">この絞り込みでは0件</p>'); }).join("")}</section>`;
   } else if (tab === "mem") {
     body = `<section class="memsec"><h2>記憶<small class="dim">ストーリーとキャラクターデザイン ・ ホログラムに戻ると閉じます</small></h2>
       <div class="lbgrp"><small>キャラクターシート</small></div>
@@ -5427,6 +5437,11 @@ function openDevSetup() {
   q("[data-pf]").forEach(b => b.onclick = () => { propFilter = b.dataset.pf; re(); });
   q("[data-pc]").forEach(b => b.onclick = () => { const x = PROP.items.find(i => i.id === b.dataset.pc); if (!x) return; propUpd(x.id, { checked: !x.checked }); sfx(x.checked ? "decide" : "click"); re(); });
   q("[data-po]").forEach(b => b.onclick = () => { const [id, i] = [b.dataset.po.slice(0, b.dataset.po.lastIndexOf(":")), +b.dataset.po.split(":").pop()], x = PROP.items.find(v => v.id === id); if (!x) return; const t = optClean(x.opts[i]); propUpd(id, { note: t, checked: true }); x.note = t; x.checked = true; dvToast = `「${t}」を選びました`; sfx("decide"); re(); });
+  q("[data-pfw]").forEach(b => b.onclick = () => { const x = PROP.items.find(v => v.id === b.dataset.pfw); if (!x) return; if (!reqAdd("提案から", `【提案】${x.title}\n${x.t}${x.note ? `\nメモ：${x.note}` : ""}`)) return; x.fwd = Date.now(); propUpd(x.id, { fwd: x.fwd }); dvToast = "メモごと依頼に転送しました"; sfx("decide"); re(); });
+  q("[data-phd]").forEach(b => b.onclick = () => { const x = PROP.items.find(v => v.id === b.dataset.phd); if (!x) return;
+    if (x.hold) { if (!dvSure("保留を解除しますか？")) return; x.hold = false; propUpd(x.id, { hold: false }); dvToast = "保留を解除しました"; }
+    else { x.hold = true; x.hb = BUILD; x.nb = BUILD; propUpd(x.id, { hold: true, hb: BUILD, nb: BUILD }); dvToast = `保留にしました。アップデート${HOLD_EVERY}回ごとに依頼へお知らせします`; }
+    sfx("click"); re(); });
   q("[data-pno]").forEach(b => b.onclick = () => { propNote = b.dataset.pno; re(); const t = el.querySelector("[data-pnt]"); if (t) t.focus(); });
   q("[data-pnc]").forEach(b => b.onclick = () => { propNote = null; re(); });
   q("[data-pns]").forEach(b => b.onclick = () => { const t = el.querySelector("[data-pnt]"); propUpd(b.dataset.pns, { note: t.value.trim() }); propNote = null; dvToast = "メモを保存しました"; re(); });

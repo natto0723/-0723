@@ -1122,7 +1122,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
         }, () => { RQ.db = null; rqPost(); });
         // 提案：Claude が書き、ここではチェックとメモだけ更新する
         RQ.db.collection("proposals").onSnapshot(snap => {
-          RQ.props = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, view: String(v.view || "Claude"), title: String(v.title || ""), t: String(v.t || ""), tag: String(v.tag || ""), ord: +v.ord || 0, at: +v.at || 0, checked: !!v.checked, note: v.note ? String(v.note) : "", pin: !!v.pin, opts: Array.isArray(v.opts) ? v.opts.slice(0, 8).map(String) : [] }; }).sort((a, b) => a.ord - b.ord || a.at - b.at);
+          RQ.props = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, view: String(v.view || "Claude"), title: String(v.title || ""), t: String(v.t || ""), tag: String(v.tag || ""), ord: +v.ord || 0, at: +v.at || 0, checked: !!v.checked, note: v.note ? String(v.note) : "", pin: !!v.pin, hold: !!v.hold, hb: +v.hb || 0, nb: +v.nb || 0, fwd: +v.fwd || 0, opts: Array.isArray(v.opts) ? v.opts.slice(0, 8).map(String) : [] }; }).sort((a, b) => a.ord - b.ord || a.at - b.at);
           rqPost();
         }, () => {});
       } catch { RQ.db = null; rqPost(); }
@@ -1140,7 +1140,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       if (d.selectear === "req:add" && d.item) await RQ.db.collection("requests").add({ kind: String(d.item.kind || "other").slice(0, 20), t: String(d.item.t || "").slice(0, 2000), at: Date.now(), status: "new" });
       else if (d.selectear === "req:upd" && d.id) { const p = {}; if (d.patch && typeof d.patch.status === "string") p.status = d.patch.status.slice(0, 20); if (d.patch && typeof d.patch.t === "string" && d.patch.t.trim()) p.t = d.patch.t.slice(0, 2000); if (d.patch && typeof d.patch.ans === "string") p.ans = d.patch.ans.slice(0, 2000); if (Object.keys(p).length) await RQ.db.doc("requests/" + d.id).update(p); }
       else if (d.selectear === "req:del" && d.id) await RQ.db.doc("requests/" + d.id).delete();
-      else if (d.selectear === "prop:upd" && d.id) { const p = {}; if (d.patch && typeof d.patch.checked === "boolean") p.checked = d.patch.checked; if (d.patch && typeof d.patch.note === "string") p.note = d.patch.note.slice(0, 1000); if (Object.keys(p).length) await RQ.db.doc("proposals/" + d.id).update(p); }
+      else if (d.selectear === "prop:upd" && d.id) { const p = {}; if (d.patch && typeof d.patch.checked === "boolean") p.checked = d.patch.checked; if (d.patch && typeof d.patch.note === "string") p.note = d.patch.note.slice(0, 1000); if (d.patch && typeof d.patch.hold === "boolean") p.hold = d.patch.hold; for (const k of ["hb", "nb", "fwd"]) if (d.patch && Number.isFinite(d.patch[k])) p[k] = d.patch[k]; if (Object.keys(p).length) await RQ.db.doc("proposals/" + d.id).update(p); }
     } catch (err) { console.warn("依頼の保存に失敗", err); }
   }
   $("toBattle").addEventListener("click", () => { se("decide"); openBattle("battle=" + team.map(m => teamId(m.id, m.ura)).join(","), "result"); });
