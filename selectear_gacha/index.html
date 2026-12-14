@@ -326,6 +326,10 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .gst.on .eq i { animation: geq .9s ease-in-out infinite; } .gst.on .eq i:nth-child(2) { animation-delay: .2s; } .gst.on .eq i:nth-child(3) { animation-delay: .4s; }
 @keyframes geq { 50% { height: 100%; } }
 .gpop { position: fixed; z-index: 61; top: calc(60px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: min(300px, calc(100% - 24px)); padding: 12px; border-radius: 14px; background: rgba(13, 10, 26, .97); border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0, 0, 0, .6), 0 0 26px rgba(155, 92, 255, .3); display: grid; gap: 8px; }
+.gev { margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(201, 198, 214, .2); } .gev label { display: block; font: 700 12px var(--font-body); margin-bottom: 6px; }
+.gev div { display: flex; gap: 6px; } .gev input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(201, 198, 214, .3); background: rgba(0, 0, 0, .45); color: #fff; font: 700 14px var(--font-latin); letter-spacing: .1em; text-transform: uppercase; }
+.gev button { padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(201, 198, 214, .4); background: rgba(255, 255, 255, .06); color: #fff; font: 700 13px var(--font-body); cursor: pointer; }
+.gev p { margin: 6px 0 0; min-height: 1.3em; font-size: 12px; color: #aaa; } .gev p.ok { color: #7dffb0; } .gev p.ng { color: #ff8aa0; }
 .gpop h4 { margin: 0; font: 800 12px var(--font-latin); letter-spacing: .25em; color: var(--ice); }
 .glist { display: grid; gap: 4px; max-height: min(220px, 34vh); overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
 .glist button { padding: 6px 10px !important; font-size: 12px !important; }
@@ -704,6 +708,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <button type="button" class="gitem" data-g="menu">🎰 ガチャ選択へ</button>
   <button type="button" class="gitem" data-g="memory">🕯 メモリー（ストーリーバトル）</button>
   <button type="button" class="gitem" data-g="dev">🛠 開発者モード</button>
+  <form class="gev" id="gEvForm" autocomplete="off"><label for="gEvIn">🎫 イベントコード</label><div><input id="gEvIn" type="text" placeholder="コードを入力" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24"><button type="submit">送信</button></div><p id="gEvMsg" aria-live="polite"></p></form>
 </div>
 <!-- battle / developer mode: the battle engine, effects and sounds from the old SELECTEAR build -->
 <div class="battleLayer" id="battleLayer" hidden><iframe id="battleFrame" title="バトル" allow="autoplay"></iframe></div>
@@ -1213,6 +1218,24 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : M.hardOnly && !memHard && !mv(M).masked ? "このメモリーはHARDモード限定" : `${mv(M).name}：${mv(M).boss}`;
   }
   $("memBack").addEventListener("click", () => { se("tap"); show("holo"); });
+  // ☰ イベントコード（表向き）＝ 開発者用チートコマンド（裏）。バトル用のコードはバトル中の☰で
+  const BATTLE_CODES = ["SELECTEAR2026", "HEAL", "MONEY", "DRAW", "GOD", "KILL", "WIN", "LOSE"];
+  const GCODES = {
+    CHEAT: () => [true, "コマンド一覧：OPENALL / VEIL / KOBUKUDA / SKIPINTRO / INTRO（バトル中の☰：HEAL MONEY DRAW GOD KILL WIN LOSE KOBUKUDA）"],
+    OPENALL: () => { for (const m of MEMS) memSeen.add(m.id); store.set("selectearMemSeen2", [...memSeen]); paintMemory(); return [true, "メモリーをすべて開示しました"]; },
+    VEIL: () => { memSeen.clear(); store.set("selectearMemSeen2", []); paintMemory(); return [true, "メモリーをすべて伏せ直しました"]; },
+    KOBUKUDA: () => { setTimeout(() => { closePops(); openBattle("dev", "holo"); }, 500); return [true, "開発者モードを開きます"]; },
+    SKIPINTRO: () => { const b = store.get("selectearBattle2", {}); b.noIntro = true; store.set("selectearBattle2", b); return [true, "メモリーの開幕演出：スキップ"]; },
+    INTRO: () => { const b = store.get("selectearBattle2", {}); b.noIntro = false; store.set("selectearBattle2", b); return [true, "メモリーの開幕演出：表示に戻しました"]; }
+  };
+  $("gEvForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const k = $("gEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("gEvMsg"); if (!k) return;
+    const say = ([ok, t]) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
+    if (GCODES[k]) { se("reveal"); say(GCODES[k]()); $("gEvIn").value = ""; return; }
+    if (BATTLE_CODES.includes(k)) { se("tap"); return say([false, "このコードはバトル中の☰メニューから入力してください"]); }
+    se("tap"); say([false, "無効なコードです"]);
+  });
   $("memGo").addEventListener("click", () => { if ($("memGo").disabled) return; se("decide"); buzz(30); flash(); openSel(); });
   /* fighter select */
   function openSel() { if (memTeam.length > TS()) memTeam.length = TS(); $("memTeamTitle") && ($("memTeamTitle").textContent = `挑むメンバーを${TS()}人選ぶ（全キャラから）`); const M = MEMS.find(m => m.id === memSel); $("msBg").style.backgroundImage = `url(${A(M.bg)})`; paintSel(); show("memsel"); requestAnimationFrame(fitRoster); }
