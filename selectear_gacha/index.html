@@ -553,10 +553,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     <span style="width:74px"></span>
   </div>
   <div class="holos">
-    <button class="holo" type="button" data-holo="custom" style="--hc:#3fe0ff">
+    <button class="holo" type="button" data-holo="custom" style="--hc:#9a7dff">
       <span class="beam" aria-hidden="true"></span>
       <span class="pad" aria-hidden="true"></span>
-      <span class="proj"><img src="img/back_custom.webp" alt=""><i class="scan"></i></span>
+      <span class="proj"><img src="img/holo_custom.webp" alt=""><i class="scan"></i></span>
       <span class="lab"><b>CUSTOM</b><small>カスタム ・ キャラのスキル</small></span>
     </button>
     <button class="holo" type="button" data-holo="selectear" style="--hc:#b48cff">
@@ -565,16 +565,22 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       <span class="proj"><img src="img/back_charge.webp" alt=""><i class="scan"></i></span>
       <span class="lab"><b>SELECTEAR</b><small>セレクティア ・ ガチャへ</small></span>
     </button>
-    <button class="holo" type="button" data-holo="memory" style="--hc:#5dff9a">
+    <button class="holo" type="button" data-holo="memory" style="--hc:#ffd84a">
       <span class="beam" aria-hidden="true"></span>
       <span class="pad" aria-hidden="true"></span>
-      <span class="proj"><img src="img/back_memory.webp" alt=""><i class="scan"></i></span>
+      <span class="proj"><img src="img/holo_memory.webp" alt=""><i class="scan"></i></span>
       <span class="lab"><b>MEMORY</b><small>メモリー ・ ストーリーバトル</small></span>
     </button>
-    <button class="holo" type="button" data-holo="dev" style="--hc:#f2c14e">
+    <button class="holo" type="button" data-holo="online" style="--hc:#5dff9a">
       <span class="beam" aria-hidden="true"></span>
       <span class="pad" aria-hidden="true"></span>
-      <span class="proj"><img src="img/back_gold.webp" alt=""><i class="scan"></i></span>
+      <span class="proj"><img src="img/holo_online.webp" alt=""><i class="scan"></i></span>
+      <span class="lab"><b>ONLINE</b><small>オンライン ・ ルームマッチ</small></span>
+    </button>
+    <button class="holo" type="button" data-holo="dev" style="--hc:#dfe6f0">
+      <span class="beam" aria-hidden="true"></span>
+      <span class="pad" aria-hidden="true"></span>
+      <span class="proj"><img src="img/holo_dev.webp" alt=""><i class="scan"></i></span>
       <span class="lab"><b>DEVELOPER</b><small>開発者</small></span>
     </button>
   </div>
@@ -1109,7 +1115,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     L.classList.add("wait"); clearTimeout(openBattle.t); openBattle.t = setTimeout(() => L.classList.remove("wait"), 6000);   // 読み込みが終わるまでLOADINGを見せる
     f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
   }
-  function closeBattle() { const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
+  let netUnsubAll = () => {};
+  function closeBattle() { try { netUnsubAll(); } catch {} const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
   addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && (k.startsWith("req:") || k.startsWith("prop:"))) reqBridge(e.data); if (k === "dl:save") dlBridge(e.data); });
   /* 依頼：開発者モードの依頼を共有データベースに置く（Claude が直接読める） */
   const RQ = { db: null, ready: false, items: [], props: [], want: false, unsub: null };
@@ -1162,7 +1169,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     se("fly"); buzz([30, 30, 60]); h.classList.add("go");
     const k = h.dataset.holo;
     setTimeout(() => { flash();
-      if (k === "memory") openMemory(); else if (k === "dev") { if (isPlayer()) { holoReset(); return; } openBattle("dev", "holo"); } else if (k === "custom") openBattle("custom", "holo"); else show("menu");
+      if (k === "memory") openMemory(); else if (k === "dev") { if (isPlayer()) { holoReset(); return; } openBattle("dev", "holo"); } else if (k === "custom") openBattle("custom", "holo"); else if (k === "online") openBattle("online", "holo"); else show("menu");
     }, reduce ? 0 : 600);
   });
   function holoReset() { holoBusy = false; document.querySelector(".holos").classList.remove("busy"); document.querySelectorAll(".holo.go").forEach(x => x.classList.remove("go")); }
@@ -1229,6 +1236,33 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (named) { $("gSlotNm").value = slotName(slot); $("gSlotNmGo").onclick = () => { const N = store.get("selectearSlotNames", {}); N[slot] = $("gSlotNm").value.trim().slice(0, 12); store.set("selectearSlotNames", N); se("tap"); paintSlot(); }; }
   }
   store.set("selectearSlot", slot); slotApply(); if (slot === "001") sharedPull(true);
+  /* ONLINE：ルームマッチの部屋（rooms/<4桁>）と選択（rooms/<4桁>/acts）をバトル画面に中継する */
+  const NETB = { un: [] };
+  netUnsubAll = () => netUnsub();
+  const netUnsub = () => { for (const u of NETB.un) { try { u(); } catch {} } NETB.un = []; };
+  addEventListener("message", async e => {
+    const d = e.data, f = $("battleFrame"); if (!d || typeof d.selectear !== "string" || !d.selectear.startsWith("net:") || !f || e.source !== f.contentWindow) return;
+    const post = m => { try { f.contentWindow.postMessage(m, "*"); } catch {} };
+    const db = await getDb();
+    if (d.selectear === "net:hello") { post({ selectear: "net:db", ok: !!db }); return; }
+    if (d.selectear === "net:unsub") { netUnsub(); return; }
+    if (!db) { if (d.rid) post({ selectear: "net:got", rid: d.rid, err: true }); post({ selectear: "net:db", ok: false }); return; }
+    const code = String(d.code || ""); if (!/^\d{4}$/.test(code)) return;
+    const ref = db.doc("rooms/" + code);
+    const clean = o => JSON.parse(JSON.stringify(o || {}));
+    try {
+      if (d.selectear === "net:get") { const sn = await ref.get(); post({ selectear: "net:got", rid: d.rid, exists: !!sn.exists, data: sn.exists ? clean(sn.data()) : null }); }
+      else if (d.selectear === "net:set") { await ref.set(clean(d.data)); post({ selectear: "net:got", rid: d.rid, ok: true }); }
+      else if (d.selectear === "net:upd") await ref.update(clean(d.data));
+      else if (d.selectear === "net:sub") {
+        netUnsub();
+        NETB.un.push(ref.onSnapshot(sn => post({ selectear: "net:room", exists: !!sn.exists, data: sn.exists ? clean(sn.data()) : null }), () => {}));
+        NETB.un.push(db.collection("rooms/" + code + "/acts").onSnapshot(sn => post({ selectear: "net:acts", list: sn.docs.map(x => clean(x.data())) }), () => {}));
+      }
+      else if (d.selectear === "net:act") { const id = String(d.id || ""); if (!/^g\d+_\d{5}$/.test(id)) return;
+        for (let t = 0; t < 4; t++) { try { await db.doc("rooms/" + code + "/acts/" + id).set(clean(d.data)); break; } catch { await new Promise(r => setTimeout(r, 800 * (t + 1))); } } }
+    } catch { if (d.rid) post({ selectear: "net:got", rid: d.rid, err: true }); }
+  });
   $("gStBtn").onclick = e => { e.stopPropagation(); se("tap"); togglePop("gStPop"); };
   $("gSetBtn").onclick = e => { e.stopPropagation(); se("tap"); togglePop("gSetPop"); };
   $("gMenuBtn").onclick = e => { e.stopPropagation(); se("tap"); togglePop("gMenuPop"); };
