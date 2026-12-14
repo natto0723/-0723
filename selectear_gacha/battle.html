@@ -462,8 +462,7 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .abc { padding: 10px; border-radius: 10px; border: 1px solid rgba(176, 92, 255, .5); background: rgba(176, 92, 255, .1); } .devset .abc b { font-size: 15px; margin-right: 8px; } .devset .abc small { font-size: 11px; color: #d6a8ff; } .devset .abc p { margin: 4px 0 0; font-size: 12px; color: var(--silver); line-height: 1.6; }
 .devset .skl { margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 12px; } .devset .skl b { flex: none; } .devset .skl span:last-child { color: var(--silver); }
 .devset .auto { font-size: 10px; padding: 1px 6px; border-radius: 3px; border: 1px solid #7ee0ff; color: #7ee0ff; flex: none; }
-.devset .seg.scope button { font-size: 11px; padding: 4px 10px; } .devset .seg.scope button[aria-pressed="true"] { background: #ff3b6a; border-color: #ff8aa6; } .devset .seg.scope button:first-child[aria-pressed="true"] { background: #3f6bff; border-color: #8fb8ff; }
-.devset .seg.scope.sub { margin-left: 4px; align-items: center; } .devset .seg.scope.sub::before { content: "▶︎"; font-size: 10px; opacity: .6; align-self: center; } .devset .seg.scope.sub button:first-child[aria-pressed="true"] { background: #c98a12; border-color: #ffd27a; }
+.devset .seg.scope button { font-size: 11px; padding: 4px 10px; } .devset .seg.scope button[aria-pressed="true"] { background: #ff3b6a; border-color: #ff8aa6; } .devset .seg.scope button.sdev[aria-pressed="true"] { background: #3f6bff; border-color: #8fb8ff; } .devset .seg.scope button.sreq { margin-right: 4px; } .devset .seg.scope button.sreq[aria-pressed="true"] { background: #c98a12; border-color: #ffd27a; }
 .devset .sklist { display: grid; gap: 6px; }
 .devset .skrow { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid var(--line); }
 .devset .skrow.on { border-color: var(--yellow); } .devset .skrow .no { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .1); font: 800 11px var(--font-num); }
@@ -5000,11 +4999,14 @@ function reqDel(id) { if (REQ.online) { try { parent.postMessage({ selectear: "r
 const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
 const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringify(DEV)); } catch {} };
 const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "能力", "能力"], ["card", "手札", "手札"], ["gauge", "蓄積", "蓄積"], ["world", "法則", "法則"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["prop", "提案", "提案"], ["req", "依頼", "依頼"], ["save", "保存", "保存"]];
-/* 記憶（イベントコード「リレクターゼ」で開く。ホログラムに戻ると閉じる＝このページを開いている間だけ） */
+/* 記憶（イベントコードで開く。ホログラムに戻ると閉じる＝このページを開いている間だけ） */
 let rqEdit = null, rqAns = null, memOn = false, codeOpen = false, sheetView = null;
-const MEM_CODE = "リレクターゼ";
-const CODES = { [MEM_CODE]: { name: "記憶", t: "「記憶」タブが開く。ストーリーとキャラクターデザイン（今は案内人のキャラクターシートを閲覧）。ホログラムに戻ると閉じる" } };
-const codeLog = () => { try { return JSON.parse(localStorage.getItem("selectearCodes") || "[]") || []; } catch { return []; } };
+// 記憶のコードは本人だけが知るもの：コード文字列はファイルに置かず、ハッシュで照合する。履歴にも名前を残さない
+const MEM_CODE = "mem", MEM_HASH = "84ff842704b493d4a41fe1bfe81078e44de100afeeefbb2ac95c9a93680b566a";
+const codeHash = async v => { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch { return ""; } };
+const CODES = { [MEM_CODE]: { name: "記憶", secret: true, t: "「記憶」タブが開く。ストーリーとキャラクターデザイン（今は案内人のキャラクターシートを閲覧）。ホログラムに戻ると閉じる" } };
+const codeLog = () => { try { const L = JSON.parse(localStorage.getItem("selectearCodes") || "[]") || []; return L.filter(x => x && CODES[x.code]); } catch { return []; } };
+try { const L0 = JSON.parse(localStorage.getItem("selectearCodes") || "[]") || []; if (L0.some(x => x && !CODES[x.code])) localStorage.setItem("selectearCodes", JSON.stringify(L0.filter(x => x && CODES[x.code]))); } catch {}
 function codeAdd(c) { const L = codeLog().filter(x => x.code !== c); L.unshift({ code: c, at: Date.now() }); try { localStorage.setItem("selectearCodes", JSON.stringify(L.slice(0, 30))); } catch {} }
 /* 確認ダイアログ（confirm）はこの画面の中では開けないので、ボタンを2回押して確定する */
 let dvLastBtn = null;
@@ -5042,11 +5044,11 @@ let uDraft = null, cDraft = null, cSel = null, cFilter = "all", labCh = null, dv
 const uNew = base => base ? { id: "", n: "", c: 2, base, xt: uSingle(base) ? "same" : "enemyRand", fx: [] } : { id: "", n: "", c: 2, tg: "enemy", fx: [{ k: "dmg", n: 2 }] };
 const uSingle = k => { const b = origSk(k) || skByKey(k); return !!b && !["none", "self"].includes(b.tg); };
 const cNew = () => ({ id: "", n: "", k: "アクション", c: 1, tg: "enemy", trig: "target", fx: [{ k: "dmg", n: 2 }] });
-// 反映先：［開発］［本番］。本番を押すと［依頼］（私に正式化を頼む）と［反映］（この端末の本番にすぐ反映）に分かれる
-let scOpen = null, scKeep = null;
+// 反映先：［依頼］（私に本番化を頼む・押しても設定は変わらない）［開発］（開発者モードの対戦だけ）［本番］（この端末の通常バトル・メモリー・カスタムにも）
+let scKeep = null;
 const scReqLoad = () => { try { return JSON.parse(localStorage.getItem("selectearScopeReq")) || {}; } catch { return {}; } };
-const scopeUI = (key, cur, attr, label) => { const live = cur === "live", open = live || scOpen === key, rq = scReqLoad()[key];
-  return `<span class="seg scope"><button type="button" ${attr("dev")} aria-pressed="${!open}">開発</button><button type="button" data-scopen="${esc(key)}" aria-pressed="${open}">本番</button></span>${open ? `<span class="seg scope sub"><button type="button" data-sreq="${esc(key)}" data-slab="${esc(label || "")}" aria-pressed="${!!rq}" title="本番化を依頼に送ります">${rq ? "依頼済み" : "依頼"}</button><button type="button" ${attr("live")} aria-pressed="${live}" title="この端末の通常バトル・メモリー・カスタムにすぐ反映">反映</button></span>` : ""}`; };
+const scopeUI = (key, cur, attr, label) => { const live = cur === "live", rq = scReqLoad()[key];
+  return `<span class="seg scope"><button type="button" class="sreq" data-sreq="${esc(key)}" data-slab="${esc(label || "")}" aria-pressed="${!!rq}" title="本番に正式に入れてほしいと依頼に送ります">${rq ? "依頼済み" : "依頼"}</button><button type="button" class="sdev" ${attr("dev")} aria-pressed="${!live}">開発</button><button type="button" ${attr("live")} aria-pressed="${live}" title="この端末の通常バトル・メモリー・カスタムにも反映">本番</button></span>`; };
 const scopeSeg = (key, o, label) => scopeUI(key, (o && o.scope) || "dev", v => `data-scope="${key}:${v}"`, label);
 const fxOpts = k => Object.entries(UFX).map(([kk, F]) => `<option value="${kk}"${kk === k ? " selected" : ""}>${F.l}${F.g ? "（全体に1回）" : ""}</option>`).join("");
 const fxRows = (L, pre, max) => `${L.map((e, i) => { const F = UFX[e.k]; return `<div class="row"><select data-${pre}fk="${i}">${fxOpts(e.k)}</select>${F && F.n ? `<span class="num"><button type="button" data-${pre}fn="${i}:-1">−</button><b>${e.n || 1}</b><button type="button" data-${pre}fn="${i}:1">＋</button></span>` : '<span class="num"></span>'}<button type="button" class="x" data-${pre}fx="${i}" aria-label="消す">✕</button></div>`; }).join("")}${L.length < max ? `<button type="button" class="add" data-${pre}add>＋ 効果を足す</button>` : ""}`;
@@ -5134,7 +5136,7 @@ function openDevSetup() {
         return `<div class="blk cust"><h3>カスタムと連動<small class="dim">（CUSTOMの付け替え候補。ここから能力の一覧に足せます）</small></h3>
           ${eq ? `<p class="dvhint">CUSTOMで装備中：${eq.map(x => esc(x.n)).join(" ／ ")}</p>` : '<p class="dvhint">CUSTOMでは初期の構成のまま</p>'}
           ${cand.map(x => `<div class="skrow"><span class="no">C</span><div class="m"><div class="h">${costTag(x.c)}<b>${esc(x.n)}</b><em class="t-x">カスタム</em></div><p>${rich(x.t)}</p></div><div class="a"><button type="button" data-skadd="${x.k}"${L.some(e => e.k === x.k) ? " disabled" : ""}>${L.some(e => e.k === x.k) ? "一覧にあり" : "一覧に足す"}</button></div></div>`).join("")}</div>`; })()}
-      <p class="dvhint">「開発」は開発者モードの対戦だけ。「本番」を押すと「依頼」（正式に入れてほしいと私に送る）と「反映」（この端末の通常バトル・メモリー・カスタムにすぐ反映）を選べます。自動スキル（仕組みに組み込み）の変更は依頼へ</p></div></section>
+      <p class="dvhint">「依頼」は正式に入れてほしいと私に送るだけ（設定は変わりません）。「開発」は開発者モードの対戦だけ、「本番」はこの端末の通常バトル・メモリー・カスタムにも反映されます。自動スキル（仕組みに組み込み）の変更は依頼へ</p></div></section>
     <section><h2>自作スキル<small class="dim">${USK.length}個 ・ カスタムで全キャラが入れ替えに使えます</small></h2>${USK.length ? `<div class="usklist">${USK.map(u => { const x = USKO.find(y => y.k === "u:" + u.id); return `<div class="uskc"><div class="h">${costTag(u.c)}<b>${esc(u.n)}</b>${u.base ? "<em>改造</em>" : "<em>新規</em>"}</div><p>${rich(x ? x.t : uskText(u))}</p><div class="a"><button type="button" data-ued="${u.id}">編集</button><button type="button" class="del" data-udel="${u.id}">削除</button></div></div>`; }).join("")}</div>` : '<p class="dvhint">まだありません</p>'}</section>`;
   } else if (tab === "card") {
     const all = Object.entries(CARDS).filter(([k, d2]) => k !== "skillcard" && d2.tg !== "never"), F = { all: () => true, user: d2 => d2.user };
@@ -5235,7 +5237,7 @@ function openDevSetup() {
       ${views.map(v => { const items = by(v), all = L.filter(x => x.view === v); if (!all.length) return ""; return dvFold("pv:" + v, `${v}（${all.filter(x => x.checked).length}/${all.length}）`, items.map(x => `<div class="prop${x.checked ? " done" : ""}"><button type="button" class="chk" data-pc="${esc(x.id)}" aria-pressed="${x.checked}" aria-label="チェック">${x.checked ? "✓" : ""}</button><div class="m"><div class="h"><b>${esc(x.title)}</b>${x.tag ? `<em>${esc(x.tag)}</em>` : ""}</div><p>${esc(x.t)}</p>${optRow(x, "po", x.note)}
           ${propNote === x.id ? `<textarea data-pnt="${esc(x.id)}" rows="2" placeholder="思ったこと・やってほしいこと">${esc(x.note)}</textarea><div class="row2"><button type="button" class="mini pri" data-pns="${esc(x.id)}">メモを保存</button><button type="button" class="mini" data-pnc>閉じる</button></div>` : `<button type="button" class="mini nb" data-pno="${esc(x.id)}">${x.note ? "メモ：" + esc(x.note.slice(0, 40)) + (x.note.length > 40 ? "…" : "") : "＋ メモ"}</button>`}</div></div>`).join("") || '<p class="dvhint">この絞り込みでは0件</p>'); }).join("")}</section>`;
   } else if (tab === "mem") {
-    body = `<section class="memsec"><h2>記憶<small class="dim">RELECTASE ・ ストーリーとキャラクターデザイン ・ ホログラムに戻ると閉じます</small></h2>
+    body = `<section class="memsec"><h2>記憶<small class="dim">ストーリーとキャラクターデザイン ・ ホログラムに戻ると閉じます</small></h2>
       <div class="lbgrp"><small>キャラクターシート</small></div>
       <div class="sheets">${[...IDS].sort((a, b) => !!SHEETS[b] - !!SHEETS[a]).map(id => `<button type="button" class="sh${SHEETS[id] ? "" : " none"}" data-sheet="${id}"${SHEETS[id] ? "" : " disabled"}><img src="${SHEETS[id] || dImg(id)}" alt="" loading="lazy"><b>${esc(CH[id].short || CH[id].name)}</b><small>${SHEETS[id] ? "閲覧できます" : "準備中"}</small></button>`).join("")}</div>
       <p class="dvhint">ストーリーやデザインを作る機能は、形を相談してからここに足していきます。</p></section>
@@ -5253,7 +5255,7 @@ function openDevSetup() {
   el.innerHTML = `<div class="in">
     <header><button type="button" id="dvBack">‹ 戻る</button><h1>開発者モード</h1><span class="tag">DEV</span></header>
     ${codeOpen ? `<div class="codebox">${memOn ? "" : `<div class="codein"><input type="text" id="dvCodeIn" maxlength="20" placeholder="イベントコードを入力" autocomplete="off"><button type="button" class="pri" id="dvCodeGo">入力</button></div>`}
-      <small>入力したコード</small>${codeLog().map(x => { const C = CODES[x.code]; return C ? `<div class="codeit"><b>${esc(x.code)}</b><em>${esc(C.name)}${x.code === MEM_CODE && memOn ? " ・ 開放中" : ""}</em><p>${esc(C.t)}</p>${x.code === MEM_CODE && memOn ? '<button type="button" class="mini" data-gomem>記憶へ</button>' : ""}</div>` : ""; }).join("") || '<p class="dvhint">まだありません</p>'}</div>` : ""}
+      <small>入力したコード</small>${codeLog().map(x => { const C = CODES[x.code]; return C ? `<div class="codeit"><b>${C.secret ? "🔒 非公開のコード" : esc(x.code)}</b><em>${esc(C.name)}${x.code === MEM_CODE && memOn ? " ・ 開放中" : ""}</em><p>${esc(C.t)}</p>${x.code === MEM_CODE && memOn ? '<button type="button" class="mini" data-gomem>記憶へ</button>' : ""}</div>` : ""; }).join("") || '<p class="dvhint">まだありません</p>'}</div>` : ""}
     <nav class="dvtabs">${dvTabs().map(([k, l, sl]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}"><span class="tl">${l}</span><span class="ts">${sl}</span>${k === "req" ? `<i>${nReq || ""}</i>` : ""}</button>`).join("")}<button type="button" class="codebtn" id="dvCode" aria-label="イベントコード">${memOn ? "記憶 ✦" : "コード"}</button></nav>
     ${dvToast ? `<p class="dvtoast">${esc(dvToast)}</p>` : ""}
     ${body}
@@ -5290,13 +5292,12 @@ function openDevSetup() {
   q("[data-dch]").forEach(b => b.onclick = () => { dvChar = b.dataset.dch; uDraft = null; skPick = false; abReq = false; sfx("click"); re(); });
   q("[data-goskill]").forEach(b => b.onclick = () => { dvChar = b.dataset.goskill; DEV.tab = "skill"; saveDev(); el.scrollTop = 0; re(); });
   scKeep = null;
-  q("[data-scopen]").forEach(b => b.onclick = () => { if (b.getAttribute("aria-pressed") === "true" && scOpen !== b.dataset.scopen) return; scKeep && scKeep(); scOpen = scOpen === b.dataset.scopen ? null : b.dataset.scopen; sfx("click"); re(); });
   q("[data-sreq]").forEach(b => b.onclick = () => { const k = b.dataset.sreq, R = scReqLoad(); if (R[k]) { dvToast = "依頼済みです。依頼タブで内容を確認・編集できます"; re(); return; } scKeep && scKeep();
     if (!reqAdd("本番化", `${b.dataset.slab || k} を本番に正式に入れてほしい`)) return; R[k] = Date.now(); try { localStorage.setItem("selectearScopeReq", JSON.stringify(R)); } catch {} dvToast = "本番化の依頼を送りました（この端末では開発のまま）"; sfx("decide"); setTimeout(re, REQ.online ? 400 : 0); });
   q("[data-scope]").forEach(b => b.onclick = () => { const [kind, key, v] = b.dataset.scope.split(":"); const box = kind === "char" ? OVR.chars : kind === "skill" ? OVR.skills : OVR.cards;
     const k2 = kind === "card" && b.dataset.scope.split(":").length > 3 ? b.dataset.scope.split(":").slice(1, -1).join(":") : key, val = b.dataset.scope.split(":").pop();
     if (kind === "skill" && !box[k2]) box[k2] = { list: skList(k2) }; if (kind === "card" && !box[k2]) box[k2] = {}; if (kind === "char" && !box[k2]) box[k2] = {};
-    box[k2].scope = val; scOpen = null; ovrSave(); applyOverrides(true); dvToast = val === "live" ? "本番（通常バトル・メモリー・カスタム）に反映しました" : "開発者モードの対戦だけに反映します"; sfx("click"); re(); });
+    box[k2].scope = val; ovrSave(); applyOverrides(true); dvToast = val === "live" ? "本番（通常バトル・メモリー・カスタム）に反映しました" : "開発者モードの対戦だけに反映します"; sfx("click"); re(); });
   // 調整
   { const chId = () => dvChar && CH[dvChar] ? dvChar : DEV.side[0][0];
     const chSet = (k, v) => { const id = chId(), o = { scope: "dev", ...(OVR.chars[id] || {}) }; if (v) o[k] = v; else delete o[k]; if (o.hp || o.name) OVR.chars[id] = o; else delete OVR.chars[id]; ovrSave(); applyOverrides(true); re(); };
@@ -5415,7 +5416,7 @@ function openDevSetup() {
   // コード・記憶
   on("[data-gomem]", () => { DEV.tab = "mem"; codeOpen = false; saveDev(); re(); });
   on("#dvCode", () => { codeOpen = !codeOpen; sfx("click"); re(); const x = el.querySelector("#dvCodeIn"); if (x) x.focus(); });
-  { const x = el.querySelector("#dvCodeIn"), go2 = () => { if (x.value.trim() === MEM_CODE) { codeAdd(MEM_CODE); memOn = true; codeOpen = false; DEV.tab = "mem"; saveDev(); sfx("decide"); dvToast = "記憶が開きました（ホログラムに戻ると閉じます）"; re(); } else { sfx("defeat"); x.value = ""; x.placeholder = "コードが違います"; } };
+  { const x = el.querySelector("#dvCodeIn"), go2 = async () => { if (await codeHash(x.value.trim()) === MEM_HASH) { x.value = ""; codeAdd(MEM_CODE); memOn = true; codeOpen = false; DEV.tab = "mem"; saveDev(); sfx("decide"); dvToast = "記憶が開きました（ホログラムに戻ると閉じます）"; re(); } else { sfx("defeat"); x.value = ""; x.placeholder = "コードが違います"; } };
     if (x) { x.onkeydown = e => { if (e.key === "Enter") go2(); }; on("#dvCodeGo", go2); } }
   q("[data-sheet]").forEach(b => b.onclick = () => { sheetView = b.dataset.sheet; sfx("decide"); re(); });
   on("#sheetX", () => { sheetView = null; re(); });
@@ -5443,7 +5444,7 @@ function openDevSetup() {
       const nm4 = el.querySelector("#gName"); if (nm4) nm4.oninput = () => { G.name = nm4.value; const pv = el.querySelector("#gPrevN"); if (pv) pv.textContent = G.name || "（名前）"; };
       for (const id of ["#gMax", "#gInit"]) { const x = el.querySelector(id); if (x) x.onchange = () => { keep(); re(); }; }
       scKeep = keep;
-      q("[data-gscope]").forEach(b => b.onclick = () => { keep(); G.scope = b.dataset.gscope; scOpen = null; re(); });
+      q("[data-gscope]").forEach(b => b.onclick = () => { keep(); G.scope = b.dataset.gscope; re(); });
       q("[data-gcol]").forEach(b => b.onclick = () => { keep(); G.col = b.dataset.gcol; re(); });
       q("[data-gon]").forEach(x => x.onchange = () => { keep(); G.fill[+x.dataset.gon].on = x.value; re(); });
       q("[data-gonn]").forEach(b => b.onclick = () => { keep(); const [i, d] = b.dataset.gonn.split(":").map(Number), f = G.fill[i]; f.n = Math.max(1, Math.min(5, (f.n || 1) + d)); re(); });
@@ -5467,7 +5468,7 @@ function openDevSetup() {
     const W = wDraft, keepN = () => q("[data-wn]").forEach(x => { const v = parseFloat(x.value); if (v > 0) W.nums[x.dataset.wn] = v; else delete W.nums[x.dataset.wn]; });
     q("[data-wsel]").forEach(b => b.onclick = () => { wSel = b.dataset.wsel; wDraft = null; sfx("click"); re(); });
     scKeep = keepN;
-    q("[data-wscope]").forEach(b => b.onclick = () => { keepN(); W.scope = b.dataset.wscope; scOpen = null; re(); });
+    q("[data-wscope]").forEach(b => b.onclick = () => { keepN(); W.scope = b.dataset.wscope; re(); });
     q("[data-wpt]").forEach(x => x.onchange = () => { keepN(); const p = W.parts[+x.dataset.wpt]; p.t = x.value; p.n = WP[p.t].n ? WP[p.t].n[2] : undefined; if (p.t === "banKind") p.k = p.k || "アイテム"; re(); });
     q("[data-wps]").forEach(x => x.onchange = () => { keepN(); W.parts[+x.dataset.wps].side = x.value; re(); });
     q("[data-wpk]").forEach(x => x.onchange = () => { keepN(); W.parts[+x.dataset.wpk].k = x.value; re(); });
