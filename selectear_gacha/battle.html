@@ -479,7 +479,7 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .mc em.t-u, .devset .mc em.t-e { position: absolute; right: 6px; bottom: 6px; } .devset .mc em.sc { position: absolute; right: 44px; bottom: 6px; font-style: normal; font-size: 9px; color: #fff; }
 .devset .mc.on { border-color: var(--yellow); box-shadow: 0 0 14px rgba(255, 228, 92, .35); }
 body:has(#devset:not([hidden])) #bgmBtn, body:has(#devset:not([hidden])) #stPop { display: none !important; }
-.devset .se-grp { margin-top: 10px; } .devset .se-grp > small { display: block; font-size: 11px; color: var(--silver); margin-bottom: 4px; }
+.devset .se-grp { margin-top: 10px; } .devset .se-grp > summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--silver); padding: 6px 2px; list-style: none; } .devset .se-grp > summary::before { content: "▾ "; } .devset .se-grp:not([open]) > summary::before { content: "▸ "; } .devset .se-grp > summary::-webkit-details-marker { display: none; }
 .devset .stl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
 .devset .stt { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 8px 10px; }
 .devset .stt i { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: rgba(255, 255, 255, .1); }
@@ -4767,7 +4767,7 @@ addEventListener("pointerdown", () => { if ($("devset") && !$("devset").hidden &
 const SOUNDTRACK = () => {
   const use = {}; for (const [k, m] of Object.entries(MEMORIES)) if (m.bgm) (use[m.bgm] = use[m.bgm] || []).push(m.name);
   use.moonlight = ["シャドウ覚醒後"]; use.wings = ["ドラえもん・ウルトラミキサー後"];
-  return [{ id: "dev", name: "Hologram Dialogue", src: DEV_BGM, use: ["開発者モード"] }, ...TRACKS.map(t => ({ ...t, use: use[t.id] || (t.hidden ? [] : ["通常バトル"]) })), { id: "nichijou", name: "ドラえもんの開幕", src: "bgm_nichijou.mp3", use: ["ドラえもん・開幕"] }];
+  return [{ id: "dev", name: "Hologram Dialogue", src: DEV_BGM, use: ["開発者モード"] }, ...TRACKS.map(t => ({ ...t, use: use[t.id] || (t.hidden ? [] : ["通常バトル"]) })), { id: "nichijou", name: "ドラえもんの開幕", src: "bgm_nichijou.mp3", use: ["ドラえもん・開幕"] }, { id: "mute", name: "無音", src: "", use: ["効果音だけを確認する"] }];
 };
 
 /* 効果音の一覧（演出タブ）。f: ファイル名、無いものはプログラムで鳴らす合成音 */
@@ -4775,6 +4775,12 @@ const SE_NAME = { hitS: "打撃・小", hitM: "打撃・中", hitL: "打撃・�
   whoosh: "風切り", dodon: "ドドン", count: "カウント", heal: "回復", poison: "毒", chain: "鎖・拘束", death: "ロスト", cute: "かわいい", evade: "回避", stampPon: "スタンプ", coin: "コイン", register: "レジ", cleanse: "浄化", heartbeat: "心音", tick: "時計", gong: "号令の鐘", wail: "亡霊の声", lull: "子守歌", rewind: "巻き戻し", ffwd: "早送り", seraph: "天使", bell: "鐘", stigma: "聖痕", revive: "復活", siren: "サイレン", turn: "ターン", win: "勝利（合成）", lose: "敗北（合成）", charge: "チャージ",
   "sg:slash": "斬撃", "sg:hit": "ヒット", "sg:boom": "爆発", "sg:ko": "撃破", "sg:glitch": "グリッチ", "sg:dark": "闇", "sg:brk": "ブレイク", "sg:rise": "上昇", "sg:mixv": "ウルトラミキサーの声", "sg:fanf": "ファンファーレ",
   "ck:hit": "ちいかわ・ヒット", "ck:hit2": "ちいかわ・ヒット2", "ck:atk": "ちいかわ・攻撃", "ck:ko": "ちいかわ・撃破", "ck:jingle": "ちいかわ・ジングル" };
+// 演出タブの括り：閉じた括りは覚えておく
+const dvFold = (id, label, inner) => `<details class="se-grp" data-fold="${esc(id)}"${(DEV.fold || {})[id] ? "" : " open"}><summary>${esc(label)}</summary>${inner}</details>`;
+const ST_GROUPS = ST => { const collab = new Set(["moonlight", "wings", "nichijou", ...["dora", "shadow", "chii"].map(k => MEMORIES[k] && MEMORIES[k].bgm).filter(Boolean)]);
+  const G = [["開発者・無音", []], ["通常バトル", []], ["メモリー", []], ["コラボ", []]];
+  for (const t of ST) G[t.id === "dev" || t.id === "mute" ? 0 : collab.has(t.id) ? 3 : t.use.includes("通常バトル") ? 1 : 2][1].push(t);
+  return G.filter(g => g[1].length); };
 const SE_LIST = () => [
   ["バトル（音源ファイル）", Object.keys(SEFILE).map(k => [k, SE_NAME[k] || k, SEFILE[k]])],
   ["バトル（合成音）", Object.keys(SFX).filter(k => !SEFILE[k]).map(k => [k, SE_NAME[k] || k, "合成音"])],
@@ -4973,8 +4979,8 @@ function openDevSetup() {
       <div class="cgrid">${shown.map(([k, d2]) => { const o = OVR.cards[k]; return `<button type="button" class="mc${C && C.cid === k ? " on" : ""}" data-csel="${k}" style="--kc:${KIND_C[d2.k] || "#888"}">${costTag(d2.c)}<span class="kind">${d2.k}</span><b>${esc(d2.n)}</b><p>${rich(d2.t)}</p><i class="q">山札 ${d2.q}</i>${d2.user ? '<em class="t-u">自作</em>' : o ? '<em class="t-e">編集</em>' : ""}${o ? `<em class="sc">${o.scope === "live" ? "本番" : "開発"}</em>` : ""}</button>`; }).join("")}</div></section>`;
   } else if (tab === "fx") {
     const lc = labCh && CH[labCh] ? labCh : DEV.side[0][0], ST = SOUNDTRACK();
-    body = `<section><h2>サウンドトラック<small class="dim">開発者限定 ・ タップで試聴（切り替えはフェード）</small></h2><div class="stl">${ST.map(t => `<button type="button" class="stt${stPlay === t.id ? " on" : ""}" data-stp="${t.id}"><i>${stPlay === t.id ? "❚❚" : "▶"}</i><b>${esc(t.name)}</b><small>${esc(t.use.join(" / ") || "―")}</small></button>`).join("")}</div>${stPlay ? '<button type="button" class="mini" id="stBack">開発者BGMに戻す</button>' : ""}</section>
-    <section><h2>効果音（SE）<small class="dim">タップで試聴 ・ 音量は設定の効果音に連動</small></h2>${SE_LIST().map(([g, L]) => `<div class="se-grp"><small>${esc(g)}</small><div class="stl">${L.map(([k, n, f]) => `<button type="button" class="stt" data-sep="${k}"><i>▶</i><b>${esc(n)}</b><small>${esc(f)}</small></button>`).join("")}</div></div>`).join("")}</section>
+    body = `<section><h2>サウンドトラック<small class="dim">開発者限定 ・ タップで試聴（切り替えはフェード）</small></h2>${ST_GROUPS(ST).map(([g, L]) => dvFold("st:" + g, g, `<div class="stl">${L.map(t => `<button type="button" class="stt${stPlay === t.id ? " on" : ""}" data-stp="${t.id}"><i>${stPlay === t.id ? (t.id === "mute" ? "■" : "❚❚") : "▶"}</i><b>${esc(t.name)}</b><small>${esc(t.use.join(" / ") || "―")}</small></button>`).join("")}</div>`)).join("")}${stPlay ? '<button type="button" class="mini" id="stBack">開発者BGMに戻す</button>' : ""}</section>
+    <section><h2>効果音（SE）<small class="dim">タップで試聴 ・ 音量は設定の効果音に連動</small></h2>${SE_LIST().map(([g, L]) => dvFold("se:" + g, g, `<div class="stl">${L.map(([k, n, f]) => `<button type="button" class="stt" data-sep="${k}"><i>▶</i><b>${esc(n)}</b><small>${esc(f)}</small></button>`).join("")}</div>`)).join("")}</section>
     <section><h2>演出を単体で再生<small class="dim">その場面のBGMも一緒に流れます</small></h2>
       <div class="lbgrp"><small>メモリーの開幕</small><div class="row2">${Object.keys(MISSION).filter(k => MEMORIES[k]).map(k => `<button type="button" data-lshow="mo:${k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div></div>
       <div class="lbgrp"><small>コラボの開幕</small><div class="row2"><button type="button" data-lshow="shadowIntro">シャドウ</button><button type="button" data-lshow="chiiIntro">ちいかわ</button><button type="button" data-lshow="drIntro">ドラえもん</button></div></div>
@@ -5139,6 +5145,7 @@ function openDevSetup() {
   // 演出・サウンドトラック
   q("[data-stp]").forEach(b => b.onclick = () => { const t = SOUNDTRACK().find(x => x.id === b.dataset.stp); if (!t) return; if (stPlay === t.id) { stPlay = null; dvmTo(DEV_BGM); } else { stPlay = t.id; dvmTo(t.src); } re(); });
   on("#stBack", () => { stPlay = null; dvmTo(DEV_BGM); re(); });
+  q("[data-fold]").forEach(x => x.ontoggle = () => { DEV.fold = DEV.fold || {}; if (x.open) delete DEV.fold[x.dataset.fold]; else DEV.fold[x.dataset.fold] = 1; saveDev(); });
   q("[data-sep]").forEach(b => b.onclick = () => { sePlay(b.dataset.sep); b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 600); });
   q("[data-lch]").forEach(b => b.onclick = () => { labCh = b.dataset.lch; sfx("click"); re(); });
   q("[data-lcut]").forEach(b => b.onclick = () => labCut(labCh && CH[labCh] ? labCh : DEV.side[0][0], b.dataset.lcut));
