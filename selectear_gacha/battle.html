@@ -305,7 +305,7 @@ html.specview #app.motion .act { max-height: 0; }
 
 /* ---------- developer setup ---------- */
 .devset { position: fixed; inset: 0; z-index: 50; overflow-y: auto; padding: calc(var(--top) + 12px) max(12px, env(safe-area-inset-right, 0px)) calc(var(--bot) + 20px) max(12px, env(safe-area-inset-left, 0px)); background: rgba(13, 10, 20, .9); }
-.devset .in { max-width: 1000px; margin: 0 auto; display: grid; gap: 12px; }
+.devset > .in { max-width: 1000px; margin: 0 auto; display: grid; gap: 12px; }
 .devset header { display: flex; align-items: center; gap: 10px; }
 .devset header h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(22px, 6vw, 32px); flex: 1; }
 .devset header .tag { font: 700 11px var(--font-num); letter-spacing: .2em; border: 1px dashed var(--silver); border-radius: 6px; padding: 3px 8px; color: var(--silver); }
@@ -337,7 +337,7 @@ html.specview #app.motion .act { max-height: 0; }
 .mpanel .mbtns button.run { border-color: var(--yellow); color: var(--yellow); }
 /* 開発者空間：タブ・タイル・スキル工房・★要導入・下の固定バー */
 .devset { padding-bottom: 0; }
-.devset .in { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - var(--top) - 12px); }
+.devset > .in { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - var(--top) - 12px); }
 .devset .dvbar { margin-top: auto !important; }
 .devset .dvtabs button[aria-pressed="true"] i.n { background: rgba(27, 21, 38, .25); color: #1b1526; }
 @media (max-width: 600px) { .devset header { padding-right: 150px; } .devset header .tag { display: none; } .devset nav.dvtabs button { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 11.5px; letter-spacing: 0; } .devset nav.dvtabs i { margin-left: 2px; padding: 0 3px; min-width: 12px; } .devset nav.dvtabs .tl { display: none; } }
@@ -447,6 +447,8 @@ html.specview #app.motion .act { max-height: 0; }
 .devset .split { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; align-items: start; }
 @media (max-width: 760px) { .devset .split { grid-template-columns: 1fr; } .devset .pickcol .roster.sm { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); } .devset .pickcol { max-height: 236px; overflow-y: auto; } }
 .devset .pickcol { position: sticky; top: 52px; } .devset .detcol { display: grid; gap: 12px; min-width: 0; }
+@media (max-width: 760px) { .devset .pickcol { position: static; } }
+@media (max-width: 600px) { .devset nav.dvtabs { top: calc(52px - var(--top) - 12px); } }
 .devset .cdhead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .devset .cdhead .art { width: 64px; aspect-ratio: 5 / 7; border-radius: 8px; background: center / cover; border: 2px solid var(--rc); flex: none; }
 .devset .cdhead small { display: block; font-size: 11px; color: var(--rc); font-weight: 800; } .devset .cdhead b { font-size: 20px; } .devset .sp { flex: 1; }
 .devset .tagc { font-style: normal; font-size: 10px; margin-left: 8px; padding: 1px 6px; border-radius: 3px; background: var(--yellow); color: #221; vertical-align: middle; }
@@ -4698,13 +4700,13 @@ function saveUserCards() { try { localStorage.setItem(UC_KEY, JSON.stringify(USC
 /* ---------- 上書きレイヤ（開発者モードの調整・スキル・カード）：項目ごとに「開発だけ」か「本番にも」を選ぶ ----------
    元の定義は ORIG に保存し、対戦のたびに 元 → 上書き の順で組み直す（開発者戦は両方、通常バトル・メモリーは「本番にも」だけ） */
 const OVR_KEY = "selectearOverrides";
-const ORIG = { ready: false, hp: {}, sk: {}, base: {}, cards: {}, cfx: {} };
+const ORIG = { ready: false, hp: {}, sk: {}, base: {}, cards: {}, cfx: {}, nm: {} };
 let OVR = (() => { try { const o = JSON.parse(localStorage.getItem(OVR_KEY) || "null"); if (o && typeof o === "object") return { chars: o.chars || {}, skills: o.skills || {}, cards: o.cards || {} }; } catch {} return { chars: {}, skills: {}, cards: {} }; })();
 function ovrSave() { try { localStorage.setItem(OVR_KEY, JSON.stringify(OVR)); } catch {} }
 const ovrOn = (o, dev) => !!o && (o.scope === "live" || dev);
 function captureOrig() {
   if (ORIG.ready) return;
-  for (const id of Object.keys(CH)) { ORIG.hp[id] = CH[id].hp; ORIG.sk[id] = (CH[id].sk || []).slice(); ORIG.base[id] = (CH[id].base || CH[id].sk || []).slice(); }
+  for (const id of Object.keys(CH)) { ORIG.nm[id] = [CH[id].name, CH[id].short]; ORIG.hp[id] = CH[id].hp; ORIG.sk[id] = (CH[id].sk || []).slice(); ORIG.base[id] = (CH[id].base || CH[id].sk || []).slice(); }
   for (const [cid, d] of Object.entries(CARDS)) if (!d.user) { ORIG.cards[cid] = { n: d.n, c: d.c, q: d.q, t: d.t }; ORIG.cfx[cid] = CARD_FX[cid]; }
   ORIG.ready = true;
 }
@@ -4722,10 +4724,10 @@ function resolveSk(id, e) {   // 上書きリストの1行 → スキル定義
 }
 function applyOverrides(dev) {
   if (!ORIG.ready) return;
-  for (const id of Object.keys(ORIG.hp)) { CH[id].hp = ORIG.hp[id]; CH[id].sk = ORIG.sk[id].slice(); CH[id].base = ORIG.base[id].slice(); }
+  for (const id of Object.keys(ORIG.hp)) { [CH[id].name, CH[id].short] = ORIG.nm[id]; CH[id].hp = ORIG.hp[id]; CH[id].sk = ORIG.sk[id].slice(); CH[id].base = ORIG.base[id].slice(); }
   for (const [cid, o] of Object.entries(ORIG.cards)) { Object.assign(CARDS[cid], o); CARD_FX[cid] = ORIG.cfx[cid]; }
   for (const u of USC) { const d = CARDS["uc_" + u.id]; if (d) { d.n = u.n; d.c = u.c; d.q = 0; } }
-  for (const [id, o] of Object.entries(OVR.chars)) if (CH[id] && ovrOn(o, dev) && o.hp > 0) CH[id].hp = o.hp;
+  for (const [id, o] of Object.entries(OVR.chars)) if (CH[id] && ovrOn(o, dev)) { if (o.hp > 0) CH[id].hp = o.hp; if (o.name) { CH[id].name = o.name; CH[id].short = o.name; } }
   for (const [id, o] of Object.entries(OVR.skills)) if (CH[id] && ovrOn(o, dev) && Array.isArray(o.list)) {
     const L = o.list.map(e => resolveSk(id, e)).filter(Boolean); if (!L.length) continue;
     CH[id].sk = L; CH[id].base = L.slice();
@@ -4789,7 +4791,16 @@ function labCut(id, kind) {
 }
 function labShow(what) {
   const trk = id => (TRACKS.find(t => t.id === id) || {}).src || "";
-  if (what.startsWith("mo:")) { const mid = what.slice(3), M = MEMORIES[mid]; return labRun(async () => { newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: mid }); await memOpening(mid); }, trk(M.bgm)); }
+  if (what.startsWith("mo:")) {   // 本番のメモリーと同じ開幕を流す（シャドウ・ちいかわ・ドラえもんは専用の開幕）
+    const mid = what.slice(3), M = MEMORIES[mid], IK = M.intro;
+    return labRun(async () => {
+      newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: mid });
+      if (IK === "chii") await chiiIntro();
+      else if (IK === "dora") { await drIntro(); BGM.pause(); }
+      else if (IK === true) await shadowIntro();
+      else await memOpening(mid);
+    }, IK === "chii" || IK === "dora" ? "" : trk(M.bgm));
+  }
   if (what === "shadowIntro") return labRun(() => shadowIntro(), trk(MEMORIES.shadow.bgm));
   if (what === "chiiIntro") return labRun(() => chiiIntro(), "");
   if (what === "drIntro") return labRun(async () => { await drIntro(); BGM.pause(); }, "");
@@ -4879,7 +4890,7 @@ function openDevSetup() {
     const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0], d = CH[id], o = OVR.chars[id], ab = d.ab;
     body = `<section class="split"><div class="pickcol">${charGrid(id, "dch", true)}</div>
       <div class="detcol"><div class="cdhead" style="--rc:${RANK_C[d.rank] || "#b05cff"}"><div class="art" style="background-image:url(${dImg(id)})"></div><div><small>${IDS.includes(id) ? "FIGHTER" : "MEMORY"} ・ RANK ${d.rank || "-"}</small><b>${esc(d.name)}</b>${o ? '<em class="tagc">調整中</em>' : ""}</div></div>
-      <div class="blk"><h3>ステータス<span class="sp"></span>${scopeSeg("char:" + id, o)}</h3><div class="ed"><label>最大HP（元 ${ORIG.hp[id]}）<input type="number" id="chHp" value="${o && o.hp ? o.hp : ""}" placeholder="${ORIG.hp[id]}" min="1" max="99"></label></div>${o ? '<button type="button" class="mini" id="chReset">元に戻す</button>' : ""}</div>
+      <div class="blk"><h3>ステータス<span class="sp"></span>${scopeSeg("char:" + id, o)}</h3><div class="ed"><label>名前（元 ${esc(ORIG.nm[id][0])}）<input type="text" id="chName" maxlength="16" value="${esc(o && o.name ? o.name : "")}" placeholder="${esc(ORIG.nm[id][0])}"></label><label>最大HP（元 ${ORIG.hp[id]}）<input type="number" id="chHp" value="${o && o.hp ? o.hp : ""}" placeholder="${ORIG.hp[id]}" min="1" max="99"></label></div>${o ? '<button type="button" class="mini" id="chReset">元に戻す</button>' : ""}</div>
       <div class="blk"><h3>アビリティ</h3>${ab ? `<div class="abc"><b>${esc(ab.n)}</b><small>${({ start: "ターン開始時", passive: "常時", choose: "選んで発動" })[ab.k] || ab.k}</small><p>${rich(ab.t)}</p></div>` : '<p class="dvhint">アビリティなし（メモリーの追加skill）</p>'}
         <p class="dvhint">アビリティは新しい仕組みのコードになるので、追加・変更は依頼から私が入れます</p>
         ${abReq ? `<textarea id="abIn" rows="3" placeholder="例：${esc(d.short || d.name)}のアビリティを「…」に変えたい／新しいアビリティ「…」を追加したい"></textarea><div class="row2"><button type="button" class="pri" id="abSend">依頼に送る</button><button type="button" id="abCancel">やめる</button></div>` : '<button type="button" id="abOpen">＋ アビリティの追加・変更を依頼</button>'}</div>
@@ -5010,7 +5021,10 @@ function openDevSetup() {
     if (kind === "skill" && !box[k2]) box[k2] = { list: skList(k2) }; if (kind === "card" && !box[k2]) box[k2] = {}; if (kind === "char" && !box[k2]) box[k2] = {};
     box[k2].scope = val; ovrSave(); applyOverrides(true); dvToast = val === "live" ? "本番（通常バトル・メモリー・カスタム）にも反映します" : "開発者モードの対戦だけに反映します"; sfx("click"); re(); });
   // 調整
-  { const h = el.querySelector("#chHp"); if (h) h.onchange = () => { const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0], v = +h.value; if (!v || v === ORIG.hp[id]) { if (OVR.chars[id]) { delete OVR.chars[id].hp; if (!OVR.chars[id].hp) delete OVR.chars[id]; } } else OVR.chars[id] = { scope: (OVR.chars[id] || {}).scope || "dev", hp: Math.max(1, Math.min(99, v)) }; ovrSave(); applyOverrides(true); re(); }; }
+  { const chId = () => dvChar && CH[dvChar] ? dvChar : DEV.side[0][0];
+    const chSet = (k, v) => { const id = chId(), o = { scope: "dev", ...(OVR.chars[id] || {}) }; if (v) o[k] = v; else delete o[k]; if (o.hp || o.name) OVR.chars[id] = o; else delete OVR.chars[id]; ovrSave(); applyOverrides(true); re(); };
+    const h = el.querySelector("#chHp"); if (h) h.onchange = () => { const id = chId(), v = +h.value; chSet("hp", !v || v === ORIG.hp[id] ? 0 : Math.max(1, Math.min(99, v))); };
+    const nm = el.querySelector("#chName"); if (nm) nm.onchange = () => { const id = chId(), v = nm.value.trim().slice(0, 16); chSet("name", !v || v === ORIG.nm[id][0] ? "" : v); }; }
   on("#chReset", () => { const id = dvChar && CH[dvChar] ? dvChar : DEV.side[0][0]; delete OVR.chars[id]; ovrSave(); applyOverrides(true); re(); });
   on("#abOpen", () => { abReq = true; re(); setTimeout(() => { const t = el.querySelector("#abIn"); t && t.focus(); }, 30); });
   on("#abCancel", () => { abReq = false; re(); });
@@ -5716,8 +5730,8 @@ function memOpening(mid, tail = false) {
     let t = 150;
     if (!tail) {
       at(t, () => d.classList.add("s1"));
-      const line = d.querySelector(".mo-line"), key = d.querySelector(".mo-key"), term = d.querySelector(".mo-term pre"), step = X.step || 3200, N = X.say.length;
-      X.say.forEach((it, i) => { at(t + 300 + i * step, () => {
+      const line = d.querySelector(".mo-line"), key = d.querySelector(".mo-key"), term = d.querySelector(".mo-term pre"), step = X.step || 3200, N = (X.say || []).length;
+      (X.say || []).forEach((it, i) => { at(t + 300 + i * step, () => {
         d.classList.remove("tm");
         if (typeof it === "object") {   // 開発者モードの端末：コマンドが打ち込まれ、ジジッと乱れる
           d.classList.add("tm"); term.textContent = "$ "; [...it.term].forEach((ch, j) => T.push(setTimeout(() => { term.textContent += ch; sfx("count", j % 6); }, 300 + j * 55)));
