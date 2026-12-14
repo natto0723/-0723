@@ -347,6 +347,10 @@ canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; z-index:
 .glist button, .gitem { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(201, 198, 214, .3); background: rgba(255, 255, 255, .03); font: 700 13px var(--font-body); text-align: left; cursor: pointer; }
 .glist button[aria-pressed="true"] { border-color: #b05cff; background: rgba(176, 92, 255, .2); }
 .gitem:hover, .glist button:hover { border-color: #fff; }
+.gslot { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); font-size: 12px; } .gslot b { display: block; font-size: 11px; letter-spacing: .12em; color: var(--ice); margin-bottom: 6px; }
+.gslot .sl { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .gslot .sl button { text-align: left; padding: 6px 8px; border-radius: 8px; font-size: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: inherit; } .gslot .sl button[aria-pressed="true"] { border-color: #9b5cff; background: rgba(155,92,255,.25); } .gslot .sl i { font-style: normal; font-weight: 800; margin-right: 6px; color: var(--ice); }
+.gslot .sr { display: flex; gap: 6px; margin-top: 6px; } .gslot .sr input { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.3); color: inherit; font-size: 13px; } .gslot .sr button { padding: 6px 10px; border-radius: 8px; font-size: 12px; } .gslot small { display: block; opacity: .7; margin-top: 4px; }
+body.p005 [data-holo="dev"], body.p005 [data-g="dev"] { display: none !important; }
 .grow { display: flex; align-items: center; gap: 10px; font-size: 13px; } .grow span { flex: none; } .grow input { flex: 1; accent-color: #9b5cff; }
 .grow button { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font: 700 12px var(--font-body); cursor: pointer; }
 .gtog { margin-left: auto; min-width: 64px; } .gtog.on { background: #9b5cff; border-color: #9b5cff; color: #fff; }
@@ -714,6 +718,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <div class="grow"><span>音量</span><input type="range" id="gVol" min="0" max="100" step="5"></div>
   <div class="grow"><span>効果音</span><button type="button" class="gtog" id="gSnd"></button></div>
   <div class="grow"><span>振動（対応端末）</span><button type="button" class="gtog" id="gVib"></button></div>
+  <div class="gslot" id="gSlot"></div>
 </div>
 <div class="gpop" id="gMenuPop" hidden role="menu" aria-label="メニュー"><h4>MENU</h4>
   <button type="button" class="gitem" data-g="home">🏠 セレクティア（ホーム）へ</button>
@@ -795,6 +800,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const view = r => ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : URA[r.id].hp || r.hp } : r;
   let tapRun = { id: null, n: 0, t: 0 };
   function uraTap(id, mem) {   // mem: MEMORYの選択画面から（STANDARDは使用不可／HARDは全員5回タップで使える）
+    if (isPlayer()) return false;   // 005：5回タップの裏仕様は出さない
     const now = Date.now();
     tapRun = tapRun.id === id && now - tapRun.t < 1200 ? { id, n: tapRun.n + 1, t: now } : { id, n: 1, t: now };
     if (tapRun.n < 5 || !URA[id]) return false;
@@ -1156,7 +1162,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     se("fly"); buzz([30, 30, 60]); h.classList.add("go");
     const k = h.dataset.holo;
     setTimeout(() => { flash();
-      if (k === "memory") openMemory(); else if (k === "dev") openBattle("dev", "holo"); else if (k === "custom") openBattle("custom", "holo"); else show("menu");
+      if (k === "memory") openMemory(); else if (k === "dev") { if (isPlayer()) { holoReset(); return; } openBattle("dev", "holo"); } else if (k === "custom") openBattle("custom", "holo"); else show("menu");
     }, reduce ? 0 : 600);
   });
   function holoReset() { holoBusy = false; document.querySelector(".holos").classList.remove("busy"); document.querySelectorAll(".holo.go").forEach(x => x.classList.remove("go")); }
@@ -1182,6 +1188,47 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     for (const [id, k] of [["gSnd", "sound"], ["gVib", "vib"]]) { $(id).textContent = st[k] ? "ON" : "OFF"; $(id).classList.toggle("on", !!st[k]); }
   }
   BGM.addEventListener("play", paintHud); BGM.addEventListener("pause", paintHud);
+  /* ログイン番号（セーブデータ）：000 きりたん／001 開発者共有データ（どの端末でも同じ）／002〜004 自由に命名／005 プレイヤーデータ
+     中身はCUSTOM（スキル構成と装備）。005 では開発者・イベントの裏コード・5回タップを出さない（実際のプレイヤーと同じ見え方） */
+  const SLOT_KEYS = ["selectearSkillSet", "selectearEquip"], SLOTS = ["000", "001", "002", "003", "004", "005"];
+  const SLOT_FIX = { "000": "きりたん", "001": "開発者共有データ", "005": "プレイヤーデータ" };
+  let slot = SLOTS.includes(store.get("selectearSlot", "")) ? store.get("selectearSlot", "") : "001";
+  const slotName = n => SLOT_FIX[n] || store.get("selectearSlotNames", {})[n] || "";
+  const isPlayer = () => slot === "005";
+  let dbP = null; const getDb = () => dbP || (dbP = (async () => { try { const c = window.claude; return c && c.use ? await c.use("db") : null; } catch { return null; } })());
+  const slotSnap = () => { const o = {}; for (const k of SLOT_KEYS) { try { o[k] = localStorage.getItem(k) || ""; } catch { o[k] = ""; } } return o; };
+  const slotPut = o => { for (const k of SLOT_KEYS) { try { if (o && o[k]) localStorage.setItem(k, o[k]); else localStorage.removeItem(k); } catch {} } };
+  async function sharedPush() { if (slot !== "001") return; const db = await getDb(); if (!db) return; try { await db.doc("slots/001").set({ ...slotSnap(), at: Date.now() }); } catch {} }
+  async function sharedPull(seed) {
+    const db = await getDb(); if (!db) return;
+    try { const sn = await db.doc("slots/001").get(); if (slot !== "001") return;
+      if (sn.exists) { const v = sn.data() || {}; slotPut(Object.fromEntries(SLOT_KEYS.map(k => [k, typeof v[k] === "string" ? v[k] : ""]))); }
+      else if (seed && !(sn.metadata && sn.metadata.fromCache)) await sharedPush();   // まだ共有データが無い時だけ、この端末の今のCUSTOMを001として置く
+    } catch {}
+  }
+  let pushT = 0; addEventListener("storage", e => { if (slot === "001" && SLOT_KEYS.includes(e.key)) { clearTimeout(pushT); pushT = setTimeout(sharedPush, 800); } });
+  function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); }
+  async function slotSwitch(n) {
+    if (!SLOTS.includes(n)) return toast("その番号はありません");
+    if (n === slot) return;
+    store.set("selectearSlotData:" + slot, slotSnap()); if (slot === "001") await sharedPush();
+    slot = n; store.set("selectearSlot", n); slotPut(store.get("selectearSlotData:" + n, {}));
+    if (n === "001") await sharedPull(false);
+    se("decide"); slotApply(); closePops(); show("holo"); toast(`ログイン：${n}${slotName(n) ? " ［" + slotName(n) + "］" : ""}`);
+  }
+  function paintSlot() {
+    const el = $("gSlot"); if (!el) return;
+    const cur = `<b>LOGIN ・ ${slot}${slotName(slot) ? "［" + slotName(slot) + "］" : ""}</b>`;
+    if (isPlayer()) { el.innerHTML = cur + '<div class="sr"><input id="gSlotIn" inputmode="numeric" maxlength="3" placeholder="ログイン番号"><button type="button" id="gSlotGo">切替</button></div>';
+      const go = () => slotSwitch($("gSlotIn").value.trim().padStart(3, "0")); $("gSlotGo").onclick = go; $("gSlotIn").onkeydown = e => { if (e.key === "Enter") go(); }; return; }
+    const named = ["002", "003", "004"].includes(slot);
+    el.innerHTML = cur + `<div class="sl">${SLOTS.map(n => `<button type="button" data-slot="${n}" aria-pressed="${n === slot}"><i>${n}</i>${slotName(n) ? slotName(n).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]) : "（空き）"}</button>`).join("")}</div>`
+      + (named ? `<div class="sr"><input id="gSlotNm" maxlength="12" placeholder="${slot}の名前"><button type="button" id="gSlotNmGo">名前を保存</button></div>` : "")
+      + "<small>CUSTOM（スキル構成と装備）を番号ごとに保存します。001はどの端末でも同じデータ。005は実際のプレイヤーと同じ見え方です</small>";
+    el.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => slotSwitch(b.dataset.slot));
+    if (named) { $("gSlotNm").value = slotName(slot); $("gSlotNmGo").onclick = () => { const N = store.get("selectearSlotNames", {}); N[slot] = $("gSlotNm").value.trim().slice(0, 12); store.set("selectearSlotNames", N); se("tap"); paintSlot(); }; }
+  }
+  store.set("selectearSlot", slot); slotApply(); if (slot === "001") sharedPull(true);
   $("gStBtn").onclick = e => { e.stopPropagation(); se("tap"); togglePop("gStPop"); };
   $("gSetBtn").onclick = e => { e.stopPropagation(); se("tap"); togglePop("gSetPop"); };
   $("gMenuBtn").onclick = e => { e.stopPropagation(); se("tap"); togglePop("gMenuPop"); };
@@ -1194,7 +1241,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("gVib").onclick = () => { st.vib = !st.vib; saveSt2(); paintHud(); };
   for (const b of document.querySelectorAll("[data-g]")) b.onclick = () => {
     const g = b.dataset.g; closePops();
-    if (g === "home") goHome(); else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { se("fly"); openBattle("dev", "holo"); } else if (g === "memory") { se("fly"); openMemory(); }
+    if (g === "home") goHome(); else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { if (isPlayer()) return; se("fly"); openBattle("dev", "holo"); } else if (g === "memory") { se("fly"); openMemory(); }
   };
   paintHud();
 
@@ -1291,6 +1338,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     e.preventDefault();
     const k = $("gEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("gEvMsg"); if (!k) return;
     const say = ([ok, t]) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
+    if (isPlayer() && !BATTLE_CODES.includes(k)) { se("tap"); return say([false, "無効なコードです"]); }   // 005：裏コードは使えない
     if (GCODES[k]) { se("reveal"); say(GCODES[k]()); $("gEvIn").value = ""; return; }
     // all！ 全メモリーを開示／all？ 全メモリーを初期状態に戻す
     if (/^ALL[！!]$/.test(k)) { se("reveal"); say(GCODES.OPENALL()); $("gEvIn").value = ""; return; }

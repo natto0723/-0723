@@ -4341,6 +4341,8 @@ function renderMission() {
   el.innerHTML = `<summary>MISSION ・ ${esc(MEMORIES[S.memory].name)}</summary><div class="wl"><p><i>WIN</i>${esc(X.win)}</p><p class="l"><i>LOSE</i>${esc(X.lose)}</p></div><h5>攻略のヒント</h5><ul>${X.hint.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
 }
 // ☰：イベントコード（表向き）＝ 開発者用のチートコマンド（裏）
+// ログイン番号005（プレイヤーデータ）：開発者・裏コード・5回タップを出さない
+const PLAYER = (() => { try { return JSON.parse(localStorage.getItem("selectearSlot") || "null") === "005"; } catch { return false; } })();
 const EVCODES = {
   SELECTEAR2026: { pub: true, t: "イベントコード受付：このバトル中 ◆+1", once: true, f: () => { sideOf(0).money += 1; } },
   CHEAT: { t: "", f: () => "コマンド一覧：" + Object.keys(EVCODES).filter(k => !EVCODES[k].pub && k !== "CHEAT").join(" / ") },
@@ -4360,7 +4362,7 @@ $("evForm").onsubmit = e => {
   const k = $("evIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("evMsg"), C = EVCODES[k];
   const say = (t, ok) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
   if (!k) return;
-  if (!C) { sfx("click"); return say("無効なコードです", false); }
+  if (!C || (PLAYER && !C.pub)) { sfx("click"); return say("無効なコードです", false); }
   const needS = !["SKIPINTRO", "INTRO", "CHEAT"].includes(k);
   if (needS && (!S || S.winner !== null)) return say("このコードはバトル中に入力してください", false);
   if (C.once) { S.evUsed = S.evUsed || {}; if (S.evUsed[k]) return say("このコードは受付済みです", false); S.evUsed[k] = 1; }
@@ -5024,7 +5026,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 110, HOLD_EVERY = 3;
+const BUILD = 111, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -6538,7 +6540,7 @@ function openCustom(sel, pick) {
     </div></article></div>`;
   const keep = fn => { const y = el.querySelector(".clist").scrollTop, z = el.querySelector(".cdet").scrollTop; fn(); el.querySelector(".clist").scrollTop = y; el.querySelector(".cdet").scrollTop = z; };
   el.querySelectorAll("[data-cu]").forEach(b => b.onclick = () => {
-    if (b.dataset.cu === "kazano" && !cuMem) { const now = Date.now(); cuTap.n = now - cuTap.t < 700 ? cuTap.n + 1 : 1; cuTap.t = now; if (cuTap.n >= 5) { cuTap.n = 0; cuMem = true; cuSwap = null; cuLook = 0; sfx("cutin"); openCustom(MEM_CU[0]); el.classList.remove("memin"); void el.offsetWidth; el.classList.add("memin"); return; } }   // 裏コマンド：案内人を5回タップでメモリーカスタム
+    if (b.dataset.cu === "kazano" && !cuMem && !PLAYER) { const now = Date.now(); cuTap.n = now - cuTap.t < 700 ? cuTap.n + 1 : 1; cuTap.t = now; if (cuTap.n >= 5) { cuTap.n = 0; cuMem = true; cuSwap = null; cuLook = 0; sfx("cutin"); openCustom(MEM_CU[0]); el.classList.remove("memin"); void el.offsetWidth; el.classList.add("memin"); return; } }   // 裏コマンド：案内人を5回タップでメモリーカスタム
     sfx("menu"); cuLook = 0; const y = el.querySelector(".clist").scrollTop; cuSwap = null; openCustom(b.dataset.cu); el.querySelector(".clist").scrollTop = y; });
   el.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { sfx("menu"); cuSwap = cuSwap === +b.dataset.sw ? null : +b.dataset.sw; keep(() => openCustom(cur, pick)); });
   el.querySelectorAll("[data-skp]").forEach(b => b.onclick = () => {
@@ -6573,6 +6575,7 @@ function openCustom(sel, pick) {
     if (ally.length) { const enemy = shuffle(IDS.filter(id => !ally.includes(id))).slice(0, 3); start(ally, enemy, { cpu: b[2] || "normal", ura: raw.map(id => id.endsWith("_m")) }); return; }
   }
   if (h === "custom") { openCustom(); return; }
+  if (PLAYER) { try { parent.postMessage({ selectear: "battleBack" }, "*"); } catch {} return; }
   openDevSetup();
 })();
 </script>
