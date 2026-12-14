@@ -1376,6 +1376,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
     { id: "chii", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
+    { id: "chappy", world: "envy", name: "［チャッピー＆ウィザー］", sub: "無慈悲なAIと開発者", boss: "ウィザー・チャッピー", art: "img/f_wizr.webp", bg: "img/bb_m_cw.webp", bgm: "Responsibility → 通信障害", hard: true, hardOnly: true, danger: true, memx: true, hidden: true,
+      rules: ["HARDモード限定・グランドゼロクラス。3人 vs 2人（ウィザー・チャッピー）／ヘルプあり。2体撃破で勝利・あなたは3体ロストで負け", "このステージ限定：メモリーキャラ（STANDARD版）を選べる。5回タップのメモリーファイターズも全員使える", "最初のターンに開発者モード：abilityと装備・スーパーアーマーはバトル中ずっと破壊される", "ウィザーとチャッピーは開発者ツールのskillを使う。2体を倒すと……？"] },
   ];
   // the 8 worlds of NEON RUIN CITY (7 cities + グラウンド・ゼロ) and the collaborations
   const WORLDS = [
@@ -1401,7 +1403,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   if (store.get("selectearMemOpen", null) === null) store.set("selectearMemOpen", store.get("selectearMemClear", []));
   const memOpen = new Set(store.get("selectearMemOpen", []));
   const isCollab = m => m.world === "collab";
-  const mv = m => !isCollab(m) && !memOpen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "クリアすると詳細が開示されます"], art: "img/mem_sil.webp", bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true, locked: true }
+  let cwOpen = !!store.get("selectearCwOpen", false), cwTaps = 0, cwTapT = 0;   // 隠しメモリー：ウィザーのメモリーカードを5回タップ
+  const shown = m => !m.hidden || cwOpen;
+  const mv = m => m.hidden ? m : !isCollab(m) && !memOpen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "クリアすると詳細が開示されます"], art: "img/mem_sil.webp", bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true, locked: true }
     : isCollab(m) && m.secret && !memSeen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "タップして情報を開示"], bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true }
     : m.veil ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？"], art: m.veil, veiled: true } : m;   // 開示後も詳細は伏せたまま（専用アイコン）
   document.querySelector(".holos").classList.add("four");
@@ -1411,14 +1415,17 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       if (fresh.length) { const f = MEMS.find(m => m.id === fresh[0]); if (f) { se("reveal"); flash(); toast(`情報開示：${f.name}`); } } }
     const M = MEMS.find(m => m.id === memSel);
     { const Wb = WORLDS.find(w => w.id === memWorld); $("memBg").style.backgroundImage = `url(${A(M.world === memWorld && !mv(M).masked ? M.bg : (Wb && Wb.bg) || M.bg)})`; }
-    const W = WORLDS.find(w => w.id === memWorld) || WORLDS[0], inW = MEMS.filter(m => m.world === W.id);
-    $("memWorlds").innerHTML = WORLDS.map((w, i) => { const n = MEMS.filter(m => m.world === w.id).length; return `<button type="button" class="mw${w.id === "collab" ? " collab" : ""}" data-mw="${w.id}" aria-pressed="${w.id === memWorld}" style="--wc:${w.c}${w.bg ? `;--wbg:url(${A(w.bg)})` : ""}"><span class="no">${w.id === "collab" ? "COLLAB" : "WORLD " + (i + 1)}</span><b>${w.n}</b><small>${n ? n + " MEMORY" : "準備中"}</small></button>`; }).join("");
+    const W = WORLDS.find(w => w.id === memWorld) || WORLDS[0], inW = MEMS.filter(m => m.world === W.id && shown(m));
+    $("memWorlds").innerHTML = WORLDS.map((w, i) => { const n = MEMS.filter(m => m.world === w.id && shown(m)).length; return `<button type="button" class="mw${w.id === "collab" ? " collab" : ""}" data-mw="${w.id}" aria-pressed="${w.id === memWorld}" style="--wc:${w.c}${w.bg ? `;--wbg:url(${A(w.bg)})` : ""}"><span class="no">${w.id === "collab" ? "COLLAB" : "WORLD " + (i + 1)}</span><b>${w.n}</b><small>${n ? n + " MEMORY" : "準備中"}</small></button>`; }).join("");
     $("memWorlds").querySelectorAll("[data-mw]").forEach(b => b.onclick = () => { memWorld = b.dataset.mw; const f = MEMS.find(m => m.world === memWorld); if (f) memSel = f.id; se("switch"); paintMemory(); });
     { const box = $("memWorlds"), on = box.querySelector('[aria-pressed="true"]'); if (on) { const l = on.offsetLeft - box.offsetLeft, r = l + on.offsetWidth; if (l < box.scrollLeft) box.scrollLeft = l - 8; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 8; } }
     $("memWorldHead").innerHTML = `<b style="color:${W.c}">${W.n}</b><small>${W.s}</small>`;
     if (!inW.length) { $("memList").innerHTML = `<div class="memempty" style="--wc:${W.c}">このワールドのメモリーは準備中</div>`; }
     else $("memList").innerHTML = inW.map(mv).map((m, i) => `<button type="button" class="memc${m.masked || (m.world === "collab" && !m.veiled) ? " masked" : ""}" data-mem="${m.id}" aria-pressed="${m.id === memSel}" style="--bgi:url(${A(m.bg)})"><img src="${A(m.art)}" alt=""><div><span class="no">MEMORY ${String(i + 1).padStart(2, "0")}</span><h3>${m.name}</h3><div class="boss">${m.sub} ・ ${m.boss}</div><ul>${m.rules.map(r => `<li>${r}</li>`).join("")}</ul><div class="bgm">♪ BGM：${m.bgm}（固定）${m.danger && !m.masked ? " ・ ☠ 難易度：危険（HARDモード限定）" : memHard ? " ・ ⚠ HARD" : m.hard ? " ・ ⚠ 難易度：高" : " ・ 難易度：中"}</div>${m.hardOnly && !memHard && !m.masked ? `<div class="hardnote">HARDモード限定：右上でHARDに切り替えて挑む</div>` : memHard ? `<div class="hardnote">HARD MODE：ファイターズメモリーカード使用推奨・5回タップで全員メモリーファイターズに（調整前の強さ＋敵強化）</div>` : `<div class="hardnote" style="color:var(--dim)">STANDARD：メモリーファイターズ（5回タップ）は使えません</div>`}</div></button>`).join("");
     $("memList").querySelectorAll("[data-mem]").forEach(b => b.onclick = () => { memSel = b.dataset.mem;
+      if (memSel === "wither") { const now = Date.now(); cwTaps = now - cwTapT < 1500 ? cwTaps + 1 : 1; cwTapT = now;
+        if (cwTaps >= 5) { cwTaps = 0; cwOpen = true; store.set("selectearCwOpen", true); memSel = "chappy"; se("reveal"); buzz([20, 40, 20, 40, 120]); flash(); toast("隠しメモリー：［チャッピー＆ウィザー］"); paintMemory(); return; } }
+      else cwTaps = 0;
       const m = MEMS.find(x => x.id === memSel);
       if (isCollab(m) && m.secret && !memSeen.has(m.id)) { memSeen.add(m.id); store.set("selectearMemSeen2", [...memSeen]); se("reveal"); buzz([20, 40, 80]); flash(); toast(`情報開示：${m.veil ? "？？？" : m.name}`); }
       else se("tap");

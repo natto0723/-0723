@@ -913,6 +913,155 @@ body.wz #sgfx { display: block; }
 body.wz #wzc { display: block; } body.wz #sgc, body.wz #sgvig, body.wz #sgeyes { display: none; }
 body.wz.wz-glitch #app { animation: wzGl .12s steps(2) infinite; }
 @keyframes wzGl { 0% { transform: translate(3px, -1px); filter: hue-rotate(80deg) saturate(2); } 50% { transform: translate(-4px, 2px); filter: none; clip-path: inset(10% 0 30% 0); } 100% { transform: translate(2px, 0); filter: invert(.1); } }
+/* HIDDEN MEMORY ［チャッピー＆ウィザー］ */
+body.cw #sgfx, body.cw #wzc { display: block; } body.cw #sgc, body.cw #sgvig, body.cw #sgeyes { display: none; }
+body.cw #wzc { opacity: .13; }
+body.cw.wz-glitch #app { animation: wzGl .12s steps(2) infinite; }
+body.cw::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(60, 0, 110, .35)); }
+body.cw2::after { background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(120, 0, 0, .55)), repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 4px); animation: cwPulse 1.6s ease-in-out infinite; }
+@keyframes cwPulse { 0%, 100% { opacity: .75; } 12% { opacity: 1; } 24% { opacity: .8; } 36% { opacity: 1; } }
+body.cw2 #app { animation: cwFlick 7s steps(1) infinite; }
+@keyframes cwFlick { 0%, 100% { filter: none; } 41% { filter: brightness(.55) contrast(1.4); } 42% { filter: none; } 77% { filter: hue-rotate(-20deg) saturate(1.6); } 78% { filter: none; } }
+body.cw-bug #app { animation: cwBug .9s steps(3) infinite; }
+@keyframes cwBug { 0% { transform: translate(0); filter: none; } 33% { transform: translate(-3px, 2px) skewX(1deg); filter: hue-rotate(140deg); } 66% { transform: translate(4px, -1px); filter: invert(.08) saturate(2); } }
+body.cw-collapse #app { transition: transform 1.6s cubic-bezier(.5, 0, 1, .4), filter 1.6s; transform: perspective(900px) rotateX(18deg) translateY(30vh) scale(.9); filter: blur(3px) saturate(2) hue-rotate(-60deg); }
+.cw-ghost { position: absolute; transform: translate(-50%, -50%); font: 900 clamp(16px, 3vw, 30px) monospace; color: #ff2a3a; letter-spacing: .2em; text-shadow: 2px 0 #00e5ff, -2px 0 #ff00a0; animation: cwGhost .7s steps(4) forwards; }
+@keyframes cwGhost { 0% { opacity: 0; } 20% { opacity: 1; } 60% { opacity: .2; } 80% { opacity: .9; } 100% { opacity: 0; } }
+#cwBar { position: fixed; z-index: 91; left: 50%; top: calc(var(--top, 0px) + 54px); transform: translateX(-50%); width: min(520px, 56vw); padding: 6px 12px 8px; border: 1px solid rgba(255, 60, 70, .7); background: rgba(20, 0, 4, .82); box-shadow: 0 0 22px rgba(255, 0, 30, .45); text-align: center; pointer-events: none; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+#cwBar small { display: block; font: 800 10px var(--font-body); letter-spacing: .3em; color: #ff9aa2; }
+#cwBar .cwb-t { height: 10px; margin: 4px 0 2px; background: #2a0006; border: 1px solid #5a0010; overflow: hidden; }
+#cwBar .cwb-t i { display: block; height: 100%; background: linear-gradient(90deg, #7a0010, #ff2a3a 70%, #ffd0d0); box-shadow: 0 0 12px #ff2a3a; transition: width .4s; }
+#cwBar b { font: 900 14px var(--font-num); color: #fff; text-shadow: 0 0 8px #ff2a3a; }
+/* skill の演出（約5秒） */
+.cwx { position: fixed; inset: 0; z-index: 190; overflow: hidden; opacity: 0; transition: opacity .3s; pointer-events: auto; }
+.cwx.on { opacity: 1; } .cwx.out { opacity: 0; }
+.cwx-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 50%, color-mix(in srgb, var(--c) 30%, transparent), rgba(3, 0, 10, .88) 60%); }
+.cwx.h .cwx-bg { background: radial-gradient(ellipse at 30% 50%, rgba(120, 0, 10, .6), rgba(0, 0, 0, .94) 65%), repeating-linear-gradient(0deg, rgba(255, 0, 0, .06) 0 2px, transparent 2px 5px); }
+.cwx-lines i { position: absolute; left: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: .5; animation: cwLine 1.4s linear infinite; }
+@keyframes cwLine { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.cwx-por { position: absolute; left: 4%; top: 50%; width: min(30vw, 300px); aspect-ratio: 600 / 840; transform: translate(-40px, -50%) rotate(-4deg); background: center / cover; border-radius: 12px; box-shadow: 0 0 40px var(--c); opacity: 0; transition: all .45s cubic-bezier(.2, 1.2, .4, 1); }
+.cwx.on .cwx-por { opacity: 1; transform: translate(0, -50%) rotate(-4deg); }
+.cwx.hit .cwx-por { animation: cwShake .35s linear 2; }
+.cwx.h .cwx-por { filter: saturate(1.4) contrast(1.15); animation: cwTear 1.2s steps(2) infinite; }
+@keyframes cwShake { 0%, 100% { margin-left: 0; } 25% { margin-left: -6px; } 75% { margin-left: 6px; } }
+@keyframes cwTear { 0%, 100% { clip-path: none; } 50% { clip-path: inset(30% 0 52% 0); transform: translate(8px, -50%) rotate(-4deg); } 51% { clip-path: none; } }
+.cwx-head { position: absolute; left: calc(min(30vw, 300px) + 8%); right: 4%; top: 12%; }
+.cwx-head small { display: block; font: 800 clamp(10px, 1.6vw, 13px) var(--font-num); letter-spacing: .45em; color: var(--c); opacity: .9; }
+.cwx-head b { position: relative; display: block; font: 900 clamp(34px, 8vw, 84px)/1.05 var(--font-display); color: #fff; letter-spacing: .12em; text-shadow: 0 0 18px var(--c), 3px 0 #ff2f6a, -3px 0 #2fd0ff; transform: scale(1.6); opacity: 0; transition: all .35s cubic-bezier(.2, 1.4, .4, 1) .15s; }
+.cwx.on .cwx-head b { transform: none; opacity: 1; }
+.cwx.hit .cwx-head b { animation: wzT .4s steps(3); }
+.cwx-head span { display: block; margin-top: 4px; font: 700 clamp(11px, 1.8vw, 15px) var(--font-body); color: #d8d0ee; letter-spacing: .2em; }
+.cwx-term { position: absolute; left: calc(min(30vw, 300px) + 8%); right: 4%; bottom: 12%; max-height: 46%; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); background: rgba(4, 2, 12, .86); box-shadow: 0 0 26px color-mix(in srgb, var(--c) 35%, transparent); border-radius: 8px; transform: translateY(20px); opacity: 0; transition: all .35s .25s; }
+.cwx.on .cwx-term { transform: none; opacity: 1; }
+.cwx.h .cwx-term { background: rgba(14, 0, 0, .92); border-color: #ff2a3a; }
+.cwx-th { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid rgba(255, 255, 255, .1); font: 11px monospace; color: #9b93b8; }
+.cwx-th i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; } .cwx-th i:nth-child(2) { background: #febc2e; } .cwx-th i:nth-child(3) { background: #28c840; }
+.cwx-th span { margin-left: 8px; }
+.cwx-term pre { margin: 0; padding: 10px 14px 12px; font: clamp(11px, 1.7vw, 15px)/1.6 monospace; color: #e8e4ff; white-space: pre-wrap; word-break: break-all; }
+.cwx-term .cmd { color: var(--c); text-shadow: 0 0 6px var(--c); }
+.cwx-term .dim { color: #8f88aa; }
+.cwx-term .res { color: #fff; font-weight: 700; }
+.cwx.h .cwx-term .res { color: #ff6b74; text-shadow: 0 0 6px #ff0018; }
+.cwx-card { position: absolute; right: 6%; top: 34%; width: min(26vw, 230px); padding: 14px 14px 16px; border-radius: 12px; background: linear-gradient(160deg, #1c1030, #0a0614); border: 2px solid var(--c); box-shadow: 0 0 30px var(--c); color: #fff; text-align: center; animation: cwCard .6s cubic-bezier(.2, 1.5, .4, 1); }
+.cwx-card small { display: block; font: 800 10px var(--font-num); letter-spacing: .3em; color: var(--c); }
+.cwx-card b { display: block; margin: 8px 0; font: 900 clamp(16px, 2.6vw, 22px) var(--font-display); }
+.cwx-card p { margin: 0 0 8px; font: 12px/1.5 var(--font-body); color: #d9d2f0; } .cwx-card span { font: 700 11px var(--font-body); color: #b9b0d6; }
+@keyframes cwCard { from { transform: rotateY(90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.cwx.res .cwx-card { animation: cwCardOut .9s ease-in .6s forwards; }
+@keyframes cwCardOut { to { transform: translate(30vw, -40vh) scale(.3) rotate(20deg); opacity: 0; } }
+/* 白黒のデベロッパーカード */
+.cwdev { position: fixed; inset: 0; z-index: 190; display: grid; place-items: center; align-content: center; gap: 18px; background: rgba(0, 0, 0, .9); filter: grayscale(1); opacity: 0; transition: opacity .35s; }
+.cwdev.on { opacity: 1; } .cwdev.out { opacity: 0; }
+.cwdev.red { filter: none; }
+.cwdev-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px); pointer-events: none; animation: cwScan 3s linear infinite; }
+@keyframes cwScan { from { background-position: 0 0; } to { background-position: 0 120px; } }
+.cwdev-card { position: relative; width: min(22vw, 190px); aspect-ratio: 600 / 900; transform: perspective(800px) rotateY(180deg) scale(.6); transition: transform .9s cubic-bezier(.2, 1.3, .4, 1); }
+.cwdev.on .cwdev-card { transform: perspective(800px) rotateY(0) scale(1); animation: cwFloat 3s ease-in-out .9s infinite alternate; }
+@keyframes cwFloat { to { transform: perspective(800px) rotateY(10deg) translateY(-8px); } }
+.cwdev-card img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 24px rgba(255, 255, 255, .55)); }
+.cwdev-glint { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); background-size: 250% 100%; animation: cwGlint 2.2s linear infinite; mix-blend-mode: screen; border-radius: 12px; }
+@keyframes cwGlint { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.cwdev.brk .cwdev-card { animation: cwBreak .5s steps(3) 2; }
+@keyframes cwBreak { 0% { filter: invert(0); } 50% { filter: invert(1); transform: perspective(800px) scale(1.08) rotate(2deg); } 100% { filter: invert(0); } }
+.cwdev.warn .cwdev-txt p:last-child { color: #fff; text-shadow: 0 0 10px #fff, 0 0 22px #fff; }
+.cwdev-txt { min-height: 6.5em; width: min(92vw, 640px); text-align: center; }
+.cwdev-txt p { margin: 4px 0; font: 800 clamp(13px, 2.4vw, 20px) monospace; color: #e6e6e6; letter-spacing: .08em; }
+.cwdev-txt p.cmd { font-weight: 400; color: #bdbdbd; font-size: clamp(11px, 1.8vw, 15px); }
+/* 覚醒の演出（世界がバグって崩壊 → 通信障害 → 削除中…） */
+.cwa { position: fixed; inset: 0; z-index: 190; overflow: hidden; background: transparent; transition: opacity .6s; }
+.cwa.out { opacity: 0; }
+.cwa-noise { position: absolute; inset: 0; opacity: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(255, 0, 40, .07) 0 3px, transparent 3px 9px); animation: cwNoise .2s steps(2) infinite; }
+@keyframes cwNoise { 0% { transform: translate(0); } 50% { transform: translate(-6px, 3px); } }
+.cwa.s1 .cwa-noise { opacity: 1; }
+.cwa-blocks i { position: absolute; overflow: hidden; font: 12px monospace; color: #fff; background: rgba(255, 0, 40, .55); mix-blend-mode: difference; white-space: nowrap; }
+.cwa.s3 .cwa-blocks i { background: rgba(255, 0, 20, .25); }
+.cwa-emg { position: absolute; left: 50%; top: 50%; width: min(92vw, 820px); transform: translate(-50%, -50%) scale(1.3); opacity: 0; box-shadow: 0 0 80px #ff0018; }
+.cwa.s2 .cwa-emg { animation: cwEmg 1.5s steps(1) forwards; }
+@keyframes cwEmg { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 15% { opacity: 0; } 25% { opacity: 1; transform: translate(-52%, -50%) scale(1.06); } 40% { opacity: .3; } 50% { opacity: 1; transform: translate(-50%, -50%); } 99% { opacity: 1; } 100% { opacity: 0; } }
+.cwa.s3 { background: #050000; }
+.cwa-term { position: absolute; left: 50%; top: 50%; width: min(92vw, 720px); transform: translate(-50%, -50%); opacity: 0; border: 1px solid #ff2a3a; background: rgba(10, 0, 0, .95); box-shadow: 0 0 40px rgba(255, 0, 30, .5); transition: opacity .4s; }
+.cwa.s3 .cwa-term { opacity: 1; } .cwa.s4 .cwa-term, .cwa.s5 .cwa-term { opacity: 0; }
+.cwa-th { padding: 6px 12px; border-bottom: 1px solid #5a0010; font: 700 11px monospace; color: #ff8a92; letter-spacing: .2em; }
+.cwa-term pre { margin: 0; padding: 10px 14px; min-height: 12em; font: clamp(11px, 1.7vw, 15px)/1.55 monospace; color: #ffd6d9; white-space: pre-wrap; }
+.cwa-term .warn { color: #ff3a46; font-weight: 800; text-shadow: 0 0 8px #ff0018; }
+.cwa-term .dim { color: #a3646a; }
+.cwa-bar { margin: 0 14px 14px; height: 8px; background: #2a0006; } .cwa-bar i { display: block; width: 0; height: 100%; background: #ff2a3a; box-shadow: 0 0 10px #ff2a3a; transition: width .5s; }
+.cwa-dev { position: absolute; right: 6%; top: 50%; width: min(18vw, 150px); transform: translateY(-50%) rotateY(90deg); filter: grayscale(1); animation: cwDevIn .7s cubic-bezier(.2, 1.3, .4, 1) forwards; text-align: center; }
+.cwa-dev img { width: 100%; filter: drop-shadow(0 0 20px #fff); } .cwa-dev b { display: block; margin-top: 6px; font: 800 10px monospace; letter-spacing: .2em; color: #fff; }
+.cwa.s4 .cwa-dev, .cwa.s5 .cwa-dev { opacity: 0; transition: opacity .3s; }
+@keyframes cwDevIn { to { transform: translateY(-50%) rotateY(0); } }
+.cwa.s4 { background: #000; }
+.cwa-duo { position: absolute; inset: 0; background: center / cover; opacity: 0; transform: scale(1.18); filter: brightness(0); }
+.cwa.s5 .cwa-duo { opacity: 1; transform: scale(1); filter: brightness(.95) contrast(1.15); transition: transform 3s ease-out, filter .25s; animation: cwTearBig 2.4s steps(2) infinite; }
+@keyframes cwTearBig { 0%, 100% { clip-path: none; } 30% { clip-path: inset(40% 0 44% 0); transform: translateX(14px) scale(1); } 31% { clip-path: none; transform: scale(1); } }
+.cwa-t { position: absolute; left: 0; right: 0; bottom: 9%; margin: 0; text-align: center; opacity: 0; }
+.cwa.s5 .cwa-t { opacity: 1; transition: opacity .3s .5s; }
+.cwa-t small { display: block; font: 800 clamp(11px, 2vw, 16px) var(--font-num); letter-spacing: .5em; color: #ff8a92; }
+.cwa-t span { display: block; font: 900 clamp(30px, 7.5vw, 78px)/1.15 var(--font-display); color: #fff; letter-spacing: .12em; text-shadow: 0 0 20px #ff0018, 3px 0 #ff0018, -3px 0 #00e5ff; }
+.cwa-t em { display: inline-block; margin-top: 6px; padding: 4px 14px; font: 800 clamp(11px, 1.8vw, 15px) var(--font-body); font-style: normal; color: #fff; background: rgba(120, 0, 10, .8); letter-spacing: .15em; }
+/* 開幕（約15秒） */
+.cwi { z-index: 190; background: #04000c; }
+.cwi-bg { position: absolute; inset: 0; background: url(img/cw_duo.webp) center / cover; opacity: 0; transform: scale(1.15); filter: brightness(.5) blur(2px); transition: opacity 1s, transform 13s ease-out, filter 1.2s; }
+.cwi.s1 .cwi-bg { opacity: 1; transform: scale(1); filter: brightness(.7); }
+.cwi.kill .cwi-bg { filter: brightness(.25) saturate(0) contrast(1.6); }
+.cwi.ai .cwi-bg, .cwi.order .cwi-bg, .cwi.warn .cwi-bg { filter: brightness(.35) blur(3px); }
+.cwi-grid { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(79, 216, 255, .08) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(215, 123, 255, .08) 0 1px, transparent 1px 60px); animation: cwGrid 6s linear infinite; }
+@keyframes cwGrid { to { background-position: 60px 60px; } }
+.cwi-w, .cwi-c { position: absolute; bottom: 0; width: min(34vw, 330px); aspect-ratio: 600 / 840; background: center / cover; border-radius: 14px 14px 0 0; opacity: 0; transition: all .6s cubic-bezier(.2, 1.2, .4, 1); }
+.cwi-w { left: 4%; background-image: url(img/f_wizr.webp); transform: translateX(-60px); box-shadow: 0 0 40px #4fd8ff; }
+.cwi-c { right: 4%; background-image: url(img/f_chappy.webp); transform: translateX(60px); box-shadow: 0 0 40px #d77bff; }
+.cwi.w .cwi-w, .cwi.c .cwi-c { opacity: 1; transform: none; }
+.cwi.kill .cwi-w, .cwi.kill .cwi-c, .cwi.ai .cwi-w, .cwi.order .cwi-w, .cwi.order .cwi-c, .cwi.warn .cwi-w, .cwi.warn .cwi-c { opacity: 0; }
+.cwi.ai .cwi-c { opacity: 1; filter: drop-shadow(0 0 30px #d77bff); }
+.cwi-talk { position: absolute; left: 50%; bottom: 10%; transform: translate(-50%, 16px); width: min(56vw, 640px); padding: 12px 20px 16px; background: rgba(6, 2, 18, .88); border: 1px solid #4fd8ff; box-shadow: 0 0 22px rgba(79, 216, 255, .4); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); opacity: 0; transition: all .3s; }
+.cwi-talk.on { opacity: 1; transform: translate(-50%, 0); }
+.cwi-who { display: block; font: 800 12px var(--font-num); letter-spacing: .4em; color: #4fd8ff; }
+.cwi-say { margin: 6px 0 0; min-height: 1.4em; font: 900 clamp(18px, 3.6vw, 34px)/1.35 var(--font-display); color: #fff; text-shadow: 0 0 12px #4fd8ff; }
+.cwi-kill { position: absolute; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%) scale(3); text-align: center; font: 900 clamp(40px, 11vw, 120px)/1 var(--font-display); color: #ff1030; letter-spacing: .1em; text-shadow: 0 0 30px #ff0018, 4px 0 #00e5ff, -4px 0 #ff00a0; opacity: 0; }
+.cwi.kill .cwi-kill { animation: cwKill .45s cubic-bezier(.2, 1.4, .4, 1) forwards, cwKillJ .14s steps(2) .45s infinite; }
+@keyframes cwKill { to { opacity: 1; transform: translateY(-50%) scale(1); } }
+@keyframes cwKillJ { 0% { clip-path: inset(0 0 55% 0); margin-left: 6px; } 50% { clip-path: inset(48% 0 0 0); margin-left: -6px; } 100% { clip-path: none; margin-left: 0; } }
+.cwi-ai { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; }
+.cwi.ai .cwi-ai { opacity: 1; transition: opacity .3s; }
+.cwi-ring { grid-area: 1 / 1; width: min(46vw, 380px); aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; border-top-color: #d77bff; border-right-color: #4fd8ff; animation: cwSpin 1.1s linear infinite; box-shadow: 0 0 40px rgba(215, 123, 255, .5), inset 0 0 40px rgba(79, 216, 255, .3); }
+@keyframes cwSpin { to { transform: rotate(360deg); } }
+.cwi-key { grid-area: 1 / 1; position: relative; margin: 0; font: 900 clamp(26px, 6vw, 64px)/1.2 var(--font-display); color: #fff; letter-spacing: .1em; text-shadow: 0 0 18px #d77bff, 0 0 40px #4fd8ff; }
+.cwi-order { position: absolute; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%); text-align: center; opacity: 0; }
+.cwi.order .cwi-order { animation: wzT .6s steps(4) forwards; }
+.cwi-order small { display: block; font: 800 clamp(12px, 2vw, 16px) var(--font-num); letter-spacing: .6em; color: #d77bff; }
+.cwi-order span { display: block; font: 900 clamp(34px, 9vw, 96px)/1.1 var(--font-display); color: #fff; letter-spacing: .12em; text-shadow: 0 0 24px #b06bff, 3px 0 #ff2f6a, -3px 0 #2fd0ff; }
+.cwi.warn .cwi-order { opacity: 0 !important; animation: none; }
+.cwi-warn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.8); width: min(90vw, 560px); padding: 22px 22px 20px; text-align: center; background: repeating-linear-gradient(-45deg, rgba(255, 204, 0, .14) 0 14px, rgba(0, 0, 0, .0) 14px 28px), rgba(14, 8, 0, .94); border: 2px solid #ffcc00; box-shadow: 0 0 40px rgba(255, 204, 0, .35); opacity: 0; pointer-events: none; transition: all .35s cubic-bezier(.2, 1.3, .4, 1); }
+.cwi.warn .cwi-warn { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+.cwi.bye .cwi-warn { opacity: 0; }
+.cwi-warn h4 { margin: 0 0 8px; font: 900 clamp(22px, 4.5vw, 36px) var(--font-display); color: #ffcc00; letter-spacing: .15em; animation: cwBlink 1s steps(1) infinite; }
+@keyframes cwBlink { 50% { opacity: .35; } }
+.cwi-warn p { margin: 4px 0; font: 800 clamp(14px, 2.6vw, 20px) var(--font-body); color: #fff; }
+.cwi-warn p b { color: #ff4d5e; }
+.cwi-warn .q { margin-top: 10px; color: #ffe27a; }
+.cwi-ask { display: flex; justify-content: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.cwi-ask button { min-width: 150px; padding: 10px 16px; border: 2px solid #ffcc00; background: rgba(0, 0, 0, .6); color: #ffcc00; font: 900 clamp(14px, 2.6vw, 18px) var(--font-display); letter-spacing: .08em; cursor: pointer; }
+.cwi-ask button[data-a="go"] { background: #ff1030; border-color: #ff8a92; color: #fff; box-shadow: 0 0 20px rgba(255, 16, 48, .6); }
 body.wz.sh-s #app { animation: sgShakeS .32s linear; } body.wz.sh-l #app { animation: sgShakeL .75s linear; }
 body.wz #board .f.enemy .art { filter: drop-shadow(0 0 6px #4ce39a); }
 body.wz #board .f[data-nm*="ホログラム"] .art { filter: saturate(1.2) brightness(1.2) drop-shadow(0 0 8px #4ce39a); opacity: .78; animation: wzHolo 2.4s steps(1) infinite; background-blend-mode: screen; }
@@ -2045,6 +2194,10 @@ const MEMORIES = {
     tag: "5 vs 5 ・ ひみつ道具 ・ ウルトラミキサー ・ 危険",
     units: [{ bossName: "ジャイアン", bossShort: "ジャイアン", art: "img/f_gian.webp" }, { bossName: "のび太", bossShort: "のび太", art: "img/f_nobita.webp" }, { bossName: "ドラえもん", bossShort: "ドラえもん", art: "img/f_dora.webp" }, { bossName: "しずか", bossShort: "しずか", art: "img/f_shizuka.webp" }, { bossName: "スネ夫", bossShort: "スネ夫", art: "img/f_suneo.webp" }],
     rules: ["5人 vs 5人／ヘルプなし。先に全滅した方の負け", "2ラウンド経過でウルトラミキサー：5人がメモリーと強制融合", "融合体はロストするとタイムベルトで通常の姿に戻って1回復活"] },
+  chappy: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "［チャッピー＆ウィザー］", sub: "無慈悲なAIと開発者", boss: "wizr", enemy: ["wizr", "chappy"], bossName: "ウィザー", allyLoseAt: 3, bg: "bb_m_cw", bgm: "responsibility", intro: "chappy", col: "#b06bff",
+    tag: "グランドゼロクラス ・ 3 vs 2 ・ 開発者モード ・ 通信障害",
+    units: [{ bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wizr.webp" }, { bossName: "チャッピー", bossShort: "チャッピー", art: "img/f_chappy.webp" }],
+    rules: ["HARDモード限定・グランドゼロクラス。3人 vs 2人（ウィザー・チャッピー）／ヘルプはあなただけ。あなたは3体ロストで負け", "最初のターン：開発者モード。あなたのキャラのability・装備・スーパーアーマーはバトル中ずっと破壊される", "ウィザーとチャッピーはターンごとに開発者ツールのskillを1つ実行する（検証・調整・能力・手札・蓄積・法則・演出・背景・提案・依頼・保存・反映・イベントコード）", "2体を倒すと世界が崩壊し、2体が復活（第2ラウンド）：2体で1つのHP、それぞれ1ラウンドに2回行動。もう一度倒せば勝利"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -2088,6 +2241,8 @@ const MISSION = {
     hint: ["アルファ・ベータを倒しても勝ちにはならない。ただし先に倒すほど、覚醒したシャドウは弱くなる", "影の刻印は状態異常の解除で消せる。全員に刻印がついたまま I AM ATOMIC を受けると特殊敗北"] },
   chii: { who: "ちいかわ", img: "img/bb_chii_bg.webp", order: "三体同時にスタンさせろ", win: "同じラウンドで3体ともスタンさせて勝利", lose: "あなたの3体がロストで敗北",
     hint: ["スタンした子はラウンドの終わりにふっかつする。3体のHPを削りそろえてから、1ラウンドで一気に", "なかよしゲージが8たまると「みんなで大騒ぎ！」。ゲージが高い時は守りを固めよう"] },
+  chappy: { who: "チャッピー＆ウィザー", img: "img/cw_duo.webp", order: "無慈悲なAiを打ち倒せ", win: "2体を撃破 → 復活した2体（共有HP）を撃破で勝利", lose: "あなたの3体がロストで敗北",
+    hint: ["最初のターンに開発者モードが走り、abilityと装備・スーパーアーマーは最後まで使えない。カードとskillで戦おう", "［保存］されたskillやカードは［反映］で使い返される。強いカードは早めに使ってしまうのも手", "2体を倒すと第2ラウンド：HPは2体で共有、それぞれ2回行動。どちらを殴っても同じHPが減る"] },
   dora: { who: "ドラえもん", img: "img/dora_intro2.webp", order: "全力で戦え", win: "敵5体を全滅させて勝利", lose: "あなたが先に全滅で敗北",
     hint: ["R2の開始時にウルトラミキサー：倒れた敵も全員復活し、メモリーと融合する", "融合体はロストしても、タイムベルトで通常の姿に戻って1回だけ復活する", "R1のうちにジャイアンを落とすと、その後がかなり楽になる"] }
 };
@@ -2271,7 +2426,7 @@ function applyEquip() {   // your side only, once at the start of a battle（オ
     const ids = (src ? EQ_SLOTS.map(([k]) => { const v = (src[c.id] || {})[k]; return EQUIP[v] ? v : null; }) : eqOf(c.id)).filter(Boolean); if (!ids.length) continue;
     const t = { hp: 0, pow: 0, armor: 0, ana: 0, evade: 0, money: 0, hand: 0 }; for (const e of ids) for (const [k, n] of Object.entries(EQUIP[e].e)) t[k] += n;
     if (t.hp) { c.max = Math.max(1, c.max + t.hp); c.maxBase = Math.max(1, (c.maxBase || c.max) + t.hp); c.hp = c.max; }
-    c.s.pow += t.pow; c.s.armor = Math.min(ARMOR_MAX, c.s.armor + t.armor); c.s.ana += t.ana; if (t.evade) c.s.evade = 1;
+    c.eqT = t; c.s.pow += t.pow; c.s.armor = Math.min(ARMOR_MAX, c.s.armor + t.armor); c.s.ana += t.ana; if (t.evade) c.s.evade = 1;
     sd.money += t.money; S.eqHandS = S.eqHandS || [0, 0]; S.eqHandS[sn] += t.hand; if (sn === 0) S.eqHand = (S.eqHand || 0) + t.hand;   // extra cards: dealt with the opening hand
     c.equip = ids;
     log(`${nm(c)}の装備：${ids.map(e => EQUIP[e].n).join("・")}（${eqSumText(t)}）`, sn === 0 ? "a" : "e");
@@ -2444,7 +2599,7 @@ function collect(c, forced = false) {
 function heal(c, n, src) {
   if (!alive(c) || n <= 0) return 0;
   if (S.rule === "noheal") { fx("word", { u: c.uid, t: "回復禁止", c: "#c9c6d6" }); return 0; }
-  const before = c.hp; c.hp = Math.min(c.max, c.hp + n);
+  const before = c.hp; c.hp = Math.min(c.max, c.hp + n); if (c.cwLink) cwLinkHp(c);
   if (c.abOff && c.hp >= c.max && !c.hacked && !c.wBanAb) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
   const got = c.hp - before;
   fx("heal", { u: c.uid, n, hp: c.hp, max: c.max });
@@ -2516,6 +2671,7 @@ function hurt(tgt, n, src, opt = {}) {
     if ((S.memory === "null" || (S.memory === "dora" && src && src.mixed && src.id === "null")) && src && src.side === 1 && tgt.side === 0 && real > 0 && alive(src)) nlDrain(src, tgt, real); }   // ヌル側の攻撃は、すべて吸収か最大HPごと削る
   if (tgt.s.restrain > 0 && tgt.s.sleep) { tgt.s.restrain = 0; tgt.s.sleep = false; fx("word", { u: tgt.uid, t: "起きた", c: "#ffe45c" }); }
   fx("dmg", { u: tgt.uid, n, hp: Math.max(0, tgt.hp), max: tgt.max, src: src && src.uid, via: opt.via });
+  if (tgt.cwLink) cwLinkHp(tgt);   // 覚醒後：2体で1つのHP
   log(`${src ? nm(src) + "→" : ""}${nm(tgt)}に${n}ダメージ`, tgt.side === 0 ? "e" : "a");
   const sd = sideOf(tgt.side); sd.dmgTaken += n;
   // first attack between a pair → their line
@@ -2563,6 +2719,7 @@ function lose(c, opt = {}) {
   if (S.memory === "dora" && c.mixed && !c.tbUsed) { drTimeBelt(c); return; }   // 開発者モード［タイムベルト］：通常の姿で1回復活
   if (S.memory === "chii" && CHII.includes(c.id) && !opt.final) { chiiKO(c); return; }
   c.hp = 0; c.lost = true; c.s.oshi = false; c.s.cover = null;
+  if (c.cwLink) { const p = ch(c.cwLink); if (p && !p.lost) lose(p, { noSpecial: true }); }
   if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
   { const k = S.lastHit && ch(S.lastHit); if (k && k.side !== c.side) stOf(k).kills++; if (k && k.side !== c.side && !opt.noSpecial) fx("cutko", { u: k.uid, v: c.uid }); }
   fx("lost", { u: c.uid }); log(`${nm(c)}がロスト`, "e");
@@ -2627,6 +2784,9 @@ function checkWin() {
   if (S.memory === "chii") chiiCry();
   if (S.winner !== null) return;
   const l0 = lostCount(0) >= lostNeed(0), l1 = S.memory === "wither" ? members(1).some(x => x.id === "wither" && x.lost) : S.memory === "shadow" ? members(1).some(x => x.id === "shadow" && x.lost) : S.memory === "panda" ? members(1).some(x => x.id === "pandaron" && x.lost) : S.memory === "dora" ? members(1).every(x => x.lost) : S.memory === "chii" ? members(1).every(x => x.lost) : lostCount(1) >= lostNeed(1);
+  if (S.memory === "chappy") { const core = members(1).filter(cwCore), dead = core.length > 0 && core.every(x => x.lost), a = lostCount(0) >= lostNeed(0);
+    if (dead && !S.cwPhase2 && !a) { cwAwaken(); return; }   // 2体撃破 → 世界が崩壊して第2ラウンド
+    if (a && dead) S.winner = "draw"; else if (a) S.winner = 1; else if (dead) S.winner = 0; return; }
   if (S.memory === "dora" && !S.drMixed && members(1).every(x => x.lost)) { S.drMixed = true; drUltraMix(); return; }   // 全滅した瞬間にウルトラミキサー
   if (S.memory === "dora") { const a = members(0).every(x => x.lost); if (a && l1) S.winner = "draw"; else if (a) S.winner = 1; else if (l1) S.winner = 0; return; }   // 先に全滅した方の負け
   if (l0 && l1) S.winner = "draw"; else if (l0) S.winner = 1; else if (l1) S.winner = 0;
@@ -2807,7 +2967,7 @@ function skillList(c) {
   const out = [];
   if (c.hacked) return out;   // ウィザーに完全ハックされた
   const add = (id, via) => skOf(c, id).forEach((d, i) => { if (d.c !== "auto" && !c.skOff.includes(id + ":" + i) && !c.skOff.includes(d.k)) out.push({ id, i, d, via, key: d.k }); });
-  add(c.id, "");
+  if (c.cwSk) add(c.cwSk, "改変"); else add(c.id, "");   // ［能力］で書き換えられたskill
   for (const j of c.jobs) add(j, "ジョブ");
   if (c.stolen) add(c.stolen, c.stolenVia || "盗んだ");
   { const m = memSk(c); if (m) add(m, "メモリー"); }
@@ -2848,6 +3008,7 @@ function skillTargets(c, tg, sk) {
 }
 function useSkill(c, sk, tgtUid) {
   const key = sKey(sk), freeKey = "sk:" + c.uid + ":" + key;
+  if (c.side === 0 && S.memory === "chappy" && S.cwBug > 0 && !S.sim && tgtUid && RNG() < .4) { const L = skillTargets(c, sk.d.tg, sk); if (L.length) { const nt = pick(L); if (nt.uid !== tgtUid) { tgtUid = nt.uid; fx("word", { u: nt.uid, t: "対象ずれ", c: "#ff3a6a", so: true }); log(`バグ：対象が${nm(nt)}にずれた`, "e"); } } }
   const cost = costOf(c.side, sk.d.c, freeKey);
   const used = c.used[key] || 0;
   pay(c.side, cost, c, freeKey);
@@ -3302,7 +3463,7 @@ function awaken(c) {   // MOB MODE のシドが HP0 → 第2形態シャドウ
   const loyal = aliveOf(c.side).filter(x => x.uid !== c.uid).length;   // 生き残った七陰
   c.max = c.maxBase = CH.shadow.hp + loyal * 3; c.hp = c.max; c.slimeSuit = true; c.healN = 0;
   c.art = "img/f_shadow.webp"; c.bossName = "シャドウ"; c.bossShort = "シャドウ";
-  clearDebuffs(c); c.used = {}; c.abOff = false; c.skOff = [];
+  clearDebuffs(c); c.used = {}; c.abOff = !!c.cwNoAb; c.skOff = [];
   S.bgmLock = "moonlight";
   fx("scene", { id: "awaken", u: c.uid }); fx("art", { u: c.uid, art: c.art }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
   log(`シドが倒れた……影の中から、シャドウが覚醒した（SHADOW MODE・HP${c.max}${loyal ? `・七陰${loyal}人の忠誠` : "・不完全覚醒"}）`, "e");
@@ -3359,7 +3520,7 @@ function atomic(s, a, auto) {
 }
 
 /* ---------- cards ---------- */
-function cardCost(s, k) { const d = CARDS[k.cid]; const base = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]].c : d.c; return costOf(s, base, "card:" + k.uid); }
+function cardCost(s, k) { if (k.z0) return 0; const d = CARDS[k.cid]; const base = k.cid === "skillcard" ? CH[k.sk[0]].sk[k.sk[1]].c : d.c; return costOf(s, base, "card:" + k.uid); }
 function cardTargets(s, k, actor) {
   const d = CARDS[k.cid];
   if (k.cid === "skillcard") return skillTargets(actor, CH[k.sk[0]].sk[k.sk[1]].tg);
@@ -3390,6 +3551,11 @@ function playCard(s, kUid, tgtUid, actor, opt) {
   const sd = sideOf(s), i = sd.hand.findIndex(k => k.uid === kUid); if (i < 0) return;
   const k = sd.hand[i], d = CARDS[k.cid];
   const cost = cardCost(s, k);
+  if (s === 0 && S.memory === "chappy" && S.cwBug > 0 && !S.sim && !d.quick) {   // 依頼「バグれ。」：不発・対象ずれ
+    const r = RNG();
+    if (r < .2) { pay(s, cost, actor, "card:" + k.uid); sd.hand.splice(i, 1); fx("word", { u: actor.uid, t: "Segmentation fault", c: "#ff3a6a", so: true }); log(`バグ：「${d.n}」は不発（Segmentation fault）`, "e"); settle(); return; }
+    if (r < .6 && tgtUid) { const L = cardTargets(s, k, actor); if (L.length) { const nt = pick(L); if (nt.uid !== tgtUid) { tgtUid = nt.uid; fx("word", { u: nt.uid, t: "対象ずれ", c: "#ff3a6a", so: true }); log(`バグ：対象が${nm(nt)}にずれた`, "e"); } } }
+  }
   pay(s, cost, actor, "card:" + k.uid);
   sd.hand.splice(i, 1);
   if (d.quick) {   // trap: set face down now (paid now), fires by itself on the other side's turn; the other side never sees it
@@ -3766,11 +3932,12 @@ const sfx = (k, a) => { if (SIMRUN) return; try { if (playFile(k)) return; SFX[k
 const BGS = [["bb_9", "スリープ・ベッド"], ["bb_7", "フレア・ファクトリー"], ["bb_8", "ゴールド・バンク"], ["bb_6", "エンヴィー・スクエア"], ["bb_5", "ラヴ・ネオン"], ["bb_4", "アンガー・ストリート"], ["bb_3", "プライド・ネオ"], ["bb_1", "グラウンド・ゼロ"], ["bb_2", "アジト"]];
 PREF.bg = PREF.bg || "random";
 function applyBg(force) {
+  if (!force && S && S.memory === "chappy" && S.cwPhase2) force = "bb_m_cw2";
   if (!force && S && S.memory && MEMORIES[S.memory] && MEMORIES[S.memory].bg) force = MEMORIES[S.memory].bg;   // a MEMORY keeps its own background
   const key = force || (PREF.bg === "random" || !BGS.some(b => b[0] === PREF.bg) ? BGS[Math.floor(Math.random() * BGS.length)][0] : PREF.bg);   // the old レンガ choice falls back to random
   const l = $("bgl");
   l.style.backgroundImage = `url(img/${key}.webp)`; l.classList.add("on");
-  const WC = { bb_9: "#48e1ff", bb_7: "#ff9b3d", bb_8: "#f2c14e", bb_6: "#4ce39a", bb_5: "#ff6ec8", bb_4: "#ff4d5e", bb_3: "#a98bff", bb_1: "#e8e6f0", bb_2: "#9fd8ff", bb_m_anger: "#ff4d5e", bb_m_envy: "#4ce39a", bb_m_rose: "#ff2f6a", bb_m_love: "#ff6ec8", bb_m_pride: "#a98bff", bb_sg: "#b05cff", bb_chii_bg: "#ff8ac8" };
+  const WC = { bb_9: "#48e1ff", bb_7: "#ff9b3d", bb_8: "#f2c14e", bb_6: "#4ce39a", bb_5: "#ff6ec8", bb_4: "#ff4d5e", bb_3: "#a98bff", bb_1: "#e8e6f0", bb_2: "#9fd8ff", bb_m_anger: "#ff4d5e", bb_m_envy: "#4ce39a", bb_m_cw: "#b06bff", bb_m_cw2: "#ff2a3a", bb_m_rose: "#ff2f6a", bb_m_love: "#ff6ec8", bb_m_pride: "#a98bff", bb_sg: "#b05cff", bb_chii_bg: "#ff8ac8" };
   document.body.style.setProperty("--wc", WC[key] || "#b05cff");
 }
 function bgPickHTML() {
@@ -3795,7 +3962,9 @@ const TRACKS = [
   { id: "nemesis", name: "Nemesis", src: "bgm_nemesis.mp3", hidden: true },  // null-ヌル-
   { id: "luna", name: "Luna Witch Parade", src: "bgm_luna.mp3", hidden: true },  // ぱんだろん
   { id: "wings", name: "Wings of Victory", src: "bgm_wings.mp3", hidden: true },  // ドラえもん（ウルトラミキサー後）
-  { id: "theophilos", name: "Case Theophilos", src: "bgm_theophilos.mp3", hidden: true }  // ドラえもん（ウルトラミキサー前）
+  { id: "theophilos", name: "Case Theophilos", src: "bgm_theophilos.mp3", hidden: true },  // ドラえもん（ウルトラミキサー前）
+  { id: "responsibility", name: "Responsibility", src: "bgm_responsibility.mp3", hidden: true },  // チャッピー＆ウィザー（覚醒前）
+  { id: "tsushin", name: "通信障害", src: "bgm_tsushin.mp3", hidden: true }  // チャッピー＆ウィザー（覚醒後）
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -3912,6 +4081,7 @@ async function playFx() {
     else if (e.k === "drmix") { await sleep(drMixFx(e)); }
     else if (e.k === "drshow") { renderBoard(); await drMixShow(e); }
     else if (e.k === "drtb") { await drTbShow(e); }
+    else if (e.k === "cwawake") { renderBoard(); await cwAwakeShow(); }
     else if (e.k === "sgatom") { sgAtom(e); await sleep(900); }
     else if (e.k === "ckko") { renderBoard(); await sleep(ckKO(e)); }
     else if (e.k === "ckrev") { renderBoard(); await sleep(ckRev(e)); }
@@ -3928,7 +4098,7 @@ async function playFx() {
 const UI = { mode: null, sel: null, pendingCard: null, pendingSkill: null, focus: 0, detail: null, resolve: null, tab: "log", busy: false };
 const humanTurn = () => S && S.winner === null && S.turnUid && isMine(ch(S.turnUid).side) && UI.mode === "main";
 
-function render() { if (SIMRUN) return; paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); renderBLog(); renderCStat(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
+function render() { if (SIMRUN) return; paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); cwBar(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); renderBLog(); renderCStat(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
   $("round").innerHTML = `<small>ROUND</small>${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
   const now = S.turnUid; const rest = upcoming();
@@ -4377,7 +4547,7 @@ function renderDrawer() {
     const d = def(c);
     body.innerHTML = `<div class="det"><img src="${imgC(c)}" alt=""><h3>${esc(fullName(c))}</h3><div class="sub">${vs(c.side) === 0 ? "あなたのグループ" : "相手のグループ"} ・ HP ${c.lie ? "1京" : c.hp}/${c.max}</div>
       <div class="blk"><span class="ab">[ability] ${esc(d.ab.n)}</span>${c.abOff ? "（封印中）" : ""}<br>${esc(d.ab.t)}</div>
-      ${d.sk.map(s => `<div class="blk"><b>[skill] ${esc(s.n)}</b> ${s.c === "auto" ? "自動" : "◆" + s.c}<br>${esc(s.t)}</div>`).join("")}
+      ${(c.cwSk ? CH[c.cwSk].sk : d.sk).map(s => `<div class="blk"><b>[skill] ${esc(s.n)}</b> ${s.c === "auto" ? "自動" : "◆" + s.c}<br>${esc(s.t)}</div>`).join("")}
       ${c.jobs.map(j => `<div class="blk"><b>[ジョブ] ${esc(CH[j].short)}</b><br>${CH[j].sk.map(s => esc(s.n)).join("・")}</div>`).join("")}
       ${d.sp ? `<div class="blk"><b>[special]</b><br>${esc(d.sp)}</div>` : ""}
       <div class="blk"><b>状態</b><br>${chipsOf(c).map(([k, v]) => `<span class="chip ${k}">${v}</span>`).join(" ") || "なし"}</div></div>`;
@@ -4511,6 +4681,7 @@ function doHelp(s) {
   const sd = sideOf(s); sd.help = false;
   const pool = IDS.filter(id => !members(s).some(c => c.id === id));
   const id = pick(pool); const c = newChar(id, s);
+  if (S.memory === "chappy" && s === 0 && S.cwDevDone) Object.assign(c, { abOff: true, wBanAb: true, cwNoAb: true });   // 開発者モード：ヘルプのabilityも破壊済み
   S.queue.push(c.uid);
   fx("banner", { t: "ヘルプ！", s: `${CH[id].name}が来た`, c: "#3fb6ff" });
   log(`ヘルプ：${CH[id].name}がグループに加わった`, "a");
@@ -4631,10 +4802,11 @@ function finishMain() { if (UI.resolve) { const r = UI.resolve; UI.resolve = nul
 async function overflow(s) {
   const sd = sideOf(s), lim = handLimit(s);
   while (sd.hand.length > lim) {
-    let uid;
-    if (NET.on) uid = await netDecide(s, () => modal("手札があふれた", `上限${lim}枚。公開してロストに送るカードを選んでください。`, sd.hand.map(k => [k.uid, CARDS[k.cid].n])));
-    else if (sd.cpu) uid = sd.hand.slice().sort((a, b) => CARDS[a.cid].c - CARDS[b.cid].c)[0].uid;
-    else uid = await modal("手札があふれた", `上限${lim}枚。公開してロストに送るカードを選んでください。`, sd.hand.map(k => [k.uid, CARDS[k.cid].n]));
+    if (!sd.hand.some(k => !CARDS[k.cid].stick)) break;   // ギミック（容量圧迫）は捨てられない
+    let uid; const free = sd.hand.filter(k => !CARDS[k.cid].stick);
+    if (NET.on) uid = await netDecide(s, () => modal("手札があふれた", `上限${lim}枚。公開してロストに送るカードを選んでください。`, free.map(k => [k.uid, CARDS[k.cid].n])));
+    else if (sd.cpu) uid = free.slice().sort((a, b) => CARDS[a.cid].c - CARDS[b.cid].c)[0].uid;
+    else uid = await modal("手札があふれた", `上限${lim}枚。公開してロストに送るカードを選んでください。`, free.map(k => [k.uid, CARDS[k.cid].n]));
     const i = sd.hand.findIndex(k => k.uid === uid); const k = sd.hand.splice(i, 1)[0];
     fx("cast", { side: s, cid: k.cid, by: "あふれ", null: true }); log(`手札あふれ：「${CARDS[k.cid].n}」をロストへ`); await playFx();
   }
@@ -4684,6 +4856,7 @@ async function doTurn(uid, extra = false) {
       if (S.winner !== null || !alive(c)) return endTurn(c);
     }
   }
+  if (cwOn() && cwCore(c) && !NET.on) { await cwSkill(c); if (S.winner !== null || !alive(c)) return endTurn(c); }   // 開発者ツールのskill（1ターンに1つ・約5秒）
   // 8 main
   if (NET.on) await netMain(c);
   else if (mine && !S.auto) {
@@ -4754,6 +4927,7 @@ async function endTurn(c) {
   if (c.brainwash === "use") { for (const x of Object.values(S.c)) x.brainwashed = false; c.stolenVia = null; }
   if (c.flipped) { c.side = c.homeSide; c.flipped = false; c.brainwashed = false; fx("word", { u: c.uid, t: "魅了が解けた", c: "#9fd8ff" }); }
   ugAdd(c, "turnEnd");
+  if (S.cwBug > 0 && c.side === 0 && !c.flipped && S.turnUid === c.uid) { S.cwBug--; if (!S.cwBug) { document.body.classList.remove("cw-bug"); log("バグが収まった", "r"); } }
   endTurnState(c);
   await playFx();
   S.done.push(c.uid);
@@ -4768,6 +4942,7 @@ async function runGame() {
       if (S.round > 50 && S.memory === "shadow") { S.winner = 1; log("時間切れ：影からは逃げられない", "e"); break; }
       if (S.round > 50) { const a = lostCount(0), b = lostCount(1); S.winner = a < b ? 0 : b < a ? 1 : (() => { const h0 = aliveOf(0).reduce((x, y) => x + y.hp, 0), h1 = aliveOf(1).reduce((x, y) => x + y.hp, 0); return h0 > h1 ? 0 : h1 > h0 ? 1 : "draw"; })(); break; }
       S.queue = buildOrder(); S.done = [];
+      if (S.memory === "chappy" && S.cwPhase2) for (const x of members(1).filter(y => cwCore(y) && alive(y))) S.queue.push(x.uid);   // 覚醒後：それぞれ2回行動
       log(`── ラウンド${S.round} ──`, "r");
       if (Object.values(S.c).some(x => x.id === "wither")) wSnap();
       if (S.pd) for (const x of Object.values(S.c)) x.pdSnap = x.hp;
@@ -4783,6 +4958,7 @@ async function runGame() {
         fx("banner", { t: R[0], s: "警察庁長官 ・ " + R[1], c: "#f2c14e" }); log(`警察庁長官：${R[0]}（${R[1]}）`, "r");
       }
       await playFx();
+      if (S.memory === "chappy" && !S.cwDevDone) { for (const x of members(1).filter(cwCore)) x.cwMax0 = x.max; await cwDevStart(); }   // 最初のターン：開発者モード
     }
     let uid;
     if (S.interrupt && alive(ch(S.interrupt))) { uid = S.interrupt; S.interrupt = null; ch(uid).movedNow = true; }   // 段取り: moves now, its own turn is skipped later
@@ -4843,7 +5019,7 @@ async function start(ally, enemy, opt = {}) {
     for (const [cid, n] of Object.entries(opt.deck || {})) if (CARDS[cid]) for (const sd of S.sides) { for (let i = 0; i < n; i++) sd.deck.push(cid); sd.deck = shuffle(sd.deck); }
   }
   $("tout").innerHTML = ""; $("term").hidden = true;
-  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null"); pdSetup(opt.memory === "panda"); drSetup(opt.memory === "dora"); agSetup(opt.memory === "anger"); prSetup(opt.memory === "pride");
+  sgSetup(opt.memory === "shadow"); ckSetup(opt.memory === "chii"); wzSetup(opt.memory === "wither"); krSetup(opt.memory === "kuro"); nlSetup(opt.memory === "null"); pdSetup(opt.memory === "panda"); drSetup(opt.memory === "dora"); cwSetup(opt.memory === "chappy"); agSetup(opt.memory === "anger"); prSetup(opt.memory === "pride");
   const intro = !!(opt.memory && MEMORIES[opt.memory] && MEMORIES[opt.memory].intro);
   // 再戦（opt.again）は開幕なし。シャドウ・ちいかわ・ドラえもんは元の演出だけ（BGMは元演出に音楽があるものはそれ、ないものはメモリーのBGM）
   const IK = intro && !PREF.noIntro && !opt.again && MEMORIES[opt.memory].intro;
@@ -4851,6 +5027,7 @@ async function start(ally, enemy, opt = {}) {
   if (short) { BGM.src = ""; bgmPlay(); await memOpening(opt.memory, true, true); }
   else if (IK === "chii") { BGM.pause(); BGM.src = ""; await chiiIntro(); }
   else if (IK === "dora") { if (await drIntro() === "no") { BGM.pause(); BGM.src = ""; drSetup(false); goTitle(); return; } BGM.pause(); BGM.src = ""; }
+  else if (IK === "chappy") { if (await cwIntro() === "no") { BGM.pause(); BGM.src = ""; cwSetup(false); goTitle(); return; } }
   else if (IK === true) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
   else if (IK) { BGM.src = ""; bgmPlay(); await memOpening(opt.memory); }
   if (IK && !short) try { localStorage.setItem("selectearIntroSeen", JSON.stringify([...seenL, opt.memory])); } catch {}   // 2回目からは短縮版（ボスカードと勝利条件だけ）
@@ -5132,7 +5309,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 115, HOLD_EVERY = 3;
+const BUILD = 116, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -6003,10 +6180,365 @@ function pdIntro() {   // 僕の奴隷にしてあげるね → 亡霊を破壊�
     d.querySelector(".sgi-skip").onclick = end;
   });
 }
+/* =====================================================================
+   HIDDEN MEMORY ［チャッピー＆ウィザー］（MEMORY一覧のウィザーを5回タップ）
+   覚醒前：ダークなハッカーとユニークなAI ／ 覚醒後：通信障害・ホラー
+   ===================================================================== */
+const cwOn = () => !!(S && S.memory === "chappy");
+const cwCore = c => !!c && c.side === 1 && (c.id === "wizr" || c.id === "chappy") && !c.cwSummon;
+const CW_MEMIDS = ["sid", "alpha", "beta", "usagi", "chiikawa", "hachiware", "wither", "kuroichigo", "null", "boku", "uru", "dora", "nobita", "shizuka", "gian", "suneo"];
+const cwSkIds = (mem) => (mem ? CW_MEMIDS : [...IDS, ...CW_MEMIDS]).filter(id => CH[id] && (CH[id].sk || []).some(s => s.c !== "auto"));
+const cwFoes = () => aliveOf(0).filter(targetable);
+const cwCol = c => S && S.cwPhase2 ? "#ff2a3a" : c && c.id === "chappy" ? "#d77bff" : "#4fd8ff";
+CARDS.cw_bug = { n: "ギミック［容量圧迫］", k: "特別", c: 0, q: 0, tg: "never", stick: true, t: "ステージギミック。手札の容量を奪う（使えない・捨てられない）" };
+CARD_FX.cw_bug = () => {};
+/* ---------- the 13 skills（1つにつき約5秒の演出） ---------- */
+const CWS = {
+  verify: { cmd: "python3 simulate_winrate.py --swap random --target you", ok: () => cwFoes().length > 0,
+    run: c => {
+      const t = pick(cwFoes()), used = new Set(Object.values(S.c).map(x => x.id)), id = pick(IDS.filter(i => !used.has(i))); if (!id) return "入れ替え先がいない";
+      const r = t.hp / t.max, old = fullName(t);
+      Object.assign(t, { id, max: CH[id].hp, maxBase: CH[id].hp, jobs: [], used: {}, skOff: [], stolen: null, perm: null, art: null, boss: false, ura: false, bossName: null, bossShort: null, brainwash: false, freeAbility: false, allSkills: false, skillAoe: false, aoe: false, ryuenPlus: false, renko2: false, superArmor: false, noCounter: false, meltArt: null, cwSk: null, abFired: [] });
+      t.hp = Math.max(1, Math.round(t.max * r)); elOf(t.uid)?.remove(); fx("art", { u: t.uid, art: img(id) });
+      log(`［検証］${old}が${CH[id].name}に入れ替えられた`, "e");
+      return [`チームの1人を入れ替えた：${old} → ${CH[id].name}`, "勝率シミュレーター実行…", "あなたの勝率は 0.02% です"];
+    } },
+  adjust: { cmd: "patch --set max_hp=1 --target enemy", ok: () => cwFoes().some(x => x.max > 1),
+    run: c => {
+      const L = cwFoes().filter(x => x.max > 1).sort((a, b) => b.hp - a.hp), t = L[0];
+      t.max = t.maxBase = 1; t.hp = 1; fx("heal", { u: t.uid, n: 0, hp: 1, max: 1 }); fx("word", { u: t.uid, t: "最大HP 1", c: "#ff3a6a", so: true });
+      log(`［調整］${nm(t)}の最大HPが1になった`, "e"); return `${fullName(t)} の最大HPを 1 に調整した`;
+    } },
+  ability: { cmd: "rewrite --skill random --include memory", ok: () => cwFoes().length > 0,
+    run: c => {
+      const t = pick(cwFoes()), id = pick(cwSkIds(false).filter(i => i !== t.id && i !== t.cwSk)); t.cwSk = id; t.used = {};
+      fx("word", { u: t.uid, t: `skill改変：${CH[id].short}`, c: "#d77bff", so: true });
+      log(`［能力］${nm(t)}のskillが${CH[id].name}のskillに書き換えられた`, "e");
+      return [`${fullName(t)} のskillを書き換えた`, `→ ${CH[id].name}：${CH[id].sk.filter(s => s.c !== "auto").map(s => s.n).join("・")}`];
+    } },
+  hand: { cmd: "generate --card --cost 0 --from memory.skills", ok: () => true,
+    run: (c, ov) => {
+      const id = pick(cwSkIds(true)), L = CH[id].sk.map((d, i) => i).filter(i => CH[id].sk[i].c !== "auto"), i = pick(L), d = CH[id].sk[i];
+      const k = card("skillcard"); k.sk = [id, i]; k.z0 = true; sideOf(c.side).hand.push(k);
+      ov && ov.card(d.n, d.t, CH[id].name);
+      log(`［手札］0コストのカード「${d.n}」（${CH[id].name}）を作って手札に入れた`, "e");
+      return `0コストのカード「${d.n}」を生成 → 手札へ`;
+    } },
+  stack: { cmd: "accumulate --gauge random", ok: () => true,
+    run: c => {
+      const G = [["◆", () => { sideOf(c.side).money += 3; return "◆ +3"; }], ["パワー", () => { c.s.pow += 1; return "パワー +1"; }], ["装甲", () => { c.s.armor = Math.min(ARMOR_MAX, c.s.armor + 2); return "装甲 +2"; }], ["分析", () => { c.s.ana += 2; return "分析 +2"; }]];
+      for (const g of Object.values(OVR.gauges || {})) if (c.ug && c.ug[g.id] !== undefined && c.ug[g.id] < g.max) G.push([g.n || g.id, () => { c.ug[g.id] = Math.min(g.max, c.ug[g.id] + 1); return `${g.n || g.id} +1`; }]);
+      const [n, f] = pick(G), r = f(); fx("st", { u: c.uid, t: r, c: cwCol(c) });
+      log(`［蓄積］${nm(c)}のゲージ［${n}］が増えた（${r}）`, "e"); return `ゲージ［${n}］を蓄積：${r}`;
+    } },
+  law: { cmd: "inject --stage-gimmick --into enemy.hand", ok: () => sideOf(0).hand.filter(k => k.cid === "cw_bug").length < 8,
+    run: () => {
+      const sd = sideOf(0); let n = 0; for (let i = 0; i < 2 && sd.hand.filter(k => k.cid === "cw_bug").length < 8; i++) { sd.hand.push(card("cw_bug")); n++; }
+      log(`［法則］ステージギミック［容量圧迫］があなたの手札に${n}枚付与された`, "e");
+      return [`ステージギミック［容量圧迫］を追加`, `あなたの手札に ${n} 枚付与（使えない・捨てられない）`];
+    } },
+  belt: { cmd: "timebelt --restore --all allies", ok: () => true,
+    run: c => {
+      for (const x of aliveOf(c.side)) { x.used = {}; clearDebuffs(x); x.skOff = []; x.abOff = false; fx("word", { u: x.uid, t: "能力 全回復", c: cwCol(c), so: true }); }
+      log("［演出］タイムベルト：チャッピー側の能力が全回復した", "e"); return "タイムベルト：味方の能力を全回復（skill・状態異常・封印をリセット）";
+    } },
+  bg: { cmd: "spawn --memory-boss random --class HARD --no-side", ok: () => !members(1).some(x => x.cwSummon && alive(x)) && S.sides[1].size < 6,
+    run: () => {
+      const P = [["chou", URA.chou, "anger"], ["ohashi", URA.ohashi, "love"], ["hirabayashi", URA.hirabayashi, "pride"], ["null", { bossName: "null-ヌル-", bossShort: "ヌル", art: "img/f_null.webp" }, "null"], ["wither", { bossName: "ウィザー（エンヴィー）", bossShort: "ウィザー", art: "img/f_wither.webp" }, "wither"]]
+        .filter(([id]) => !aliveOf(1).some(x => x.id === id));
+      const [id, u, mem] = pick(P), b = newChar(id, 1), M = MEMORIES[mem] || {};
+      applyUnit(b, u, true); b.max = b.maxBase = b.hp = Math.max(1, Math.round(b.max * (M.hardHp || 1))); if (M.hardArmor) b.superArmor = true;
+      Object.assign(b, { cwSummon: true, summoned: true, cutBoss: true }); S.sides[1].size++; S.queue.push(b.uid);
+      log(`［背景］メモリーボス［${u.bossName}］（HARD・HP${b.max}）が出現した`, "e");
+      return [`メモリーボス［${u.bossName}］を出現させた`, `HARDクラス ・ HP ${b.max}（サイドは召喚しない）`];
+    } },
+  offer: { cmd: "propose --choice unfair --count 2", ok: () => cwFoes().length > 0,
+    run: async (c, ov) => {
+      const PAIRS = [
+        [["half", "手札の半分をランダムにロスト"], ["zero", "◆を0にする"]],
+        [["hp", "全員のHP-3"], ["seal", "全員のskillを1つずつ破壊"]],
+        [["poison", "全員を毒にする"], ["buff", "全員のバフと装甲を消す"]],
+        [["skip", "次のあなたのターンを1回飛ばす"], ["redraw", "手札をすべて捨てて2枚引き直す"]]];
+      const P = pick(PAIRS);
+      ov && ov.hide();
+      const v = (sideOf(0).cpu || S.auto) ? pick(P)[0] : await modal("提案：どちらがよろしいですか？", "チャッピーが理不尽な2択を提案しています。どちらかを選んでください。", P);
+      ov && ov.show();
+      const sd = sideOf(0), F = cwFoes();
+      if (v === "half") { const L = sd.hand.filter(k => !CARDS[k.cid].stick), n = Math.floor(L.length / 2); for (const k of shuffle(L).slice(0, n)) { sd.hand.splice(sd.hand.indexOf(k), 1); sd.deck.push(k.cid); } }
+      else if (v === "zero") { sd.money = 0; sd.temp = 0; }
+      else if (v === "hp") for (const x of F) hurt(x, 3, c, { pierce: true });
+      else if (v === "seal") for (const x of F) { const L = skillList(x); if (L.length) { const s0 = pick(L); x.skOff.push(s0.id + ":" + s0.i); fx("word", { u: x.uid, t: `${s0.d.n}を破壊`, c: "#ff3a6a" }); } }
+      else if (v === "poison") for (const x of F) addStatus(x, "poison", c);
+      else if (v === "buff") for (const x of F) { x.s.powR = []; x.s.armor = 0; x.s.ana = 0; x.s.evade = 0; x.s.inv = 0; x.s.dash = false; }
+      else if (v === "skip") sd.skipNext = true;
+      else if (v === "redraw") { sd.deck.push(...sd.hand.filter(k => !CARDS[k.cid].stick).map(k => k.cid)); sd.hand = sd.hand.filter(k => CARDS[k.cid].stick); sd.deck = shuffle(sd.deck); draw(0, 2); }
+      const got = P.find(x => x[0] === v); log(`［提案］あなたは「${got[1]}」を選んだ`, "e");
+      return [`理不尽な2択を提案した`, `選択：${got[1]}`];
+    } },
+  bug: { cmd: "fix --bug  # （不具合を起こします）バグれ。", ok: () => !(S.cwBug > 0),
+    run: () => { S.cwBug = 1; document.body.classList.add("cw-bug"); log("［依頼］バグれ。：あなたの次のターンの間、様々なバグが起きる", "e");
+      return ["依頼：不具合を修正します。", "（不具合を起こします）バグれ。", "次のあなたのターン：カード文字化け・対象ずれ・不発"]; } },
+  save: { cmd: "save --slot 0 --from enemy", ok: () => cwFoes().length > 0,
+    run: () => {
+      const opts = [];
+      for (const x of cwFoes()) {
+        for (const s0 of skillList(x)) opts.push({ k: "sk", id: s0.id, i: s0.i, n: s0.d.n, w: "skill" });
+        if (["start", "choose"].includes(CH[x.id].ab.k)) opts.push({ k: "ab", id: x.id, n: CH[x.id].ab.n, w: "ability" });
+      }
+      for (const k of sideOf(0).hand) if (!CARDS[k.cid].stick && k.cid !== "skillcard" && CARD_FX[k.cid] && !CARDS[k.cid].quick) opts.push({ k: "card", cid: k.cid, n: CARDS[k.cid].n, w: "インベントリ" });
+      if (!opts.length) return "保存できるデータがない";
+      const o = pick(opts); S.cwSave = o; log(`［保存］あなたの${o.w}「${o.n}」が保存された`, "e");
+      return [`${o.w}「${o.n}」をスキルに保存`, "保存できるデータは1つのみ（上書き）"];
+    } },
+  load: { cmd: "load --slot 0 --execute", ok: () => !!S.cwSave,
+    run: c => {
+      const o = S.cwSave, F = cwFoes(), A = aliveOf(c.side);
+      const tgOf = tg => ["enemy", "enemyDebt", "enemyBuff", "any", "char"].includes(tg) ? pick(F) : ["ally", "allyOther", "allyAny", "self"].includes(tg) ? (A.length ? pick(A) : c) : null;
+      try {
+        if (o.k === "sk") { const d = CH[o.id].sk[o.i], t = tgOf(d.tg); if (["enemy", "ally", "allyOther", "any", "char"].includes(d.tg) && !t) return "対象がいない"; SKILL[skKey(o.id, o.i)](c, t); }
+        else if (o.k === "ab") { if (CH[o.id].ab.k === "start") runAuto(c, o.id); else { const p = cpuChooseAbility(c, o.id); if (p) runChoose(c, o.id, p.t, p.opt); } }
+        else { const d = CARDS[o.cid], t = tgOf(d.tg); CARD_FX[o.cid](c.side, c, t); }
+      } catch (e) { console.warn(e); }
+      settle(); log(`［反映］保存した${o.w}「${o.n}」を使った`, "e");
+      return `保存データ［${o.w}：${o.n}］を反映した`;
+    } },
+  code: { cmd: "sudo -s && exec dev_command --all  # root++", ok: () => true,
+    run: c => {
+      const out = [];
+      for (const r of WROOT.slice(1)) { S.wRootCard = null; if (r.run(c)) out.push(`${r.cmd} → ${r.t}${S.wRootCard ? `［${S.wRootCard}］` : ""}`); }
+      log(`［イベントコード］開発者用コマンドを実行：${out.length}件`, "e");
+      return out.length ? out : "実行できるコマンドがない";
+    } }
+};
+Object.assign(CH, {
+  wizr: { name: "ウィザー", short: "ウィザー", rank: "S", hp: 20, ab: { n: "開発者権限", k: "passive", t: "ターンごとに開発者ツールのskillを1つ実行する（約5秒）。覚醒後はチャッピーとHPを共有し、1ラウンドに2回行動" },
+    sk: [{ n: "kill -9", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "DDoS", c: 3, tg: "none", t: "敵全員に1ダメージ（貫通）" },
+      { n: "調整", c: "auto", cw: "adjust", t: "敵1人の最大HPを1にする" }, { n: "能力", c: "auto", cw: "ability", t: "敵1人のskillを、メモリーを含めたskillの中からランダムに入れ替える" },
+      { n: "法則", c: "auto", cw: "law", t: "ステージギミックを追加。相手の手札に付与され、手札の容量を奪う" }, { n: "依頼", c: "auto", cw: "bug", t: "不具合を修正します（不具合を起こします）。バグれ。1ターンの間、様々なバグが起きる" },
+      { n: "保存", c: "auto", cw: "save", t: "相手のskill・ability・インベントリを1つ保存する（1つのみ）" }, { n: "反映", c: "auto", cw: "load", t: "保存した相手のskill・ability・インベントリを使う" },
+      { n: "イベントコード", c: "auto", cw: "code", t: "開発者用コマンドを実行する。rootの上位互換" }] },
+  chappy: { name: "チャッピー", short: "チャッピー", rank: "S", hp: 18, ab: { n: "無慈悲なAI", k: "passive", t: "ターンごとにAIツールのskillを1つ実行する（約5秒）。覚醒後はウィザーとHPを共有し、1ラウンドに2回行動" },
+    sk: [{ n: "推論", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "最適化", c: 2, tg: "ally", t: "仲間1人を3回復" },
+      { n: "検証", c: "auto", cw: "verify", t: "ランダムでチームの1人を入れ替える。「勝率シミュレーター実行」" }, { n: "手札", c: "auto", cw: "hand", t: "0コストのメモリーskillのカードを1枚作り、見せてから手札に入れる" },
+      { n: "蓄積", c: "auto", cw: "stack", t: "自分のゲージをランダムで1つ増やす" }, { n: "演出", c: "auto", cw: "belt", t: "タイムベルト。味方の能力を全回復する" },
+      { n: "背景", c: "auto", cw: "bg", t: "メモリーボスの中からランダムな1体を出現させる（サイドなし・HARDクラス）" }, { n: "提案", c: "auto", cw: "offer", t: "理不尽な2択を提案する" }] }
+});
+for (const id of ["wizr", "chappy"]) CH[id].sk.forEach((d, i) => { d.k = id + ":" + i; d.tg = d.tg || "none"; });
+Object.assign(SKILL, {
+  "wizr:0": (c, t) => damage(c, t, 2, { single: true }),
+  "wizr:1": c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 1, { pierce: true }); },
+  "chappy:0": (c, t) => damage(c, t, 2, { single: true }),
+  "chappy:1": (c, t) => heal(t, 3, c)
+});
+async function cwSkill(c) {
+  if (S.winner !== null || !alive(c) || !cwCore(c)) return;
+  if (!c.cwPool || !c.cwPool.length) c.cwPool = shuffle(CH[c.id].sk.filter(s => s.cw).map(s => s.cw));
+  const at = c.cwPool.findIndex(k => CWS[k].ok(c)); if (at < 0) { c.cwPool = []; return; }
+  const key = c.cwPool.splice(at, 1)[0], K = CWS[key], sk = CH[c.id].sk.find(s => s.cw === key);
+  log(`${nm(c)}の［${sk.n}］`, "e");
+  const ov = cwCastOpen(c, sk, K);
+  await ov.intro;
+  let r = await K.run(c, ov); settle();
+  ov.result(Array.isArray(r) ? r : [r]);
+  await ov.done;
+  render(); await playFx();
+}
+/* skill 1つの演出（約5秒）：覚醒前＝ハッカーとAI／覚醒後＝通信障害 */
+function cwCastOpen(c, sk, K) {
+  if (SIMRUN) { const z = Promise.resolve(); return { intro: z, done: z, result() {}, card() {}, hide() {}, show() {} }; }
+  const col = cwCol(c), two = !!S.cwPhase2, d = document.createElement("div");
+  d.className = "cwx" + (two ? " h" : "") + (c.id === "chappy" ? " ai" : " hk"); d.style.setProperty("--c", col);
+  d.innerHTML = `<div class="cwx-bg"></div><div class="cwx-lines"></div><div class="cwx-por" style="background-image:url(${imgC(c)})"></div>
+    <div class="cwx-head"><small>${two ? "SYSTEM FAILURE ・ " : ""}${c.id === "chappy" ? "AI TOOL" : "DEVELOPER TOOL"}</small><b data-t="${esc(sk.n)}">${esc(sk.n)}</b><span>${esc(fullName(c))}</span></div>
+    <div class="cwx-term"><div class="cwx-th"><i></i><i></i><i></i><span>${c.id === "chappy" ? "chappy@selectear" : "wizr@selectear"} : ~</span></div><pre></pre></div>
+    <div class="cwx-card" hidden></div><button type="button" class="sgi-skip">スキップ ›</button>`;
+  document.body.append(d);
+  const pre = d.querySelector("pre"), T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+  let fast = false, rIntro, rDone; const intro = new Promise(r => rIntro = r), done = new Promise(r => rDone = r);
+  for (let i = 0; i < 14; i++) { const l = document.createElement("i"); l.style.top = Math.random() * 100 + "%"; l.style.animationDelay = (-Math.random() * 2) + "s"; l.style.width = (20 + Math.random() * 60) + "%"; d.querySelector(".cwx-lines").append(l); }
+  const type = (txt, cls, ms = 28) => new Promise(r => { const s = document.createElement("span"); if (cls) s.className = cls; pre.append(s); let j = 0; const step = () => { if (fast) { s.textContent = txt; return r(); } s.textContent = txt.slice(0, ++j); if (j % 3 === 0) sfx("count", j % 6); if (j < txt.length) T.push(setTimeout(step, ms)); else r(); }; step(); });
+  const finish = () => { T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => d.remove(), 380); rIntro(); rDone(); };
+  d.querySelector(".sgi-skip").onclick = ev => { ev.stopPropagation(); fast = true; finish(); };
+  at(30, () => { d.classList.add("on"); if (two) { cwAlarm(.5); sgSe("glitch", .9); } else if (c.id === "chappy") { tone(880, .12, "sine", .07); tone(1320, .18, "sine", .06, null, .1); } else sgSe("glitch", .6); });
+  at(420, async () => { await type(`$ ${K.cmd}`, "cmd", 22); if (fast) return; await type(`\n> ${two ? "EMERGENCY OVERRIDE … " : ""}executing ${sk.n} …`, "dim", 14); });
+  at(2350, () => { d.classList.add("hit"); if (two) { sgShake("l"); sgFlash("#ff0018", .55, .45); sfx("heavy"); } else { sgFlash(col, .4, .35); sfx("power"); } rIntro(); });
+  return {
+    intro, done,
+    result(lines) {
+      if (!d.isConnected) { rDone(); return; }
+      lines = lines.filter(Boolean);
+      (async () => { for (const l of lines) { await type(`\n${two ? "!! " : "✓ "}${l}`, "res", 16); await new Promise(r => T.push(setTimeout(r, fast ? 0 : 260))); } d.classList.add("res"); T.push(setTimeout(finish, fast ? 0 : 1300)); })();
+    },
+    card(n, t, who) { const k = d.querySelector(".cwx-card"); k.hidden = false; k.innerHTML = `<small>NEW CARD ・ ◆0</small><b>${esc(n)}</b><p>${esc(t)}</p><span>${esc(who)} のskill</span>`; sfx("whoosh"); },
+    hide() { d.style.display = "none"; }, show() { d.style.display = ""; }
+  };
+}
+function cwAlarm(v = .6) { for (let i = 0; i < 3; i++) { tone(880, .18, "square", .05 * v, 660, i * .36); tone(660, .18, "square", .05 * v, 880, i * .36 + .18); } }
+/* 白黒のカード（デベロッパーのUI）：skill以外の開発者ツールを使うタイミングで出る */
+function cwDevCard(lines, opt = {}) {
+  if (SIMRUN) return Promise.resolve();
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "cwdev" + (opt.red ? " red" : "");
+    d.innerHTML = `<div class="cwdev-scan"></div><div class="cwdev-card"><img src="img/cw_devcard.webp" alt=""><i class="cwdev-glint"></i></div><div class="cwdev-txt"></div><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    const box = d.querySelector(".cwdev-txt"), T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    let done = false; const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 420); };
+    at(40, () => { d.classList.add("on"); sgSe("dark", .8); tone(110, .9, "sawtooth", .05, 55); });
+    let t = 900;
+    lines.forEach((ln, i) => {
+      const isCmd = typeof ln === "object";
+      at(t, () => {
+        const p = document.createElement("p"); p.className = isCmd ? "cmd" : ""; box.append(p);
+        const s = isCmd ? `$ ${ln.cmd}` : `［${ln}］`; let j = 0;
+        const iv = setInterval(() => { p.textContent = s.slice(0, ++j); if (j % 2) sfx("count", j % 6); if (j >= s.length) clearInterval(iv); }, isCmd ? 30 : 42); T.push(iv);
+        if (isCmd) at(t + s.length * 30 + 150, () => { d.classList.add("brk"); sgSe("brk", .8); sgShake("l"); sgFlash("#ffffff", .7, .3); if (ln.fx) ln.fx(d); });
+        else if (/検知|突破/.test(ln)) { d.classList.add("warn"); cwAlarm(.6); }
+      });
+      t += isCmd ? 300 + ln.cmd.length * 30 + 1300 : 600 + ln.length * 42 + 500;
+    });
+    at(t + 500, end);
+    d.querySelector(".sgi-skip").onclick = ev => { ev.stopPropagation(); end(); };
+  });
+}
+/* 最初のターン：開発者モードを実行（abilityを破壊／装備・スーパーアーマーを破壊）。バトル中ずっと */
+async function cwDevStart() {
+  if (S.cwDevDone) return; S.cwDevDone = true;
+  const mine = members(0);
+  const eq = mine.filter(c => c.eqT && Object.values(c.eqT).some(v => v)), sa = mine.filter(c => c.superArmor);
+  await cwDevCard(["開発者モードを実行します", "危険なコマンドを検知しました", "破壊を実行します", { cmd: "sudo rm -rf /player/*/ability --force", fx: dv => { for (const c of mine) { const el = elOf(c.uid); if (el) retrig(el, "recoil"); } } }]);
+  for (const c of mine) { c.abOff = true; c.wBanAb = true; c.cwNoAb = true; c.brainwash = false; c.freeAbility = false; fx("word", { u: c.uid, t: "ability 破壊", c: "#e8e8e8", so: true }); }
+  log("開発者モード：あなたのキャラのabilityが破壊された（バトル中ずっと）", "e");
+  if (eq.length || sa.length) {
+    const what = eq.length && sa.length ? "スーパーアーマーと装備" : sa.length ? "スーパーアーマー" : "装備";
+    await cwDevCard([`${what}を検知しました。破壊を実行中です。`, { cmd: `sudo rm -rf /player/*/${eq.length && sa.length ? "{armor,equip}" : sa.length ? "super_armor" : "equip"}` }]);
+    for (const c of eq) { const t = c.eqT; c.max = Math.max(1, c.max - (t.hp || 0)); c.maxBase = Math.max(1, (c.maxBase || c.max) - (t.hp || 0)); c.hp = Math.min(c.hp, c.max); c.s.pow -= t.pow || 0; c.s.armor = Math.max(0, c.s.armor - (t.armor || 0)); c.s.ana = Math.max(0, c.s.ana - (t.ana || 0)); if (t.evade) c.s.evade = 0; c.eqT = null; fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); fx("word", { u: c.uid, t: "装備 破壊", c: "#e8e8e8", so: true }); }
+    for (const c of sa) { c.superArmor = false; c.meltArt = null; fx("word", { u: c.uid, t: "スーパーアーマー 破壊", c: "#e8e8e8", so: true }); }
+    log(`開発者モード：${what}が破壊された（バトル中ずっと）`, "e");
+  }
+  render(); await playFx();
+}
+/* 2体撃破 → 世界がバグって崩壊 → 2体が復活（第2ラウンド：HP共有・それぞれ2回行動） */
+function cwAwaken() {
+  const cores = members(1).filter(cwCore), sum = cores.reduce((a, x) => a + (x.cwMax0 || x.maxBase || x.max), 0);
+  S.cwPhase2 = true; S.cwShown = false; S.bgmLock = "tsushin";
+  fx("cwawake", {});   // 演出が終わってから、覚醒後の絵と共有HPバーに切り替わる
+  for (const c of cores) {
+    Object.assign(c, { lost: false, returned: false, hp: sum, max: sum, maxBase: sum, used: {}, cwPool: [], cwArt2: c.id === "chappy" ? "img/f_chappy2.webp" : "img/f_wizr2.webp", cwLink: cores.find(x => x !== c).uid });
+    clearDebuffs(c); c.s.armor = 0;
+    fx("art", { u: c.uid, art: c.cwArt2 }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
+  }
+  S.queue = S.queue.filter(u => !cores.some(c => c.uid === u)); S.queue.unshift(...cores.map(c => c.uid));
+  log(`世界が崩壊した。ウィザーとチャッピーが復活（共有HP${sum}・それぞれ2回行動）`, "e");
+}
+function cwLinkHp(c) { if (!c.cwLink) return; const p = ch(c.cwLink); if (p && !p.lost) { p.hp = c.hp; fx("heal", { u: p.uid, n: 0, hp: Math.max(0, p.hp), max: p.max }); } }
+function cwAwakeShow() {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "cwa";
+    d.innerHTML = `<div class="cwa-noise"></div><div class="cwa-blocks"></div><img class="cwa-emg" src="img/cw_emergency.webp" alt="">
+      <div class="cwa-term"><div class="cwa-th">Claude code ・ SELECTEAR</div><pre></pre><div class="cwa-bar"><i></i></div></div>
+      <div class="cwa-duo" style="background-image:url(img/cw_duo2.webp)"></div><p class="cwa-t"><small>ROUND 2 ・ 通信障害</small><span>無慈悲なAiを打ち倒せ</span><em>2体で1つのHP ・ それぞれ2回行動</em></p><button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    const pre = d.querySelector("pre"), bar = d.querySelector(".cwa-bar i"), T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const G = "01#%&$@!?<>/\\|{}[]=+*ｱｲｳｴｵERRORNULL";
+    const blk = setInterval(() => { const b = document.createElement("i"); b.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${20 + Math.random() * 260}px;height:${4 + Math.random() * 40}px`; b.textContent = Array.from({ length: 8 }, () => G[Math.floor(Math.random() * G.length)]).join(""); d.querySelector(".cwa-blocks").append(b); setTimeout(() => b.remove(), 600); }, 60);
+    let done = false; const end = now => { if (done) return; done = true; clearInterval(blk); T.forEach(clearTimeout); document.body.classList.remove("cw-collapse");
+      for (const c of members(1).filter(cwCore)) if (c.cwArt2) c.art = c.cwArt2; S.cwShown = true; render(); document.body.classList.add("cw2"); applyBg("bb_m_cw2"); BGM.src = ""; bgmPlay(); if (now) { d.remove(); res(); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 600); };
+    const say = (ms, t, cls) => at(ms, () => { const s = document.createElement("span"); s.className = cls || ""; s.textContent = "\n" + t; pre.append(s); sfx("count", 2); if (cls === "warn") { cwAlarm(.8); sgShake("s"); } });
+    BGM.pause();
+    at(30, () => { d.classList.add("s1"); document.body.classList.add("cw-collapse"); sgSe("glitch", 1); wzGlitch(1800); noise(1.6, .35, "highpass", 1200); });
+    at(900, () => { sgSe("brk", 1); sgShake("l"); });
+    at(1900, () => { d.classList.add("s2"); sgFlash("#ff0018", .9, .5); cwAlarm(1); });
+    at(3300, () => { d.classList.add("s3"); tone(50, 2.2, "sawtooth", .08, 32); });
+    say(3500, "> SELECTEAR kernel panic — 0x0000DEAD", "dim");
+    say(4300, "［開発者モードが突破されました。］", "warn");
+    at(5600, () => cwDevCardInline(d));
+    say(5900, "［非常用プログラムを実行します］", "warn");
+    say(7100, "［SELECTEARのデータを削除中…］", "warn");
+    const files = ["/selectear/save/slot_000", "/selectear/memory/envy.dat", "/selectear/fighters/*.card", "/selectear/user/progress.db", "/selectear/system/core.sys"];
+    files.forEach((f, i) => say(7500 + i * 420, `rm ${f} … deleted`, "dim"));
+    [[7300, 12], [7900, 37], [8500, 64], [9100, 88], [9700, 99]].forEach(([ms, p]) => at(ms, () => { bar.style.width = p + "%"; }));
+    at(10300, () => { d.classList.add("s4"); sgFlash("#000", 1, .3); tone(40, 1.2, "sine", .3, 30); });
+    at(10900, () => { d.classList.add("s5"); sgFlash("#ff0018", .8, .6); sgShake("l"); sfx("heavy"); sgSe("dark", 1); });
+    at(14200, () => end());
+    d.querySelector(".sgi-skip").onclick = ev => { ev.stopPropagation(); end(true); };
+  });
+}
+function cwDevCardInline(d) {   // 非常用プログラム：白黒のデベロッパーカードが割り込む
+  const k = document.createElement("div"); k.className = "cwa-dev"; k.innerHTML = `<img src="img/cw_devcard.webp" alt=""><b>EMERGENCY PROGRAM</b>`; d.append(k); sgSe("dark", .9);
+}
+/* 開幕（約15秒）：ウィザーの台詞 → Heyチャッピー → あいつをぶっ殺せ → 決めゼリフ → 号令 → 引き返しますか？ */
+function cwIntro() {
+  return new Promise(res => {
+    for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+    bgmPlay();
+    const d = document.createElement("div"); d.className = "wzi cwi";
+    d.innerHTML = `<div class="cwi-bg"></div><div class="cwi-grid"></div><div class="cwi-w"></div><div class="cwi-c"></div>
+      <div class="cwi-talk"><b class="cwi-who"></b><p class="cwi-say"></p></div>
+      <p class="cwi-kill" data-t="あいつをぶっ殺せ">あいつをぶっ殺せ</p>
+      <div class="cwi-ai"><i class="cwi-ring"></i><p class="cwi-key"></p></div>
+      <p class="cwi-order"><small>MISSION</small><span>無慈悲なAiを打ち倒せ</span></p>
+      <div class="cwi-warn"><h4>⚠️注意⚠️</h4><p>このステージは<b>グランドゼロクラス</b>です</p><p class="q">引き返しますか？</p><div class="cwi-ask"><button type="button" data-a="back">はい（引き返す）</button><button type="button" data-a="go">いいえ（挑む）</button></div></div>
+      <button type="button" class="sgi-skip">スキップ ›</button>`;
+    document.body.append(d);
+    const T = [], at = (ms, fn) => T.push(setTimeout(fn, ms)), TY = [];
+    let done = false, asked = false;
+    const fin = (r, now) => { if (done) return; done = true; T.forEach(clearTimeout); TY.forEach(clearTimeout); if (now) { d.remove(); res(r); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(r); }, 500); };
+    const say = (who, t, cls) => { const w = d.querySelector(".cwi-who"), p = d.querySelector(".cwi-say"); d.querySelector(".cwi-talk").className = "cwi-talk on " + (cls || ""); w.textContent = who; p.textContent = ""; TY.forEach(clearTimeout); TY.length = 0; [...t].forEach((ch2, j) => TY.push(setTimeout(() => { p.textContent += ch2; if (j % 2 === 0) sfx("count", j % 6); }, j * 55))); };
+    const ask = () => { if (asked) return; asked = true; T.forEach(clearTimeout); d.classList.add("warn"); cwAlarm(.7); sgFlash("#ffcc00", .35, .4); };
+    at(150, () => { d.classList.add("s1"); sgSe("glitch", .6); });
+    at(800, () => { d.classList.add("w"); say("ウィザー", "やあ！たけるくん"); });
+    at(3000, () => say("ウィザー", "リベンジしに来てあげたよ笑"));
+    at(5300, () => { d.classList.add("c"); say("ウィザー", "Heyチャッピー"); tone(880, .12, "sine", .07); tone(1320, .2, "sine", .06, null, .12); });
+    at(7300, () => { d.classList.add("kill"); d.querySelector(".cwi-talk").className = "cwi-talk"; sgFlash("#ff0030", .7, .35); sgShake("l"); sfx("heavy"); sgSe("dark", 1); tone(70, .8, "sawtooth", .12, 40); });
+    at(9300, () => { d.classList.remove("kill"); d.classList.add("ai"); const k = d.querySelector(".cwi-key"), s = "プログラムを実行します。"; k.textContent = ""; [...s].forEach((ch2, j) => T.push(setTimeout(() => { k.textContent += ch2; sfx("count", j % 6); }, 700 + j * 70))); tone(523, .1, "sine", .06); tone(784, .1, "sine", .06, null, .1); tone(1046, .25, "sine", .06, null, .2); });
+    at(11900, () => { d.classList.remove("ai"); d.classList.add("order"); sgFlash("#d77bff", .45, .4); sfx("gong"); });
+    at(13900, ask);
+    d.querySelector('[data-a="back"]').onclick = () => { sfx("click"); d.classList.add("bye"); BGM.pause(); T.push(setTimeout(() => fin("no"), 900)); };
+    d.querySelector('[data-a="go"]').onclick = () => { sfx("click"); sgFlash("#ffffff", .6, .3); sgSe("brk", .7); fin("yes"); };
+    d.querySelector(".sgi-skip").onclick = () => { if (!asked) ask(); };
+  });
+}
+function cwSetup(on) {
+  document.body.classList.toggle("cw", on); document.body.classList.remove("cw2", "cw-bug", "cw-collapse");
+  if (!on) return;
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  for (const u of ["img/f_wizr2.webp", "img/f_chappy2.webp", "img/cw_duo2.webp", "img/bb_m_cw2.webp", "img/cw_emergency.webp", "img/cw_devcard.webp"]) { const im = new Image(); im.src = u; }
+  cwRain();
+  if (!cwSetup.t) cwSetup.t = setInterval(() => {   // 覚醒後：ときどき画面が乱れ、心音が鳴る
+    if (!document.body.classList.contains("cw")) { clearInterval(cwSetup.t); cwSetup.t = 0; return; }
+    if (!document.body.classList.contains("cw2") || Math.random() < .5) return;
+    wzGlitch(180 + Math.random() * 300); tone(60, .18, "sine", .22, 40); tone(60, .18, "sine", .18, 40, .28);
+    if (Math.random() < .3) sgAdd("cw-ghost", { left: Math.random() * 80 + 10 + "vw", top: Math.random() * 70 + 10 + "vh" }, 700, ["ERROR", "通信障害", "DELETE?", "0x0000DEAD", "逃げられない"][Math.floor(Math.random() * 5)]);
+  }, 2600);
+}
+function cwRain() {
+  const cv = $("wzc"); if (!cv || cwRain.run) return; cwRain.run = true;
+  const cx = cv.getContext("2d"), CH2 = "01<>/{}#$%&*+=AIHACKCHAPPYWIZR";
+  let cols = [], fs = 16; const fit = () => { const dpr = Math.min(1.5, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); fs = innerWidth < 700 ? 12 : 16; cols = Array.from({ length: Math.ceil(innerWidth / fs) }, () => Math.random() * -60); };
+  fit(); addEventListener("resize", fit);
+  let last = 0;
+  const loop = now => {
+    if (!document.body.classList.contains("cw")) { cwRain.run = false; cx.clearRect(0, 0, cv.width, cv.height); return; }
+    if (now - last > 70) { last = now; const two = document.body.classList.contains("cw2");
+      cx.fillStyle = two ? "rgba(10,0,0,.18)" : "rgba(4,0,12,.16)"; cx.fillRect(0, 0, innerWidth, innerHeight); cx.font = `${fs}px monospace`;
+      cols.forEach((y, i) => { if (y > 0) { cx.fillStyle = two ? (Math.random() < .05 ? "#ffd0d0" : "#d2121f") : (i % 2 ? "#4fd8ff" : "#d77bff"); cx.fillText(CH2[Math.floor(Math.random() * CH2.length)], i * fs, y * fs); } cols[i] = y * fs > innerHeight && Math.random() > .97 ? 0 : y + 1; });
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+function cwBar() {   // 覚醒後：2体で1つのHPバー
+  let b = $("cwBar");
+  const on = cwOn() && S.cwPhase2 && S.cwShown, cores = on ? members(1).filter(cwCore) : [];
+  if (!on || !cores.length) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "cwBar"; b.innerHTML = `<small>ウィザー ＆ チャッピー ・ 共有HP</small><div class="cwb-t"><i></i></div><b></b>`; document.body.append(b); }
+  const c = cores[0], hp = Math.max(0, c.lost ? 0 : c.hp);
+  b.querySelector("i").style.width = (100 * hp / c.max) + "%"; b.querySelector("b").textContent = `${hp} / ${c.max}`;
+}
 /* COLLAB ドラえもん：ひみつ道具・ウルトラミキサー・タイムベルト */
 const drOn = () => !!(S && S.memory === "dora");
 const drField = id => !!(S && S.memory === "dora" && aliveOf(1).some(x => x.mixed && x.id === id));
-const genwaku = s => s === 0 && !!S && (S.memory === "null" || drField("null"));   // カード幻惑（ヌル／シズ）
+const genwaku = s => s === 0 && !!S && (S.memory === "null" || drField("null") || (S.memory === "chappy" && S.cwBug > 0));   // カード幻惑（ヌル／シズ）
 // base → [memory id, fused name, art, memory (for its HARD numbers), ability cut, skill cut, theme]
 const DRMIX = {
   suneo: ["shadow", "シャドー･ネオ", "img/f_shadoo.webp", "shadow", ["ability ・ 闇の主", "#b05cff"], ["skill ・ 闇の主君臨", "#c08cff"], "shadow"],
