@@ -1117,12 +1117,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       if (!RQ.db) { rqPost(); return; }
       try {
         RQ.unsub = RQ.db.collection("requests").onSnapshot(snap => {
-          RQ.items = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, kind: String(v.kind || "other"), t: String(v.t || ""), at: +v.at || 0, status: String(v.status || "new"), reply: v.reply ? String(v.reply) : "", pin: !!v.pin, ans: v.ans ? String(v.ans) : "" }; }).sort((a, b) => b.at - a.at);
+          RQ.items = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, kind: String(v.kind || "other"), t: String(v.t || ""), at: +v.at || 0, status: String(v.status || "new"), reply: v.reply ? String(v.reply) : "", pin: !!v.pin, opts: Array.isArray(v.opts) ? v.opts.slice(0, 8).map(String) : [], ans: v.ans ? String(v.ans) : "" }; }).sort((a, b) => b.at - a.at);
           rqPost();
         }, () => { RQ.db = null; rqPost(); });
         // 提案：Claude が書き、ここではチェックとメモだけ更新する
         RQ.db.collection("proposals").onSnapshot(snap => {
-          RQ.props = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, view: String(v.view || "Claude"), title: String(v.title || ""), t: String(v.t || ""), tag: String(v.tag || ""), ord: +v.ord || 0, at: +v.at || 0, checked: !!v.checked, note: v.note ? String(v.note) : "", pin: !!v.pin }; }).sort((a, b) => a.ord - b.ord || a.at - b.at);
+          RQ.props = snap.docs.map(d => { const v = d.data() || {}; return { id: d.id, view: String(v.view || "Claude"), title: String(v.title || ""), t: String(v.t || ""), tag: String(v.tag || ""), ord: +v.ord || 0, at: +v.at || 0, checked: !!v.checked, note: v.note ? String(v.note) : "", pin: !!v.pin, opts: Array.isArray(v.opts) ? v.opts.slice(0, 8).map(String) : [] }; }).sort((a, b) => a.ord - b.ord || a.at - b.at);
           rqPost();
         }, () => {});
       } catch { RQ.db = null; rqPost(); }
