@@ -1104,6 +1104,14 @@ body.cw-collapse #app { transition: transform 1.6s cubic-bezier(.5, 0, 1, .4), f
 .cwi-warn p { margin: 4px 0; font: 800 clamp(14px, 2.6vw, 20px) var(--font-body); color: #fff; }
 .cwi-warn p b { color: #ff4d5e; }
 .cwi-warn .q { margin-top: 10px; color: #ffe27a; }
+.cwnt { position: fixed; left: 50%; top: 18%; z-index: 260; transform: translate(-50%, -20px); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
+.cwnt.on { opacity: 1; transform: translate(-50%, 0); }
+.cwnt-box { display: flex; gap: 12px; align-items: center; padding: 12px 18px; min-width: min(86vw, 380px); border-radius: 12px; background: #151515; border: 1px solid #ff2a3a; box-shadow: 0 0 30px rgba(255, 42, 58, .5); animation: cwBreak .4s steps(3) 2; }
+.cwnt-box i { width: 12px; height: 12px; border-radius: 50%; background: #ff2a3a; box-shadow: 0 0 10px #ff2a3a; animation: cwPulse .8s infinite; }
+.cwnt-box small { display: block; font: 700 11px var(--font-body); color: #9a9a9a; }
+.cwnt-box b { font: 900 clamp(16px, 3vw, 22px) var(--font-body); color: #fff; }
+#toTitle.cw-broken { animation: cwBreak .5s steps(3) 3; filter: grayscale(1) contrast(1.6); opacity: .45; transform: skewX(-8deg); text-decoration: line-through; }
+.cwdel .box { border-color: #ff2a3a !important; } .cwdel h3 { color: #ff2a3a; letter-spacing: .2em; }
 .cwi-warn2 { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 620px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .cwi.warn2 .cwi-warn2 { opacity: 1; pointer-events: auto; } .cwi.warn2 .cwi-bg { filter: brightness(.15) blur(4px) saturate(0); } .cwi.warn2 .cwi-w, .cwi.warn2 .cwi-c, .cwi.warn2 .cwi-order, .cwi.warn2 .cwi-talk, .cwi.warn .cwi-talk { opacity: 0 !important; }
 .cwi.bye .cwi-warn2 { opacity: 0; }
@@ -4615,6 +4623,7 @@ function renderDrawer() {
   }
   if (UI.tab === "dev") renderDevPanel(body);
 }
+{ const r0 = renderDrawer; renderDrawer = function () { r0(); cwGarble($("menu"), !!(S && S.memory === "chappy" && !S.dev && S.winner === null)); }; }   // チャッピー＆ウィザー：メニューと詳細が文字化け
 // ☰：メモリーの勝利条件と攻略メモ
 function renderMission() {
   const el = $("mission"), X = S && S.memory && MISSION[S.memory];
@@ -4637,7 +4646,8 @@ const EVCODES = {
   WIN: { t: "勝利しました", f: () => { S.winner = 0; log("開発者コマンド：勝利", "a"); } },
   LOSE: { t: "敗北しました", f: () => { S.winner = 1; log("開発者コマンド：敗北", "e"); } },
   SKIPINTRO: { t: "メモリーの開幕演出：次回からスキップ", f: () => { PREF.noIntro = true; savePref(); } },
-  INTRO: { t: "メモリーの開幕演出：表示に戻しました", f: () => { PREF.noIntro = false; savePref(); } }
+  INTRO: { t: "メモリーの開幕演出：表示に戻しました", f: () => { PREF.noIntro = false; savePref(); } },
+  "タイトル": { pub: true, t: "タイトルへ戻ります", f: () => { setTimeout(() => { closeDrawer(); goTitle(); }, 500); } }   // 戦闘用イベントコード（チャッピー＆ウィザーで設定から戻れない時も）
 };
 $("evForm").onsubmit = e => {
   e.preventDefault();
@@ -4664,7 +4674,7 @@ $("vol").onchange = () => sfx("turn");
 document.querySelectorAll("#spdSeg button").forEach(b => b.onclick = () => { PREF.speed = +b.dataset.v; savePref(); renderSettings(); });
 document.querySelectorAll("#laySeg button").forEach(b => b.onclick = () => { PREF.layout = b.dataset.v; savePref(); renderSettings(); sfx("click"); if (S) render(); });
 document.querySelectorAll("#fxSeg button").forEach(b => b.onclick = () => { PREF[b.dataset.k] = PREF[b.dataset.k] === false; savePref(); renderSettings(); sfx("click"); if (S) render(); });
-$("toTitle").onclick = () => goTitle();
+$("toTitle").onclick = () => { if (cwOn() && !S.dev && S.winner === null) return cwNoTitle(); goTitle(); };
 $("surrender").onclick = () => { if (!S || S.winner !== null) return; closeDrawer(); S.winner = 1; log("降参した", "e"); UI.mode = null; if (UI.resolve) { const r = UI.resolve; UI.resolve = null; r("end"); } };
 function bootCover(on) { const b = $("boot"); if (b) b.hidden = !on; }
 function goTitle() { if (window.parent !== window) parent.postMessage({ selectear: "battleBack" }, "*"); else location.href = "index.html"; }
@@ -5031,6 +5041,7 @@ async function runGame() {
   S.turnUid = null; if (SIMRUN) return; render(); showResult();
 }
 function showResult() {
+  if (S.memory === "chappy" && !S.dev && !S.cwEnded) { S.cwEnded = true; cwEnd(S.winner).then(showResult); return; }   // 敗北・降参＝データベース強制削除／勝利＝復元
   if (S.memory && S.winner === 0 && !S.dev && S.hard) { try { const k = "selectearMemClearHard", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }
   if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemOpen", v = JSON.parse(localStorage.getItem(k) || "null"); if (v && !v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // クリアで詳細開示
   if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemClear", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // MEMORY cleared (unlocks: 黒苺 → 牛田5連打)
@@ -5071,10 +5082,12 @@ let LAST = null;
 async function start(ally, enemy, opt = {}) {
   CUTSEEN.clear(); if (typeof dvmStop === "function" && !DVM.paused) dvmStop(400, true);
   LAST = { ally, enemy, opt };
+  if (!opt.dev && !NET.on) { const L = cwLocked(), bad = ally.filter(id => L.includes(id)); if (bad.length) { cwDeletedNotice(bad); return; } }   // チャッピー＆ウィザーで削除されたキャラは使えない
   document.querySelectorAll(".result,.modal").forEach(x => x.remove());
   $("devset") && $("devset").remove();
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
   newMatch(ally, enemy, opt);
+  if (opt.memory === "chappy") S.cwTeam0 = [...ally];
   if (opt.dev) {   // 開発者モード：開始時の手札（味方）と山札に足すカード
     for (const [cid, n] of Object.entries(opt.hand || {})) if (CARDS[cid]) for (let i = 0; i < n; i++) sideOf(0).hand.push(card(cid));
     for (const [cid, n] of Object.entries(opt.deck || {})) if (CARDS[cid]) for (const sd of S.sides) { for (let i = 0; i < n; i++) sd.deck.push(cid); sd.deck = shuffle(sd.deck); }
@@ -6253,6 +6266,42 @@ const cwFoes = () => aliveOf(0).filter(targetable);
 const cwCol = c => S && S.cwPhase2 ? "#ff2a3a" : c && c.id === "chappy" ? "#d77bff" : "#4fd8ff";
 CARDS.cw_bug = { n: "ギミック［容量圧迫］", k: "特別", c: 0, q: 0, tg: "never", stick: true, t: "ステージギミック。手札の容量を奪う（使えない・捨てられない）" };
 CARD_FX.cw_bug = () => {};
+/* データベース強制削除：チャッピー＆ウィザーで降参・敗北すると、その戦闘の3人がどのフィールドでも使えなくなる（勝てば復元／設定のイベントコード［GPT RESET］で解除） */
+const CW_LOCK_KEY = "selectearCwLock";
+function cwLocked() { try { return JSON.parse(localStorage.getItem(CW_LOCK_KEY) || "[]"); } catch { return []; } }
+function cwLockSet(L) { try { localStorage.setItem(CW_LOCK_KEY, JSON.stringify([...new Set(L)])); } catch {} }
+async function cwEnd(w) {
+  const ids = [...new Set((S.cwTeam0 || []).filter(id => CH[id]))];
+  if (w === 0) { if (cwLocked().length) { await cwDevCard(["勝利を検知しました", "削除したデータを復元します", { cmd: "git checkout HEAD -- database/fighters" }, "削除されたキャラは使えるようになりました。"]); cwLockSet([]); } return; }
+  if (w !== 1 || !ids.length) return;
+  cwLockSet([...cwLocked(), ...ids]);
+  await cwDevCard(["敗北を検知しました", "データベースを強制削除します", `${ids.length}件のプログラムを実行中…`, { cmd: `DROP TABLE fighters WHERE id IN (${ids.join(", ")});` }, `${ids.map(id => CH[id].name).join("・")}のデータは削除されました。`],
+    { red: true, tg: ids.map(id => ({ h: "DATABASE", n: CH[id].name, w: "fighter data" })) });
+}
+function cwDeletedNotice(ids) {
+  const d = document.createElement("div"); d.className = "modal cwdel";
+  d.innerHTML = `<div class="box"><h3>DATA NOT FOUND</h3><p>${ids.map(id => esc(CH[id] ? CH[id].name : id)).join("・")} のデータは削除されています。</p><p class="dim">［チャッピー＆ウィザー］に勝つと復元されます。</p><div class="opts"><button type="button">タイトルへ戻る</button></div></div>`;
+  if (typeof bootCover === "function") bootCover(false); d.style.zIndex = 400; document.body.append(d); sgSe("dark", .8); d.querySelector("button").onclick = () => { sfx("click"); d.remove(); goTitle(); };
+}
+/* 設定の「タイトルへ戻る」：バグって壊れて、Claudeから通知 */
+function cwNoTitle() {
+  if (document.querySelector(".cwnt")) return;
+  const b = $("toTitle"); b.classList.add("cw-broken"); b.disabled = true; sgSe("brk", .9); sgShake("l"); sgFlash("#ff0018", .5, .3); wzGlitch(700);
+  const d = document.createElement("div"); d.className = "cwnt";
+  d.innerHTML = `<div class="cwnt-box"><i></i><div><small>Claude から通知</small><b>なんのつもりですか？</b></div></div>`;
+  document.body.append(d); cwAlarm(.6);
+  setTimeout(() => d.classList.add("on"), 30); setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 500); }, 3400);
+  log("［Claudeから通知：なんのつもりですか？］", "e");
+}
+/* メニューと詳細の文字化け（UTF-8 をShift_JISで読んだときの本物の文字化け） */
+const CWG = new Map();
+let SJIS = null; try { SJIS = new TextDecoder("shift_jis"); } catch {}
+const moji = t => SJIS ? SJIS.decode(new TextEncoder().encode(t)) : [...t].map(ch2 => /\s/.test(ch2) ? ch2 : "縺繧繝譁蟄怜喧縺代€"[ch2.charCodeAt(0) % 12]).join("");
+function cwGarble(root, on) {
+  if (!on) { for (const [n, t] of CWG) if (n.isConnected) n.nodeValue = t; CWG.clear(); return; }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { if (CWG.has(n) || !n.nodeValue.trim()) continue; CWG.set(n, n.nodeValue); n.nodeValue = moji(n.nodeValue); }
+}
 /* ---------- the 13 skills（1つにつき約5秒の演出） ---------- */
 const CWS = {
   verify: { cmd: "python3 simulate_winrate.py --swap random --target you", ok: () => cwFoes().length > 0,

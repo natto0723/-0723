@@ -498,6 +498,8 @@ body.p005 [data-holo="dev"], body.p005 [data-g="dev"] { display: none !important
 .ms-sec.mx { --sc: #ffd84a; border-color: rgba(255, 216, 74, .35); }
 .ms-g { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap, 4px); width: calc(var(--cols, 9) * var(--t, 80px) + (var(--cols, 9) - 1) * var(--gap, 4px)); }
 .ms-g .ms-tile { flex: none; }
+.cwdead { position: relative; filter: grayscale(1) brightness(.45); }
+.cwdead::after { content: "DATA DELETED"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 11px/1.1 monospace; letter-spacing: .1em; color: #ff3a4a; text-shadow: 0 0 6px #000; background: repeating-linear-gradient(-45deg, rgba(255, 0, 30, .18) 0 6px, transparent 6px 12px); pointer-events: none; }
 .ms-tile { position: relative; width: var(--t, 80px); height: calc(var(--t, 80px) * 1.1); padding: 0; border: 0; background: #120d1c; overflow: hidden; cursor: pointer; outline: none; transition: transform .1s; }
 .ms-tile::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16); transition: box-shadow .1s; }
 .ms-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 14%; filter: saturate(.85) brightness(.78); transition: filter .12s, transform .2s; }
@@ -898,9 +900,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("optOshi").classList.toggle("on", mode === "oshi");
     paintRoster(); paintDraw();
   }
+  /* チャッピー＆ウィザーで削除されたキャラ（どのフィールドでも使えない）。勝利かイベントコード［GPT RESET］で戻る */
+  const cwLock = () => store.get("selectearCwLock", []);
+  const live = () => { const L = cwLock(), r = ROSTER.filter(x => !L.includes(x.id)); return r.length ? r : ROSTER; };
   function paintRoster() {
     $("roster").innerHTML = ROSTER.map(r => cardPick(r, "data-r", oshi === r.id, oshi === r.id ? "推し" : "")).join("");
-    for (const b of document.querySelectorAll("[data-r]")) b.addEventListener("click", () => { const id = b.dataset.r; if (!uraTap(id)) se("tap"); oshi = id; paintRoster(); paintDraw(); });
+    for (const b of document.querySelectorAll("[data-r]")) { if (cwLock().includes(b.dataset.r)) { b.classList.add("cwdead"); b.addEventListener("click", e => { e.stopImmediatePropagation(); se("tap"); toast("このキャラのデータは削除されています"); }, true); }
+      b.addEventListener("click", () => { const id = b.dataset.r; if (!uraTap(id)) se("tap"); oshi = id; paintRoster(); paintDraw(); }); }
   }
   function paintDraw() {
     let ok = true, note = "";
@@ -916,9 +922,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
      ========================================================= */
   let team = [], lastMode = "normal";
   function roll() {
-    if (mode === "normal") return [0, 1, 2].map(() => ({ ...pick(ROSTER) }));
+    if (mode === "normal") return [0, 1, 2].map(() => ({ ...pick(live()) }));
     const o = ROSTER.find(r => r.id === oshi);
-    const t = [{ ...view(o), oshi: true }, { ...pick(ROSTER) }, { ...pick(ROSTER) }];
+    const t = [{ ...view(o), oshi: true }, { ...pick(live()) }, { ...pick(live()) }];
     return t;
   }
   $("drawBtn").addEventListener("click", () => {
@@ -1156,7 +1162,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (!rr.on) { rr.on = true; rr.sel = -1; $("result").classList.add("rpick"); $("team").querySelectorAll(".tcw.flip").forEach(x => x.classList.remove("flip")); $("redraw").textContent = "引き直す1人をタップ"; $("redraw").disabled = true; $("lockMsg").hidden = false; $("lockMsg").textContent = "引き直しは1回だけ。引き直した後はそのままバトルが始まります"; se("switch"); return; }
     if (rr.sel < 0) return;
     rr.used = true; rr.on = false; $("result").classList.remove("rpick");
-    const i = rr.sel, n = { ...pick(ROSTER) }; team[i] = n;
+    const i = rr.sel, n = { ...pick(live()) }; team[i] = n;
     const w = $("team").querySelectorAll(".tcw")[i];
     w.outerHTML = tcwHTML(n); const nw = $("team").querySelectorAll(".tcw")[i]; nw.classList.add("reroll"); bindFlip(nw);
     $("mix").innerHTML = `<span style="--tc:#c9b8ff">チームHP 合計 ${team.reduce((a, m) => a + m.hp, 0)}</span>`;
@@ -1454,6 +1460,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     e.preventDefault();
     const k = $("gEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("gEvMsg"); if (!k) return;
     const say = ([ok, t]) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
+    if (k === "GPTRESET") { const n = cwLock().length; store.set("selectearCwLock", []); se(n ? "reveal" : "tap"); $("gEvIn").value = ""; paintRoster(); return say([!!n, n ? `GPT RESET：削除されたキャラ${n}人のデータを復元しました` : "GPT RESET：削除されたキャラはいません"]); }   // 5回タップ前でも使える
     if (isPlayer() && !BATTLE_CODES.includes(k)) { se("tap"); return say([false, "無効なコードです"]); }   // 005：裏コードは使えない
     if (GCODES[k]) { se("reveal"); say(GCODES[k]()); $("gEvIn").value = ""; return; }
     // all！ 全メモリーを開示／all？ 全メモリーを初期状態に戻す
@@ -1506,8 +1513,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("msSlots").innerHTML = [...Array(TS()).keys()].map(i => { const r0 = pool().find(x => x.id === memTeam[i]), r = r0 && view(r0);
       return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${PC[i]};--cc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}<u>P</u></span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
         : `<div class="ms-slot" style="--tc:color-mix(in srgb, ${PC[i]} 40%, #2a2438)"><span class="no">${i + 1}<u>P</u></span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");
+    $("msGrid").querySelectorAll("[data-pk]").forEach(b => { if (cwLock().includes(b.dataset.pk)) b.classList.add("cwdead"); });
     $("msGrid").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const id = b.dataset.pk;
+      if (cwLock().includes(id)) { se("tap"); toast("このキャラのデータは削除されています"); return; }
       if (uraTap(id, true)) { if (!memTeam.includes(id)) { if (memTeam.length >= TS()) memTeam[TS() - 1] = id; else memTeam.push(id); } paintSel(); return; }   // 裏仕様（5連打）：変身したキャラをそのまま選ぶ
       const at = memTeam.indexOf(id);
       if (at >= 0) { memTeam.splice(at, 1); se("tap"); paintSel(); return; }   // tap again = take back (no duplicates)
