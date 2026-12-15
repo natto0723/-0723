@@ -1128,6 +1128,13 @@ body.cw-collapse #app { transition: transform 1.6s cubic-bezier(.5, 0, 1, .4), f
 .cwof-opts button:hover, .cwof-opts button:focus-visible { transform: scale(1.04); border-color: #ff1030; box-shadow: 0 0 30px rgba(255, 16, 48, .6), inset 0 0 40px rgba(255, 0, 30, .45); }
 .cwof-opts em { position: absolute; left: 10px; top: 6px; font: 900 italic 30px var(--font-display); font-style: normal; color: rgba(255, 16, 48, .35); }
 .cwof-opts b { display: block; margin-top: 18px; font: 900 clamp(15px, 2.6vw, 19px)/1.5 var(--font-body); }
+body.cw-holo #rowE .f, body.cw-holo #rowA .f { filter: drop-shadow(0 0 10px rgba(80, 230, 255, .8)) saturate(.8) hue-rotate(-12deg); animation: cwHoloFl 3.2s steps(1) infinite; }
+body.cw-holo #rowE .f { opacity: .86; }
+@keyframes cwHoloFl { 0%, 100% { opacity: .9; } 37% { opacity: .62; transform: translateX(2px); } 38% { opacity: .92; transform: none; } 71% { opacity: .7; } 72% { opacity: .9; } }
+body.cw-holo::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(90, 230, 255, .07) 0 1px, transparent 1px 4px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 120, 160, .25)); mix-blend-mode: screen; animation: cwScan 3s linear infinite; }
+#cwHolo { position: fixed; left: 50%; top: calc(var(--top, 0px) + 6px); transform: translateX(-50%); z-index: 92; padding: 5px 16px 6px; text-align: center; border: 1px solid rgba(90, 230, 255, .8); background: rgba(0, 30, 44, .72); box-shadow: 0 0 22px rgba(90, 230, 255, .5); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); pointer-events: none; }
+#cwHolo b { display: block; font: 900 14px var(--font-num, monospace); letter-spacing: .4em; color: #bff6ff; text-shadow: 0 0 10px #5ae6ff; animation: holoFlick 3s steps(1) infinite; }
+#cwHolo small { font: 700 10px var(--font-body); color: #8fe3f2; letter-spacing: .1em; }
 .cwdt { position: fixed; right: 12px; top: calc(var(--top, 0px) + 96px); z-index: 230; width: min(80vw, 330px); border-radius: 12px; background: rgba(18, 18, 18, .94); border: 1px solid #ff2a3a; box-shadow: 0 0 26px rgba(255, 42, 58, .45); overflow: hidden; opacity: 0; transform: translateX(20px); transition: opacity .3s, transform .3s; pointer-events: none; }
 .cwdt.on { opacity: 1; transform: none; }
 .cwdt .cwdev-ch i { background: #ff2a3a; box-shadow: 0 0 8px #ff2a3a; }
@@ -1142,6 +1149,25 @@ body.cw-collapse #app { transition: transform 1.6s cubic-bezier(.5, 0, 1, .4), f
 .cwnt-box b { font: 900 clamp(16px, 3vw, 22px) var(--font-body); color: #fff; }
 #toTitle.cw-broken { animation: cwBreak .5s steps(3) 3; filter: grayscale(1) contrast(1.6); opacity: .45; transform: skewX(-8deg); text-decoration: line-through; }
 .cwdel .box { border-color: #ff2a3a !important; } .cwdel h3 { color: #ff2a3a; letter-spacing: .2em; }
+.cwi-chat { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -46%); width: min(92vw, 440px); border-radius: 18px; background: rgba(14, 12, 22, .94); border: 1px solid rgba(215, 123, 255, .55); box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 30px rgba(215, 123, 255, .25); overflow: hidden; opacity: 0; transition: opacity .4s, transform .4s; pointer-events: none; z-index: 3; }
+.cwi.chat .cwi-chat { opacity: 1; transform: translate(-50%, -50%); }
+.cwi.kill .cwi-chat { opacity: .25; }
+.cwc-h { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .03); }
+.cwc-h i { width: 30px; height: 30px; border-radius: 50%; background: center 18% / cover; box-shadow: 0 0 0 2px #d77bff; }
+.cwc-h b { display: block; font: 800 13px var(--font-body); color: #fff; } .cwc-h small { font: 600 10px var(--font-body); color: #9de6a8; }
+.cwc-log { display: grid; gap: 10px; padding: 14px; min-height: 210px; align-content: end; }
+.cwc-m { display: flex; gap: 8px; align-items: flex-end; animation: cwMsg .25s ease-out both; }
+.cwc-m i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: center 18% / cover; }
+.cwc-m.w { flex-direction: row-reverse; } .cwc-m.w i { background-image: url(img/f_wizr.webp); box-shadow: 0 0 0 2px #4fd8ff; } .cwc-m.c i { background-image: url(img/f_chappy.webp); box-shadow: 0 0 0 2px #d77bff; }
+.cwc-m p { margin: 0; max-width: 74%; padding: 8px 12px; border-radius: 16px; font: 700 clamp(13px, 2.2vw, 15px)/1.5 var(--font-body); color: #fff; }
+.cwc-m.w p { background: linear-gradient(135deg, #1a6f8c, #2c4fa8); border-bottom-right-radius: 4px; }
+.cwc-m.c p { background: rgba(255, 255, 255, .09); border-bottom-left-radius: 4px; }
+.cwc-m.kill p { background: linear-gradient(135deg, #8c0014, #ff1030); box-shadow: 0 0 18px rgba(255, 16, 48, .6); }
+.cwc-m.typing p { min-width: 46px; min-height: 22px; } .cwc-m.typing p::after { content: "●●●"; font-size: 9px; letter-spacing: .25em; color: #bbb; animation: cwPulse .8s infinite; }
+.cwc-in { display: flex; justify-content: space-between; align-items: center; margin: 0 12px 12px; padding: 9px 14px; border-radius: 22px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); font: 600 13px var(--font-body); color: #888; }
+.cwc-in span.ty { color: #fff; } .cwc-in span.ty::after { content: "|"; animation: cwBlink 1s steps(1) infinite; }
+.cwc-in em { font-style: normal; color: #d77bff; }
+.cwi.chat .cwi-talk { opacity: 0 !important; }
 .cwi-warn2 { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 620px); text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .cwi.warn2 .cwi-warn2 { opacity: 1; pointer-events: auto; } .cwi.warn2 .cwi-bg { filter: brightness(.15) blur(4px) saturate(0); } .cwi.warn2 .cwi-w, .cwi.warn2 .cwi-c, .cwi.warn2 .cwi-order, .cwi.warn2 .cwi-talk, .cwi.warn .cwi-talk { opacity: 0 !important; }
 .cwi.bye .cwi-warn2 { opacity: 0; }
@@ -2817,7 +2843,7 @@ function lose(c, opt = {}) {
   if (c.lost) return;
   if (c.id === "sid") { awaken(c); return; }   // 即ロスト系でも、シドは必ず覚醒する
   if (S.memory === "dora" && c.mixed && !c.tbUsed) { drTimeBelt(c); return; }   // 開発者モード［タイムベルト］：通常の姿で1回復活
-  if (S.memory === "chii" && CHII.includes(c.id) && !opt.final) { chiiKO(c); return; }
+  if (trioOn(c) && !opt.final) { chiiKO(c); return; }   // ちいかわ・ハチワレ・うさぎ：2体以上いれば同じラウンドで全員倒すまで復活
   c.hp = 0; c.lost = true; c.s.oshi = false; c.s.cover = null;
   if (c.cwLink) { const p = ch(c.cwLink); if (p && !p.lost) lose(p, { noSpecial: true }); }
   if (c.brainwash) for (const x of Object.values(S.c)) { if (x.flipped && x.homeSide !== undefined) { x.side = x.homeSide; x.flipped = false; } x.brainwashed = false; }
@@ -3269,10 +3295,10 @@ Object.assign(SKILL, {
   "usagi:2": (c, t) => { const i = S.queue.indexOf(t.uid); if (i >= 0) { S.queue.splice(i, 1); S.queue.push(t.uid); fx("word", { u: t.uid, t: "順番がぐちゃぐちゃ", c: "#ffd84a" }); log(`${nm(t)}の手番が最後に回された`, "e"); } else addStatus(t, "restrain", c, { n: 1 }); },
   "chiikawa:0": (c, t) => damage(c, t, 1, { single: true }),
   "chiikawa:1": c => { draw(c.side, 2); },
-  "chiikawa:2": (c, t) => { heal(t, 2); naka(1); },
+  "chiikawa:2": (c, t) => { heal(t, 2); naka(1, c.side); },
   "hachiware:0": (c, t) => damage(c, t, 1, { single: true }),
-  "hachiware:1": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "おともだち", c: "#7fd0ff" }); naka(1); },
-  "hachiware:2": c => { naka(2); draw(c.side, 1); },
+  "hachiware:1": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "おともだち", c: "#7fd0ff" }); naka(1, c.side); },
+  "hachiware:2": c => { naka(2, c.side); draw(c.side, 1); },
   "beta:2": c => { for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 1); },
   "beta:3": (c, t) => heal(t, 2),
   "beta:1": (c, t) => { const x = t.s; x.powR = []; x.armor = 0; x.ana = 0; x.evade = 0; x.inv = 0; x.dash = false; fx("word", { u: t.uid, t: "バフを消した", c: "#9fdcff" }); addStatus(t, "down", c, { n: 1 }); }
@@ -3572,32 +3598,35 @@ function awaken(c) {   // MOB MODE のシドが HP0 → 第2形態シャドウ
   log(`シドが倒れた……影の中から、シャドウが覚醒した（SHADOW MODE・HP${c.max}${loyal ? `・七陰${loyal}人の忠誠` : "・不完全覚醒"}）`, "e");
   const sd = sideOf(c.side), i = sd.deck.indexOf("atomic"); if (i >= 0) { sd.deck.splice(i, 1); sd.hand.push(card("atomic")); }
 }
+const trioN = s => members(s).filter(x => CHII.includes(x.id)).length;
+const trioOn = c => !!c && CHII.includes(c.id) && trioN(c.side) >= 2;
 function chiiKO(c) {
-  const chi = members(1).find(x => x.id === "chiikawa" && alive(x) && !x.abOff);
-  if (chi && !S.chiiMiracle) { S.chiiMiracle = true; c.hp = 1; fx("heal", { u: c.uid, n: 0, hp: 1, max: c.max }); fx("word", { u: c.uid, t: "ちいさな勇気：踏んばった！", c: "#ff8ac8" }); log(`ちいかわの奇跡：${nm(c)}はHP1で踏んばった`, "e"); return; }
+  const chi = members(c.side).find(x => x.id === "chiikawa" && alive(x) && !x.abOff); S.chiiMir = S.chiiMir || {};
+  if (chi && !S.chiiMir[c.side]) { S.chiiMir[c.side] = true; c.hp = 1; fx("heal", { u: c.uid, n: 0, hp: 1, max: c.max }); fx("word", { u: c.uid, t: "ちいさな勇気：踏んばった！", c: "#ff8ac8" }); log(`ちいかわの奇跡：${nm(c)}はHP1で踏んばった`, "e"); return; }
   c.ko = true; c.hp = 0; c.s.cover = null;
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
-  fx("ckko", { u: c.uid }); log(`${nm(c)}はスタンした（ラウンドの終わりにふっかつ）`, "a");
-  const team = members(1).filter(x => CHII.includes(x.id));
+  fx("ckko", { u: c.uid }); log(`${nm(c)}はスタンした（ラウンドの終わりにふっかつ）`, c.side === 0 ? "e" : "a");
+  const team = members(c.side).filter(x => CHII.includes(x.id));
   if (team.length && team.every(x => x.ko || x.lost)) {
     fx("cktriple", {}); log("三体同時撃破！", "a");
     for (const x of team) if (!x.lost) { x.ko = false; lose(x, { noSpecial: true, final: true }); }
   }
 }
 function chiiRevive() {
-  for (const c of members(1)) if (c.ko && !c.lost) { c.ko = false; c.hp = Math.ceil(c.max / 3); c.cried = false; fx("ckrev", { u: c.uid }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); log(`${nm(c)}がふっかつした`, "e"); }
+  for (const c of Object.values(S.c)) if (c.ko && !c.lost) { c.ko = false; c.hp = Math.ceil(c.max / 3); c.cried = false; fx("ckrev", { u: c.uid }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); log(`${nm(c)}がふっかつした`, "e"); }
 }
 const NAKA_MAX = 8;
-function naka(n) {   // TRIO SYNC：なかよしゲージ
-  if (S.memory !== "chii") return; const was = S.naka || 0; S.naka = Math.min(NAKA_MAX, was + n);
-  if (S.naka !== was) { const c = aliveOf(1).find(x => CHII.includes(x.id)); if (c) fx("st", { u: c.uid, t: `なかよし ${S.naka}/${NAKA_MAX}`, c: "#c9a4ff" }); }
+const nakaOf = s => ((S.nakaS || [0, 0])[s] || 0);
+function naka(n, s = 1) {   // TRIO SYNC：なかよしゲージ（ちいかわ達が2体以上いる側ごと）
+  if (!members(s).some(trioOn)) return; S.nakaS = S.nakaS || [0, 0]; const was = S.nakaS[s]; S.nakaS[s] = Math.min(NAKA_MAX, was + n); if (s === 1) S.naka = S.nakaS[1];
+  if (S.nakaS[s] !== was) { const c = aliveOf(s).find(x => CHII.includes(x.id)); if (c) fx("st", { u: c.uid, t: `なかよし ${S.nakaS[s]}/${NAKA_MAX}`, c: "#c9a4ff" }); }
 }
 function oosawagi(by) {   // みんなで大騒ぎ！
-  S.naka = 0; fx("ckparty", { u: by.uid }); log("TRIO SYNC：みんなで大騒ぎ！", "e");
-  const team = aliveOf(1).filter(x => CHII.includes(x.id));
+  const sd = by.side, fo = foe(sd); S.nakaS = S.nakaS || [0, 0]; S.nakaS[sd] = 0; if (sd === 1) S.naka = 0; fx("ckparty", { u: by.uid }); log("TRIO SYNC：みんなで大騒ぎ！", sd === 0 ? "a" : "e");
+  const team = aliveOf(sd).filter(x => CHII.includes(x.id));
   for (const x of team) addStatus(x, "powR", x, { n: 1, r: 1 });
-  for (const x of team) { const es = aliveOf(0).filter(targetable); if (es.length) damage(x, pick(es), 1, { single: true }); }
-  for (const e of aliveOf(0)) { const r = rand(3); addStatus(e, r === 0 ? "poison" : r === 1 ? "panic" : "down", by, { n: 1 }); }
+  for (const x of team) { const es = aliveOf(fo).filter(targetable); if (es.length) damage(x, pick(es), 1, { single: true }); }
+  for (const e of aliveOf(fo)) { const r = rand(3); addStatus(e, r === 0 ? "poison" : r === 1 ? "panic" : "down", by, { n: 1 }); }
 }
 function chiiCry() {   // （旧：泣いちゃった）
   return;
@@ -3804,7 +3833,7 @@ function endTurnState(c) {
   sd.temp = 0; sd.credit = false; sd.free = null;
   c.s.powT = 0; c.stolen = null; c.iro = null; c.omni = false; c.used = {}; c.memUsed = 0; c.abFired = [];
   if (isKage(c)) gauge(c, 1);   // 自分のターンを終了した → ゲージ
-  if (S.memory === "chii" && CHII.includes(c.id)) naka(1);
+  if (trioOn(c)) naka(1, c.side);
   if (c.lie) { c.lie = false; O({ type: "fx", fx: "lieEnd", uid: c.uid }); log("諸岡の大嘘吐が終わった"); }   // lasts until the end of his first turn
   tickEvents();
   settle();
@@ -3819,7 +3848,7 @@ function endRound() {
     if (s.mark > 0) s.mark--;
   }
   for (const sd of S.sides) if (sd.zankure > 0) sd.zankure--;
-  if (S.memory === "chii") chiiRevive();
+  chiiRevive();
 }
 
 /* ---------- start of match: specials and lines ---------- */
@@ -4535,7 +4564,7 @@ function renderCStat() {
 function renderBanks() {
   for (const [id, s0] of [["bankA", 0], ["bankE", 1]]) {
     const s = vs(s0), sd = sideOf(s);
-    $(id).innerHTML = `${s0 === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>${s === 1 && S.memory === "chii" ? "三体同時に倒せ" : s === 1 && S.memory === "shadow" ? "シャドウを倒せ" : `ロスト ${lostCount(s)}/${lostNeed(s)}`}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
+    $(id).innerHTML = `${s0 === 0 ? "あなた" : "相手"} <i>◆</i><em>${moneyOf(s)}</em><small>${s === 1 && S.memory === "chii" ? "三体同時に倒せ" : s === 1 && S.memory === "shadow" ? "シャドウを倒せ" : `ロスト ${lostCount(s)}/${lostNeed(s)}`}${members(s).some(trioOn) && !(s === 1 && S.memory === "chii") ? ` ・なかよし ${nakaOf(s)}/${NAKA_MAX}` : ""}${sd.zankure ? " ・残クレ" : ""}${sd.credit ? " ・クレジット" : ""}${sd.off ? " ・25%OFF" : ""}</small>`;
   }
 }
 function abilityStatus(c) {
@@ -4942,7 +4971,7 @@ async function doTurn(uid, extra = false) {
   if (!skipFx()) { fx("banner", { t: mine ? (S.auto ? `${nm(c)}` : "あなたのターン") : "相手のターン", s: def(c).name, c: vs(s) === 0 ? "#3fb6ff" : "#ff2f5b", so: true }); O({ type: "turn", uid }); }
   if (c.boss && !c.cutBoss) { c.cutBoss = true; fx("cutboss", { u: uid }); }
   if (sgOn() && isKage(c)) fx("sgturn", { u: uid });
-  if (ckOn() && CHII.includes(c.id)) { fx("ckturn", { u: uid }); if ((S.naka || 0) >= NAKA_MAX) oosawagi(c); }
+  if (ckOn() && CHII.includes(c.id)) fx("ckturn", { u: uid }); if (trioOn(c) && nakaOf(c.side) >= NAKA_MAX) oosawagi(c);
   await playFx();
   // 1 income: ◆3 every turn, +1 per round
   if (!extra) turnIncome(c);
@@ -5436,7 +5465,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 118, HOLD_EVERY = 3;
+const BUILD = 119, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -6367,7 +6396,7 @@ async function cwSimRate(n, prog) {
 const CW_SUBMEM = ["kuro", "null", "anger", "love", "pride"];   // 専用の仕組みがないと動かないメモリー（ウィザーの分身・ぱんだろんの亡霊など）は除く
 async function cwSubBattle(c) {
   const outer = S, mem = pick(CW_SUBMEM), M = MEMORIES[mem], mine = members(0), red = !!outer.cwPhase2;
-  await cwDevCard(["背景2を実行します", `メモリーボス戦［${M.name}］へ転送します`, { cmd: `teleport --memory ${mem} --class HARD --player all` }, "1体でも倒せば勝利です。"], { red });
+  await cwDevCard(["背景2を実行します", `メモリーボス戦［${M.name}］へ転送します`, { cmd: `teleport --memory ${mem} --class HARD --player all` }, "1体でも倒せば勝利です。", "それでは行ってらっしゃいませ"], { red });
   const sd0 = outer.sides[0];
   newMatch(mine.map(x => x.id), [...(M.enemy || [M.boss])], { memory: mem, hard: true, cpu: "normal", ura: mine.map(x => !!x.ura && !!URA[x.id]), noEquip: true });
   const sub = S; sub.memory = null; sub.cwSub = mem; sub.cwSubName = M.name; sub.bgmLock = M.bgm || sub.bgmLock;
@@ -6375,12 +6404,14 @@ async function cwSubBattle(c) {
   sub.sides[0].hand = sd0.hand; sub.sides[0].deck = sd0.deck; sub.sides[0].money = sd0.money; sub.sides[0].help = false;
   const cls = ["cw", "cw2"].filter(k => document.body.classList.contains(k)); document.body.classList.remove(...cls);
   cwRedraw(); try { applyBg(M.bg); } catch {} if (typeof bgmPlay === "function") bgmPlay();
+  document.body.classList.add("cw-holo"); const hl = document.createElement("div"); hl.id = "cwHolo"; hl.innerHTML = `<i class="sc"></i><b>HOLOGRAM BATTLE</b><small>${esc(M.name)} ・ HARD ・ 1体倒せば帰還</small>`; document.body.append(hl);
   log(`［背景2］メモリーボス戦［${M.name}］に飛ばされた：1体でも倒せば勝利`, "e");
   try { matchStart(); settle(); await runGame(); } catch (e) { console.warn("cwSub", e); }
   const won = S.winner === 0;
-  if (!SIMRUN) await cwDevCard([won ? "メモリーボスの撃破を検知しました" : "あなたの全滅を検知しました", "元の戦闘に戻ります", { cmd: "teleport --return" }, won ? "勝利：元の戦闘に戻りました。" : "敗北：元の戦闘に戻りました。"], { red });
-  members(0).forEach((n, i) => { const o = mine[i]; if (!o) return; Object.assign(o, { hp: n.hp, max: n.max, maxBase: n.maxBase, s: n.s, skOff: n.skOff, used: n.used || {} }); if (n.lost && !o.lost) { S = outer; lose(o); S = sub; } });
+  if (!SIMRUN) await cwDevCard([won ? "メモリーボスの撃破を検知しました" : "あなたの全滅を検知しました", "元の戦闘に戻ります", { cmd: "teleport --return" }, won ? "勝利：元の戦闘に戻りました。" : "全滅したキャラはHP1で戻りました。", "お帰りなさいませ。戦闘を再開いたします。"], { red });
+  members(0).forEach((n, i) => { const o = mine[i]; if (!o) return; if (o.lost) return; Object.assign(o, { hp: n.lost || n.hp <= 0 ? 1 : n.hp, max: n.max, maxBase: n.maxBase, s: n.s, skOff: n.skOff, used: n.used || {} }); });   // 倒れたキャラはHP1で戻る
   sd0.money = S.sides[0].money; sd0.hand = S.sides[0].hand; sd0.deck = S.sides[0].deck;
+  document.body.classList.remove("cw-holo"); $("cwHolo")?.remove();
   S = outer; document.body.classList.add(...cls); if (cls.length) cwRain();
   cwRedraw(); try { applyBg(S.cwPhase2 ? "bb_m_cw2" : "bb_m_cw"); } catch {} if (typeof bgmPlay === "function") bgmPlay();
   log(`［背景2］メモリーボス戦から戻ってきた（${won ? "勝利" : "敗北"}）`, won ? "a" : "e"); settle();
@@ -6451,7 +6482,7 @@ function cwGarble(root, on) {
 const CWS = {
   verify: { cmd: "python3 simulate_winrate.py --swap random --target you", ok: () => cwFoes().length > 0,
     run: async (c, ov) => {
-      const t = pick(cwFoes()), used = new Set(Object.values(S.c).map(x => x.id)), L = cwLocked(), id = pick(IDS.filter(i => !used.has(i) && !L.includes(i))); if (!id) return "入れ替え先がいない";
+      const t = pick(cwFoes()), used = new Set(Object.values(S.c).map(x => x.id)), L = cwLocked(), id = pick([...IDS, ...CW_MEMIDS].filter(i => CH[i] && !used.has(i) && !L.includes(i))); if (!id) return "入れ替え先がいない";   // メモリーキャラも候補
       const r = t.hp / t.max, old = fullName(t);
       Object.assign(t, { id, max: CH[id].hp, maxBase: CH[id].hp, jobs: [], used: {}, skOff: [], stolen: null, perm: null, art: null, boss: false, ura: false, bossName: null, bossShort: null, brainwash: false, freeAbility: false, allSkills: false, skillAoe: false, aoe: false, ryuenPlus: false, renko2: false, superArmor: false, noCounter: false, meltArt: null, cwSk: null, abFired: [] });
       t.hp = Math.max(1, Math.round(t.max * r)); elOf(t.uid)?.remove(); fx("art", { u: t.uid, art: img(id) });
@@ -6765,7 +6796,7 @@ function cwAwaken() {
   fx("cwawake", {});   // 演出が終わってから、覚醒後の絵と共有HPバーに切り替わる
   for (const c of cores) {
     Object.assign(c, { lost: false, returned: false, hp: sum, max: sum, maxBase: sum, used: {}, cwPool: [], cwArt2: c.id === "chappy" ? "img/f_chappy2.webp" : "img/f_wizr2.webp", cwLink: cores.find(x => x !== c).uid });
-    clearDebuffs(c); c.s.armor = 0;
+    clearDebuffs(c); c.s.armor = 0; c.superArmor = true;   // 第2ラウンド：スーパーアーマー
     fx("art", { u: c.uid, art: c.cwArt2 }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
   }
   S.queue = S.queue.filter(u => !cores.some(c => c.uid === u)); S.queue.unshift(...cores.map(c => c.uid));
@@ -6822,6 +6853,7 @@ function cwIntro() {
     const d = document.createElement("div"); d.className = "wzi cwi";
     d.innerHTML = `<div class="cwi-bg"></div><div class="cwi-grid"></div><div class="cwi-w"></div><div class="cwi-c"></div>
       <div class="cwi-talk"><b class="cwi-who"></b><p class="cwi-say"></p></div>
+      <div class="cwi-chat"><div class="cwc-h"><i style="background-image:url(img/f_chappy.webp)"></i><span><b>チャッピー</b><small>AI assistant ・ online</small></span></div><div class="cwc-log"></div><div class="cwc-in"><span>メッセージを入力</span><em>➤</em></div></div>
       <p class="cwi-kill" data-t="あいつをぶっ殺せ">あいつをぶっ殺せ</p>
       <div class="cwi-ai"><i class="cwi-ring"></i><p class="cwi-key"></p></div>
       <p class="cwi-order"><small>MISSION</small><span>無慈悲なAiを打ち倒せ</span></p>
@@ -6834,14 +6866,25 @@ function cwIntro() {
     const fin = (r, now) => { if (done) return; done = true; T.forEach(clearTimeout); TY.forEach(clearTimeout); if (now) { d.remove(); res(r); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(r); }, 500); };
     const say = (who, t, cls) => { const w = d.querySelector(".cwi-who"), p = d.querySelector(".cwi-say"); d.querySelector(".cwi-talk").className = "cwi-talk on " + (cls || ""); w.textContent = who; p.textContent = ""; TY.forEach(clearTimeout); TY.length = 0; [...t].forEach((ch2, j) => TY.push(setTimeout(() => { p.textContent += ch2; if (j % 2 === 0) sfx("count", j % 6); }, j * 55))); };
     const ask = () => { if (asked) return; asked = true; T.forEach(clearTimeout); d.classList.add("warn"); cwAlarm(.7); sgFlash("#ffcc00", .35, .4); };
+    // ウィザーとチャッピーのミニ会話（AIチャット風）
+    const lg = d.querySelector(".cwc-log"), inp = d.querySelector(".cwc-in span");
+    const msg = (who, t, cls = "") => { const m = document.createElement("div"); m.className = "cwc-m " + who + " " + cls; m.innerHTML = `<i></i><p></p>`; m.querySelector("p").textContent = t; lg.append(m); while (lg.children.length > 5) lg.firstChild.remove(); };
+    const send = (t, cls) => { inp.textContent = ""; inp.classList.add("ty"); [...t].forEach((ch2, j) => T.push(setTimeout(() => { inp.textContent += ch2; sfx("count", j % 6); }, j * 55)));
+      T.push(setTimeout(() => { inp.textContent = "メッセージを入力"; inp.classList.remove("ty"); msg("w", t, cls); tone(1046, .06, "sine", .06); tone(1568, .08, "sine", .05, null, .06); }, t.length * 55 + 250)); };
+    const reply = t => { const m = document.createElement("div"); m.className = "cwc-m c typing"; m.innerHTML = `<i></i><p></p>`; lg.append(m);
+      T.push(setTimeout(() => { m.remove(); msg("c", t); tone(880, .12, "sine", .07); tone(1320, .2, "sine", .06, null, .12); }, 1100)); };
     at(150, () => { d.classList.add("s1"); sgSe("glitch", .6); });
-    at(800, () => { d.classList.add("w"); say("ウィザー", "やあ！たけるくん"); });
-    at(3000, () => say("ウィザー", "リベンジしに来てあげたよ笑"));
-    at(5300, () => { d.classList.add("c"); say("ウィザー", "Heyチャッピー"); tone(880, .12, "sine", .07); tone(1320, .2, "sine", .06, null, .12); });
-    at(7300, () => { d.classList.add("kill"); d.querySelector(".cwi-talk").className = "cwi-talk"; sgFlash("#ff0030", .7, .35); sgShake("l"); sfx("heavy"); sgSe("dark", 1); tone(70, .8, "sawtooth", .12, 40); });
-    at(9300, () => { d.classList.remove("kill"); d.classList.add("ai"); const k = d.querySelector(".cwi-key"), s = "プログラムを実行します。"; k.textContent = ""; [...s].forEach((ch2, j) => T.push(setTimeout(() => { k.textContent += ch2; sfx("count", j % 6); }, 700 + j * 70))); tone(523, .1, "sine", .06); tone(784, .1, "sine", .06, null, .1); tone(1046, .25, "sine", .06, null, .2); });
-    at(11900, () => { d.classList.remove("ai"); d.classList.add("order"); sgFlash("#d77bff", .45, .4); sfx("gong"); });
-    at(13900, ask);
+    at(700, () => { d.classList.add("w", "chat"); });
+    at(1000, () => send("やあ！たけるくん"));
+    at(2900, () => send("リベンジしに来てあげたよ笑"));
+    at(5000, () => { d.classList.add("c"); send("Heyチャッピー"); });
+    at(6400, () => reply("はい、ウィザー。ご用件をどうぞ。"));
+    at(8000, () => send("あいつをぶっ殺せ", "kill"));
+    at(9000, () => { d.classList.add("kill"); sgFlash("#ff0030", .7, .35); sgShake("l"); sfx("heavy"); sgSe("dark", 1); tone(70, .8, "sawtooth", .12, 40); });
+    at(10200, () => { d.classList.remove("kill"); reply("プログラムを実行します。"); });
+    at(11600, () => { d.classList.remove("chat"); d.classList.add("ai"); const k = d.querySelector(".cwi-key"), s0 = "EXECUTE ▶ kill --target たける"; k.textContent = ""; [...s0].forEach((ch2, j) => T.push(setTimeout(() => { k.textContent += ch2; sfx("count", j % 6); }, 300 + j * 45))); tone(523, .3, "sine", .06); });
+    at(13800, () => { d.classList.remove("ai"); d.classList.add("order"); sgFlash("#d77bff", .45, .4); sfx("gong"); });
+    at(15800, ask);
     d.querySelector('[data-a="back"]').onclick = () => { sfx("click"); d.classList.add("bye"); BGM.pause(); T.push(setTimeout(() => fin("no"), 900)); };
     const [goA, goB] = d.querySelectorAll('[data-a="go"]');
     goA.onclick = () => {   // 挑む → 追加の警告（データベース強制削除）
