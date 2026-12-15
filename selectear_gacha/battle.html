@@ -970,23 +970,59 @@ body.cw-collapse #app { transition: transform 1.6s cubic-bezier(.5, 0, 1, .4), f
 .cwx.res .cwx-card { animation: cwCardOut .9s ease-in .6s forwards; }
 @keyframes cwCardOut { to { transform: translate(30vw, -40vh) scale(.3) rotate(20deg); opacity: 0; } }
 /* 白黒のデベロッパーカード */
-.cwdev { position: fixed; inset: 0; z-index: 190; display: grid; place-items: center; align-content: center; gap: 18px; background: rgba(0, 0, 0, .9); filter: grayscale(1); opacity: 0; transition: opacity .35s; }
+.cwdev { position: fixed; inset: 0; z-index: 190; display: grid; place-items: center; align-content: center; gap: 14px; padding: 16px; background: rgba(0, 0, 0, .9); filter: grayscale(1); opacity: 0; transition: opacity .35s; }
 .cwdev.on { opacity: 1; } .cwdev.out { opacity: 0; }
 .cwdev.red { filter: none; }
 .cwdev-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px); pointer-events: none; animation: cwScan 3s linear infinite; }
 @keyframes cwScan { from { background-position: 0 0; } to { background-position: 0 120px; } }
-.cwdev-card { position: relative; width: min(22vw, 190px); aspect-ratio: 600 / 900; transform: perspective(800px) rotateY(180deg) scale(.6); transition: transform .9s cubic-bezier(.2, 1.3, .4, 1); }
-.cwdev.on .cwdev-card { transform: perspective(800px) rotateY(0) scale(1); animation: cwFloat 3s ease-in-out .9s infinite alternate; }
+/* ① ホログラムと同じ DEVELOPER（押される） */
+.cwdev-holo { position: absolute; left: 50%; top: 50%; width: min(26vw, 200px); transform: translate(-50%, -58%); display: grid; justify-items: center; transition: opacity .35s, transform .35s; }
+.cwdev-holo .bm { position: absolute; left: 50%; bottom: -6%; width: 140%; height: 100%; transform: translateX(-50%); clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0); background: linear-gradient(0deg, rgba(223, 230, 240, .55), transparent 85%); opacity: .35; filter: blur(2px); }
+.cwdev-holo img { position: relative; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; opacity: .8; mix-blend-mode: screen; filter: drop-shadow(0 0 12px #dfe6f0); animation: holoFlick 4.5s steps(1) infinite; }
+.cwdev-holo b { position: relative; margin-top: 10px; font: 800 clamp(15px, 3vw, 22px) var(--font-latin, sans-serif); letter-spacing: .2em; color: #fff; text-shadow: 0 0 12px #dfe6f0; }
+.cwdev-holo small { position: relative; font: 700 11px var(--font-body); color: #cfd6e0; letter-spacing: .2em; }
+.cwdev-holo.press { transform: translate(-50%, -58%) scale(.9); filter: brightness(1.8); }
+.cwdev-holo.gone { opacity: 0; transform: translate(-50%, -58%) scale(1.25); pointer-events: none; }
+@keyframes holoFlick { 0%, 100% { opacity: .8; } 41% { opacity: .55; } 42% { opacity: .85; } 77% { opacity: .6; } 78% { opacity: .82; } }
+/* ② 中央：白黒のデベロッパーカード or 破壊する対象 */
+.cwdev-stage { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 32vh; opacity: 0; transition: opacity .4s; }
+.cwdev.ph2 .cwdev-stage { opacity: 1; }
+.cwdev-card { position: relative; height: min(32vh, 260px); aspect-ratio: 591 / 817; transform: perspective(800px) rotateY(180deg) scale(.6); transition: transform .9s cubic-bezier(.2, 1.3, .4, 1); }
+.cwdev.ph2 .cwdev-card { transform: perspective(800px) rotateY(0) scale(1); animation: cwFloat 3s ease-in-out .9s infinite alternate; }
+.cwdev.tg .cwdev-card { height: min(18vh, 140px); }
 @keyframes cwFloat { to { transform: perspective(800px) rotateY(10deg) translateY(-8px); } }
-.cwdev-card img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 24px rgba(255, 255, 255, .55)); }
-.cwdev-glint { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); background-size: 250% 100%; animation: cwGlint 2.2s linear infinite; mix-blend-mode: screen; border-radius: 12px; }
+.cwdev-card img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(255, 255, 255, .5)); }
+.cwdev-glint { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); background-size: 250% 100%; animation: cwGlint 2.2s linear infinite; mix-blend-mode: screen; -webkit-mask: url(img/cw_devcard.webp) center / 100% 100% no-repeat; mask: url(img/cw_devcard.webp) center / 100% 100% no-repeat; }
 @keyframes cwGlint { from { background-position: 150% 0; } to { background-position: -100% 0; } }
 .cwdev.brk .cwdev-card { animation: cwBreak .5s steps(3) 2; }
 @keyframes cwBreak { 0% { filter: invert(0); } 50% { filter: invert(1); transform: perspective(800px) scale(1.08) rotate(2deg); } 100% { filter: invert(0); } }
-.cwdev.warn .cwdev-txt p:last-child { color: #fff; text-shadow: 0 0 10px #fff, 0 0 22px #fff; }
-.cwdev-txt { min-height: 6.5em; width: min(92vw, 640px); text-align: center; }
-.cwdev-txt p { margin: 4px 0; font: 800 clamp(13px, 2.4vw, 20px) monospace; color: #e6e6e6; letter-spacing: .08em; }
-.cwdev-txt p.cmd { font-weight: 400; color: #bdbdbd; font-size: clamp(11px, 1.8vw, 15px); }
+.cwdev-tg { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.cwdev-k { position: relative; width: min(24vw, 150px); padding: 10px 10px 12px; border-radius: 10px; background: linear-gradient(160deg, #2a2a2a, #0c0c0c); border: 2px solid #e8e8e8; box-shadow: 0 0 18px rgba(255, 255, 255, .35); color: #fff; text-align: center; animation: cwCard .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+.cwdev-k small { display: block; font: 800 9px var(--font-num, monospace); letter-spacing: .3em; color: #bbb; }
+.cwdev-k b { display: block; margin: 6px 0 4px; font: 900 clamp(13px, 2vw, 17px) var(--font-display, sans-serif); }
+.cwdev-k span { font: 700 10px var(--font-body); color: #aaa; }
+.cwdev-k::after { content: "破壊"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(20px, 3.6vw, 32px) var(--font-display, sans-serif); color: #fff; letter-spacing: .3em; text-shadow: 0 0 14px #fff; opacity: 0; transform: scale(2) rotate(-12deg); }
+.cwdev.brk .cwdev-k { animation: cwShatter .9s steps(6) forwards; }
+.cwdev.brk .cwdev-k::after { animation: cwStamp .3s ease-out forwards; }
+@keyframes cwShatter { 0% { filter: invert(0); } 20% { filter: invert(1); transform: translate(-4px, 2px) rotate(-2deg); clip-path: inset(0 0 0 0); } 45% { filter: invert(0); transform: translate(5px, -3px) rotate(3deg); clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%); } 70% { clip-path: polygon(0 0, 60% 0, 30% 100%, 0 100%); transform: translate(-8px, 10px) rotate(-6deg); opacity: .7; } 100% { clip-path: polygon(0 0, 20% 0, 0 30%); transform: translate(-30px, 60px) rotate(-20deg); opacity: 0; } }
+@keyframes cwStamp { to { opacity: 1; transform: scale(1) rotate(-12deg); } }
+/* ③ 小さいClaudeのチャットログ */
+.cwdev-chat { width: min(92vw, 440px); border-radius: 12px; background: #151515; border: 1px solid #3a3a3a; box-shadow: 0 10px 40px rgba(0, 0, 0, .7); overflow: hidden; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
+.cwdev.ph2 .cwdev-chat { opacity: 1; transform: none; }
+.cwdev-ch { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #1f1f1f; border-bottom: 1px solid #333; font: 700 11px var(--font-body); color: #cfcfcf; }
+.cwdev-ch i { width: 9px; height: 9px; border-radius: 50%; background: #e0e0e0; box-shadow: 0 0 8px #fff; animation: cwPulse 1.2s ease-in-out infinite; }
+.cwdev.red .cwdev-ch i { background: #ff2a3a; box-shadow: 0 0 8px #ff2a3a; }
+@keyframes cwPulse { 50% { opacity: .35; } }
+.cwdev-ch span { margin-left: auto; font: 400 10px monospace; color: #8a8a8a; }
+.cwdev-log { display: grid; gap: 6px; padding: 10px 12px 12px; max-height: 30vh; overflow: hidden; align-content: end; }
+.cwdev-m { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; animation: cwMsg .25s ease-out both; }
+@keyframes cwMsg { from { opacity: 0; transform: translateY(6px); } }
+.cwdev-m em { font: 800 10px var(--font-body); font-style: normal; color: #9a9a9a; padding-top: 2px; }
+.cwdev-m p { margin: 0; font: 700 clamp(12px, 1.9vw, 14px)/1.5 var(--font-body); color: #ececec; }
+.cwdev-m.cmd p { font: 400 clamp(11px, 1.6vw, 13px)/1.45 monospace; color: #bdbdbd; background: #0b0b0b; border: 1px solid #2c2c2c; border-radius: 6px; padding: 4px 8px; }
+.cwdev-m.warn p { color: #fff; text-shadow: 0 0 10px #fff; }
+.cwdev.red .cwdev-m.warn p { color: #ff5a68; text-shadow: 0 0 10px #ff2a3a; }
+.cwdev-m.typing p::after { content: "●●●"; letter-spacing: .2em; font-size: 9px; color: #888; animation: cwPulse .8s infinite; }
 /* 覚醒の演出（世界がバグって崩壊 → 通信障害 → 削除中…） */
 .cwa { position: fixed; inset: 0; z-index: 190; overflow: hidden; background: transparent; transition: opacity .6s; }
 .cwa.out { opacity: 0; }
@@ -3913,6 +3949,7 @@ const SEFILE = {
   ice: "se_b_ice.mp3",           // 氷魔法で凍結
   // UI sounds shared with the gacha / hologram side, so menus sound the same everywhere
   click: "se_tap.mp3",           // ボタン・タップ
+  devFly: "se_fly.mp3",          // ホログラムを押す音（開発者モードの起動）
   menu: "se_switch.mp3",         // コマンドを開く・畳む・トラップを伏せる（カードを返す音）
   decide: "se_decide.mp3",       // ターン終了・決定
   start: "se_gamestart.mp3",     // BATTLE START
@@ -6381,46 +6418,58 @@ function cwCastOpen(c, sk, K) {
   };
 }
 function cwAlarm(v = .6) { for (let i = 0; i < 3; i++) { tone(880, .18, "square", .05 * v, 660, i * .36); tone(660, .18, "square", .05 * v, 880, i * .36 + .18); } }
-/* 白黒のカード（デベロッパーのUI）：skill以外の開発者ツールを使うタイミングで出る */
+/* 白黒のデベロッパーUI：skill以外の開発者ツールを使うタイミングで出る
+   ① ホログラムと同じ DEVELOPER ＋ ボタンを押す音 → ② 中央に白黒カード（または破壊する対象）＋ 小さいClaudeのチャットログ
+   lines：文字列＝Claudeの発言（「〇〇を検知しました」「〇〇を実行します」「n件のプログラムを実行中…」「〇〇になりました。」）／{cmd, fx}＝コマンド（実行で破壊）
+   opt.tg：中央に置いて破壊するもの [{h, n, w}]　opt.red：覚醒後（赤） */
 function cwDevCard(lines, opt = {}) {
   if (SIMRUN) return Promise.resolve();
   return new Promise(res => {
-    const d = document.createElement("div"); d.className = "cwdev" + (opt.red ? " red" : "");
-    d.innerHTML = `<div class="cwdev-scan"></div><div class="cwdev-card"><img src="img/cw_devcard.webp" alt=""><i class="cwdev-glint"></i></div><div class="cwdev-txt"></div><button type="button" class="sgi-skip">スキップ ›</button>`;
+    const d = document.createElement("div"); d.className = "cwdev" + (opt.red ? " red" : "") + (opt.tg && opt.tg.length ? " tg" : "");
+    d.innerHTML = `<div class="cwdev-scan"></div>
+      <div class="cwdev-holo"><i class="bm"></i><img src="img/holo_dev.webp" alt=""><b>DEVELOPER</b><small>開発者</small></div>
+      <div class="cwdev-stage"><div class="cwdev-card"><img src="img/cw_devcard.webp" alt=""><i class="cwdev-glint"></i></div>${opt.tg && opt.tg.length ? `<div class="cwdev-tg">${opt.tg.map(k => `<div class="cwdev-k"><small>${esc(k.h || "DATA")}</small><b>${esc(k.n)}</b><span>${esc(k.w || "")}</span></div>`).join("")}</div>` : ""}</div>
+      <div class="cwdev-chat"><div class="cwdev-ch"><i></i>Claude<span>developer session</span></div><div class="cwdev-log"></div></div>
+      <button type="button" class="sgi-skip">スキップ ›</button>`;
     document.body.append(d);
-    const box = d.querySelector(".cwdev-txt"), T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
+    const box = d.querySelector(".cwdev-log"), holo = d.querySelector(".cwdev-holo"), T = [], at = (ms, fn) => T.push(setTimeout(fn, ms));
     let done = false; const end = () => { if (done) return; done = true; T.forEach(clearTimeout); d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 420); };
-    at(40, () => { d.classList.add("on"); sgSe("dark", .8); tone(110, .9, "sawtooth", .05, 55); });
-    let t = 900;
-    lines.forEach((ln, i) => {
-      const isCmd = typeof ln === "object";
+    at(40, () => d.classList.add("on"));
+    at(650, () => { holo.classList.add("press"); sfx("devFly"); sgFlash("#ffffff", .5, .25); });
+    at(1000, () => { holo.classList.add("gone"); d.classList.add("ph2"); sgSe("dark", .8); tone(110, .9, "sawtooth", .05, 55); });
+    let t = 1500;
+    lines.forEach(ln => {
+      const isCmd = typeof ln === "object", s = isCmd ? `$ ${ln.cmd}` : ln;
       at(t, () => {
-        const p = document.createElement("p"); p.className = isCmd ? "cmd" : ""; box.append(p);
-        const s = isCmd ? `$ ${ln.cmd}` : `［${ln}］`; let j = 0;
-        const iv = setInterval(() => { p.textContent = s.slice(0, ++j); if (j % 2) sfx("count", j % 6); if (j >= s.length) clearInterval(iv); }, isCmd ? 30 : 42); T.push(iv);
-        if (isCmd) at(t + s.length * 30 + 150, () => { d.classList.add("brk"); sgSe("brk", .8); sgShake("l"); sgFlash("#ffffff", .7, .3); if (ln.fx) ln.fx(d); });
-        else if (/検知|突破/.test(ln)) { d.classList.add("warn"); cwAlarm(.6); }
+        const m = document.createElement("div"); m.className = "cwdev-m" + (isCmd ? " cmd" : " typing") + (!isCmd && /検知|突破|削除|破壊/.test(ln) ? " warn" : "");
+        m.innerHTML = `<em>${isCmd ? "&gt;_" : "Claude"}</em><p></p>`; box.append(m); const p = m.querySelector("p");
+        const go = () => { m.classList.remove("typing"); let j = 0; const iv = setInterval(() => { p.textContent = s.slice(0, ++j); if (j % 2) sfx("count", j % 6); if (j >= s.length) clearInterval(iv); }, isCmd ? 24 : 36); T.push(iv); };
+        if (isCmd) go(); else at(320, go);
+        if (isCmd) at(s.length * 24 + 200, () => { d.classList.add("brk"); sgSe("brk", .8); sgShake("l"); sgFlash("#ffffff", .7, .3); if (ln.fx) ln.fx(d); });
+        else if (/検知|突破/.test(ln)) at(320, () => cwAlarm(.6));
       });
-      t += isCmd ? 300 + ln.cmd.length * 30 + 1300 : 600 + ln.length * 42 + 500;
+      t += isCmd ? 200 + s.length * 24 + 1300 : 320 + s.length * 36 + 450;
     });
-    at(t + 500, end);
+    at(t + 700, end);
     d.querySelector(".sgi-skip").onclick = ev => { ev.stopPropagation(); end(); };
   });
 }
-/* 最初のターン：開発者モードを実行（abilityを破壊／装備・スーパーアーマーを破壊）。バトル中ずっと */
+/* 最初のターン：開発者モードを実行（abilityを中央に置いて破壊／装備・スーパーアーマーも破壊）。バトル中ずっと */
 async function cwDevStart() {
   if (S.cwDevDone) return; S.cwDevDone = true;
   const mine = members(0);
   const eq = mine.filter(c => c.eqT && Object.values(c.eqT).some(v => v)), sa = mine.filter(c => c.superArmor);
-  await cwDevCard(["開発者モードを実行します", "危険なコマンドを検知しました", "破壊を実行します", { cmd: "sudo rm -rf /player/*/ability --force", fx: dv => { for (const c of mine) { const el = elOf(c.uid); if (el) retrig(el, "recoil"); } } }]);
+  const tg = mine.map(c => ({ h: "ABILITY", n: CH[c.id].ab.n, w: fullName(c) }));
+  for (const c of eq) tg.push({ h: "EQUIP", n: "装備", w: fullName(c) });
+  for (const c of sa) tg.push({ h: "ARMOR", n: "スーパーアーマー", w: fullName(c) });
+  const found = ["ability", eq.length ? "装備" : "", sa.length ? "スーパーアーマー" : ""].filter(Boolean).join("・"), n = 1 + (eq.length ? 1 : 0) + (sa.length ? 1 : 0);
+  await cwDevCard([`${found}を検知しました`, "開発者モードを実行します", `${n}件のプログラムを実行中…`, { cmd: "sudo rm -rf /player/* --force", fx: () => { for (const c of mine) { const el = elOf(c.uid); if (el) retrig(el, "recoil"); } } }, `${found}は破壊されました。`], { tg });
   for (const c of mine) { c.abOff = true; c.wBanAb = true; c.cwNoAb = true; c.brainwash = false; c.freeAbility = false; fx("word", { u: c.uid, t: "ability 破壊", c: "#e8e8e8", so: true }); }
   log("開発者モード：あなたのキャラのabilityが破壊された（バトル中ずっと）", "e");
   if (eq.length || sa.length) {
-    const what = eq.length && sa.length ? "スーパーアーマーと装備" : sa.length ? "スーパーアーマー" : "装備";
-    await cwDevCard([`${what}を検知しました。破壊を実行中です。`, { cmd: `sudo rm -rf /player/*/${eq.length && sa.length ? "{armor,equip}" : sa.length ? "super_armor" : "equip"}` }]);
     for (const c of eq) { const t = c.eqT; c.max = Math.max(1, c.max - (t.hp || 0)); c.maxBase = Math.max(1, (c.maxBase || c.max) - (t.hp || 0)); c.hp = Math.min(c.hp, c.max); c.s.pow -= t.pow || 0; c.s.armor = Math.max(0, c.s.armor - (t.armor || 0)); c.s.ana = Math.max(0, c.s.ana - (t.ana || 0)); if (t.evade) c.s.evade = 0; c.eqT = null; fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max }); fx("word", { u: c.uid, t: "装備 破壊", c: "#e8e8e8", so: true }); }
     for (const c of sa) { c.superArmor = false; c.meltArt = null; fx("word", { u: c.uid, t: "スーパーアーマー 破壊", c: "#e8e8e8", so: true }); }
-    log(`開発者モード：${what}が破壊された（バトル中ずっと）`, "e");
+    log(`開発者モード：${found.replace("ability・", "")}が破壊された（バトル中ずっと）`, "e");
   }
   render(); await playFx();
 }
@@ -6428,7 +6477,7 @@ async function cwDevStart() {
 let CW_RESET = .5, CW_P2 = .35;   // 第2ラウンドの共有HP = 2体の最大HP合計×CW_P2（オート勝率≈2%に調整）
 async function cwGaugeReset() {
   if (S.winner !== null) return;
-  await cwDevCard(["ゲージリセットを実行します", { cmd: "reset --gauge --buff --target enemy" }], { red: !!S.cwPhase2 });
+  await cwDevCard(["ゲージとバフの蓄積を検知しました", "ゲージリセットを実行します", "1件のプログラムを実行中…", { cmd: "reset --gauge --buff --target enemy" }, "あなたのゲージとバフは0になりました。"], { red: !!S.cwPhase2 });
   for (const c of members(0).filter(x => !x.lost)) {
     for (const k of Object.keys(c.ug || {})) c.ug[k] = 0;
     Object.assign(c.s, { kage: 0, data: 0, patience: 0, pow: 0, powT: 0, powR: [], armor: 0, ana: 0, evade: 0, inv: 0, dash: false }); c.nlCharge = 0;
