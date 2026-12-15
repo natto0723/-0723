@@ -1191,12 +1191,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   addEventListener("storage", e => { if (e.key !== SNDK || !e.newValue) return; try { Object.assign(SND, JSON.parse(e.newValue)); } catch {} bgmVol(); try { if (master) master.gain.value = st.vol / 100; } catch {} if (!gb.on) BGM.pause(); try { paintHud(); } catch {} });
   bgmPlay();
   let backTo = "holo";
-  function openBattle(hash, from) {
+  function openBattle(hash, from, page = "battle.html") {
     backTo = from; holoSE(false); inBattle = hash.startsWith("memory="); if (inBattle) BGM.pause();   // the music keeps going into battle (a MEMORY has its own)
     $("ghud").hidden = true; closePops();   // the battle page has its own ♪ ⚙ ☰
     const L = $("battleLayer"), f = $("battleFrame");
     L.classList.add("wait"); clearTimeout(openBattle.t); openBattle.t = setTimeout(() => L.classList.remove("wait"), 6000);   // 読み込みが終わるまでLOADINGを見せる
-    f.src = A("battle.html") + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
+    f.src = A(page) + "#" + hash; L.hidden = false; retrig(L, "in"); setTimeout(() => { if (!L.hidden) document.body.classList.add("inbattle"); }, 700);
   }
   let netUnsubAll = () => {};
   function closeBattle() { try { netUnsubAll(); } catch {} if (bgmShared) { bgmShared = false; BGM.pause(); BGM.loop = true; BGM.src = A(trackOf(gb.track)[2]); bgmVol(); } const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
@@ -1382,6 +1382,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
     { id: "chii", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
+    { id: "dealer", world: "greed", name: "ゴールドバンク", sub: "黄金と強欲のカジノ", boss: "ディーラー", art: "img/f_dealer.webp", bg: "img/bb_m_casino.webp", bgm: "Gambling King", open: true, casino: true,
+      rules: ["1対1・ヘルプなし・復活なし。カードバトルではなくカジノ勝負", "最初にラウンド数（3／5／7）を決める。ラウンドはカウントダウン", "毎ラウンド、ファイターズから1人を賭ける（キャラごとに掛け金が違う）。ディーラーも同額を出す", "ゲームはポーカー・ルーレット・競馬から毎ラウンド選べる。心理（1D100）とディーラーとの会話で駆け引き", "最終ラウンドでチップが多い方の勝ち。負けると賭けたキャラは使用不可（勝てば戻る）"] },
     { id: "chappy", world: "envy", name: "［チャッピー＆ウィザー］", sub: "無慈悲なAIと開発者", boss: "ウィザー・チャッピー", art: "img/f_wizr.webp", bg: "img/bb_m_cw.webp", bgm: "Responsibility → 通信障害", hard: true, hardOnly: true, danger: true, memx: true, hidden: true,
       rules: ["HARDモード限定・グランドゼロクラス。3人 vs 2人（ウィザー・チャッピー）／ヘルプあり。2体撃破で勝利・あなたは3体ロストで負け", "このステージ限定：メモリーキャラ（STANDARD版）を選べる。5回タップのメモリーファイターズも全員使える", "最初のターンに開発者モード：abilityと装備・スーパーアーマーはバトル中ずっと破壊される", "ウィザーとチャッピーは開発者ツールのskillを使う。2体を倒すと……？"] },
   ];
@@ -1411,7 +1413,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const isCollab = m => m.world === "collab";
   let cwOpen = !!store.get("selectearCwOpen", false), cwTaps = 0, cwTapT = 0;   // 隠しメモリー：ウィザーのメモリーカードを5回タップ
   const shown = m => !m.hidden || cwOpen;
-  const mv = m => m.hidden ? m : !isCollab(m) && !memOpen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "クリアすると詳細が開示されます"], art: "img/mem_sil.webp", bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true, locked: true }
+  const mv = m => m.hidden || m.open ? m : !isCollab(m) && !memOpen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "クリアすると詳細が開示されます"], art: "img/mem_sil.webp", bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true, locked: true }
     : isCollab(m) && m.secret && !memSeen.has(m.id) ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？", "タップして情報を開示"], bg: (WORLDS.find(w => w.id === m.world) || {}).bg || m.bg, masked: true }
     : m.veil ? { ...m, name: "？？？", sub: "？？？", boss: "？？？", bgm: "？？？", rules: ["？？？"], art: m.veil, veiled: true } : m;   // 開示後も詳細は伏せたまま（専用アイコン）
   document.querySelector(".holos").classList.add("four");
@@ -1441,6 +1443,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("memRoster").innerHTML = pool().map(r => cardPick(r, "data-mr", memTeam.includes(r.id), memTeam.includes(r.id) ? memTeam.indexOf(r.id) + 1 + "人目" : "")).join("");
     $("memRoster").querySelectorAll("[data-mr]").forEach(b => b.onclick = () => { const id = b.dataset.mr, i = memTeam.indexOf(id); if (uraTap(id, true)) { if (i < 0) { if (memTeam.length >= TS()) memTeam.shift(); memTeam.push(id); } paintMemory(); return; } if (i >= 0) memTeam.splice(i, 1); else if (memTeam.length < TS()) memTeam.push(id); else { memTeam.shift(); memTeam.push(id); } se("tap"); paintMemory(); });
     $("memMode").querySelectorAll("[data-mm]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.mm === "hard") === memHard)));
+    { const c = !!M.casino; $("memGo").querySelector(".en").textContent = c ? "Enter" : "Select"; $("memGo").querySelector(".jp").textContent = c ? "カジノに入る" : "メンバーを選ぶ"; }
     $("memGo").disabled = M.world !== memWorld || (!!mv(M).masked && !mv(M).locked) || (M.hardOnly && !memHard);
     syncTeam();
     $("memNote").textContent = M.world !== memWorld ? "このワールドのメモリーは準備中" : M.hardOnly && !memHard && !mv(M).masked ? "このメモリーはHARDモード限定" : `${mv(M).name}：${mv(M).boss}`;
@@ -1478,7 +1481,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (BATTLE_CODES.includes(k)) { se("tap"); return say([false, "このコードはバトル中の☰メニューから入力してください"]); }
     se("tap"); say([false, "無効なコードです"]);
   });
-  $("memGo").addEventListener("click", () => { if ($("memGo").disabled) return; se("decide"); buzz(30); flash(); openSel(); });
+  $("memGo").addEventListener("click", () => { if ($("memGo").disabled) return; se("decide"); buzz(30); flash(); if (memM().casino) { setTimeout(() => openBattle(`memory=${memSel}`, "memory", "casino.html"), 380); return; } openSel(); });   // ディーラー：カジノ（賭けるキャラは中で選ぶ）
   /* fighter select */
   // メモリーを変えた時：そのメモリーで選べないキャラ（ドラえもん専用のメモリーファイターズなど）を外し、人数に合わせる
   function syncTeam() { memTeam = memTeam.filter((id, i, a) => a.indexOf(id) === i && pool().some(x => x.id === id)); if (memTeam.length > TS()) memTeam.length = TS(); }
