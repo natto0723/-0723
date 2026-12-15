@@ -1104,6 +1104,30 @@ body.cw-collapse #app { transition: transform 1.6s cubic-bezier(.5, 0, 1, .4), f
 .cwi-warn p { margin: 4px 0; font: 800 clamp(14px, 2.6vw, 20px) var(--font-body); color: #fff; }
 .cwi-warn p b { color: #ff4d5e; }
 .cwi-warn .q { margin-top: 10px; color: #ffe27a; }
+.cwx-card.ctr { left: 50%; right: auto; top: 26%; margin-left: calc(min(26vw, 230px) / -2); z-index: 3; }
+.cwx-card.brk { animation: cwShatter .9s steps(6) forwards; }
+.cwx-card.ctr::after { content: "破壊"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(22px, 4vw, 36px) var(--font-display); color: #fff; letter-spacing: .3em; text-shadow: 0 0 14px var(--c); opacity: 0; transform: scale(2) rotate(-12deg); }
+.cwx-card.ctr.brk::after { animation: cwStamp .3s ease-out forwards; }
+.cwx-big { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); z-index: 4; text-align: center; pointer-events: none; }
+.cwx-big b { display: block; font: 900 clamp(56px, 13vw, 140px)/1 var(--font-num, monospace); color: #fff; text-shadow: 0 0 20px var(--c), 0 0 50px var(--c); letter-spacing: .02em; }
+.cwx-big small { display: block; margin-top: 8px; font: 800 clamp(12px, 2vw, 16px) var(--font-body); color: #ddd; letter-spacing: .1em; }
+.cwx-big.hit b { animation: cwBreak .5s steps(3) 2; }
+/* ［提案］ホラーな2択 */
+.cwof { position: fixed; inset: 0; z-index: 240; display: grid; place-items: center; padding: 16px; background: radial-gradient(ellipse at center, rgba(60, 0, 8, .82), rgba(0, 0, 0, .97) 70%); opacity: 0; transition: opacity .5s; }
+.cwof.on { opacity: 1; } .cwof.out { opacity: 0; }
+.cwof-noise { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px); animation: cwNoise .2s steps(2) infinite; pointer-events: none; }
+.cwof-eyes { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); display: flex; gap: 46px; }
+.cwof-eyes i { width: 34px; height: 12px; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, #ff1030 30%, #5a0010 70%, transparent 72%); box-shadow: 0 0 20px #ff1030; animation: cwEye 4s steps(1) infinite; }
+@keyframes cwEye { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.08); } }
+.cwof-box { position: relative; width: min(94vw, 620px); text-align: center; }
+.cwof-box small { font: 800 11px var(--font-num, monospace); letter-spacing: .4em; color: #ff4d5e; }
+.cwof-box h3 { position: relative; margin: 10px 0 6px; font: 900 clamp(24px, 5vw, 44px) var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 2px 0 #ff0030, -2px 0 #00e0ff; animation: cwBreak 2.4s steps(2) infinite; }
+.cwof-box p { margin: 0 0 18px; font: 700 13px var(--font-body); color: #b98a90; letter-spacing: .2em; }
+.cwof-opts { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.cwof-opts button { position: relative; flex: 1 1 220px; max-width: 290px; min-height: 120px; padding: 18px 14px; border: 2px solid #5a0010; border-radius: 4px; background: linear-gradient(180deg, rgba(20, 0, 3, .95), rgba(45, 0, 8, .95)); color: #f1d6d9; cursor: pointer; box-shadow: inset 0 0 30px rgba(255, 0, 30, .25); transition: transform .2s, border-color .2s, box-shadow .2s; }
+.cwof-opts button:hover, .cwof-opts button:focus-visible { transform: scale(1.04); border-color: #ff1030; box-shadow: 0 0 30px rgba(255, 16, 48, .6), inset 0 0 40px rgba(255, 0, 30, .45); }
+.cwof-opts em { position: absolute; left: 10px; top: 6px; font: 900 italic 30px var(--font-display); font-style: normal; color: rgba(255, 16, 48, .35); }
+.cwof-opts b { display: block; margin-top: 18px; font: 900 clamp(15px, 2.6vw, 19px)/1.5 var(--font-body); }
 .cwdt { position: fixed; right: 12px; top: calc(var(--top, 0px) + 96px); z-index: 230; width: min(80vw, 330px); border-radius: 12px; background: rgba(18, 18, 18, .94); border: 1px solid #ff2a3a; box-shadow: 0 0 26px rgba(255, 42, 58, .45); overflow: hidden; opacity: 0; transform: translateX(20px); transition: opacity .3s, transform .3s; pointer-events: none; }
 .cwdt.on { opacity: 1; transform: none; }
 .cwdt .cwdev-ch i { background: #ff2a3a; box-shadow: 0 0 8px #ff2a3a; }
@@ -2669,6 +2693,7 @@ function collect(c, forced = false) {
 function heal(c, n, src) {
   if (!alive(c) || n <= 0) return 0;
   if (S.rule === "noheal") { fx("word", { u: c.uid, t: "回復禁止", c: "#c9c6d6" }); return 0; }
+  if (c.side === 0 && cwGimN("kuro")) { fx("word", { u: c.uid, t: "回復禁止", c: "#c9c6d6" }); return 0; }   // 法則：［回復禁止］
   if (cwWatch() && c.side === 0 && S.turnUid && ch(S.turnUid).side === 0) {   // 検知：回復の連続使用（同じターンに2回目の回復）→ ダメージに反転
     if (S.cwHealT !== S.turnUid) { S.cwHealT = S.turnUid; S.cwHealA = []; }
     const a = S.cwAct || 0; if (!S.cwHealA.includes(a)) S.cwHealA.push(a);
@@ -2855,6 +2880,7 @@ function lostNeed(s) { return sideOf(s).loseAt || Math.ceil(sideOf(s).size / 2);
 function lostCount(s) { return members(s).filter(c => c.lost).length; }
 function checkWin() {
   if (S.winner !== null) return;
+  if (S.cwSub) { if (members(1).some(x => x.lost)) S.winner = 0; else if (!aliveOf(0).length) S.winner = 1; return; }   // ［背景2］のメモリーボス戦：1体でも倒せば勝ち
   if (S.memory === "shadow") sgHalf();
   if (S.memory === "chii") chiiCry();
   if (S.winner !== null) return;
@@ -3043,6 +3069,7 @@ function skillList(c) {
   if (c.hacked) return out;   // ウィザーに完全ハックされた
   const add = (id, via) => skOf(c, id).forEach((d, i) => { if (d.c !== "auto" && !c.skOff.includes(id + ":" + i) && !c.skOff.includes(d.k)) out.push({ id, i, d, via, key: d.k }); });
   if (c.cwSk) add(c.cwSk, "改変"); else add(c.id, "");   // ［能力］で書き換えられたskill
+  for (const st of c.cwSteal || []) { const d = (CH[st.id] && CH[st.id].sk || [])[st.i]; if (d && d.c !== "auto") out.push({ id: st.id, i: st.i, d, via: "奪った", key: d.k }); }   // ［演出2］で奪ったskill
   for (const j of c.jobs) add(j, "ジョブ");
   if (c.stolen) add(c.stolen, c.stolenVia || "盗んだ");
   { const m = memSk(c); if (m) add(m, "メモリー"); }
@@ -3082,7 +3109,7 @@ function skillTargets(c, tg, sk) {
   }
 }
 function useSkill(c, sk, tgtUid) {
-  if (c && c.side === 0) S.cwAct = (S.cwAct || 0) + 1;
+  if (c && c.side === 0) { S.cwAct = (S.cwAct || 0) + 1; if (S.memory === "chappy" && sk && CH[sk.id]) (S.cwHist = S.cwHist || []).push({ k: "sk", id: sk.id, i: sk.i, n: sk.d.n, who: nm(c), w: "skill" }); }
   const key = sKey(sk), freeKey = "sk:" + c.uid + ":" + key;
   if (c.side === 0 && S.memory === "chappy" && S.cwBug > 0 && !S.sim && tgtUid && RNG() < .4) { const L = skillTargets(c, sk.d.tg, sk); if (L.length) { const nt = pick(L); if (nt.uid !== tgtUid) { tgtUid = nt.uid; fx("word", { u: nt.uid, t: "対象ずれ", c: "#ff3a6a", so: true }); log(`バグ：対象が${nm(nt)}にずれた`, "e"); } } }
   const cost = costOf(c.side, sk.d.c, freeKey);
@@ -3624,7 +3651,7 @@ function canPlay(s, k, actor) {
   return cardTargets(s, k, actor).length > 0;
 }
 function playCard(s, kUid, tgtUid, actor, opt) {
-  if (s === 0) S.cwAct = (S.cwAct || 0) + 1;
+  if (s === 0) { S.cwAct = (S.cwAct || 0) + 1; const k0 = S.memory === "chappy" && sideOf(0).hand.find(k => k.uid === kUid); if (k0 && CARD_FX[k0.cid] && !CARDS[k0.cid].quick && k0.cid !== "skillcard") (S.cwHist = S.cwHist || []).push({ k: "card", cid: k0.cid, n: CARDS[k0.cid].n, who: actor ? nm(actor) : "あなた", w: "カード" }); }
   const sd = sideOf(s), i = sd.hand.findIndex(k => k.uid === kUid); if (i < 0) return;
   const k = sd.hand[i], d = CARDS[k.cid];
   const cost = cardCost(s, k);
@@ -3746,7 +3773,7 @@ function tickEvents() {
 // ◆ income: every turn ◆3, +1 for each round (round 1 = 3, round 2 = 4, ...)
 const turnIncomeOf = () => 2 + Math.max(1, S.round || 1);
 function turnIncome(c) {
-  const sd = sideOf(c.side), inc = Math.max(0, turnIncomeOf() + wpSum(c.side, "income"));
+  const sd = sideOf(c.side), inc = Math.max(0, turnIncomeOf() + wpSum(c.side, "income") - (c.side === 0 ? cwGimN("pride") : 0));
   sd.money += inc;
   log(`${sd.name}：収入 ◆+${inc}`);
   fx("money", { side: c.side, n: inc, u: c.uid });
@@ -4944,7 +4971,7 @@ async function doTurn(uid, extra = false) {
       if (S.winner !== null || !alive(c)) return endTurn(c);
     }
   }
-  if (cwOn() && cwCore(c) && !NET.on) { await cwSkill(c); if (S.winner !== null || !alive(c)) return endTurn(c); }   // 開発者ツールのskill（1ターンに1つ・約5秒）
+  if (cwOn() && (cwCore(c) || c.cwExtra) && !NET.on) { await cwSkill(c); if (S.winner !== null || !alive(c)) return endTurn(c); }   // 開発者ツールのskill（1ターンに1つ・約5秒）
   // 8 main
   if (NET.on) await netMain(c);
   else if (mine && !S.auto) {
@@ -5053,7 +5080,8 @@ async function runGame() {
       }
       await playFx();
       if (S.memory === "chappy" && !S.cwDevDone) { for (const x of members(1).filter(cwCore)) x.cwMax0 = x.max; await cwDevStart(); }   // 最初のターン：開発者モード
-      if (S.memory === "chappy" && S.round > 1 && RNG() < CW_RESET) await cwGaugeReset();   // ラウンド開始：1/2でゲージリセット
+      if (S.memory === "chappy" && S.round > 1 && RNG() < CW_RESET) await cwGaugeReset();
+      if (S.memory === "chappy" && !S.cwSub) { cwGimRound(); await playFx(); }   // 法則：手札にあるステージギミック   // ラウンド開始：1/2でゲージリセット
     }
     let uid;
     if (S.interrupt && alive(ch(S.interrupt))) { uid = S.interrupt; S.interrupt = null; ch(uid).movedNow = true; }   // 段取り: moves now, its own turn is skipped later
@@ -5062,7 +5090,7 @@ async function runGame() {
     await doTurn(uid);
     if (S.winner === null) checkWin();
   }
-  S.turnUid = null; if (SIMRUN) return; render(); showResult();
+  S.turnUid = null; if (SIMRUN || S.cwSub) return; render(); showResult();
 }
 function showResult() {
   if (S.memory === "chappy" && !S.dev && !S.cwEnded) { S.cwEnded = true; cwEnd(S.winner).then(showResult); return; }   // 敗北・降参＝データベース強制削除／勝利＝復元
@@ -5408,7 +5436,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 117, HOLD_EVERY = 3;
+const BUILD = 118, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -6291,6 +6319,73 @@ const cwFoes = () => aliveOf(0).filter(targetable);
 const cwCol = c => S && S.cwPhase2 ? "#ff2a3a" : c && c.id === "chappy" ? "#d77bff" : "#4fd8ff";
 CARDS.cw_bug = { n: "ギミック［容量圧迫］", k: "特別", c: 0, q: 0, tg: "never", stick: true, t: "ステージギミック。手札の容量を奪う（使えない・捨てられない）" };
 CARD_FX.cw_bug = () => {};
+/* ［法則］ランダムなメモリーのステージギミックを反映した、捨てられないカード（手札にある間だけ効果） */
+const CW_GIM = {
+  wither: { l: "ability禁止", t: "手札にある間、あなたのキャラはabilityを使えない" },
+  panda: { l: "毎ラウンド毒", t: "手札にある間、ラウンド開始時にあなたのキャラ全員が毒になる" },
+  null: { l: "カード幻惑", t: "手札にある間、あなたの手札の文字が化けて読めない" },
+  kuro: { l: "回復禁止", t: "手札にある間、あなたのキャラは回復できない" },
+  pride: { l: "収入◆-1", t: "手札にある間、あなたの収入が◆1減る" },
+  anger: { l: "毎ラウンド1ダメージ", t: "手札にある間、ラウンド開始時にあなたのキャラ全員に1ダメージ（貫通）" }
+};
+for (const [k, g] of Object.entries(CW_GIM)) { CARDS["cw_g_" + k] = { n: `${MEMORIES[k].name}［${g.l}］`, k: "特別", c: 0, q: 0, tg: "never", stick: true, t: `ステージギミック：${g.t}。この手札は捨てることが出来ません。` }; CARD_FX["cw_g_" + k] = () => {}; }
+const cwGimN = k => S && S.memory === "chappy" && S.sides && S.sides[0] ? S.sides[0].hand.filter(x => x.cid === "cw_g_" + k).length : 0;
+const cwStickN = () => sideOf(0).hand.filter(k => CARDS[k.cid].stick).length;
+function cwGimRound() {
+  const P = cwGimN("panda"), D = cwGimN("anger"); if (!P && !D) return;
+  for (const x of aliveOf(0)) { if (P) addStatus(x, "poison", null); if (D) hurt(x, D, null, { pierce: true }); }
+  log(`ステージギミック：${[P ? "毎ラウンド毒" : "", D ? `毎ラウンド${D}ダメージ` : ""].filter(Boolean).join("・")}`, "e"); settle();
+}
+/* 保存したデータ（skill・ability・カード）をボスが使う */
+function cwExec(c, o) {
+  const F = cwFoes(), A = aliveOf(c.side);
+  const tgOf = tg => ["enemy", "enemyDebt", "enemyBuff", "any", "char"].includes(tg) ? pick(F) : ["ally", "allyOther", "allyAny", "self", "allyAbility"].includes(tg) ? (A.length ? pick(A) : c) : !tg || ["none", "allyLost"].includes(tg) ? null : pick(F);
+  try {
+    if (o.k === "sk") { const d = CH[o.id].sk[o.i], t = tgOf(d.tg); if (d.tg && !["none", "self"].includes(d.tg) && !t) return false; SKILL[skKey(o.id, o.i)](c, t); }
+    else if (o.k === "ab") { if (CH[o.id].ab.k === "start") runAuto(c, o.id); else { const p = cpuChooseAbility(c, o.id); if (p) runChoose(c, o.id, p.t, p.opt); } }
+    else { const d = CARDS[o.cid], t = tgOf(d.tg); CARD_FX[o.cid](c.side, c, t); }
+  } catch (e) { console.warn(e); return false; }
+  settle(); return true;
+}
+/* 盤面を作り直す（勝率シミュレーター／メモリーボス戦から戻った時） */
+function cwRedraw() { for (const r of ["rowE", "rowA"]) { const el = $(r); if (el) el.replaceChildren(); } document.querySelectorAll(".xlayer > *").forEach(x => x.remove()); UI.playing = false; UI.disp = null; render(); }
+/* ［検証］本当の勝率シミュレーター：今のチームでこのメモリーをオート対戦して数える */
+async function cwSimRate(n, prog) {
+  if (SIMRUN) return null;
+  const outer = S, team = members(0).map(c => c.id), ura = members(0).map(c => !!c.ura && !!URA[c.id]); let win = 0, done = 0; const t0 = performance.now();
+  SIMRUN = true;
+  try {
+    for (let i = 0; i < n && performance.now() - t0 < 9000; i++) {
+      try { newMatch(team, ["wizr", "chappy"], { memory: "chappy", hard: true, auto: true, cpu: "normal", ura, noEquip: true }); S.auto = true; for (const sd of S.sides) sd.cpu = true; matchStart(); settle(); await runGame(); done++; if (S.winner === 0) win++; } catch (e) { console.warn("cwSim", e); }
+      prog && prog(i + 1, n); await new Promise(r => setTimeout(r, 0));
+    }
+  } finally { SIMRUN = false; S = outer; }
+  cwRedraw();
+  return { pct: done ? Math.round(win / done * 1000) / 10 : 0, n: done, win };
+}
+/* ［背景2］ランダムなメモリーボス戦に飛ばされる。1体でも倒せば勝利で、こちらに戻ってくる */
+const CW_SUBMEM = ["kuro", "null", "anger", "love", "pride"];   // 専用の仕組みがないと動かないメモリー（ウィザーの分身・ぱんだろんの亡霊など）は除く
+async function cwSubBattle(c) {
+  const outer = S, mem = pick(CW_SUBMEM), M = MEMORIES[mem], mine = members(0), red = !!outer.cwPhase2;
+  await cwDevCard(["背景2を実行します", `メモリーボス戦［${M.name}］へ転送します`, { cmd: `teleport --memory ${mem} --class HARD --player all` }, "1体でも倒せば勝利です。"], { red });
+  const sd0 = outer.sides[0];
+  newMatch(mine.map(x => x.id), [...(M.enemy || [M.boss])], { memory: mem, hard: true, cpu: "normal", ura: mine.map(x => !!x.ura && !!URA[x.id]), noEquip: true });
+  const sub = S; sub.memory = null; sub.cwSub = mem; sub.cwSubName = M.name; sub.bgmLock = M.bgm || sub.bgmLock;
+  members(0).forEach((n, i) => { const o = mine[i]; if (!o) return; Object.assign(n, { hp: o.hp, max: o.max, maxBase: o.maxBase, lost: o.lost, skOff: [...o.skOff], abOff: o.abOff, wBanAb: o.wBanAb, cwNoAb: o.cwNoAb, cwSk: o.cwSk, s: clone(o.s) }); if (n.lost) n.hp = 0; });
+  sub.sides[0].hand = sd0.hand; sub.sides[0].deck = sd0.deck; sub.sides[0].money = sd0.money; sub.sides[0].help = false;
+  const cls = ["cw", "cw2"].filter(k => document.body.classList.contains(k)); document.body.classList.remove(...cls);
+  cwRedraw(); try { applyBg(M.bg); } catch {} if (typeof bgmPlay === "function") bgmPlay();
+  log(`［背景2］メモリーボス戦［${M.name}］に飛ばされた：1体でも倒せば勝利`, "e");
+  try { matchStart(); settle(); await runGame(); } catch (e) { console.warn("cwSub", e); }
+  const won = S.winner === 0;
+  if (!SIMRUN) await cwDevCard([won ? "メモリーボスの撃破を検知しました" : "あなたの全滅を検知しました", "元の戦闘に戻ります", { cmd: "teleport --return" }, won ? "勝利：元の戦闘に戻りました。" : "敗北：元の戦闘に戻りました。"], { red });
+  members(0).forEach((n, i) => { const o = mine[i]; if (!o) return; Object.assign(o, { hp: n.hp, max: n.max, maxBase: n.maxBase, s: n.s, skOff: n.skOff, used: n.used || {} }); if (n.lost && !o.lost) { S = outer; lose(o); S = sub; } });
+  sd0.money = S.sides[0].money; sd0.hand = S.sides[0].hand; sd0.deck = S.sides[0].deck;
+  S = outer; document.body.classList.add(...cls); if (cls.length) cwRain();
+  cwRedraw(); try { applyBg(S.cwPhase2 ? "bb_m_cw2" : "bb_m_cw"); } catch {} if (typeof bgmPlay === "function") bgmPlay();
+  log(`［背景2］メモリーボス戦から戻ってきた（${won ? "勝利" : "敗北"}）`, won ? "a" : "e"); settle();
+  return [`メモリーボス戦［${M.name}］へ転送した`, won ? "あなたは1体を倒して戻ってきた" : "あなたは敗北して戻ってきた"];
+}
 /* 検知システム：引っかかる行動をすると、Claudeが検知して罰を与える（小さいチャットログで通知・止まらない） */
 const cwWatch = () => !!(S && S.memory === "chappy" && !S.dev && !S.auto && !S.sim && !SIMRUN && S.winner === null && !NET.on);
 function cwDetect(lines) {
@@ -6352,22 +6447,32 @@ function cwGarble(root, on) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { if (CWG.has(n) || !n.nodeValue.trim()) continue; CWG.set(n, n.nodeValue); n.nodeValue = moji(n.nodeValue); }
 }
-/* ---------- the 13 skills（1つにつき約5秒の演出） ---------- */
+/* ---------- the skills（1つにつき約5秒の演出） ---------- */
 const CWS = {
   verify: { cmd: "python3 simulate_winrate.py --swap random --target you", ok: () => cwFoes().length > 0,
-    run: c => {
-      const t = pick(cwFoes()), used = new Set(Object.values(S.c).map(x => x.id)), id = pick(IDS.filter(i => !used.has(i))); if (!id) return "入れ替え先がいない";
+    run: async (c, ov) => {
+      const t = pick(cwFoes()), used = new Set(Object.values(S.c).map(x => x.id)), L = cwLocked(), id = pick(IDS.filter(i => !used.has(i) && !L.includes(i))); if (!id) return "入れ替え先がいない";
       const r = t.hp / t.max, old = fullName(t);
       Object.assign(t, { id, max: CH[id].hp, maxBase: CH[id].hp, jobs: [], used: {}, skOff: [], stolen: null, perm: null, art: null, boss: false, ura: false, bossName: null, bossShort: null, brainwash: false, freeAbility: false, allSkills: false, skillAoe: false, aoe: false, ryuenPlus: false, renko2: false, superArmor: false, noCounter: false, meltArt: null, cwSk: null, abFired: [] });
       t.hp = Math.max(1, Math.round(t.max * r)); elOf(t.uid)?.remove(); fx("art", { u: t.uid, art: img(id) });
       log(`［検証］${old}が${CH[id].name}に入れ替えられた`, "e");
-      return [`チームの1人を入れ替えた：${old} → ${CH[id].name}`, "勝率シミュレーター実行…", "あなたの勝率は 0.02% です"];
+      if (SIMRUN) return `チームの1人を入れ替えた：${old} → ${CH[id].name}`;
+      ov && ov.big("…", "勝率シミュレーター実行中");
+      const R = await cwSimRate(12, (i, n) => ov && ov.big("…", `勝率シミュレーター実行中 ${i}/${n}`));
+      if (R) { ov && ov.big(`${R.pct}%`, `あなたの勝率（実測 ${R.n}戦 ${R.win}勝）`); log(`［検証］勝率シミュレーター：あなたの勝率 ${R.pct}%（${R.n}戦）`, "e"); await new Promise(r => setTimeout(r, 1800)); }
+      return [`チームの1人を入れ替えた：${old} → ${CH[id].name}`, `勝率シミュレーター実行：${R ? R.n : 0}戦`, `あなたの勝率は ${R ? R.pct : "?"}% です`];
     } },
   adjust: { cmd: "patch --set max_hp=1 --target enemy", ok: () => cwFoes().some(x => x.max > 1),
     run: c => {
       const L = cwFoes().filter(x => x.max > 1).sort((a, b) => b.hp - a.hp), t = L[0];
       t.max = t.maxBase = 1; t.hp = 1; fx("heal", { u: t.uid, n: 0, hp: 1, max: 1 }); fx("word", { u: t.uid, t: "最大HP 1", c: "#ff3a6a", so: true });
       log(`［調整］${nm(t)}の最大HPが1になった`, "e"); return `${fullName(t)} の最大HPを 1 に調整した`;
+    } },
+  adjust2: { cmd: "patch --set max_hp=max_hp*2 --target self", ok: c => c.max < 400,
+    run: c => {
+      const add = c.max, T = [c, ...(c.cwLink ? [ch(c.cwLink)] : [])].filter(Boolean);
+      for (const x of T) { x.max += add; x.maxBase = x.max; x.hp = Math.min(x.max, x.hp + add); fx("heal", { u: x.uid, n: add, hp: x.hp, max: x.max }); }
+      fx("word", { u: c.uid, t: "最大HP ×2", c: cwCol(c), so: true }); log(`［調整2］${nm(c)}の最大HPが2倍になった（${c.max}）`, "e"); return `自分の最大HPを2倍に調整した：${c.max}`;
     } },
   ability: { cmd: "rewrite --skill random --include memory", ok: () => cwFoes().length > 0,
     run: c => {
@@ -6376,13 +6481,18 @@ const CWS = {
       log(`［能力］${nm(t)}のskillが${CH[id].name}のskillに書き換えられた`, "e");
       return [`${fullName(t)} のskillを書き換えた`, `→ ${CH[id].name}：${CH[id].sk.filter(s => s.c !== "auto").map(s => s.n).join("・")}`];
     } },
-  hand: { cmd: "generate --card --cost 0 --from memory.skills", ok: () => true,
+  ability2: { cmd: "rm --skill random --target enemy", ok: () => cwFoes().some(x => skillList(x).length),
+    run: () => {
+      const t = pick(cwFoes().filter(x => skillList(x).length)), s0 = pick(skillList(t)); t.skOff.push(s0.id + ":" + s0.i);
+      fx("word", { u: t.uid, t: `${s0.d.n} 削除`, c: "#ff3a6a", so: true }); log(`［能力2］${nm(t)}のskill「${s0.d.n}」が削除された`, "e");
+      return `${fullName(t)} のskill「${s0.d.n}」を削除した`;
+    } },
+  hand: { cmd: "rm --card random --from enemy.hand", ok: () => sideOf(0).hand.some(k => !CARDS[k.cid].stick),
     run: (c, ov) => {
-      const id = pick(cwSkIds(true)), L = CH[id].sk.map((d, i) => i).filter(i => CH[id].sk[i].c !== "auto"), i = pick(L), d = CH[id].sk[i];
-      const k = card("skillcard"); k.sk = [id, i]; k.z0 = true; sideOf(c.side).hand.push(k);
-      ov && ov.card(d.n, d.t, CH[id].name);
-      log(`［手札］0コストのカード「${d.n}」（${CH[id].name}）を作って手札に入れた`, "e");
-      return `0コストのカード「${d.n}」を生成 → 手札へ`;
+      const sd = sideOf(0), k = pick(sd.hand.filter(x => !CARDS[x.cid].stick)), d = CARDS[k.cid]; sd.hand.splice(sd.hand.indexOf(k), 1);
+      if (ov) { ov.card(d.n, d.t, "あなたの手札", true); ov.breakCard(); }
+      log(`［手札］あなたの手札「${d.n}」が中央に反映され、破壊された`, "e");
+      return [`あなたの手札「${d.n}」を中央に反映`, "破壊しました（捨てられない手札は除外）"];
     } },
   stack: { cmd: "accumulate --gauge random", ok: () => true,
     run: c => {
@@ -6391,18 +6501,34 @@ const CWS = {
       const [n, f] = pick(G), r = f(); fx("st", { u: c.uid, t: r, c: cwCol(c) });
       log(`［蓄積］${nm(c)}のゲージ［${n}］が増えた（${r}）`, "e"); return `ゲージ［${n}］を蓄積：${r}`;
     } },
-  law: { cmd: "inject --stage-gimmick --into enemy.hand", ok: () => sideOf(0).hand.filter(k => k.cid === "cw_bug").length < 8,
-    run: () => {
-      const sd = sideOf(0); let n = 0; for (let i = 0; i < 2 && sd.hand.filter(k => k.cid === "cw_bug").length < 8; i++) { sd.hand.push(card("cw_bug")); n++; }
-      log(`［法則］ステージギミック［容量圧迫］があなたの手札に${n}枚付与された`, "e");
-      return [`ステージギミック［容量圧迫］を追加`, `あなたの手札に ${n} 枚付与（使えない・捨てられない）`];
+  law: { cmd: "inject --stage-gimmick random --into enemy.hand", ok: () => cwStickN() < 8,
+    run: (c, ov) => {
+      const sd = sideOf(0), got = [];
+      for (let i = 0; i < 2 && cwStickN() < 8; i++) { const g = pick(Object.keys(CW_GIM)), k = card("cw_g_" + g); sd.hand.push(k); got.push(CARDS[k.cid].n); }
+      if (ov && got.length) ov.card(got[0], CARDS[sd.hand[sd.hand.length - got.length].cid].t, "ステージギミック");
+      log(`［法則］ステージギミック ${got.map(n => "「" + n + "」").join("")} があなたの手札に付与された`, "e");
+      return [`ステージギミックを${got.length}枚作成：${got.join("／")}`, "この手札は捨てることが出来ません（手札にある間だけ効果）"];
+    } },
+  law2: { cmd: "replay --log random", ok: () => !!(S.cwHist && S.cwHist.length),
+    run: c => {
+      const o = pick(S.cwHist), ok = cwExec(c, o);
+      log(`［法則2］バトルログの「${o.who}の${o.n}」が反映された`, "e");
+      return [`バトルログからランダムに1つを選択：「${o.who}の${o.n}」`, ok ? "その効果をこちらで反映した" : "反映できなかった"];
     } },
   belt: { cmd: "timebelt --restore --all allies", ok: () => true,
     run: c => {
       for (const x of aliveOf(c.side)) { x.used = {}; clearDebuffs(x); x.skOff = []; x.abOff = false; fx("word", { u: x.uid, t: "能力 全回復", c: cwCol(c), so: true }); }
       log("［演出］タイムベルト：チャッピー側の能力が全回復した", "e"); return "タイムベルト：味方の能力を全回復（skill・状態異常・封印をリセット）";
     } },
-  bg: { cmd: "spawn --memory-boss random --class HARD --no-side", ok: () => !members(1).some(x => x.cwSummon && alive(x)) && S.sides[1].size < 6,
+  belt2: { cmd: "steal --skill random --from enemy --permanent", ok: () => cwFoes().some(x => skillList(x).length),
+    run: c => {
+      const t = pick(cwFoes().filter(x => skillList(x).length)), s0 = pick(skillList(t)); t.skOff.push(s0.id + ":" + s0.i);
+      (c.cwSteal = c.cwSteal || []).push({ id: s0.id, i: s0.i });
+      fx("word", { u: t.uid, t: `${s0.d.n} を奪われた`, c: "#ff3a6a", so: true }); fx("word", { u: c.uid, t: `${s0.d.n} 獲得`, c: cwCol(c), so: true });
+      log(`［演出2］${nm(t)}のskill「${s0.d.n}」が${nm(c)}に完全に奪われた`, "e");
+      return [`${fullName(t)} のskill「${s0.d.n}」を完全に奪った`, "あなたはこのskillを使えません"];
+    } },
+  bg: { cmd: "spawn --memory-boss random --class HARD --no-side", ok: () => !members(1).some(x => x.cwSummon && !x.cwExtra && alive(x)) && S.sides[1].size < 6,
     run: () => {
       const P = [["chou", URA.chou, "anger"], ["ohashi", URA.ohashi, "love"], ["hirabayashi", URA.hirabayashi, "pride"], ["null", { bossName: "null-ヌル-", bossShort: "ヌル", art: "img/f_null.webp" }, "null"], ["wither", { bossName: "ウィザー（エンヴィー）", bossShort: "ウィザー", art: "img/f_wither.webp" }, "wither"]]
         .filter(([id]) => !aliveOf(1).some(x => x.id === id));
@@ -6412,6 +6538,8 @@ const CWS = {
       log(`［背景］メモリーボス［${u.bossName}］（HARD・HP${b.max}）が出現した`, "e");
       return [`メモリーボス［${u.bossName}］を出現させた`, `HARDクラス ・ HP ${b.max}（サイドは召喚しない）`];
     } },
+  bg2: { cmd: "teleport --memory random --class HARD", ok: () => !SIMRUN && !S.cwSub && cwFoes().length > 0,
+    run: async (c, ov) => { ov && ov.hide(); const r = await cwSubBattle(c); ov && ov.show(); return r; } },
   offer: { cmd: "propose --choice unfair --count 2", ok: () => cwFoes().length > 0,
     run: async (c, ov) => {
       const PAIRS = [
@@ -6421,7 +6549,7 @@ const CWS = {
         [["skip", "次のあなたのターンを1回飛ばす"], ["redraw", "手札をすべて捨てて2枚引き直す"]]];
       const P = pick(PAIRS);
       ov && ov.hide();
-      const v = (sideOf(0).cpu || S.auto) ? pick(P)[0] : await modal("提案：どちらがよろしいですか？", "チャッピーが理不尽な2択を提案しています。どちらかを選んでください。", P);
+      const v = (sideOf(0).cpu || S.auto) ? pick(P)[0] : await cwOfferModal(P);
       ov && ov.show();
       const sd = sideOf(0), F = cwFoes();
       if (v === "half") { const L = sd.hand.filter(k => !CARDS[k.cid].stick), n = Math.floor(L.length / 2); for (const k of shuffle(L).slice(0, n)) { sd.hand.splice(sd.hand.indexOf(k), 1); sd.deck.push(k.cid); } }
@@ -6435,32 +6563,39 @@ const CWS = {
       const got = P.find(x => x[0] === v); log(`［提案］あなたは「${got[1]}」を選んだ`, "e");
       return [`理不尽な2択を提案した`, `選択：${got[1]}`];
     } },
-  bug: { cmd: "fix --bug  # （不具合を起こします）バグれ。", ok: () => !(S.cwBug > 0),
+  bug: { cmd: "fix --bug  # バグれ。", ok: () => !(S.cwBug > 0),
     run: () => { S.cwBug = 1; document.body.classList.add("cw-bug"); log("［依頼］バグれ。：あなたの次のターンの間、様々なバグが起きる", "e");
-      return ["依頼：不具合を修正します。", "（不具合を起こします）バグれ。", "次のあなたのターン：カード文字化け・対象ずれ・不発"]; } },
-  save: { cmd: "save --slot 0 --from enemy", ok: () => cwFoes().length > 0,
+      return ["依頼：不具合を修正します。", "バグれ。", "次のあなたのターン：カード文字化け・対象ずれ・不発"]; } },
+  bug2: { cmd: "request --spawn chappy --count 1", ok: () => !members(1).some(x => x.cwExtra && alive(x)) && S.sides[1].size < 6,
+    run: () => {
+      const b = newChar("chappy", 1); Object.assign(b, { cwSummon: true, cwExtra: true, summoned: true }); S.sides[1].size++; S.queue.push(b.uid);
+      if (S.cwPhase2) { b.cwArt2 = "img/f_chappy2.webp"; fx("art", { u: b.uid, art: b.cwArt2 }); }
+      log(`［依頼2］チャッピーがもう一体出現した（HP${b.max}）`, "e"); return ["依頼：チャッピーをもう一体", `チャッピーが出現しました（HP ${b.max}）`];
+    } },
+  save: { cmd: "save --slot 0 --from enemy --type skill,ability", ok: () => cwFoes().length > 0,
     run: () => {
       const opts = [];
       for (const x of cwFoes()) {
-        for (const s0 of skillList(x)) opts.push({ k: "sk", id: s0.id, i: s0.i, n: s0.d.n, w: "skill" });
-        if (["start", "choose"].includes(CH[x.id].ab.k)) opts.push({ k: "ab", id: x.id, n: CH[x.id].ab.n, w: "ability" });
+        for (const s0 of skillList(x)) opts.push({ k: "sk", id: s0.id, i: s0.i, n: s0.d.n, w: "skill", who: nm(x) });
+        if (["start", "choose"].includes(CH[x.id].ab.k)) opts.push({ k: "ab", id: x.id, n: CH[x.id].ab.n, w: "ability", who: nm(x) });
       }
-      for (const k of sideOf(0).hand) if (!CARDS[k.cid].stick && k.cid !== "skillcard" && CARD_FX[k.cid] && !CARDS[k.cid].quick) opts.push({ k: "card", cid: k.cid, n: CARDS[k.cid].n, w: "インベントリ" });
       if (!opts.length) return "保存できるデータがない";
       const o = pick(opts); S.cwSave = o; log(`［保存］あなたの${o.w}「${o.n}」が保存された`, "e");
-      return [`${o.w}「${o.n}」をスキルに保存`, "保存できるデータは1つのみ（上書き）"];
+      return [`${o.w}「${o.n}」をファイルに保存`, "保存できるデータは1つのみ（上書き）"];
     } },
-  load: { cmd: "load --slot 0 --execute", ok: () => !!S.cwSave,
+  save2: { cmd: "save --slot 1 --from enemy.inventory --all", ok: () => sideOf(0).hand.some(k => !CARDS[k.cid].stick && CARD_FX[k.cid] && !CARDS[k.cid].quick && k.cid !== "skillcard"),
+    run: () => {
+      const L = sideOf(0).hand.filter(k => !CARDS[k.cid].stick && CARD_FX[k.cid] && !CARDS[k.cid].quick && k.cid !== "skillcard").map(k => k.cid);
+      S.cwSave2 = L; log(`［保存2］あなたのインベントリ（${L.length}枚）がまるごと保存された`, "e");
+      return [`インベントリをまるごと保存：${L.length}枚`, L.map(cid => CARDS[cid].n).join("・")];
+    } },
+  load: { cmd: "load --slot all --execute --as skill", ok: () => !!(S.cwSave || (S.cwSave2 && S.cwSave2.length)),
     run: c => {
-      const o = S.cwSave, F = cwFoes(), A = aliveOf(c.side);
-      const tgOf = tg => ["enemy", "enemyDebt", "enemyBuff", "any", "char"].includes(tg) ? pick(F) : ["ally", "allyOther", "allyAny", "self", "allyAbility"].includes(tg) ? (A.length ? pick(A) : c) : !tg || ["none", "allyLost"].includes(tg) ? null : pick(F);
-      try {
-        if (o.k === "sk") { const d = CH[o.id].sk[o.i], t = tgOf(d.tg); if (d.tg && !["none", "self"].includes(d.tg) && !t) return "対象がいない"; SKILL[skKey(o.id, o.i)](c, t); }
-        else if (o.k === "ab") { if (CH[o.id].ab.k === "start") runAuto(c, o.id); else { const p = cpuChooseAbility(c, o.id); if (p) runChoose(c, o.id, p.t, p.opt); } }
-        else { const d = CARDS[o.cid], t = tgOf(d.tg); CARD_FX[o.cid](c.side, c, t); }
-      } catch (e) { console.warn(e); }
-      settle(); log(`［反映］保存した${o.w}「${o.n}」を使った`, "e");
-      return `保存データ［${o.w}：${o.n}］を反映した`;
+      const out = [];
+      if (S.cwSave) { const o = S.cwSave; if (cwExec(c, o)) out.push(`保存データ［${o.w}：${o.n}］を反映した`); }
+      if (S.cwSave2 && S.cwSave2.length) { let n = 0; for (const cid of S.cwSave2) { if (S.winner !== null) break; if (cwExec(c, { k: "card", cid })) n++; } out.push(`保存したインベントリ（${n}枚）をスキルとして反映した`); }
+      log(`［反映］保存したファイルが反映された`, "e");
+      return out.length ? out : "反映できるデータがない";
     } },
   code: { cmd: "sudo -s && exec dev_command --all  # root++", ok: () => true,
     run: c => {
@@ -6470,18 +6605,35 @@ const CWS = {
       return out.length ? out : "実行できるコマンドがない";
     } }
 };
+/* ［提案］ホラーな2択 */
+function cwOfferModal(P) {
+  return new Promise(res => {
+    const m = document.createElement("div"); m.className = "cwof";
+    m.innerHTML = `<div class="cwof-noise"></div><div class="cwof-eyes"><i></i><i></i></div>
+      <div class="cwof-box"><small>CHAPPY ・ PROPOSAL</small><h3 data-t="どちらがよろしいですか？">どちらがよろしいですか？</h3><p>選ばなければ、終わらない。</p>
+      <div class="cwof-opts">${P.map(([v, l], i) => `<button type="button" data-v="${esc(v)}"><em>${i ? "B" : "A"}</em><b>${esc(l)}</b></button>`).join("")}</div></div>`;
+    document.body.append(m); cwAlarm(.5); sgSe("dark", 1); tone(55, 1.4, "sawtooth", .08, 40);
+    const hb = setInterval(() => { tone(60, .18, "sine", .22, 40); tone(60, .18, "sine", .18, 40, .28); if (Math.random() < .4) wzGlitch(160); }, 1300);
+    requestAnimationFrame(() => m.classList.add("on"));
+    m.querySelectorAll("button").forEach(b => b.onclick = () => { clearInterval(hb); sgSe("brk", .8); sgFlash("#ff0018", .6, .3); m.classList.add("out"); setTimeout(() => m.remove(), 400); res(b.dataset.v); });
+  });
+}
 Object.assign(CH, {
   wizr: { name: "ウィザー", short: "ウィザー", rank: "S", hp: 20, ab: { n: "開発者権限", k: "passive", t: "ターンごとに開発者ツールのskillを1つ実行する（約5秒）。覚醒後はチャッピーとHPを共有し、1ラウンドに2回行動" },
     sk: [{ n: "kill -9", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "DDoS", c: 3, tg: "none", t: "敵全員に1ダメージ（貫通）" },
       { n: "調整", c: "auto", cw: "adjust", t: "敵1人の最大HPを1にする" }, { n: "能力", c: "auto", cw: "ability", t: "敵1人のskillを、メモリーを含めたskillの中からランダムに入れ替える" },
-      { n: "法則", c: "auto", cw: "law", t: "ステージギミックを追加。相手の手札に付与され、手札の容量を奪う" }, { n: "依頼", c: "auto", cw: "bug", t: "不具合を修正します（不具合を起こします）。バグれ。1ターンの間、様々なバグが起きる" },
-      { n: "保存", c: "auto", cw: "save", t: "相手のskill・ability・インベントリを1つ保存する（1つのみ）" }, { n: "反映", c: "auto", cw: "load", t: "保存した相手のskill・ability・インベントリを使う" },
+      { n: "法則", c: "auto", cw: "law", t: "ランダムなメモリーのステージギミックを反映した、捨てられないカードを作り、相手の手札を圧迫する（手札にある間だけ効果）" }, { n: "依頼", c: "auto", cw: "bug", t: "不具合を修正します。バグれ。1ターンの間、様々なバグが起きる" },
+      { n: "保存", c: "auto", cw: "save", t: "相手のskillかabilityを1つ保存する（1つのみ）" }, { n: "反映", c: "auto", cw: "load", t: "保存したファイルをスキルとして反映する" },
+      { n: "調整2", c: "auto", cw: "adjust2", t: "自分の最大HPを2倍にする" }, { n: "能力2", c: "auto", cw: "ability2", t: "敵のskillを1つ削除する" },
+      { n: "法則2", c: "auto", cw: "law2", t: "バトルログの中からランダムな1つを選んで反映する" }, { n: "依頼2", c: "auto", cw: "bug2", t: "チャッピーがもう一体出現する" },
+      { n: "保存2", c: "auto", cw: "save2", t: "相手のインベントリをまるごと保存する" },
       { n: "イベントコード", c: "auto", cw: "code", t: "開発者用コマンドを実行する。rootの上位互換" }] },
   chappy: { name: "チャッピー", short: "チャッピー", rank: "S", hp: 18, ab: { n: "無慈悲なAI", k: "passive", t: "ターンごとにAIツールのskillを1つ実行する（約5秒）。覚醒後はウィザーとHPを共有し、1ラウンドに2回行動" },
     sk: [{ n: "推論", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }, { n: "最適化", c: 2, tg: "ally", t: "仲間1人を3回復" },
-      { n: "検証", c: "auto", cw: "verify", t: "ランダムでチームの1人を入れ替える。「勝率シミュレーター実行」" }, { n: "手札", c: "auto", cw: "hand", t: "0コストのメモリーskillのカードを1枚作り、見せてから手札に入れる" },
+      { n: "検証", c: "auto", cw: "verify", t: "ランダムでチームの1人を入れ替え、本当の勝率シミュレーターで計算したあなたの勝率を表示する" }, { n: "手札", c: "auto", cw: "hand", t: "相手の手札を1つ中央に反映させて破壊する（捨てられない手札は除外）" },
       { n: "蓄積", c: "auto", cw: "stack", t: "自分のゲージをランダムで1つ増やす" }, { n: "演出", c: "auto", cw: "belt", t: "タイムベルト。味方の能力を全回復する" },
-      { n: "背景", c: "auto", cw: "bg", t: "メモリーボスの中からランダムな1体を出現させる（サイドなし・HARDクラス）" }, { n: "提案", c: "auto", cw: "offer", t: "理不尽な2択を提案する" }] }
+      { n: "背景", c: "auto", cw: "bg", t: "メモリーボスの中からランダムな1体を出現させる（サイドなし・HARDクラス）" }, { n: "提案", c: "auto", cw: "offer", t: "理不尽な2択を提案する" },
+      { n: "演出2", c: "auto", cw: "belt2", t: "相手のskillを完全に奪う" }, { n: "背景2", c: "auto", cw: "bg2", t: "ランダムなメモリーボス戦に飛ばす。一体でも倒せば勝利でこちらに戻ってくる" }] }
 });
 for (const id of ["wizr", "chappy"]) CH[id].sk.forEach((d, i) => { d.k = id + ":" + i; d.tg = d.tg || "none"; });
 Object.assign(SKILL, {
@@ -6491,7 +6643,7 @@ Object.assign(SKILL, {
   "chappy:1": (c, t) => heal(t, 3, c)
 });
 async function cwSkill(c) {
-  if (S.winner !== null || !alive(c) || !cwCore(c)) return;
+  if (S.winner !== null || !alive(c) || !(cwCore(c) || c.cwExtra)) return;
   if (!c.cwPool || !c.cwPool.length) c.cwPool = shuffle(CH[c.id].sk.filter(s => s.cw).map(s => s.cw));
   const at = c.cwPool.findIndex(k => CWS[k].ok(c)); if (at < 0) { c.cwPool = []; return; }
   const key = c.cwPool.splice(at, 1)[0], K = CWS[key], sk = CH[c.id].sk.find(s => s.cw === key);
@@ -6505,7 +6657,7 @@ async function cwSkill(c) {
 }
 /* skill 1つの演出（約5秒）：覚醒前＝ハッカーとAI／覚醒後＝通信障害 */
 function cwCastOpen(c, sk, K) {
-  if (SIMRUN) { const z = Promise.resolve(); return { intro: z, done: z, result() {}, card() {}, hide() {}, show() {} }; }
+  if (SIMRUN) { const z = Promise.resolve(); return { intro: z, done: z, result() {}, card() {}, breakCard() {}, big() {}, hide() {}, show() {} }; }
   const col = cwCol(c), two = !!S.cwPhase2, d = document.createElement("div");
   d.className = "cwx" + (two ? " h" : "") + (c.id === "chappy" ? " ai" : " hk"); d.style.setProperty("--c", col);
   d.innerHTML = `<div class="cwx-bg"></div><div class="cwx-lines"></div><div class="cwx-por" style="background-image:url(${imgC(c)})"></div>
@@ -6529,7 +6681,9 @@ function cwCastOpen(c, sk, K) {
       lines = lines.filter(Boolean);
       (async () => { for (const l of lines) { await type(`\n${two ? "!! " : "✓ "}${l}`, "res", 16); await new Promise(r => T.push(setTimeout(r, fast ? 0 : 260))); } d.classList.add("res"); T.push(setTimeout(finish, fast ? 0 : 1300)); })();
     },
-    card(n, t, who) { const k = d.querySelector(".cwx-card"); k.hidden = false; k.innerHTML = `<small>NEW CARD ・ ◆0</small><b>${esc(n)}</b><p>${esc(t)}</p><span>${esc(who)} のskill</span>`; sfx("whoosh"); },
+    card(n, t, who, ctr) { const k = d.querySelector(".cwx-card"); k.hidden = false; k.classList.toggle("ctr", !!ctr); k.innerHTML = `<small>${ctr ? "TARGET ・ HAND" : "DATA"}</small><b>${esc(n)}</b><p>${esc(t)}</p><span>${esc(who)}</span>`; sfx("whoosh"); },
+    breakCard() { const k = d.querySelector(".cwx-card"); T.push(setTimeout(() => { k.classList.add("brk"); sgSe("brk", .8); sgShake("l"); sgFlash("#ffffff", .5, .25); }, fast ? 0 : 900)); },
+    big(t, sub) { let b = d.querySelector(".cwx-big"); if (!b) { b = document.createElement("div"); b.className = "cwx-big"; d.append(b); } b.innerHTML = `<b>${esc(t)}</b><small>${esc(sub || "")}</small>`; if (/%/.test(t)) { b.classList.add("hit"); sfx("heavy"); sgFlash(col, .5, .3); } },
     hide() { d.style.display = "none"; }, show() { d.style.display = ""; }
   };
 }
@@ -6748,7 +6902,7 @@ function cwStrip(g) {
 /* COLLAB ドラえもん：ひみつ道具・ウルトラミキサー・タイムベルト */
 const drOn = () => !!(S && S.memory === "dora");
 const drField = id => !!(S && S.memory === "dora" && aliveOf(1).some(x => x.mixed && x.id === id));
-const genwaku = s => s === 0 && !!S && (S.memory === "null" || drField("null") || (S.memory === "chappy" && S.cwBug > 0));   // カード幻惑（ヌル／シズ）
+const genwaku = s => s === 0 && !!S && (S.memory === "null" || drField("null") || (S.memory === "chappy" && (S.cwBug > 0 || cwGimN("null") > 0)));   // カード幻惑（ヌル／シズ）
 // base → [memory id, fused name, art, memory (for its HARD numbers), ability cut, skill cut, theme]
 const DRMIX = {
   suneo: ["shadow", "シャドー･ネオ", "img/f_shadoo.webp", "shadow", ["ability ・ 闇の主", "#b05cff"], ["skill ・ 闇の主君臨", "#c08cff"], "shadow"],
