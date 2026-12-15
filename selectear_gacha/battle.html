@@ -1104,6 +1104,12 @@ body.cw-collapse #app { transition: transform 1.6s cubic-bezier(.5, 0, 1, .4), f
 .cwi-warn p { margin: 4px 0; font: 800 clamp(14px, 2.6vw, 20px) var(--font-body); color: #fff; }
 .cwi-warn p b { color: #ff4d5e; }
 .cwi-warn .q { margin-top: 10px; color: #ffe27a; }
+.cwdt { position: fixed; right: 12px; top: calc(var(--top, 0px) + 96px); z-index: 230; width: min(80vw, 330px); border-radius: 12px; background: rgba(18, 18, 18, .94); border: 1px solid #ff2a3a; box-shadow: 0 0 26px rgba(255, 42, 58, .45); overflow: hidden; opacity: 0; transform: translateX(20px); transition: opacity .3s, transform .3s; pointer-events: none; }
+.cwdt.on { opacity: 1; transform: none; }
+.cwdt .cwdev-ch i { background: #ff2a3a; box-shadow: 0 0 8px #ff2a3a; }
+.cwdt-log { display: grid; gap: 5px; padding: 8px 10px 10px; }
+.cwdt .cwdev-m.warn p { color: #ff6a76; text-shadow: 0 0 8px #ff2a3a; }
+#menuBtn.cw-broken { filter: grayscale(1) contrast(2); opacity: .35; transform: rotate(-14deg) skewX(-10deg); animation: cwBreak .5s steps(3) 3; }
 .cwnt { position: fixed; left: 50%; top: 18%; z-index: 260; transform: translate(-50%, -20px); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; }
 .cwnt.on { opacity: 1; transform: translate(-50%, 0); }
 .cwnt-box { display: flex; gap: 12px; align-items: center; padding: 12px 18px; min-width: min(86vw, 380px); border-radius: 12px; background: #151515; border: 1px solid #ff2a3a; box-shadow: 0 0 30px rgba(255, 42, 58, .5); animation: cwBreak .4s steps(3) 2; }
@@ -2663,6 +2669,11 @@ function collect(c, forced = false) {
 function heal(c, n, src) {
   if (!alive(c) || n <= 0) return 0;
   if (S.rule === "noheal") { fx("word", { u: c.uid, t: "回復禁止", c: "#c9c6d6" }); return 0; }
+  if (cwWatch() && c.side === 0 && S.turnUid && ch(S.turnUid).side === 0) {   // 検知：回復の連続使用（同じターンに2回目の回復）→ ダメージに反転
+    if (S.cwHealT !== S.turnUid) { S.cwHealT = S.turnUid; S.cwHealA = []; }
+    const a = S.cwAct || 0; if (!S.cwHealA.includes(a)) S.cwHealA.push(a);
+    if (S.cwHealA.length >= 2) { if (S.cwHealW !== a) { S.cwHealW = a; cwDetect(["回復の連続使用を検知しました", "回復をダメージに反転します"]); } fx("word", { u: c.uid, t: "回復 反転", c: "#ff3a4a", so: true }); hurt(c, n, null, { pierce: true }); return 0; }
+  }
   const before = c.hp; c.hp = Math.min(c.max, c.hp + n); if (c.cwLink) cwLinkHp(c);
   if (c.abOff && c.hp >= c.max && !c.hacked && !c.wBanAb) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
   const got = c.hp - before;
@@ -3071,6 +3082,7 @@ function skillTargets(c, tg, sk) {
   }
 }
 function useSkill(c, sk, tgtUid) {
+  if (c && c.side === 0) S.cwAct = (S.cwAct || 0) + 1;
   const key = sKey(sk), freeKey = "sk:" + c.uid + ":" + key;
   if (c.side === 0 && S.memory === "chappy" && S.cwBug > 0 && !S.sim && tgtUid && RNG() < .4) { const L = skillTargets(c, sk.d.tg, sk); if (L.length) { const nt = pick(L); if (nt.uid !== tgtUid) { tgtUid = nt.uid; fx("word", { u: nt.uid, t: "対象ずれ", c: "#ff3a6a", so: true }); log(`バグ：対象が${nm(nt)}にずれた`, "e"); } } }
   const cost = costOf(c.side, sk.d.c, freeKey);
@@ -3612,6 +3624,7 @@ function canPlay(s, k, actor) {
   return cardTargets(s, k, actor).length > 0;
 }
 function playCard(s, kUid, tgtUid, actor, opt) {
+  if (s === 0) S.cwAct = (S.cwAct || 0) + 1;
   const sd = sideOf(s), i = sd.hand.findIndex(k => k.uid === kUid); if (i < 0) return;
   const k = sd.hand[i], d = CARDS[k.cid];
   const cost = cardCost(s, k);
@@ -3622,6 +3635,10 @@ function playCard(s, kUid, tgtUid, actor, opt) {
   }
   pay(s, cost, actor, "card:" + k.uid);
   sd.hand.splice(i, 1);
+  if (d.quick && s === 0 && cwWatch()) {   // 検知：トラップ → 即発動（ミスる）
+    fx("cast", { side: s, cid: k.cid, by: "誤作動", null: true }); if (actor) fx("word", { u: actor.uid, t: "トラップ 誤作動", c: "#ff3a4a", so: true });
+    log(`検知：トラップ「${d.n}」は伏せる前に即発動し、ミスした`, "e"); cwDetect(["トラップの設置を検知しました", "トラップを即発動します", `「${d.n}」はミスしました。`]); settle(); return;
+  }
   if (d.quick) {   // trap: set face down now (paid now), fires by itself on the other side's turn; the other side never sees it
     (sd.traps = sd.traps || []).push({ uid: k.uid, cid: k.cid });
     if (isMine(S.sides.indexOf(sd))) { if (!S.sim) sfx("menu"); fx("banner", { t: "TRAP SET", s: d.n, c: "#3dffb0" }); log(`${nm(actor)}：トラップ「${d.n}」を伏せた`, "a"); }
@@ -4591,8 +4608,9 @@ $("hand").addEventListener("scroll", () => { requestAnimationFrame(markFocus); h
 
 /* ---------- drawer: log / details / dev ---------- */
 function openDrawer(id) { for (const d of ["menu", "settings"]) $(d).classList.toggle("on", d === id); $("scrim").hidden = false; if (id === "menu") renderDrawer(); if (id === "settings") renderSettings(); }
-function closeDrawer() { $("menu").classList.remove("on"); $("settings").classList.remove("on"); $("scrim").hidden = true; }
-$("menuBtn").onclick = () => { sfx("click"); $("menu").classList.contains("on") ? closeDrawer() : openDrawer("menu"); };
+function closeDrawer() { if (S && S.cwPeek && $("menu").classList.contains("on") && cwWatch()) { S.cwPeek = false; cwBreakMenu(); } $("menu").classList.remove("on"); $("settings").classList.remove("on"); $("scrim").hidden = true; }
+$("dbody").addEventListener("scroll", () => { if (cwWatch() && $("menu").classList.contains("on")) S.cwPeek = true; }, { passive: true });   // 検知：メニューで詳細・ヒントをスクロールして確認
+$("menuBtn").onclick = () => { if ($("menuBtn").classList.contains("cw-broken")) { sfx("click"); wzGlitch(200); return; } sfx("click"); $("menu").classList.contains("on") ? closeDrawer() : openDrawer("menu"); };
 $("setBtn").onclick = () => { sfx("click"); $("settings").classList.contains("on") ? closeDrawer() : openDrawer("settings"); };
 $("scrim").onclick = closeDrawer;
 $("stListBtn").onclick = () => { const p = $("stPanel"); p.hidden = !p.hidden; sfx("click"); renderStPanel(); };
@@ -4931,8 +4949,9 @@ async function doTurn(uid, extra = false) {
   if (NET.on) await netMain(c);
   else if (mine && !S.auto) {
     UI.mode = "main"; render();
+    const tm = cwWatch() ? setTimeout(() => { if (UI.resolve && S.turnUid === c.uid && S.winner === null && UI.mode === "main") { cwDetect(["60秒以上の思考を検知しました", "ターンを強制終了します"]); log("検知：思考時間60秒超過 → ターン強制終了", "e"); cancelTarget(); finishMain(); } }, 60000) : 0;   // 検知：60秒以上の思考
     await new Promise(res => { UI.resolve = res; });
-    cancelTarget();
+    clearTimeout(tm); cancelTarget();
   } else await cpuMain(c);
   return endTurn(c);
 }
@@ -4997,6 +5016,11 @@ async function endTurn(c) {
   if (c.brainwash === "use") { for (const x of Object.values(S.c)) x.brainwashed = false; c.stolenVia = null; }
   if (c.flipped) { c.side = c.homeSide; c.flipped = false; c.brainwashed = false; fx("word", { u: c.uid, t: "魅了が解けた", c: "#9fd8ff" }); }
   ugAdd(c, "turnEnd");
+  if (cwWatch() && c.side === 0 && S.turnUid === c.uid && S.winner === null) {   // 検知：手札の溜め込み（6枚以上でターン終了）→ ランダムに2枚破壊（捨てられないカードは除く）
+    const sd = sideOf(0), L = sd.hand.filter(k => !CARDS[k.cid].stick);
+    if (sd.hand.length >= 6 && L.length) { const del = shuffle(L).slice(0, 2); for (const k of del) { sd.hand.splice(sd.hand.indexOf(k), 1); fx("cast", { side: 0, cid: k.cid, by: "破壊", null: true }); }
+      log(`検知：手札の溜め込み → 「${del.map(k => CARDS[k.cid].n).join("」「")}」を破壊`, "e"); cwDetect(["手札の溜め込みを検知しました", `手札を${del.length}枚破壊します`]); }
+  }
   if (S.cwBug > 0 && c.side === 0 && !c.flipped && S.turnUid === c.uid) { S.cwBug--; if (!S.cwBug) { document.body.classList.remove("cw-bug"); log("バグが収まった", "r"); } }
   endTurnState(c);
   await playFx();
@@ -5082,6 +5106,7 @@ let LAST = null;
 async function start(ally, enemy, opt = {}) {
   CUTSEEN.clear(); if (typeof dvmStop === "function" && !DVM.paused) dvmStop(400, true);
   LAST = { ally, enemy, opt };
+  $("menuBtn").classList.remove("cw-broken"); $("menuBtn").disabled = false;
   if (!opt.dev && !NET.on) { const L = cwLocked(), bad = ally.filter(id => L.includes(id)); if (bad.length) { cwDeletedNotice(bad); return; } }   // チャッピー＆ウィザーで削除されたキャラは使えない
   document.querySelectorAll(".result,.modal").forEach(x => x.remove());
   $("devset") && $("devset").remove();
@@ -6266,6 +6291,31 @@ const cwFoes = () => aliveOf(0).filter(targetable);
 const cwCol = c => S && S.cwPhase2 ? "#ff2a3a" : c && c.id === "chappy" ? "#d77bff" : "#4fd8ff";
 CARDS.cw_bug = { n: "ギミック［容量圧迫］", k: "特別", c: 0, q: 0, tg: "never", stick: true, t: "ステージギミック。手札の容量を奪う（使えない・捨てられない）" };
 CARD_FX.cw_bug = () => {};
+/* 検知システム：引っかかる行動をすると、Claudeが検知して罰を与える（小さいチャットログで通知・止まらない） */
+const cwWatch = () => !!(S && S.memory === "chappy" && !S.dev && !S.auto && !S.sim && !SIMRUN && S.winner === null && !NET.on);
+function cwDetect(lines) {
+  if (SIMRUN) return;
+  let box = document.querySelector(".cwdt");
+  if (!box) { box = document.createElement("div"); box.className = "cwdt"; box.innerHTML = `<div class="cwdev-ch"><i></i>Claude<span>detection system</span></div><div class="cwdt-log"></div>`; document.body.append(box); }
+  const lg = box.querySelector(".cwdt-log"); box.classList.add("on"); cwAlarm(.5); sgFlash("#ff0018", .3, .25);
+  const now = Date.now(), t0 = Math.max(0, (cwDetect.at || 0) - now); cwDetect.at = now + t0 + lines.length * 450;   // 続けて検知したら順番に流す
+  lines.forEach((t, i) => setTimeout(() => { const m = document.createElement("div"); m.className = "cwdev-m" + (/検知/.test(t) ? " warn" : ""); m.innerHTML = `<em>Claude</em><p></p>`; m.querySelector("p").textContent = t; lg.append(m); while (lg.children.length > 6) lg.firstChild.remove(); sfx("count", i); }, t0 + i * 450));
+  clearTimeout(cwDetect.t); cwDetect.t = setTimeout(() => { box.classList.remove("on"); setTimeout(() => { if (!box.classList.contains("on")) lg.innerHTML = ""; }, 500); }, 1800 + t0 + lines.length * 450);
+}
+function cwBreakMenu() {
+  const b = $("menuBtn"); b.classList.add("cw-broken"); b.disabled = true; sgSe("brk", .9); sgShake("l"); wzGlitch(500);
+  cwDetect(["メニューでの詳細・ヒントの確認を検知しました", "メニューボタンを破壊します"]); log("検知：詳細・ヒントの確認 → メニューボタンが破壊された", "e");
+}
+/* 被り検知：チームに同じキャラ（表と裏を含む）がいると、チャッピーが強制的にロストさせる */
+async function cwDupCheck() {
+  const seen = new Set(), dup = [];
+  for (const c of members(0)) { if (c.lost) continue; if (seen.has(c.id)) dup.push(c); else seen.add(c.id); }
+  if (!dup.length) return;
+  await cwDevCard(["同じキャラの被りを検知しました", "チャッピーが強制ロストを実行します", { cmd: `chappy --force-lost --duplicate ${dup.map(c => c.id).join(" ")}`, fx: () => { for (const c of dup) { const el = elOf(c.uid); if (el) retrig(el, "recoil"); } } }, `${dup.map(fullName).join("・")}はロストしました。`],
+    { tg: dup.map(c => ({ h: "DUPLICATE", n: fullName(c), w: "force lost" })) });
+  for (const c of dup) { fx("word", { u: c.uid, t: "被り：強制ロスト", c: "#ff3a4a", so: true }); lose(c); log(`検知：被り → ${nm(c)}が強制ロスト`, "e"); }
+  settle(); render(); await playFx();
+}
 /* データベース強制削除：チャッピー＆ウィザーで降参・敗北すると、その戦闘の3人がどのフィールドでも使えなくなる（勝てば復元／設定のイベントコード［GPT RESET］で解除） */
 const CW_LOCK_KEY = "selectearCwLock";
 function cwLocked() { try { return JSON.parse(localStorage.getItem(CW_LOCK_KEY) || "[]"); } catch { return []; } }
@@ -6523,6 +6573,7 @@ function cwDevCard(lines, opt = {}) {
 /* 最初のターン：開発者モードを実行（abilityを中央に置いて破壊／装備・スーパーアーマーも破壊）。バトル中ずっと */
 async function cwDevStart() {
   if (S.cwDevDone) return; S.cwDevDone = true;
+  await cwDupCheck(); if (S.winner !== null) return;
   const mine = members(0);
   const eq = mine.filter(c => c.eqT && Object.values(c.eqT).some(v => v)), sa = mine.filter(c => c.superArmor);
   const tg = mine.map(c => ({ h: "ABILITY", n: CH[c.id].ab.n, w: fullName(c) }));
