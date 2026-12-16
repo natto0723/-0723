@@ -1552,14 +1552,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const all = store.get("selectearNullVisit", {}), r = all[slot] || {}, now = Date.now(), day = new Date().toDateString();
     const first = !r.at, long = r.at && now - r.at > 3 * 864e5;
     r.today = r.day === day ? (r.today || 0) + 1 : 1; r.day = day; r.at = now; all[slot] = r; store.set("selectearNullVisit", all);
-    const c = chips();
-    if (first) return ["enter_first"];
-    if (c === Infinity) return ["enter_inf"];
-    if (long) return ["enter_long"];
-    if (r.today >= 2) return ["enter_again", { n: r.today }];
-    if (c >= 10000) return ["enter_rich"];
-    if (c < 100) return ["enter_broke"];
-    return ["enter"];
+    const c = chips(), t = r.today;
+    if (first) return ["enter_first", null, t];
+    if (c === Infinity) return ["enter_inf", null, t];
+    if (long) return ["enter_long", null, t];
+    if (r.today >= 2) return ["enter_again", { n: r.today }, t];
+    if (c >= 10000) return ["enter_rich", null, t];
+    if (c < 100) return ["enter_broke", null, t];
+    return ["enter", null, t];
   }
   function nlTimeKey() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "time_morning" : h < 17 ? "time_day" : h < 20 ? "time_evening" : "time_night"; }
   // 入店のあとの一言：季節イベントの期間中は季節ネタ、普段は時間帯か雑談を半々
@@ -1569,9 +1569,11 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (s) return s.key;
     return Math.random() < .5 && NL.daily ? "daily" : nlTimeKey();
   }
-  // 入店：毎回カウンター越しの会話から始める（入店セリフ→あとの一言→売り場を見る／話す）
+  // 入店：その日の初回はカウンター越しの会話から始める（入店セリフ→あとの一言→売り場を見る／話す）
   function nlEnter() {
-    const [k, v] = nlEnterKey(); $("nlBub").hidden = true;
+    const [k, v, today] = nlEnterKey(); $("nlBub").hidden = true;
+    // その日の2回目以降は会話画面を出さず、売り場で右下のミニキャラが一言
+    if (today > 1) { nlRoomClose(true); setTimeout(() => { if ($("shop").classList.contains("on")) nlSay(k, v); }, 450); return; }
     const lines = [nlPick(k, v), nlPick(nlAfterKey())].filter(Boolean);
     nlRoomShow();
     nl.endT = setTimeout(() => { if (!$("shop").classList.contains("on") || $("nlRoom").hidden) return;
