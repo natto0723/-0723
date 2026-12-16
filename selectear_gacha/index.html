@@ -549,6 +549,120 @@ body.p005 [data-holo="dev"], body.p005 [data-g="dev"] { display: none !important
 .holo.go .proj { animation: holoGo .7s ease-in forwards !important; }
 /* while a battle is on top, the page underneath stops drawing (its looping animations cost frames) */
 body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-play-state: paused !important; }
+/* ===== TOWN / SHOP ===== */
+#town, #shop { --cy: #5ff3ff; --cv: #b48cff; background: radial-gradient(ellipse at 50% 120%, #123a52 0%, #0a1024 45%, #05040b 80%); }
+#town::before, #shop::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(95, 243, 255, .05) 0 1px, transparent 1px 64px), repeating-linear-gradient(0deg, rgba(95, 243, 255, .04) 0 1px, transparent 1px 64px); mask: linear-gradient(180deg, transparent 0%, #000 55%); -webkit-mask: linear-gradient(180deg, transparent 0%, #000 55%); pointer-events: none; }
+#town::after, #shop::after { content: ""; position: absolute; left: 50%; bottom: -30vh; width: 150vw; height: 60vh; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(95, 243, 255, .22), transparent 65%); pointer-events: none; }
+.chipbal { position: absolute; z-index: 21; top: calc(60px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 5px; border-radius: 999px; background: linear-gradient(90deg, rgba(8, 12, 28, .92), rgba(30, 16, 56, .92)); border: 1px solid rgba(95, 243, 255, .5); box-shadow: 0 0 18px rgba(95, 243, 255, .25), inset 0 0 12px rgba(180, 140, 255, .18); }
+.chipbal img { width: 30px; height: 30px; border-radius: 50%; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .6)); animation: chipSpin 6s ease-in-out infinite; }
+.chipbal b { font: 900 17px var(--font-sf); letter-spacing: .06em; color: #fff; text-shadow: 0 0 10px rgba(95, 243, 255, .8); min-width: 48px; text-align: right; }
+.chipbal small { font: 700 10px var(--font-sf); letter-spacing: .2em; color: var(--cy); }
+.chipbal.bump b { animation: chipBump .5s ease; }
+.chipbal.inf b { font-size: 22px; background: linear-gradient(90deg, #ff7ad9, #ffe066, #6effc1, #6ec8ff, #c69bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes chipSpin { 0%, 70%, 100% { transform: rotateY(0); } 85% { transform: rotateY(180deg); } }
+@keyframes chipBump { 30% { transform: scale(1.25); color: #ff8fa3; } }
+.ic-chip { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.22em; border-radius: 50%; background: url(img/chip.webp) center / cover; }
+/* town */
+.town-row { position: absolute; inset: 110px 20px 60px; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 5vw, 70px); }
+.fac { position: relative; width: min(34vw, 300px); aspect-ratio: 3 / 3.4; border: 0; padding: 0; cursor: pointer; background: none; display: grid; place-items: end center; }
+.fac .glass { position: absolute; inset: 8% 10% 22%; border-radius: 22px 22px 8px 8px; background: linear-gradient(180deg, rgba(95, 243, 255, .1), rgba(180, 140, 255, .14)); border: 1px solid color-mix(in srgb, var(--fc) 70%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--fc) 35%, transparent), inset 0 0 40px color-mix(in srgb, var(--fc) 20%, transparent); overflow: hidden; }
+.fac .glass::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 4px), linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .22) 45%, transparent 55%); background-size: 100% 100%, 300% 100%; animation: facShine 4.5s ease-in-out infinite; }
+@keyframes facShine { 0% { background-position: 0 0, 120% 0; } 60%, 100% { background-position: 0 0, -120% 0; } }
+.fac .ico { position: absolute; left: 50%; top: 22%; width: 52%; transform: translateX(-50%); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--fc) 80%, transparent)); animation: holoFloat 4s ease-in-out infinite; }
+.fac .ico.big { font: 900 clamp(40px, 9vw, 86px)/1 var(--font-sf); color: var(--fc); text-align: center; width: auto; }
+.fac .base { position: absolute; left: 6%; right: 6%; bottom: 6%; height: 18%; border-radius: 12px; background: linear-gradient(180deg, #1c2340, #0a0d1c); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 -2px 0 color-mix(in srgb, var(--fc) 70%, transparent) inset; display: grid; place-items: center; text-align: center; }
+.fac .base b { font: 900 clamp(14px, 2.4vw, 20px) var(--font-sf); letter-spacing: .22em; color: #fff; text-shadow: 0 0 12px var(--fc); }
+.fac .base small { display: block; font: 700 11px var(--font-body); color: var(--fc); letter-spacing: .12em; }
+.fac:hover .glass { box-shadow: 0 0 50px color-mix(in srgb, var(--fc) 60%, transparent), inset 0 0 50px color-mix(in srgb, var(--fc) 30%, transparent); }
+.fac:active { transform: scale(.97); }
+.fac.lock { cursor: default; filter: grayscale(.7) brightness(.7); }
+.fac.lock .soon { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-8deg); padding: 4px 12px; border: 2px solid #fff; font: 900 13px var(--font-sf); letter-spacing: .2em; background: rgba(0, 0, 0, .6); }
+.town-hint { position: absolute; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); text-align: center; font: 700 12px var(--font-body); color: var(--dim); }
+/* shop */
+.sh-wrap { position: absolute; inset: calc(108px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: 168px 1fr; gap: 14px; z-index: 2; }
+.sh-rail { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.sh-rail button { position: relative; text-align: left; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(95, 243, 255, .2); background: rgba(8, 12, 28, .7); cursor: pointer; transition: background .2s, border-color .2s; }
+.sh-rail button b { display: block; font: 900 12px var(--font-sf); letter-spacing: .14em; color: #fff; }
+.sh-rail button small { display: block; font: 700 10.5px var(--font-body); color: var(--dim); margin-top: 2px; }
+.sh-rail button[aria-pressed="true"] { border-color: var(--cy); background: linear-gradient(90deg, rgba(95, 243, 255, .25), rgba(180, 140, 255, .15)); box-shadow: 0 0 14px rgba(95, 243, 255, .3); }
+.sh-rail button[aria-pressed="true"]::before { content: ""; position: absolute; left: -1px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--cy); box-shadow: 0 0 8px var(--cy); }
+.sh-rail .inv { margin-top: auto; border-color: rgba(242, 193, 78, .5); }
+.sh-rail .inv[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(90deg, rgba(242, 193, 78, .28), rgba(180, 140, 255, .12)); }
+.sh-rail .inv[aria-pressed="true"]::before { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.sh-rail .inv i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff3b6b; font: 900 11px/20px var(--font-sf); font-style: normal; text-align: center; }
+.sh-main { position: relative; overflow-y: auto; overflow-x: hidden; padding: 2px 4px 20px 2px; }
+.sh-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.sh-head b { font: 900 18px var(--font-sf); letter-spacing: .2em; color: #fff; text-shadow: 0 0 12px var(--cy); }
+.sh-head small { font: 700 12px var(--font-body); color: var(--dim); }
+.sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pd { position: relative; display: flex; flex-direction: column; text-align: left; padding: 0; border-radius: 14px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--rc) 55%, transparent); background: linear-gradient(180deg, rgba(14, 18, 40, .95), rgba(8, 6, 20, .95)); cursor: pointer; transition: transform .18s, box-shadow .18s; animation: pdIn .4s ease both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes pdIn { from { opacity: 0; transform: translateY(10px); } }
+.pd:hover { transform: translateY(-3px); box-shadow: 0 8px 24px color-mix(in srgb, var(--rc) 40%, transparent); }
+.pd:active { transform: scale(.97); }
+.pd .art { position: relative; aspect-ratio: 4 / 3.2; overflow: hidden; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--rc) 45%, transparent), transparent 70%); }
+.pd .art img { position: absolute; left: 50%; bottom: 0; height: 96%; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--rc) 70%, transparent)); }
+.pd .art::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -10px; height: 22px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc) 90%, #fff), transparent 70%); opacity: .7; }
+.pd .rar { position: absolute; z-index: 1; left: 8px; top: 8px; padding: 2px 7px; border-radius: 5px; font: 900 9.5px var(--font-sf); letter-spacing: .14em; background: color-mix(in srgb, var(--rc) 85%, #000); color: #fff; }
+.pd .tag { position: absolute; z-index: 1; right: 8px; top: 8px; padding: 2px 7px; border-radius: 5px; font: 700 10px var(--font-body); background: rgba(0, 0, 0, .7); border: 1px solid rgba(255, 255, 255, .3); }
+.pd .tx { padding: 8px 10px 10px; display: grid; gap: 2px; }
+.pd .tx small { font: 900 9.5px var(--font-sf); letter-spacing: .16em; color: var(--dim); }
+.pd .tx b { font: 900 13.5px var(--font-body); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd .pr { margin-top: 4px; display: flex; align-items: center; gap: 5px; font: 900 15px var(--font-sf); color: #fff; }
+.pd .pr.short { color: #ff8fa3; }
+.pd.off { cursor: default; filter: grayscale(.6) brightness(.7); }
+.pd.off:hover { transform: none; box-shadow: none; }
+.pd.own .pr { color: #7dffb5; font-size: 12px; font-family: var(--font-body); }
+/* inventory */
+.iv-sec { margin: 4px 0 16px; }
+.iv-sec h4 { margin: 0 0 8px; font: 900 12px var(--font-sf); letter-spacing: .22em; color: var(--gold); }
+.iv-empty { padding: 30px; text-align: center; color: var(--dim); font-size: 13px; border: 1px dashed rgba(255, 255, 255, .2); border-radius: 14px; }
+.iv-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(14, 18, 40, .85); border: 1px solid rgba(255, 255, 255, .1); margin-bottom: 6px; }
+.iv-row img { width: 46px; height: 46px; object-fit: contain; }
+.iv-row b { flex: 1; font-size: 13px; } .iv-row em { font: 900 14px var(--font-sf); font-style: normal; color: var(--cy); }
+.iv-row button { height: 34px; padding: 0 14px; border-radius: 9px; border: 0; background: linear-gradient(90deg, #4fd8ff, #b48cff); color: #08061a; font: 900 12px var(--font-body); cursor: pointer; }
+.iv-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.iv-card { position: relative; aspect-ratio: 5 / 7; border-radius: 9px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--tc) 70%, transparent); background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--tc) 40%, transparent), #0b0a18 70%); }
+.iv-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.iv-card span { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 3px; font: 700 10px var(--font-body); text-align: center; background: linear-gradient(0deg, rgba(0, 0, 0, .9), transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iv-card i { position: absolute; right: 4px; top: 4px; padding: 0 5px; border-radius: 6px; background: rgba(0, 0, 0, .75); font: 900 11px var(--font-sf); font-style: normal; color: var(--cy); }
+/* dialog */
+.shdlg { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; background: rgba(3, 2, 10, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: sceneIn .25s ease; }
+.shbox { position: relative; width: min(520px, 92vw); max-height: 90vh; overflow-y: auto; padding: 20px; border-radius: 18px; background: linear-gradient(180deg, rgba(16, 20, 44, .98), rgba(10, 6, 24, .98)); border: 1px solid rgba(95, 243, 255, .45); box-shadow: 0 0 40px rgba(95, 243, 255, .2); animation: boxIn .35s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes boxIn { from { transform: scale(.9); opacity: 0; } }
+.shbox .stp { display: flex; gap: 6px; margin-bottom: 12px; } .shbox .stp i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .15); } .shbox .stp i.on { background: var(--cy, #5ff3ff); box-shadow: 0 0 6px #5ff3ff; }
+.shbox .top { display: flex; gap: 14px; align-items: center; }
+.shbox .top .art { flex: 0 0 120px; height: 120px; border-radius: 14px; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--rc) 50%, transparent), rgba(255, 255, 255, .03) 70%); border: 1px solid color-mix(in srgb, var(--rc) 50%, transparent); overflow: hidden; }
+.shbox .top .art img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.shbox h3 { margin: 0; font: 900 19px var(--font-body); } .shbox h3 + small { display: block; font: 900 10.5px var(--font-sf); letter-spacing: .18em; color: var(--dim); margin-top: 3px; }
+.shbox p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ice); }
+.shbox .bill { margin: 14px 0 4px; display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .1); }
+.shbox .bill div { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--dim); }
+.shbox .bill div b { font: 900 16px var(--font-sf); color: #fff; } .shbox .bill .after b { color: var(--cy); } .shbox .bill .ng b { color: #ff6b8a; }
+.shbox .bill hr { width: 100%; border: 0; border-top: 1px dashed rgba(255, 255, 255, .2); margin: 2px 0; }
+.shbox .warn { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(255, 59, 107, .14); border: 1px solid rgba(255, 59, 107, .5); color: #ffb3c4; font-size: 12.5px; font-weight: 700; text-align: center; }
+.shbox .acts { display: flex; gap: 10px; margin-top: 16px; } .shbox .acts button { flex: 1; height: 46px; border-radius: 12px; font: 900 14px var(--font-body); cursor: pointer; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); }
+.shbox .acts .pri { border: 0; background: linear-gradient(90deg, #4fd8ff, #b48cff); color: #08061a; box-shadow: 0 0 18px rgba(95, 243, 255, .45); }
+.shbox .acts .pri:disabled { filter: grayscale(1) brightness(.6); box-shadow: none; cursor: default; }
+.shbox.done { border-color: rgba(76, 217, 100, .7); box-shadow: 0 0 40px rgba(76, 217, 100, .25); text-align: center; }
+.shbox .badge { display: inline-block; padding: 5px 14px; border-radius: 999px; background: rgba(76, 217, 100, .15); border: 1px solid rgba(76, 217, 100, .6); color: #6dff8f; font: 900 12px var(--font-sf); letter-spacing: .2em; animation: chipBump .6s ease; }
+.shbox.done .art { margin: 14px auto 6px; width: 150px; height: 150px; border-radius: 16px; display: grid; place-items: center; background: radial-gradient(ellipse, color-mix(in srgb, var(--rc) 50%, transparent), transparent 70%); animation: gotIn .6s cubic-bezier(.2, 1.5, .4, 1); } .shbox.done .art img { max-width: 100%; max-height: 100%; object-fit: contain; }
+@keyframes gotIn { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
+/* pack open */
+.pk-row { display: flex; justify-content: center; gap: 10px; margin: 16px 0 6px; flex-wrap: wrap; perspective: 900px; }
+.pk-c { position: relative; width: 82px; aspect-ratio: 5 / 7; cursor: pointer; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); border: 0; padding: 0; background: none; }
+.pk-c.open { transform: rotateY(180deg); cursor: default; }
+.pk-c > i { position: absolute; inset: 0; border-radius: 9px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.pk-c .bk { background: url(img/chip.webp) center / 60% no-repeat, linear-gradient(135deg, #2a1c5c, #0d2a44); border: 1px solid rgba(95, 243, 255, .6); box-shadow: 0 0 14px rgba(95, 243, 255, .3); animation: pkWiggle 1.6s ease-in-out infinite; }
+.pk-c .fr { transform: rotateY(180deg); border: 1px solid color-mix(in srgb, var(--tc) 80%, transparent); background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--tc) 50%, transparent), #0b0a18 70%); box-shadow: 0 0 16px color-mix(in srgb, var(--tc) 60%, transparent); }
+.pk-c .fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pk-c .fr span { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 3px 3px; font: 700 9.5px var(--font-body); text-align: center; background: linear-gradient(0deg, rgba(0, 0, 0, .9), transparent); white-space: nowrap; overflow: hidden; }
+.pk-c .fr em { position: absolute; left: 4px; top: 4px; padding: 1px 5px; border-radius: 5px; background: #ff3b6b; font: 900 9px var(--font-sf); font-style: normal; }
+@keyframes pkWiggle { 50% { transform: translateY(-3px); } }
+#town, #shop { overflow: clip; }
+.fac .ico.big { font-size: clamp(22px, 4.2vw, 48px); top: 32%; }
+.fac .base b { white-space: nowrap; font-size: clamp(11px, 2vw, 20px); letter-spacing: .16em; } .fac .base small { white-space: nowrap; font-size: clamp(9px, 1.4vw, 11px); } .fac .base { height: 20%; }
+@media (max-height: 600px) { .sh-wrap { top: calc(100px + env(safe-area-inset-top, 0px)); } .sh-rail { gap: 4px; } .sh-rail button { padding: 6px 10px; } .sh-rail button small { display: none; } .sh-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); } .pd .art { aspect-ratio: 4 / 2.7; } .town-row { inset: 96px 10px 40px; } .fac { width: min(30vw, 46vh, 260px); } }
+@media (max-width: 700px) { .sh-wrap { grid-template-columns: 120px 1fr; gap: 10px; } .sh-rail button small { display: none; } .sh-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 9px; } .town-row { inset: 100px 10px 50px; } }
 </style>
 
 <!-- HOLOGRAM SELECT -->
@@ -583,15 +697,42 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       <span class="proj"><img src="img/holo_online.webp" alt=""><i class="scan"></i></span>
       <span class="lab"><b>ONLINE</b><small>オンライン ・ ルームマッチ</small></span>
     </button>
-    <button class="holo" type="button" data-holo="dev" style="--hc:#dfe6f0">
+    <button class="holo" type="button" data-holo="town" style="--hc:#5ff3ff">
       <span class="beam" aria-hidden="true"></span>
       <span class="pad" aria-hidden="true"></span>
-      <span class="proj"><img src="img/holo_dev.webp" alt=""><i class="scan"></i></span>
-      <span class="lab"><b>DEVELOPER</b><small>開発者</small></span>
+      <span class="proj"><img src="img/chip_l.webp" alt="" style="object-fit:contain;padding:12% 6%"><i class="scan"></i></span>
+      <span class="lab"><b>TOWN</b><small>タウン ・ ショップ</small></span>
     </button>
   </div>
   <p class="holo-hint">投影したいホログラムをタップ</p>
 </section>
+
+<!-- TOWN：ショップ・ゲームコーナー -->
+<section class="scene" id="town" aria-label="タウン">
+  <div class="topbar">
+    <button class="btn-s" type="button" id="townBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
+    <div class="place"><b>TOWN</b><small>ショップ ・ ゲームコーナー</small></div>
+    <span style="width:74px"></span>
+  </div>
+  <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
+  <div class="town-row">
+    <button class="fac" type="button" id="facShop" style="--fc:#5ff3ff"><span class="glass"></span><img class="ico" src="img/chip_l.webp" alt=""><span class="base"><span><b>SHOP</b><small>ショップ</small></span></span></button>
+    <button class="fac lock" type="button" id="facGame" style="--fc:#ff7ad9"><span class="glass"></span><span class="ico big">GAME</span><span class="soon">COMING SOON</span><span class="base"><span><b>GAME CORNER</b><small>ゲームコーナー（準備中）</small></span></span></button>
+  </div>
+  <p class="town-hint">行きたい施設をタップ</p>
+</section>
+
+<!-- SHOP -->
+<section class="scene" id="shop" aria-label="ショップ">
+  <div class="topbar">
+    <button class="btn-s" type="button" id="shopBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
+    <div class="place"><b>SELECTEAR SHOP</b><small>総合マーケット</small></div>
+    <span style="width:74px"></span>
+  </div>
+  <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
+  <div class="sh-wrap"><nav class="sh-rail" id="shRail" aria-label="カテゴリー"></nav><div class="sh-main" id="shMain"></div></div>
+</section>
+<div class="shdlg" id="shDlg" hidden></div>
 
 <!-- MEMORY: story battles with special rules -->
 <section class="scene" id="memory" aria-label="メモリー">
@@ -736,12 +877,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <button type="button" class="gitem" data-g="holo">✦ ホログラム選択へ</button>
   <button type="button" class="gitem" data-g="menu">🎰 ガチャ選択へ</button>
   <button type="button" class="gitem" data-g="memory">🕯 メモリー（ストーリーバトル）</button>
+  <button type="button" class="gitem" data-g="town">🏙 タウン（ショップ）</button>
   <button type="button" class="gitem" data-g="dev">🛠 開発者モード</button>
   <form class="gev" id="gEvForm" autocomplete="off"><label for="gEvIn">🎫 イベントコード</label><div><input id="gEvIn" type="text" placeholder="コードを入力" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24"><button type="submit">送信</button></div><p id="gEvMsg" aria-live="polite"></p></form>
 </div>
 <!-- battle / developer mode: the battle engine, effects and sounds from the old SELECTEAR build -->
 <div class="battleLayer" id="battleLayer" hidden><iframe id="battleFrame" title="バトル" allow="autoplay"></iframe></div>
 
+<script src="shop_data.js"></script>
 <script>
 (() => {
   "use strict";
@@ -872,7 +1015,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   /* =========================================================
      SOUND
      ========================================================= */
-  const SE = {}; for (const k of ["fly", "decide", "switch", "tap", "gamestart", "holo", "confirm", "attr", "reveal", "open", "cutin"]) { SE[k] = new Audio(A(`se_${k}.mp3`)); SE[k].preload = "auto"; }
+  const SE = {}; for (const k of ["fly", "decide", "switch", "tap", "gamestart", "holo", "confirm", "attr", "reveal", "open", "cutin", "coin_scatter1", "coin_scatter3", "money_drop"]) { SE[k] = new Audio(A(`se_${k}.mp3`)); SE[k].preload = "auto"; }
   function se(k) { if (!st.sound) return; try { const a = SE[k].cloneNode(); a.volume = Math.min(1, st.vol / 100); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch {} }
   // ① played while the hologram is up (stopped once the card is confirmed)
   let holoEl = null;
@@ -884,7 +1027,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
+  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
 
   /* =========================================================
      MENU
@@ -1251,7 +1394,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     se("fly"); buzz([30, 30, 60]); h.classList.add("go");
     const k = h.dataset.holo;
     setTimeout(() => { flash();
-      if (k === "memory") openMemory(); else if (k === "dev") { if (isPlayer()) { holoReset(); return; } openBattle("dev", "holo"); } else if (k === "custom") openBattle("custom", "holo"); else if (k === "online") openBattle("online", "holo"); else show("menu");
+      if (k === "town") openTown(); else if (k === "memory") openMemory(); else if (k === "dev") { if (isPlayer()) { holoReset(); return; } openBattle("dev", "holo"); } else if (k === "custom") openBattle("custom", "holo"); else if (k === "online") openBattle("online", "holo"); else show("menu");
     }, reduce ? 0 : 600);
   });
   function holoReset() { holoBusy = false; document.querySelector(".holos").classList.remove("busy"); document.querySelectorAll(".holo.go").forEach(x => x.classList.remove("go")); }
@@ -1296,6 +1439,128 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     } catch {}
   }
   let pushT = 0; addEventListener("storage", e => { if (slot === "001" && SLOT_KEYS.includes(e.key)) { clearTimeout(pushT); pushT = setTimeout(sharedPush, 800); } });
+
+  /* ===== チップ（ゲーム内共通通貨）とショップ =====
+     セーブデータ（ログイン番号）ごとに別々。001［開発者共有データ］だけはチップ無限で減らない。
+     チップ：selectearChips = { "000": 1000, ... }（初期1,000）／所持品：selectearInv = { "000": { own, cards, packs, bought, hist } } */
+  const CHIP_START = 1000, CHIP_INF = "001";
+  const chips = () => slot === CHIP_INF ? Infinity : (store.get("selectearChips", {})[slot] ?? CHIP_START);
+  const setChips = n => { if (slot === CHIP_INF) return; const m = store.get("selectearChips", {}); m[slot] = Math.max(0, Math.floor(n)); store.set("selectearChips", m); };
+  const fmtChip = n => n === Infinity ? "∞" : Math.floor(n).toLocaleString();
+  const invGet = () => { const a = store.get("selectearInv", {}), v = a[slot] || {}; return { own: v.own || {}, cards: v.cards || {}, packs: v.packs || {}, bought: v.bought || {}, hist: v.hist || [] }; };
+  const invSet = v => { const a = store.get("selectearInv", {}); a[slot] = v; store.set("selectearInv", a); };
+  const PRODUCTS = (window.SHOP_PRODUCTS || []), CATS = (window.SHOP_CATS || [{ id: "ALL", jp: "すべて" }]);
+  const RCOL = { NORMAL: "#7fa8ff", RARE: "#5ff3ff", EPIC: "#c69bff", LIMITED: "#ff7ad9" };
+  const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let shCat = "ALL", shInv = false, shownChip = null;
+  function paintChips(bump) {
+    const n = chips();
+    for (const el of document.querySelectorAll("[data-chipbal]")) {
+      el.classList.toggle("inf", n === Infinity); const b = el.querySelector("b");
+      if (n === Infinity || shownChip === null || shownChip === Infinity || !bump) b.textContent = fmtChip(n);
+      else { const from = shownChip, t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 600); b.textContent = fmtChip(from + (n - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+      if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+    }
+    shownChip = n;
+  }
+  // 商品が今どういう状態か（購入できるか）
+  function pState(p) {
+    const iv = invGet();
+    if (!p.enabled) return { ng: "準備中", tag: "準備中" };
+    if (p.kind === "once" && iv.own[p.product_id]) return { ng: "所持済み（再購入できません）", tag: "所持済み", own: true };
+    if (p.stock >= 0 && (iv.bought[p.product_id] || 0) >= p.stock) return { ng: "売り切れ", tag: "SOLD OUT" };
+    if (p.currency !== "CHIP") return { ng: "交換ポイントが足りません", tag: "準備中" };
+    const left = p.stock >= 0 ? p.stock - (iv.bought[p.product_id] || 0) : -1;
+    if (chips() < p.price) return { ng: "チップが足りません", short: true, tag: left >= 0 ? `残り${left}` : "" };
+    return { tag: left >= 0 ? `残り${left}` : p.kind === "consumable" && iv.own[p.product_id] ? `所持 ${iv.own[p.product_id]}` : "" };
+  }
+  const priceHtml = p => p.currency === "CHIP" ? `<i class="ic-chip"></i>${p.price.toLocaleString()}` : `${p.price.toLocaleString()} pt`;
+  function openTown() { closePops(); paintChips(); show("town"); }
+  function openShop() { shInv = false; paintShop(); paintChips(); show("shop"); }
+  function paintShop() {
+    const iv = invGet(), packN = Object.values(iv.packs).reduce((a, b) => a + b, 0);
+    $("shRail").innerHTML = CATS.map(c => `<button type="button" data-cat="${c.id}" aria-pressed="${!shInv && shCat === c.id}"><b>${c.id}</b><small>${c.jp}</small></button>`).join("")
+      + `<button type="button" class="inv" data-cat="INV" aria-pressed="${shInv}"><b>INVENTORY</b><small>所持品</small>${packN ? `<i>${packN}</i>` : ""}</button>`;
+    for (const b of $("shRail").querySelectorAll("[data-cat]")) b.onclick = () => { se("tap"); if (b.dataset.cat === "INV") shInv = true; else { shInv = false; shCat = b.dataset.cat; } paintShop(); $("shMain").scrollTop = 0; };
+    if (shInv) return paintInv(iv);
+    const cat = CATS.find(c => c.id === shCat) || CATS[0], list = PRODUCTS.filter(p => shCat === "ALL" || p.category === shCat);
+    $("shMain").innerHTML = `<div class="sh-head"><b>${cat.id}</b><small>${cat.jp} ・ ${list.length}点</small></div><div class="sh-grid">${list.map((p, i) => {
+      const st = pState(p);
+      return `<button type="button" class="pd${!p.enabled || st.tag === "SOLD OUT" ? " off" : ""}${st.own ? " own" : ""}" data-pid="${p.product_id}" style="--rc:${RCOL[p.rarity] || "#7fa8ff"};--i:${i}">
+        <span class="art"><img src="${A(p.art)}" alt="" loading="lazy"></span><span class="rar">${p.rarity}</span>${st.tag ? `<span class="tag">${st.tag}</span>` : ""}
+        <span class="tx"><small>${p.category} ・ ${escH(p.name)}</small><b>${escH(p.jp)}</b><span class="pr${st.short ? " short" : ""}">${st.own ? "✓ 所持済み" : priceHtml(p)}</span></span></button>`; }).join("")}</div>`;
+    for (const b of $("shMain").querySelectorAll("[data-pid]")) b.onclick = () => { const p = PRODUCTS.find(x => x.product_id === b.dataset.pid); if (!p.enabled) { se("tap"); return toast("準備中の商品です"); } se("decide"); confirmBuy(p); };
+  }
+  function dlg(html, cls) { const d = $("shDlg"); d.innerHTML = `<div class="shbox ${cls || ""}">${html}</div>`; d.hidden = false; return d.firstElementChild; }
+  function dlgClose() { $("shDlg").hidden = true; $("shDlg").innerHTML = ""; }
+  $("shDlg").addEventListener("click", e => { if (e.target === $("shDlg") && !$("shDlg").querySelector(".pk-c:not(.open)")) { se("tap"); dlgClose(); } });
+  // ②購入確認：商品名・価格・所持チップ・購入後
+  function confirmBuy(p) {
+    const st = pState(p), have = chips(), after = have === Infinity ? Infinity : have - p.price;
+    const box = dlg(`<div class="stp"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <div class="top" style="--rc:${RCOL[p.rarity] || "#7fa8ff"}"><div class="art"><img src="${A(p.art)}" alt=""></div><div><h3>${escH(p.jp)}</h3><small>${p.category} ・ ${escH(p.name)} ・ ${p.rarity}</small><p>${escH(p.desc || "")}</p></div></div>
+      <div class="bill"><div><span>価格</span><b>${priceHtml(p)}</b></div><div><span>所持チップ</span><b><i class="ic-chip"></i>${fmtChip(have)}</b></div><hr><div class="${st.short ? "ng" : "after"}"><span>購入後</span><b><i class="ic-chip"></i>${st.short ? "不足 " + fmtChip(p.price - have) : fmtChip(after)}</b></div></div>
+      ${st.ng ? `<div class="warn">${st.ng}</div>` : ""}
+      <div class="acts"><button type="button" data-a="no">やめる</button><button type="button" class="pri" data-a="buy" ${st.ng ? "disabled" : ""}>購入する</button></div>`);
+    box.querySelector('[data-a="no"]').onclick = () => { se("tap"); dlgClose(); };
+    box.querySelector('[data-a="buy"]').onclick = () => buy(p);
+  }
+  // ③チップを消費（残高チェック・購入処理）→ ④獲得（所持品へ）
+  function buy(p) {
+    if (pState(p).ng) return;   // 念のため、もう一度チェック
+    setChips(chips() - p.price);
+    const iv = invGet(), id = p.product_id;
+    iv.bought[id] = (iv.bought[id] || 0) + 1;
+    if (p.kind === "pack") iv.packs[id] = (iv.packs[id] || 0) + 1; else iv.own[id] = (iv.own[id] || 0) + 1;
+    iv.hist.unshift({ id, price: p.price, at: Date.now() }); iv.hist = iv.hist.slice(0, 100);
+    invSet(iv); se("money_drop"); setTimeout(() => se("coin_scatter3"), 180); buzz([20, 40, 20]); paintChips(true); paintShop();
+    const box = dlg(`<div class="stp"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="badge">PURCHASE COMPLETE</span>
+      <div class="art" style="--rc:${RCOL[p.rarity] || "#7fa8ff"}"><img src="${A(p.art)}" alt=""></div><h3>${escH(p.jp)}</h3><small>${escH(p.name)}</small>
+      <p>${p.kind === "pack" ? "未開封パックとして所持品に入りました。" : "所持品に入りました。"}</p>
+      <div class="acts">${p.kind === "pack" ? `<button type="button" data-a="later">あとで開封</button><button type="button" class="pri" data-a="open">今すぐ開封</button>` : `<button type="button" data-a="inv">所持品を見る</button><button type="button" class="pri" data-a="ok">OK</button>`}</div>`, "done");
+    const on = (k, f) => { const b = box.querySelector(`[data-a="${k}"]`); if (b) b.onclick = f; };
+    on("ok", () => { se("tap"); dlgClose(); }); on("later", () => { se("tap"); dlgClose(); });
+    on("inv", () => { se("tap"); dlgClose(); shInv = true; paintShop(); });
+    on("open", () => openPack(id));
+  }
+  // パック開封：中身はキャラクターカード（重複あり）。カードをタップしてめくる
+  function openPack(id) {
+    const p = PRODUCTS.find(x => x.product_id === id), iv = invGet();
+    if (!p || !(iv.packs[id] > 0)) return;
+    iv.packs[id]--; if (!iv.packs[id]) delete iv.packs[id];
+    const got = [...Array(p.count || 3)].map(() => ROSTER[Math.floor(Math.random() * ROSTER.length)]);
+    const isNew = got.map((r, i) => !iv.cards[r.id] && got.findIndex(x => x.id === r.id) === i);
+    for (const r of got) iv.cards[r.id] = (iv.cards[r.id] || 0) + 1;
+    invSet(iv); se("open");
+    const box = dlg(`<span class="badge" style="background:rgba(95,243,255,.12);border-color:#5ff3ff;color:#5ff3ff">PACK OPEN</span><h3 style="margin-top:10px">${escH(p.jp)}</h3><small>カードをタップしてめくる</small>
+      <div class="pk-row">${got.map((r, i) => `<button type="button" class="pk-c" data-k="${i}" style="--tc:${r.c || "#9b5cff"}"><i class="bk"></i><i class="fr"><img src="${A(r.img)}" alt="">${isNew[i] ? "<em>NEW</em>" : ""}<span>${escH(r.name)}</span></i></button>`).join("")}</div>
+      <div class="acts"><button type="button" data-a="all">すべてめくる</button><button type="button" class="pri" data-a="ok" disabled>OK</button></div>`, "done");
+    const ok = box.querySelector('[data-a="ok"]'), cards = [...box.querySelectorAll(".pk-c")];
+    const check = () => { if (cards.every(c => c.classList.contains("open"))) { ok.disabled = false; box.querySelector('[data-a="all"]').disabled = true; } };
+    const flip = c => { if (c.classList.contains("open")) return; c.classList.add("open"); se(isNew[+c.dataset.k] ? "reveal" : "attr"); check(); };
+    cards.forEach(c => c.onclick = () => flip(c));
+    box.querySelector('[data-a="all"]').onclick = () => cards.forEach((c, i) => setTimeout(() => flip(c), i * 160));
+    ok.onclick = () => { se("tap"); dlgClose(); paintShop(); };
+    paintShop();
+  }
+  function paintInv(iv) {
+    const P = id => PRODUCTS.find(x => x.product_id === id);
+    const packs = Object.entries(iv.packs).filter(([id, n]) => n > 0 && P(id));
+    const owns = Object.entries(iv.own).filter(([id, n]) => n > 0 && P(id));
+    const cards = ROSTER.filter(r => iv.cards[r.id]);
+    const total = Object.values(iv.cards).reduce((a, b) => a + b, 0);
+    $("shMain").innerHTML = `<div class="sh-head"><b>INVENTORY</b><small>所持品 ・ ログイン ${slot}${slot === CHIP_INF ? "（チップ無限）" : ""}</small></div>
+      ${!packs.length && !owns.length && !cards.length ? `<div class="iv-empty">まだ何も持っていません。ショップで買うとここに入ります。</div>` : ""}
+      ${packs.length ? `<div class="iv-sec"><h4>UNOPENED PACK ・ 未開封パック</h4>${packs.map(([id, n]) => `<div class="iv-row"><img src="${A(P(id).art)}" alt=""><b>${escH(P(id).jp)}</b><em>×${n}</em><button type="button" data-open="${id}">開封</button></div>`).join("")}</div>` : ""}
+      ${owns.length ? `<div class="iv-sec"><h4>ITEMS ・ キャラ・スキン・アイテム</h4>${owns.map(([id, n]) => `<div class="iv-row"><img src="${A(P(id).art)}" alt=""><b>${escH(P(id).jp)}<br><small style="color:var(--dim);font-weight:700">${P(id).category}</small></b><em>${P(id).kind === "consumable" ? "×" + n : "所持"}</em></div>`).join("")}</div>` : ""}
+      ${cards.length ? `<div class="iv-sec"><h4>CARDS ・ カード ${cards.length}種 / ${total}枚</h4><div class="iv-cards">${cards.map(r => `<div class="iv-card" style="--tc:${r.c || "#9b5cff"}"><img src="${A(r.img)}" alt="" loading="lazy"><i>×${iv.cards[r.id]}</i><span>${escH(r.name)}</span></div>`).join("")}</div></div>` : ""}`;
+    for (const b of $("shMain").querySelectorAll("[data-open]")) b.onclick = () => openPack(b.dataset.open);
+  }
+  $("facShop").addEventListener("click", () => { se("decide"); flash(); openShop(); });
+  $("facGame").addEventListener("click", () => { se("tap"); toast("ゲームコーナーは準備中です"); });
+  $("townBack").addEventListener("click", () => { se("tap"); show("holo"); });
+  $("shopBack").addEventListener("click", () => { se("tap"); dlgClose(); paintChips(); show("town"); });
+  window.addEventListener("storage", e => { if (e.key === "selectearChips") paintChips(); });
   function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); }
   async function slotSwitch(n) {
     if (!SLOTS.includes(n)) return toast("その番号はありません");
@@ -1356,7 +1621,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("gVib").onclick = () => { st.vib = !st.vib; saveSt2(); paintHud(); };
   for (const b of document.querySelectorAll("[data-g]")) b.onclick = () => {
     const g = b.dataset.g; closePops();
-    if (g === "home") goHome(); else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { if (isPlayer()) return; se("fly"); openBattle("dev", "holo"); } else if (g === "memory") { se("fly"); openMemory(); }
+    if (g === "home") goHome(); else if (g === "town") { se("tap"); openTown(); } else if (g === "holo") { se("tap"); show("holo"); } else if (g === "menu") { se("tap"); show("menu"); } else if (g === "dev") { if (isPlayer()) return; se("fly"); openBattle("dev", "holo"); } else if (g === "memory") { se("fly"); openMemory(); }
   };
   paintHud();
 

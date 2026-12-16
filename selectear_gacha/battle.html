@@ -1741,6 +1741,7 @@ body.mat #board .f .sticons { margin-top: calc(var(--hh) * .55 + 6px); }
 .rs-side section { position: relative; padding: 12px 16px; border: 1.5px solid rgba(195, 91, 255, .6); background: linear-gradient(160deg, rgba(60, 14, 90, .55), rgba(10, 4, 18, .9)); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); animation: rsIn .55s cubic-bezier(.2, .9, .2, 1) both; }
 .lose .rs-side section, .draw .rs-side section { border-color: rgba(255, 47, 91, .55); background: linear-gradient(160deg, rgba(70, 6, 20, .5), rgba(8, 2, 6, .92)); }
 .rs-res { animation-delay: .5s !important; }
+.rs-res li.rs-chip i { background: var(--ic) center / cover !important; border-radius: 50%; -webkit-mask: none !important; mask: none !important; } .rs-res li.rs-chip b { color: #7dfcff; }
 .rs-side h3 { margin: 0 0 6px; font: 900 italic 15px var(--font-num); letter-spacing: .1em; color: #fff; text-shadow: 0 0 8px #c35bff; }
 .rs-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .rs-side li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 8px; padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .1); font: 700 13px var(--font-body); color: #e8e2f2; }
@@ -5137,6 +5138,12 @@ async function runGame() {
   }
   S.turnUid = null; if (SIMRUN || S.cwSub) return; render(); showResult();
 }
+/* チップ：ログイン番号（セーブデータ）ごとの共通通貨。勝利で +100（開発者モード・オートは対象外）。001［開発者共有データ］は無限 */
+function chipReward() {
+  if (S.dev || S.auto || S.chipPaid) return 0; S.chipPaid = true;
+  try { const slot = JSON.parse(localStorage.getItem("selectearSlot") || "null") || "001"; if (slot === "001") return Infinity;
+    const m = JSON.parse(localStorage.getItem("selectearChips") || "{}"); m[slot] = (m[slot] ?? 1000) + 100; localStorage.setItem("selectearChips", JSON.stringify(m)); setTimeout(() => sfx("coins"), 900); return 100; } catch { return 0; }
+}
 function showResult() {
   if (S.memory === "chappy" && !S.dev && !S.cwEnded) { S.cwEnded = true; cwEnd(S.winner).then(showResult); return; }   // 敗北・降参＝データベース強制削除／勝利＝復元
   if (S.memory && S.winner === 0 && !S.dev && S.hard) { try { const k = "selectearMemClearHard", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }
@@ -5150,6 +5157,7 @@ function showResult() {
   // numbers for the panels (your side = side 0)
   const team = members(me).filter(c => !c.flipped || c.homeSide === me);
   const sum = k => team.reduce((t, c) => t + stOf(c)[k], 0);
+  const chipGot = cls === "win" ? chipReward() : 0;   // バトル勝利でチップ（ショップ用の共通通貨）
   const win = cls === "win", big = w === "draw" ? "DRAW" : win ? "VICTORY" : "DEFEAT", jp = w === "draw" ? "引き分け" : win ? "戦闘勝利" : "戦闘敗北";
   const row = (ic, l, v) => `<li><i style="--ic:url(img/ui/i_${ic}.webp)"></i><span>${l}</span><b>${v}</b></li>`;
   const two = n => String(n).padStart(2, "0");
@@ -5159,7 +5167,7 @@ function showResult() {
       <div class="rs-title"><i class="rs-crown"></i><b data-t="${big}">${big}</b><small>${jp}</small>${S.special ? `<em>${esc(S.special)}</em>` : ""}</div></div>
     <div class="rs-side">
       <section class="rs-res"><h3>BATTLE RESULT</h3><ul>
-        ${row("hourglass", win ? "クリアラウンド" : "経過ラウンド", two(S.round || 1))}${row("swords", "総ダメージ", sum("dmg").toLocaleString())}${row("shield", "被ダメージ", sum("taken").toLocaleString())}${row("skull", "撃破数", two(sum("kills")))}${row("cards", "使ったカード", two(S.cards || 0))}</ul></section>
+        ${row("hourglass", win ? "クリアラウンド" : "経過ラウンド", two(S.round || 1))}${row("swords", "総ダメージ", sum("dmg").toLocaleString())}${row("shield", "被ダメージ", sum("taken").toLocaleString())}${row("skull", "撃破数", two(sum("kills")))}${row("cards", "使ったカード", two(S.cards || 0))}${chipGot ? `<li class="rs-chip"><i style="--ic:url(img/chip.webp)"></i><span>獲得チップ</span><b>+${chipGot === Infinity ? "∞" : chipGot}</b></li>` : ""}</ul></section>
       <div class="rs-btns">${win ? `<button type="button" data-r="home"><i style="--ic:url(img/ui/i_crown.webp)"></i>ホームへ</button><button type="button" class="pri" data-r="again"><i style="--ic:url(img/ui/i_pulse.webp)"></i>再挑戦</button>`
         : `<button type="button" class="pri" data-r="again"><i style="--ic:url(img/ui/i_pulse.webp)"></i>再挑戦</button><button type="button" data-r="team"><i style="--ic:url(img/ui/i_cards.webp)"></i>編成を見直す</button><button type="button" data-r="home"><i style="--ic:url(img/ui/i_crown.webp)"></i>ホームへ</button>`}
         ${S.dev ? '<button type="button" data-r="dev"><i style="--ic:url(img/ui/i_gear.webp)"></i>開発者モード</button>' : ""}<button type="button" class="sub" data-r="board">盤面を見る</button></div>
@@ -5482,7 +5490,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 125, HOLD_EVERY = 3;
+const BUILD = 126, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
