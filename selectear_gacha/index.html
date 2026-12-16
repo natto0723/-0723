@@ -875,7 +875,6 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-ri.lock .pf-rg { filter: grayscale(1) brightness(.45); } .pf-ri.lock b { color: rgba(255, 255, 255, .5); }
 .pf-ri .rk { position: absolute; top: 6px; right: 6px; padding: 1px 6px; font: 900 10px var(--font-sf); font-style: normal; border-radius: 4px; color: #120620; background: #c9a6ff; }
 .pf-ri .rk-S { background: linear-gradient(90deg, #ffd45f, #ff9f43); } .pf-ri .rk-X { color: #fff; background: linear-gradient(90deg, #ff2e63, #8a00ff); } .pf-ri .rk-DEV { color: #fff; background: linear-gradient(90deg, #00c6ff, #a05cff); }
-.pf-rg.img { padding: 13%; }
 .pf-rg .pf-circ img { object-position: center; }
 .pf-chgs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .pf-ringtx { grid-auto-flow: row; } .pf-ringtx .pf-chg { padding: 5px 10px; }
@@ -888,7 +887,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-zoom .pf-zsq { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1; object-fit: cover; opacity: 0; transform: scale(.7); transition: opacity .25s, transform .25s; border: 2px solid #a05cff; box-shadow: 0 0 24px rgba(160, 92, 255, .6); pointer-events: none; }
 .pf-zoom.bare .pf-zr { opacity: 0; transform: scale(1.1); } .pf-zoom.bare .pf-zsq { opacity: 1; transform: none; }
 .pf-zoom p { margin: 0; text-align: center; font: 700 15px var(--font-body); color: #fff; } .pf-zoom p small { display: block; margin-top: 4px; font-size: 11px; color: rgba(233, 220, 255, .6); }
-.pfb .pf-rg, .pfb .pf-rg.img { width: 36px; flex: none; } .pfb .pf-rg.img { padding: 13%; } .pfb .pf-rg .pf-circ { width: 100%; border-width: 1px; }   /* PROFILEボタンの枠に収める */
+.pfb .pf-rg, .pfb .pf-rg.img { width: 36px; flex: none; } .pfb .pf-rg .pf-circ { width: 100%; border-width: 1px; }
+.pf-rg.img, .pfb .pf-rg.img { padding: 0; aspect-ratio: 1; } .pf-rg.img .pf-circ, .pfb .pf-rg.img .pf-circ { width: 74%; }   /* 画像リング：内側の丸はリング画像の74%（%は親ではなく自分の幅基準）*/   /* PROFILEボタンの枠に収める */
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
