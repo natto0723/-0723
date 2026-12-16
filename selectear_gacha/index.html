@@ -771,12 +771,87 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .gainf { position: absolute; z-index: 5; left: 50%; top: 22%; transform: translateX(-50%); font: 900 18px var(--font-sf); color: #ff7ab8; text-shadow: 0 0 10px rgba(255, 122, 184, .8); animation: gainUp 1.4s ease both; pointer-events: none; }
 @keyframes gainUp { from { opacity: 0; transform: translate(-50%, 10px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -30px); } }
 @media (max-width: 700px), (max-height: 600px) { .aj-card { width: min(42vw, 300px); } .rm-gift { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; } .rm-gift button { height: 64px; } .rm-top { padding: 4px 12px 6px; } }
+/* ===== PROFILE（プロフィール）＋ 初回ログイン ===== */
+.tb-l { display: flex; gap: 8px; align-items: center; }
+.pfb { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px 0 4px; border-radius: 12px; border: 1px solid rgba(178, 120, 255, .7); background: rgba(20, 8, 40, .85); color: #fff; font: 700 12px var(--font-sf); letter-spacing: .08em; cursor: pointer; box-shadow: 0 0 14px rgba(155, 92, 255, .35); }
+.pfb i { width: 32px; height: 32px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: #1a0b33; border: 1px solid rgba(200, 160, 255, .6); font-style: normal; color: #d9b8ff; }
+.pfb i img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+#profile { --pv: #a05cff; --pv2: #6a2cff; background: radial-gradient(120% 80% at 70% 0%, #2a0d55 0%, #10061f 55%, #07030f 100%); }
+#profile::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(160, 92, 255, .05) 46px 48px), linear-gradient(0deg, rgba(160, 92, 255, .12), transparent 30%); pointer-events: none; }
+.pf-wrap { position: absolute; inset: 0; padding: calc(64px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: 168px 1fr; gap: 14px; }
+.pf-nav { display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.pf-nav button { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; text-align: left; font: 700 14px var(--font-body); color: #e9dcff; background: linear-gradient(90deg, rgba(60, 20, 110, .55), rgba(20, 8, 40, .7)); border: 1px solid rgba(160, 92, 255, .4); clip-path: polygon(0 0, 100% 0, 100% 70%, 92% 100%, 0 100%); cursor: pointer; }
+.pf-nav button small { margin-left: auto; font-size: 10px; color: rgba(233, 220, 255, .5); }
+.pf-nav button[aria-pressed="true"] { background: linear-gradient(90deg, #8a3cff, #4a16a8); border-color: #d7b6ff; color: #fff; box-shadow: 0 0 18px rgba(160, 92, 255, .6); }
+.pf-main { overflow: auto; min-width: 0; }
+.pf-grid { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.pf-box { position: relative; padding: 12px; background: linear-gradient(160deg, rgba(40, 14, 80, .7), rgba(12, 5, 26, .85)); border: 1px solid rgba(160, 92, 255, .45); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.pf-box + .pf-box { margin-top: 12px; }
+.pf-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 700 13px var(--font-body); color: #e9dcff; letter-spacing: .06em; }
+.pf-h::before { content: ""; width: 14px; height: 4px; background: linear-gradient(90deg, #d7b6ff, #8a3cff); transform: skewX(-30deg); }
+.pf-ava { position: relative; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; cursor: pointer; background: #12061f; overflow: hidden; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px); box-shadow: inset 0 0 0 2px rgba(200, 160, 255, .7); }
+.pf-ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.pf-ava .none { position: absolute; inset: 0; display: grid; place-items: center; font-size: 72px; color: rgba(200, 160, 255, .5); text-shadow: 0 0 24px #8a3cff; }
+.pf-ava .chg { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 6px 14px; white-space: nowrap; font: 700 12px var(--font-body); color: #fff; background: rgba(10, 4, 22, .85); border: 1px solid rgba(200, 160, 255, .7); border-radius: 8px; }
+.pf-ava .nm { position: absolute; left: 0; right: 0; top: 8px; text-align: center; font: 700 11px var(--font-body); color: #fff; text-shadow: 0 1px 4px #000; }
+.pf-in { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 10px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(200, 160, 255, .35); }
+.pf-in input { flex: 1; min-width: 0; background: none; border: 0; color: #fff; font: 700 17px var(--font-body); outline: none; }
+.pf-in input::placeholder { color: rgba(233, 220, 255, .4); font-weight: 500; }
+.pf-in:focus-within { border-color: #d7b6ff; box-shadow: 0 0 12px rgba(160, 92, 255, .5); }
+.pf-in .k { font: 700 11px var(--font-sf); color: #c9a6ff; letter-spacing: .1em; }
+.pf-in.cmt input { font-size: 14px; font-weight: 500; }
+.pf-id { margin-top: 8px; font: 700 13px var(--font-sf); letter-spacing: .08em; color: #e9dcff; }
+.pf-iconrow { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.pf-ico { width: 84px; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; background: #160828; border: 2px solid rgba(200, 160, 255, .7); color: rgba(200, 160, 255, .6); font-size: 32px; box-shadow: 0 0 14px rgba(160, 92, 255, .4); }
+.pf-ico img { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.pf-ico.frame { background: transparent; border-style: dashed; font: 700 11px var(--font-body); }
+.pf-favs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pf-fav { position: relative; aspect-ratio: 5 / 7; padding: 0; overflow: hidden; cursor: pointer; border-radius: 8px; background: rgba(20, 8, 40, .8); border: 1.5px dashed rgba(200, 160, 255, .5); color: rgba(233, 220, 255, .6); font: 700 11px var(--font-body); }
+.pf-fav.f { border: 2px solid var(--tc, #a05cff); box-shadow: 0 0 12px color-mix(in srgb, var(--tc, #a05cff) 50%, transparent); }
+.pf-fav img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+.pf-fav span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 2px; font-size: 10px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); }
+.pf-rows { display: grid; }
+.pf-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 2px; border-bottom: 1px solid rgba(160, 92, 255, .22); font-size: 13px; color: #d8c8f5; }
+.pf-row:last-child { border-bottom: 0; }
+.pf-row b { margin-left: auto; font: 700 15px var(--font-sf); color: #fff; letter-spacing: .04em; text-align: right; }
+.pf-row b.soon, .pf-soon { font: 700 11px var(--font-body); color: rgba(233, 220, 255, .45); letter-spacing: 0; }
+.pf-title { display: grid; place-items: center; min-height: 56px; font: 700 15px var(--font-body); color: rgba(233, 220, 255, .45); border: 1px dashed rgba(200, 160, 255, .35); }
+.pf-pick { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(4, 2, 10, .8); }
+.pf-pick > div { width: min(760px, 100%); max-height: 100%; overflow: auto; padding: 14px; background: #12061f; border: 1px solid #a05cff; box-shadow: 0 0 30px rgba(160, 92, 255, .5); }
+.pf-pick header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .pf-pick header b { font: 700 15px var(--font-body); color: #fff; } .pf-pick header button { margin-left: auto; }
+.pf-pg { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.pf-pg button { position: relative; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border-radius: 8px; border: 2px solid color-mix(in srgb, var(--tc, #a05cff) 70%, transparent); background: #0c0418; cursor: pointer; }
+.pf-pg button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 14px #a05cff; }
+.pf-pg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.pf-pg span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 2px; font: 700 10px var(--font-body); color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); }
+.pf-pg .off { display: grid; place-items: center; font: 700 12px var(--font-body); color: #e9dcff; border-style: dashed; }
+.pf-data { max-width: 640px; }
+.pf-data p { margin: 6px 0; font-size: 13px; line-height: 1.7; color: #d8c8f5; }
+.pf-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+.pf-slots button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; text-align: left; color: #fff; font: 700 14px var(--font-body); background: rgba(30, 10, 60, .7); border: 1px solid rgba(160, 92, 255, .45); cursor: pointer; }
+.pf-slots button i { font: 900 18px var(--font-sf); font-style: normal; color: #c9a6ff; }
+.pf-slots button[aria-pressed="true"] { background: linear-gradient(90deg, #8a3cff, #4a16a8); border-color: #d7b6ff; }
+.pf-slots button[aria-pressed="true"] i { color: #fff; }
+.pf-go { min-height: 42px; padding: 0 18px; font: 700 14px var(--font-body); color: #fff; background: linear-gradient(90deg, #8a3cff, #5a1fd0); border: 1px solid #d7b6ff; cursor: pointer; }
+@media (max-width: 980px) { .pf-grid { grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); } .pf-grid > .pf-col3 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .pf-grid > .pf-col3 .pf-box + .pf-box { margin-top: 0; } }
+@media (max-height: 600px), (max-width: 700px) { .pf-wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: calc(58px + env(safe-area-inset-top, 0px)); gap: 8px; } .pf-nav { flex-direction: row; overflow-x: auto; } .pf-nav button { min-height: 36px; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex: none; } .pf-nav button small { display: none; } }
+@media (max-height: 600px) and (min-width: 700px) { .pf-grid { grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .pf-grid > .pf-col3 { grid-column: auto; display: block; } .pf-grid > .pf-col3 .pf-box + .pf-box { margin-top: 8px; } .pf-box { padding: 8px 10px; } .pf-box + .pf-box { margin-top: 8px; } .pf-h { margin-bottom: 6px; font-size: 12px; } .pf-in { min-height: 36px; } .pf-in input { font-size: 15px; } .pf-ico { width: 60px; font-size: 24px; } .pf-row { min-height: 32px; font-size: 12px; } .pf-row b { font-size: 13px; } .pf-title { min-height: 40px; } .pf-ava .chg { font-size: 11px; padding: 4px 8px; } }
+/* 初回ログイン（この端末で初めて開いたとき） */
+.lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
+.lg-gate[hidden] { display: none; }
+.lg-box { width: min(420px, 100%); padding: 24px 20px; text-align: center; background: linear-gradient(160deg, rgba(40, 14, 80, .8), rgba(12, 5, 26, .92)); border: 1px solid #a05cff; box-shadow: 0 0 40px rgba(160, 92, 255, .45); clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
+.lg-box h2 { margin: 0; font: 900 26px var(--font-sf); letter-spacing: .14em; color: #fff; text-shadow: 0 0 16px #a05cff; }
+.lg-box p { margin: 8px 0 16px; font-size: 13px; color: #d8c8f5; }
+.lg-box input { width: 100%; height: 56px; text-align: center; font: 900 30px var(--font-sf); letter-spacing: .4em; color: #fff; background: rgba(0, 0, 0, .4); border: 1px solid rgba(200, 160, 255, .6); outline: none; }
+.lg-box input:focus { border-color: #fff; box-shadow: 0 0 16px #a05cff; }
+.lg-box .pf-go { width: 100%; margin-top: 12px; min-height: 48px; font-size: 16px; }
+.lg-box small { display: block; min-height: 18px; margin-top: 8px; font-size: 12px; color: #ff8fb0; }
 </style>
 
 <!-- HOLOGRAM SELECT -->
 <section class="scene on" id="holo" aria-label="ホログラムを選ぶ">
   <div class="topbar">
-    <button class="btn-s" type="button" id="toHome0"><svg viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12h-6v-7h-4v7z"/></svg>ホーム</button>
+    <div class="tb-l"><button class="btn-s" type="button" id="toHome0"><svg viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12h-6v-7h-4v7z"/></svg>ホーム</button><button class="pfb" type="button" data-pf aria-label="プロフィール"><i></i>PROFILE</button></div>
     <div class="place"><b>HOLOGRAM</b><small>投影するデータを選ぶ</small></div>
     <span style="width:74px"></span>
   </div>
@@ -818,7 +893,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 <!-- TOWN：ショップ・ゲームコーナー -->
 <section class="scene" id="town" aria-label="タウン">
   <div class="topbar">
-    <button class="btn-s" type="button" id="townBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
+    <div class="tb-l"><button class="btn-s" type="button" id="townBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><button class="pfb" type="button" data-pf aria-label="プロフィール"><i></i>PROFILE</button></div>
     <div class="place"><b>TOWN</b><small>ショップ ・ アジト ・ ゲームコーナー</small></div>
     <span style="width:74px"></span>
   </div>
@@ -832,6 +907,18 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 </section>
 
 <!-- AJITO：仲間の部屋（親密度） -->
+<!-- PROFILE：プロフィールとセーブデータ（ログイン番号） -->
+<section class="scene" id="profile" aria-label="プロフィール">
+  <div class="topbar">
+    <button class="btn-s" type="button" id="pfBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
+    <div class="place"><b>PROFILE</b><small>プロフィール ・ セーブデータ</small></div>
+    <span style="width:74px"></span>
+  </div>
+  <div class="pf-wrap"><nav class="pf-nav" id="pfNav"></nav><div class="pf-main" id="pfMain"></div></div>
+  <div class="pf-pick" id="pfPick" hidden></div>
+</section>
+<div class="lg-gate" id="lgGate" hidden><div class="lg-box"><h2>LOGIN</h2><p>この端末では初めてです。ログイン番号を入力してください</p>
+  <input id="lgIn" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="000" aria-label="ログイン番号"><button type="button" class="pf-go" id="lgGo">ログイン</button><small id="lgMsg"></small></div></div>
 <section class="scene" id="ajito" aria-label="アジト">
   <div class="topbar">
     <button class="btn-s" type="button" id="ajBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
@@ -1159,7 +1246,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop", "ajito"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} try { if (id !== "shop") shopBgm(false); } catch {} }
+  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop", "ajito", "profile"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} try { if (id !== "shop") shopBgm(false); } catch {} }
 
   /* =========================================================
      MENU
@@ -1552,10 +1639,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     for (const [id, k] of [["gVib", "vib"]]) { $(id).textContent = st[k] ? "ON" : "OFF"; $(id).classList.toggle("on", !!st[k]); }
   }
   BGM.addEventListener("play", paintHud); BGM.addEventListener("pause", paintHud);
-  /* ログイン番号（セーブデータ）：000 きりたん／001 開発者共有データ（どの端末でも同じ）／002〜004 自由に命名／005 プレイヤーデータ
+  /* ログイン番号（セーブデータ）：000 きりたん／001 開発者共有データ（どの端末でも同じ）／002 かず／003 ふぎお／004 自由に命名／005 プレイヤーデータ
+     この端末で初めて開いたときは、最初にログイン番号の入力画面（#lgGate）を出す
      中身はCUSTOM（スキル構成と装備）。005 では開発者・イベントの裏コード・5回タップを出さない（実際のプレイヤーと同じ見え方） */
   const SLOT_KEYS = ["selectearSkillSet", "selectearEquip"], SLOTS = ["000", "001", "002", "003", "004", "005"];
-  const SLOT_FIX = { "000": "きりたん", "001": "開発者共有データ", "005": "プレイヤーデータ" };
+  const SLOT_FIX = { "000": "きりたん", "001": "開発者共有データ", "002": "かず", "003": "ふぎお", "005": "プレイヤーデータ" };
+  const firstLogin = !SLOTS.includes(store.get("selectearSlot", ""));   // この端末で初めて開いた（番号の記録が無い）
   let slot = SLOTS.includes(store.get("selectearSlot", "")) ? store.get("selectearSlot", "") : "001";
   const slotName = n => SLOT_FIX[n] || store.get("selectearSlotNames", {})[n] || "";
   const isPlayer = () => slot === "005";
@@ -1922,28 +2011,107 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("shopBack").addEventListener("click", () => { se("tap"); dlgClose(); const go = () => { clearTimeout(leaving); leaving = 0; nlRoomClose(true); clearTimeout(nl.idle); paintChips(); shopBgm(false); show("town"); };
     if (leaving) return go(); nlRoomClose(true); nlSay("leave"); leaving = setTimeout(go, 1100); });
   window.addEventListener("storage", e => { if (e.key === "selectearChips") paintChips(); });
-  function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); }
+  function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); try { pfBtns(); if ($("profile").classList.contains("on")) paintProfile(); } catch {} }
   async function slotSwitch(n) {
     if (!SLOTS.includes(n)) return toast("その番号はありません");
     if (n === slot) return;
     store.set("selectearSlotData:" + slot, slotSnap()); if (slot === "001") await sharedPush();
     slot = n; store.set("selectearSlot", n); slotPut(store.get("selectearSlotData:" + n, {}));
     if (n === "001") await sharedPull(false);
-    se("decide"); slotApply(); closePops(); show("holo"); toast(`ログイン：${n}${slotName(n) ? " ［" + slotName(n) + "］" : ""}`);
+    pfLogin(); se("decide"); slotApply(); closePops(); show("holo"); toast(`ログイン：${n}${slotName(n) ? " ［" + slotName(n) + "］" : ""}`);
   }
   function paintSlot() {
     const el = $("gSlot"); if (!el) return;
     const cur = `<b>LOGIN ・ ${slot}${slotName(slot) ? "［" + slotName(slot) + "］" : ""}</b>`;
     if (isPlayer()) { el.innerHTML = cur + '<div class="sr"><input id="gSlotIn" inputmode="numeric" maxlength="3" placeholder="ログイン番号"><button type="button" id="gSlotGo">切替</button></div>';
       const go = () => slotSwitch($("gSlotIn").value.trim().padStart(3, "0")); $("gSlotGo").onclick = go; $("gSlotIn").onkeydown = e => { if (e.key === "Enter") go(); }; return; }
-    const named = ["002", "003", "004"].includes(slot);
+    const named = slot === "004";
     el.innerHTML = cur + `<div class="sl">${SLOTS.map(n => `<button type="button" data-slot="${n}" aria-pressed="${n === slot}"><i>${n}</i>${slotName(n) ? slotName(n).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]) : "（空き）"}</button>`).join("")}</div>`
       + (named ? `<div class="sr"><input id="gSlotNm" maxlength="12" placeholder="${slot}の名前"><button type="button" id="gSlotNmGo">名前を保存</button></div>` : "")
       + "<small>CUSTOM（スキル構成と装備）を番号ごとに保存します。001はどの端末でも同じデータ。005は実際のプレイヤーと同じ見え方です</small>";
     el.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => slotSwitch(b.dataset.slot));
     if (named) { $("gSlotNm").value = slotName(slot); $("gSlotNmGo").onclick = () => { const N = store.get("selectearSlotNames", {}); N[slot] = $("gSlotNm").value.trim().slice(0, 12); store.set("selectearSlotNames", N); se("tap"); paintSlot(); }; }
   }
-  store.set("selectearSlot", slot); slotApply(); if (slot === "001") sharedPull(true);
+  if (!firstLogin) { store.set("selectearSlot", slot); if (slot === "001") sharedPull(true); } slotApply();
+  /* ===== PROFILE：プロフィール（ログイン番号ごと・この端末に保存）=====
+     selectearProfile = { "000": { name, cmt, ava, favs: [id,id,id], time(秒), last(ms), prev(ms) } }
+     勝利数は battle.html が selectearWins = { "000": n } に数える */
+  const pfAll = () => store.get("selectearProfile", {});
+  const pfGet = () => ({ name: "", cmt: "", ava: "", favs: [], time: 0, last: 0, prev: 0, ...(pfAll()[slot] || {}) });
+  const pfSet = v => { const a = pfAll(); a[slot] = v; store.set("selectearProfile", a); };
+  const pfChar = id => ROSTER.find(r => r.id === id);
+  let pfTab = "pf", pfFrom = "holo";
+  function pfLogin() { const p = pfGet(); if (p.last && new Date(p.last).toDateString() !== new Date().toDateString()) p.prev = p.last; p.last = Date.now(); pfSet(p); }
+  setInterval(() => { if (document.hidden || firstLoginOpen) return; const p = pfGet(); p.time = (p.time || 0) + 30; p.last = Date.now(); pfSet(p); }, 30000);
+  function pfBtns() { const c = pfChar(pfGet().ava); document.querySelectorAll("[data-pf] i").forEach(i => i.innerHTML = c ? `<img src="${A(c.img)}" alt="">` : "✦"); }
+  const hms = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const ymd = t => { const d = new Date(t); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`; };
+  const PF_TABS = [["pf", "プロフィール"], ["title", "称号", 1], ["icon", "アイコン", 1], ["frame", "フレーム", 1], ["skin", "カードスキン", 1], ["data", "セーブデータ"]];
+  function openProfile() { pfFrom = $("town").classList.contains("on") ? "town" : "holo"; pfTab = "pf"; $("pfPick").hidden = true; paintProfile(); show("profile"); }
+  function paintProfile() {
+    $("pfNav").innerHTML = PF_TABS.map(([k, t, soon]) => `<button type="button" data-pft="${k}" aria-pressed="${pfTab === k}">${t}${soon ? "<small>準備中</small>" : ""}</button>`).join("");
+    $("pfNav").querySelectorAll("[data-pft]").forEach(b => b.onclick = () => { const k = b.dataset.pft; if (PF_TABS.find(x => x[0] === k)[2]) { se("tap"); return toast("準備中です"); } se("tap"); pfTab = k; paintProfile(); });
+    const M = $("pfMain"), p = pfGet(), iv = invGet(), c = pfChar(p.ava);
+    if (pfTab === "data") {
+      const pl = isPlayer();
+      M.innerHTML = `<div class="pf-box pf-data"><h3 class="pf-h">セーブデータ（ログイン番号）</h3>
+        <div class="pf-row">いまのログイン<b>${slot}${slotName(slot) ? "　" + escH(slotName(slot)) : ""}</b></div>
+        <p>プロフィール・チップ・所持品・親密度・CUSTOM（スキル構成と装備）を、番号ごとにこの端末へ保存します。001はCUSTOMだけ、どの端末でも同じです。</p>
+        ${pl ? `<div class="pf-in"><span class="k">NO.</span><input id="pfSlotIn" inputmode="numeric" maxlength="3" placeholder="ログイン番号"></div><p><button type="button" class="pf-go" id="pfSlotGo">切り替える</button></p>`
+          : `<div class="pf-slots">${SLOTS.map(n => `<button type="button" data-pfs="${n}" aria-pressed="${n === slot}"><i>${n}</i>${slotName(n) ? escH(slotName(n)) : "（空き）"}</button>`).join("")}</div>`}</div>`;
+      if (pl) { const go = () => slotSwitch($("pfSlotIn").value.trim().padStart(3, "0")); $("pfSlotGo").onclick = go; $("pfSlotIn").onkeydown = e => { if (e.key === "Enter") go(); }; }
+      M.querySelectorAll("[data-pfs]").forEach(b => b.onclick = () => slotSwitch(b.dataset.pfs));
+      return;
+    }
+    const owned = ROSTER.filter(r => iv.cards[r.id]), wins = store.get("selectearWins", {})[slot] || 0;
+    const fav = i => { const r = pfChar(p.favs[i]); return `<button type="button" class="pf-fav${r ? " f" : ""}" data-pff="${i}"${r ? ` style="--tc:${r.c}"` : ""}>${r ? `<img src="${A(r.img)}" alt=""><span>${escH(r.name)}</span>` : "＋<br>カードを選ぶ"}</button>`; };
+    M.innerHTML = `<div class="pf-grid">
+      <div><button type="button" class="pf-ava" id="pfAva">${c ? `<img src="${A(c.img)}" alt=""><span class="nm">${escH(c.name)}</span>` : '<span class="none">✦</span>'}<span class="chg">✎ アバター変更</span></button></div>
+      <div>
+        <div class="pf-box"><h3 class="pf-h">プレイヤー名</h3><div class="pf-in"><input id="pfName" maxlength="16" placeholder="SELECTER"></div><div class="pf-id">ID　#ELX-${slot}</div></div>
+        <div class="pf-box"><h3 class="pf-h">一言コメント</h3><div class="pf-in cmt"><input id="pfCmt" maxlength="40" placeholder="ひとこと（40文字まで）"></div></div>
+        <div class="pf-box"><h3 class="pf-h">アイコン ／ フレーム</h3><div class="pf-iconrow"><div class="pf-ico">${c ? `<img src="${A(c.img)}" alt="">` : "✦"}</div><div class="pf-ico frame">フレーム<br>準備中</div></div></div>
+        <div class="pf-box"><h3 class="pf-h">お気に入りカード</h3><div class="pf-favs">${[0, 1, 2].map(fav).join("")}</div>${owned.length ? "" : '<p class="pf-soon">カードを手に入れると選べます（ショップのパックから）</p>'}</div>
+        <div class="pf-box"><h3 class="pf-h">所持称号</h3><div class="pf-title">準備中</div></div>
+      </div>
+      <div class="pf-col3">
+        <div class="pf-box"><h3 class="pf-h">プレイヤー情報</h3><div class="pf-rows">
+          <div class="pf-row">ランク<b class="soon">準備中</b></div><div class="pf-row">プレイレベル<b class="soon">準備中</b></div>
+          <div class="pf-row">所属<b class="soon">準備中</b></div><div class="pf-row">プレイ時間<b>${hms(p.time || 0)}</b></div>
+          <div class="pf-row">最終ログイン<b>${ymd(p.prev || p.last || Date.now())}</b></div></div></div>
+        <div class="pf-box"><h3 class="pf-h">実績</h3><div class="pf-rows">
+          <div class="pf-row">バトル勝利数<b>${wins}</b></div><div class="pf-row">収集カード数<b>${owned.length} / ${ROSTER.length}</b></div><div class="pf-row">達成実績<b class="soon">準備中</b></div></div></div>
+      </div></div>`;
+    $("pfName").value = p.name; $("pfCmt").value = p.cmt;
+    const save = (k, el) => { const v = pfGet(); v[k] = el.value.trim().slice(0, +el.maxLength); pfSet(v); };
+    $("pfName").onchange = e => save("name", e.target); $("pfCmt").onchange = e => save("cmt", e.target);
+    $("pfAva").onclick = () => pfPick("ava");
+    M.querySelectorAll("[data-pff]").forEach(b => b.onclick = () => { if (!owned.length) { se("tap"); return toast("まだカードを持っていません"); } pfPick(+b.dataset.pff); });
+  }
+  function pfPick(which) {
+    const p = pfGet(), iv = invGet(), isAva = which === "ava", list = isAva ? ROSTER : ROSTER.filter(r => iv.cards[r.id]), cur = isAva ? p.ava : p.favs[which];
+    se("tap"); const P = $("pfPick"); P.hidden = false;
+    P.innerHTML = `<div><header><b>${isAva ? "アバターにするキャラクター" : `お気に入りカード ${which + 1}枚目`}</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header>
+      <div class="pf-pg"><button type="button" class="off" data-pp="">${isAva ? "なし" : "外す"}</button>${list.map(r => `<button type="button" data-pp="${r.id}" style="--tc:${r.c}" aria-pressed="${r.id === cur}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${escH(r.name)}</span></button>`).join("")}</div></div>`;
+    $("pfPx").onclick = () => { se("tap"); P.hidden = true; };
+    P.onclick = e => { if (e.target === P) P.hidden = true; };
+    P.querySelectorAll("[data-pp]").forEach(b => b.onclick = () => { const v = pfGet(), id = b.dataset.pp;
+      if (isAva) v.ava = id; else { v.favs = [0, 1, 2].map(i => v.favs[i] || ""); if (id) v.favs = v.favs.map(x => x === id ? "" : x); v.favs[which] = id; }
+      pfSet(v); se("decide"); P.hidden = true; paintProfile(); pfBtns(); });
+  }
+  document.querySelectorAll("[data-pf]").forEach(b => b.addEventListener("click", () => { se("decide"); openProfile(); }));
+  $("pfBack").addEventListener("click", () => { se("tap"); $("pfPick").hidden = true; show(pfFrom); });
+  /* 初回ログイン：この端末で初めて開いたら、最初にログイン番号を入れてもらう */
+  let firstLoginOpen = false;
+  if (firstLogin) { firstLoginOpen = true; $("lgGate").hidden = false; setTimeout(() => { try { $("lgIn").focus(); } catch {} }, 300);
+    const go = async () => { const n = $("lgIn").value.trim().padStart(3, "0");
+      if (!$("lgIn").value.trim() || !SLOTS.includes(n)) { se("tap"); $("lgMsg").textContent = "その番号はありません"; $("lgIn").value = ""; return; }
+      firstLoginOpen = false; $("lgGate").hidden = true;
+      slot = n; store.set("selectearSlot", n); slotPut(store.get("selectearSlotData:" + n, {})); if (n === "001") await sharedPull(true);
+      se("decide"); slotApply(); pfLogin(); toast(`ログイン：${n}${slotName(n) ? " ［" + slotName(n) + "］" : ""}`); };
+    $("lgGo").onclick = go; $("lgIn").onkeydown = e => { if (e.key === "Enter") go(); };
+  } else pfLogin();
+  pfBtns();
   /* ONLINE：ルームマッチの部屋（rooms/<4桁>）と選択（rooms/<4桁>/acts）をバトル画面に中継する */
   const NETB = { un: [] };
   netUnsubAll = () => netUnsub();

@@ -5141,7 +5141,9 @@ async function runGame() {
 /* チップ：ログイン番号（セーブデータ）ごとの共通通貨。勝利で +100（開発者モード・オートは対象外）。001［開発者共有データ］は無限 */
 function chipReward() {
   if (S.dev || S.auto || S.chipPaid) return 0; S.chipPaid = true;
-  try { const slot = JSON.parse(localStorage.getItem("selectearSlot") || "null") || "001"; if (slot === "001") return Infinity;
+  try { const slot = JSON.parse(localStorage.getItem("selectearSlot") || "null") || "001";
+    try { const w = JSON.parse(localStorage.getItem("selectearWins") || "{}"); w[slot] = (w[slot] || 0) + 1; localStorage.setItem("selectearWins", JSON.stringify(w)); } catch {}   // プロフィールの勝利数
+    if (slot === "001") return Infinity;
     const m = JSON.parse(localStorage.getItem("selectearChips") || "{}"); m[slot] = (m[slot] ?? 1000) + 100; localStorage.setItem("selectearChips", JSON.stringify(m)); setTimeout(() => sfx("coins"), 900); return 100; } catch { return 0; }
 }
 function showResult() {
@@ -5492,7 +5494,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 134, HOLD_EVERY = 3;
+const BUILD = 135, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
