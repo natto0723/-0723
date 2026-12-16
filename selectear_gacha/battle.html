@@ -2376,6 +2376,7 @@ const URA = {
 function applyUnit(b, u, boss) {
   Object.assign(b, { boss, ura: !boss, aoe: !!u.aoe, skillAoe: !!u.skillAoe, ryuenPlus: !!u.ryuenPlus, brainwash: u.brainwash || false, renko2: !!u.renko2, allSkills: !!u.allSkills, freeAbility: !!u.freeAbility, art: u.art, bossName: u.bossName, bossShort: u.bossShort, superArmor: !!u.superArmor, noCounter: !!u.noCounter, meltArt: u.meltArt || null });
   b.max = b.maxBase = b.hp = CH[b.id].hp * (u.hpMul || 1);
+  if (b.dlHp) b.max = b.maxBase = b.hp = Math.max(1, b.max - b.dlHp);
 }
 
 /* ---------- cards (deck of 50 per group) ---------- */
@@ -2497,6 +2498,14 @@ const wGuarded = c => !!(S && ((S.memory === "wither" && c.id === "wither" && c.
   || (S.memory === "panda" && c.id === "pandaron" && c.side === 1 && aliveOf(1).some(x => x.pdGhost))));   // ぱんだろん：亡霊が残っている間は狙えない・ダメージが入らない   // 黒苺：サイドが1人ロストするまで狙えない
 const allAlive = () => Object.values(S.c).filter(alive);
 
+function dlPawn() { try { const L = JSON.parse(localStorage.getItem("selectearDlPawn") || "[]"); return Array.isArray(L) ? L : []; } catch { return []; } }
+function dlApply(c) {
+  const P = dlPawn().filter(x => x.ch === c.id); if (!P.length) return;
+  const hp = P.filter(x => x.kind === "hp").reduce((a, x) => a + (x.n || 0), 0);
+  if (hp) { c.dlHp = hp; c.max = c.maxBase = Math.max(1, c.max - hp); c.hp = Math.min(c.hp, c.max); }
+  if (P.some(x => x.kind === "ab")) { c.dlAb = true; c.abOff = true; }
+  const sk = P.filter(x => x.kind === "sk").map(x => c.id + ":" + x.i); if (sk.length) { c.dlSk = sk; c.skOff.push(...sk); }
+}
 function newChar(id, side, mods = {}) {
   const uid = "u" + (S.seq++);
   const max = mods.max ?? CH[id].hp;
@@ -2508,6 +2517,7 @@ function newChar(id, side, mods = {}) {
     const P = skPool(id), L = mods.sk.map((k, i) => CH[id].base[i].c === "auto" ? CH[id].base[i] : P.find(x => x.k === k && x.c !== "auto"));
     if (L.every(Boolean) && new Set(L.map(x => x.k)).size === L.length) c.skx = { id, L };
   }
+  if (side === 0 && !NET.on && !S.dev) dlApply(c);   // ゴールドバンクで質に入ったもの（封印・最大HP減）
   if (mods.form) c.formStart = true;
   c.ug = {}; for (const g of Object.values(OVR.gauges)) if (ovrOn(g, S.dev) && (g.chars || []).includes(id)) c.ug[g.id] = Math.min(g.max, g.init || 0);
   if (mods.ug) for (const [gid, v] of Object.entries(mods.ug)) if (OVR.gauges[gid]) c.ug[gid] = Math.min(OVR.gauges[gid].max, v || 0);
@@ -2726,7 +2736,7 @@ function heal(c, n, src) {
     if (S.cwHealA.length >= 2) { if (S.cwHealW !== a) { S.cwHealW = a; cwDetect(["回復の連続使用を検知しました", "回復をダメージに反転します"]); } fx("word", { u: c.uid, t: "回復 反転", c: "#ff3a4a", so: true }); hurt(c, n, null, { pierce: true }); return 0; }
   }
   const before = c.hp; c.hp = Math.min(c.max, c.hp + n); if (c.cwLink) cwLinkHp(c);
-  if (c.abOff && c.hp >= c.max && !c.hacked && !c.wBanAb) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
+  if (c.abOff && c.hp >= c.max && !c.hacked && !c.wBanAb && !c.dlAb) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
   const got = c.hp - before;
   fx("heal", { u: c.uid, n, hp: c.hp, max: c.max });
   if (got > 0) ugAdd(c, "healed");
@@ -3592,7 +3602,7 @@ function awaken(c) {   // MOB MODE のシドが HP0 → 第2形態シャドウ
   const loyal = aliveOf(c.side).filter(x => x.uid !== c.uid).length;   // 生き残った七陰
   c.max = c.maxBase = CH.shadow.hp + loyal * 3; c.hp = c.max; c.slimeSuit = true; c.healN = 0;
   c.art = "img/f_shadow.webp"; c.bossName = "シャドウ"; c.bossShort = "シャドウ";
-  clearDebuffs(c); c.used = {}; c.abOff = !!c.cwNoAb; c.skOff = [];
+  clearDebuffs(c); c.used = {}; c.abOff = !!c.cwNoAb || !!c.dlAb; c.skOff = [...(c.dlSk || [])];
   S.bgmLock = "moonlight";
   fx("scene", { id: "awaken", u: c.uid }); fx("art", { u: c.uid, art: c.art }); fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
   log(`シドが倒れた……影の中から、シャドウが覚醒した（SHADOW MODE・HP${c.max}${loyal ? `・七陰${loyal}人の忠誠` : "・不完全覚醒"}）`, "e");
@@ -4572,7 +4582,7 @@ function abilityStatus(c) {
   for (const ab of [c.id, ...(c.perm ? [c.perm] : []), ...(c.stolen ? [c.stolen] : [])]) {
     const a = CH[ab].ab, own = ab === c.id;
     let st, cls;
-    if (own && c.abOff) { st = "封印中"; cls = "off"; }
+    if (own && c.abOff) { st = c.dlAb ? "封印中（質札）" : "封印中"; cls = "off"; }
     else if (a.k === "passive") { st = "常時（条件で自動）"; cls = "pass"; }
     else if ((c.abFired || []).includes(ab)) { st = (c.abFired.filter(x => x === ab).length > 1 ? "✓ 2回発動" : "✓ 発動済み"); cls = "done"; }
     else { st = S.turnUid === c.uid ? "未発動" : "ターン開始時に発動"; cls = "not"; }
@@ -4602,6 +4612,7 @@ function renderDock() {
   // automatic skills (報復・陰の実力者) are listed for information
   const autos = [c.id, ...c.jobs].flatMap(id => CH[id].sk.filter(d => d.c === "auto").map(d => d.n));
   let body = [...groups].map(([label, b]) => `<div class="grp"><span class="gl">${esc(label)}</span>${b.join("")}</div>`).join("");
+  if (c.dlSk && c.dlSk.length) body += `<div class="grp"><span class="gl">封印（ゴールドバンクの質札）</span>${c.dlSk.map(k => { const d = skOf(c, c.id)[+k.split(":")[1]]; return `<span class="sk auto" style="opacity:.45;text-decoration:line-through">${esc(d ? d.n : "skill")}</span>`; }).join("")}</div>`;
   if (autos.length) body += `<div class="grp"><span class="gl">自動のskill</span>${autos.map(n => `<span class="sk auto">${esc(n)}</span>`).join("")}</div>`;
   const sys = [];
   if (canAct) {
@@ -5465,7 +5476,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 123, HOLD_EVERY = 3;
+const BUILD = 124, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;

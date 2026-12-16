@@ -1383,7 +1383,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     { id: "chii", world: "collab", name: "？？？", sub: "？？？", boss: "？？？", art: "img/mem_chii_sil.webp", bg: "img/mem_chii_sil.webp", bgm: "？？？",
       rules: ["？？？", "バトルを始めるまで、何も分からない"] },
     { id: "dealer", world: "greed", name: "ゴールドバンク", sub: "黄金と強欲のカジノ", boss: "ディーラー", art: "img/f_dealer.webp", bg: "img/bb_m_casino.webp", bgm: "Gambling King", open: true, casino: true,
-      rules: ["1対1・ヘルプなし・復活なし。カードバトルではなくカジノ勝負", "最初にラウンド数（3／5／7）を決める。ラウンドはカウントダウン", "毎ラウンド、ファイターズから1人を賭ける（キャラごとに掛け金が違う）。ディーラーも同額を出す", "ゲームはポーカー・ルーレット・競馬・イカサマ・リボルバーから毎ラウンド選べる。心理（1D100）とディーラーとの会話で駆け引き", "掛け金はコスト✦。最終ラウンドでコスト✦が多い方の勝ち。負けると賭けたキャラは使用不可（勝てば戻る）"] },
+      rules: ["1対1・ヘルプなし・復活なし。カードバトルではなくカジノ勝負", "最初にラウンド数（3／5／7）を決める。ラウンドはカウントダウン", "毎ラウンド、ファイターズから1人を賭ける（キャラごとに掛け金が違う）。ディーラーも同額を出す", "ゲームはポーカー・ルーレット・競馬・イカサマ・リボルバーから毎ラウンド選べる。心理（1D100）とディーラーとの会話で駆け引き", "魂の天秤：キャラ本体・スキル・アビリティ・最大HPを賭ける。掛け金はコスト✦。最終ラウンドでコスト✦が多い方の勝ち", "負けると賭けたものは質に入り、本編でも使用不可・封印・最大HP減。金庫の✦で買い戻し（来店ごとに値上がり・5回で質流れ）"] },
     { id: "chappy", world: "envy", name: "［チャッピー＆ウィザー］", sub: "無慈悲なAIと開発者", boss: "ウィザー・チャッピー", art: "img/f_wizr.webp", bg: "img/bb_m_cw.webp", bgm: "Responsibility → 通信障害", hard: true, hardOnly: true, danger: true, memx: true, hidden: true,
       rules: ["HARDモード限定・グランドゼロクラス。3人 vs 2人（ウィザー・チャッピー）／ヘルプあり。2体撃破で勝利・あなたは3体ロストで負け", "このステージ限定：メモリーキャラ（STANDARD版）を選べる。5回タップのメモリーファイターズも全員使える", "最初のターンに開発者モード：abilityと装備・スーパーアーマーはバトル中ずっと破壊される", "ウィザーとチャッピーは開発者ツールのskillを使う。2体を倒すと……？"] },
   ];
@@ -1463,7 +1463,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     e.preventDefault();
     const k = $("gEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("gEvMsg"); if (!k) return;
     const say = ([ok, t]) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
-    if (k === "GPTRESET") { const n = cwLock().length; store.set("selectearCwLock", []); se(n ? "reveal" : "tap"); $("gEvIn").value = ""; paintRoster(); return say([!!n, n ? `GPT RESET：削除されたキャラ${n}人のデータを復元しました` : "GPT RESET：削除されたキャラはいません"]); }   // 5回タップ前でも使える
+    if (k === "GPTRESET") { const n = cwLock().length; store.set("selectearCwLock", []); store.set("selectearDlPawn", []); se(n ? "reveal" : "tap"); $("gEvIn").value = ""; paintRoster(); return say([!!n, n ? `GPT RESET：削除されたキャラ${n}人のデータを復元しました` : "GPT RESET：削除されたキャラはいません"]); }   // 5回タップ前でも使える
     if (isPlayer() && !BATTLE_CODES.includes(k)) { se("tap"); return say([false, "無効なコードです"]); }   // 005：裏コードは使えない
     if (GCODES[k]) { se("reveal"); say(GCODES[k]()); $("gEvIn").value = ""; return; }
     // all！ 全メモリーを開示／all？ 全メモリーを初期状態に戻す

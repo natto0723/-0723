@@ -68,18 +68,18 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 #rndP b { color: var(--gold2); }
 /* ---------- 左メニュー・心理・ログ ---------- */
 #lm { position: absolute; left: 8px; top: 64px; width: 56px; padding: 4px; display: flex; flex-direction: column; gap: 4px; z-index: 5; }
-#lm button { position: relative; height: 52px; border-radius: 8px; display: grid; place-items: center; color: #e6d6ff; padding-bottom: 8px; }
+#lm button { position: relative; height: 46px; border-radius: 8px; display: grid; place-items: center; color: #e6d6ff; padding-bottom: 8px; }
 #lm button svg { width: 26px; height: 26px; }
 #lm button small { position: absolute; bottom: 3px; left: 0; right: 0; font-size: 7.5px; text-align: center; letter-spacing: .02em; color: var(--muted); }
 #lm button.cur { background: linear-gradient(#5a2aa6, #2a0f52); box-shadow: 0 0 0 1px var(--gold), 0 0 12px #a46bff; color: #fff; }
 #lm button:not(.cur):hover { background: #ffffff12; }
-#psy { position: absolute; left: 4px; top: 318px; width: 64px; height: 64px; border-radius: 50%; z-index: 5; display: grid; place-items: center; background: radial-gradient(circle, #3a1670 0 52%, #c8952e 53% 56%, #2a0f52 57% 72%, #f2c14e 73% 75%, #1a0a36 76%); box-shadow: 0 0 16px #a46bff99, 0 4px 10px #000c; }
+#psy { position: absolute; left: 4px; top: 328px; width: 64px; height: 64px; border-radius: 50%; z-index: 5; display: grid; place-items: center; background: radial-gradient(circle, #3a1670 0 52%, #c8952e 53% 56%, #2a0f52 57% 72%, #f2c14e 73% 75%, #1a0a36 76%); box-shadow: 0 0 16px #a46bff99, 0 4px 10px #000c; }
 #psy span { font-family: var(--fn); font-size: 10px; line-height: 1.05; text-align: center; color: #fff; }
 #psy span b { display: block; font-family: var(--fb); font-size: 11px; font-weight: 900; color: var(--gold2); }
 #psy:disabled { filter: grayscale(.85) brightness(.55); cursor: default; }
 #psy:not(:disabled) { animation: psyp 2s ease-in-out infinite; }
 @keyframes psyp { 50% { box-shadow: 0 0 26px #c79bff, 0 4px 10px #000c; } }
-#psyTip { position: absolute; left: 72px; top: 336px; z-index: 5; font-size: 9px; color: var(--muted); width: 110px; line-height: 1.35; pointer-events: none; text-shadow: 0 1px 3px #000; }
+#psyTip { position: absolute; left: 72px; top: 346px; z-index: 5; font-size: 9px; color: var(--muted); width: 110px; line-height: 1.35; pointer-events: none; text-shadow: 0 1px 3px #000; }
 #lc { position: absolute; left: 8px; top: 396px; width: 200px; bottom: 8px; z-index: 5; display: flex; flex-direction: column; overflow: hidden; }
 #lc .tabs { display: flex; gap: 2px; padding: 4px 4px 0; }
 #lc .tabs button { flex: 1; height: 22px; border-radius: 6px 6px 0 0; font-size: 11px; font-weight: 700; color: var(--muted); background: #ffffff0d; }
@@ -298,8 +298,18 @@ body.m-rev #dseat { left: 230px; top: 64px; } body.m-rev #say { display: none; }
 @keyframes fls { from { opacity: .7; } to { opacity: 0; } }
 .shake { animation: shk .45s; }
 @keyframes shk { 20% { transform: translate(-8px, 4px); } 40% { transform: translate(7px, -5px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } }
+/* 魂の天秤・金庫 */
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.sgrid .opt { margin: 0; position: relative; padding-right: 74px; }
+.opt:disabled { opacity: .38; cursor: default; }
+.opt .sv { position: absolute; right: 10px; top: 9px; font-family: var(--fn); font-size: 16px; color: var(--gold2); text-shadow: 0 0 8px #f2c14e88; }
+.opt.k-char { border-color: #ff6b8a99; } .opt.k-ab { border-color: #f2c14e99; } .opt.k-hp { border-color: #6fd0ff88; }
+#vRow { margin-top: 10px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--gold2); text-shadow: 0 1px 4px #000; opacity: 0; animation: up .8s 3.2s both; }
+#vRow b { font-family: var(--fn); font-size: 18px; }
+#vRow .hx { height: 34px; min-width: 0; font-size: 12px; font-family: var(--fb); padding: 0 18px; }
+.box .pw td small { color: var(--muted); }
 /* オーバーレイ */
-#ov { position: absolute; inset: 0; z-index: 20; display: none; place-items: center; background: #05020acc; backdrop-filter: blur(3px); }
+#ov { position: absolute; inset: 0; z-index: 35; display: none; place-items: center; background: #05020acc; backdrop-filter: blur(3px); }
 #ov.on { display: grid; animation: pin .3s ease-out; }
 .box { width: 580px; max-height: 480px; overflow: auto; border-radius: 16px; padding: 18px 20px; text-align: center; }
 .box h3 { margin: 0 0 4px; font-family: var(--fd); font-size: 12px; letter-spacing: .4em; color: var(--gold); }
@@ -367,6 +377,7 @@ body.m-rev #dseat { left: 230px; top: 64px; } body.m-rev #say { display: none; }
     <button type="button" class="cur" id="lmGame" aria-label="いまのゲームの説明"></button>
     <button type="button" id="lmHist" aria-label="成績・履歴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/></svg><small>成績</small></button>
     <button type="button" id="lmBets" aria-label="賭け一覧"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg><small>賭け一覧</small></button>
+    <button type="button" id="lmVault" aria-label="金庫と質札"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="12" cy="11.5" r="3.6"/><path d="M12 8v1.2M12 13.8V15M15.6 11.5h-1.2M9.6 11.5H8.4M6 19v2M18 19v2"/></svg><small>金庫</small></button>
     <button type="button" id="lmHelp" aria-label="説明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M10 8a2 2 0 1 1 2.5 2c-.5.2-.5.6-.5 1.2M12 14v.5"/></svg><small>説明</small></button>
   </nav>
   <button id="psy" type="button" disabled aria-label="心理を振る"><span>D100<b>心理</b></span></button>
@@ -435,7 +446,8 @@ body.m-rev #dseat { left: 230px; top: 64px; } body.m-rev #say { display: none; }
         <button class="hx gold" type="button" data-n="5">5<small>STANDARD</small></button>
         <button class="hx gold" type="button" data-n="7">7<small>LONG</small></button>
       </div>
-      <div class="warn">※ 最終ラウンドでコストが少ない方の負け。負けると賭けたキャラは使えなくなります（ディーラーに勝てば戻ります）。</div>
+      <div class="warn">※ 最終ラウンドでコスト✦が少ない方の負け。負けると賭けたものは質に入る（キャラ本体は使用不可・スキル／アビリティは本編で封印・最大HPは本編で減少）。金庫の✦で買い戻せます。</div>
+      <div id="vRow"></div>
     </div>
   </div>
 </div>
@@ -456,6 +468,43 @@ const FIGHTERS = [
   ["ohashi", "大橋 央玲", 350], ["ushida", "牛田 苺花", 250], ["chou", "チョウ・ヤン", 500], ["nishida", "西田 晃季", 450], ["ogawa", "小川 結菜", 300]
 ].map(([id, name, v]) => ({ id, name, v, img: `img/f_${id}.webp` }));
 const LOCKK = "selectearCwLock", DLK = "selectearDlLost";   // 使用不可（チャッピー戦と共通の DATA DELETED）／ディーラーが消したキャラ
+
+/* ---------- 魂の天秤・金庫・質札 ---------- */
+const PAWNK = "selectearDlPawn", VAULTK = "selectearDlVault", FLOW = 5;
+const KIT = {"kazano":{"hp":11,"ab":"乞食","sk":["イカサマルーレット","無敵の人"]},"hirabayashi":{"hp":10,"ab":"計画","sk":[null,"段取り"]},"utsugi":{"hp":10,"ab":"泥酔","sk":["酔拳","タイ古式マッサージ"]},"kobukuda":{"hp":8,"ab":"脱獄","sk":["ハッキング",null]},"sakayori":{"hp":9,"ab":"亀甲","sk":["奇行","聖剣エクスカリバー"]},"endo":{"hp":10,"ab":"フルカスタム","sk":["チューニング","背後から"]},"kashima":{"hp":10,"ab":"暴食","sk":["のしかかり","ブチ切れツッコミ"]},"fujikura":{"hp":8,"ab":"我慢","sk":["パキるみ","動物園"]},"yamanaka":{"hp":11,"ab":"銀行","sk":["残クレ","ぶんぶんの横揺れ"]},"yanai":{"hp":8,"ab":"横取","sk":["あれ？そうだっけ。忘れた。","他人の不幸は蜜の味"]},"sato":{"hp":11,"ab":"聖力","sk":["報い","キャリー"]},"morooka":{"hp":10,"ab":"降霊","sk":["偽造","悪霊退散"]},"ohashi":{"hp":10,"ab":"夜逃","sk":["連行監禁","色恋営業"]},"ushida":{"hp":9,"ab":"醒","sk":["自分は悪くない","逆恨み"]},"chou":{"hp":12,"ab":"龍炎","sk":["鉄拳制裁","落とし前"]},"nishida":{"hp":13,"ab":"賭狂","sk":["タイミー","ルッキズムルーレット"]},"ogawa":{"hp":9,"ab":"蝶の加護","sk":["小悪魔のきまぐれ","推し活"]}};   // 本編の初期スキル・アビリティ・最大HP（名前表示用）
+const PART = { char: 1.6, ab: 1.0, sk: .7, hp: .3 };   // 賭けるものごとの掛け金の倍率（基準＝ファイターズの値）
+const fOf = id => FIGHTERS.find(f => f.id === id);
+const r5 = n => Math.max(5, Math.round(n / 5) * 5);
+const pawnL = () => store.get(PAWNK, []), pawnS = L => store.set(PAWNK, L);
+const vault = () => Math.max(0, Math.round(+store.get(VAULTK, 0) || 0)), vaultS = n => store.set(VAULTK, Math.max(0, Math.round(n)));
+const partName = x => { const K = KIT[x.ch]; return x.kind === "char" ? "キャラ本体" : x.kind === "ab" ? `アビリティ［${K.ab}］` : x.kind === "sk" ? `スキル［${K.sk[x.i]}］` : `最大HP −${x.n}`; };
+const itemName = x => `${fOf(x.ch).name}の${partName(x)}`;
+const pawnPrice = x => r5(x.v * 1.2 * Math.pow(1.1, x.visits || 0));
+const flowed = x => (x.visits || 0) >= FLOW;
+const hpPawned = id => pawnL().filter(x => x.ch === id && x.kind === "hp").reduce((a, x) => a + x.n, 0);
+function removePawn(k) { const L = pawnL(), x = L.find(y => y.k === k); const rest = L.filter(y => y.k !== k); pawnS(rest); if (x && x.kind === "char" && !rest.some(y => y.ch === x.ch && y.kind === "char")) store.set(LOCKK, locked().filter(id => id !== x.ch)); return x; }
+{ const old = store.get(DLK, []); if (Array.isArray(old) && old.length) { const L = pawnL(); for (const id of old) if (fOf(id) && !L.some(x => x.ch === id && x.kind === "char")) L.push({ k: "p" + Date.now() + id, ch: id, kind: "char", v: r5(fOf(id).v * PART.char), visits: 0 }); pawnS(L); store.set(DLK, []); } }   // 旧方式（勝てば全員戻る）からの引き継ぎ
+function paintVRow() { const L = pawnL(), fl = L.filter(flowed).length; $("vRow").innerHTML = `<span>金庫 <b>✦${fmt(vault())}</b></span><span>質札 <b>${L.length}</b>件${fl ? `（質流れ ${fl}）` : ""}</span><button class="hx dark" type="button" id="introVault">金庫・質札を見る</button>`; $("introVault").onclick = () => openVault(paintVRow); }
+function openVault(after) {
+  se.tap(); const L = pawnL(), V = vault();
+  const row = x => { const f = flowed(x), p = pawnPrice(x); return `<tr><td>${esc(fOf(x.ch).name)}</td><td>${esc(partName(x))}</td><td>${f ? `<b style="color:#ff8a9b">質流れ</b>` : `あと${FLOW - (x.visits || 0)}回`}</td><td>${f ? "-" : "✦" + fmt(p)}</td><td>${f ? `<small>勝負に勝つと取り返せる</small>` : `<button class="hx ${V >= p ? "gold" : "dark"}" type="button" data-buy="${x.k}" ${V >= p ? "" : "disabled"} style="height:30px;min-width:96px;font-size:12px;padding:0 14px;font-family:var(--fb)">買い戻す</button>`}</td></tr>`; };
+  ov.open(`<h3>VAULT ・ PAWN</h3><h2>金庫と質札</h2><p class="bigv" style="font-size:42px">✦${fmt(V)}</p><p>金庫の✦は、勝負に持ち込んだり、質札の買い戻しに使えます。<br>買い戻しの値段は来店するたびに10%上がり、${FLOW}回来店すると<b>質流れ</b>（勝負に勝たないと戻らない）。</p>${L.length ? `<table class="pw"><tr><th>キャラ</th><th>質に入ったもの</th><th>期限</th><th>値段</th><th></th></tr>${L.map(row).join("")}</table>` : "<p>質札はありません。</p>"}`);
+  $("box").querySelectorAll("[data-buy]").forEach(b => b.onclick = () => { const x = pawnL().find(y => y.k === b.dataset.buy); if (!x || flowed(x)) return; const p = pawnPrice(x); if (vault() < p) return; vaultS(vault() - p); removePawn(x.k); se.gain(); sparkle(); log(`買い戻し：<b>${esc(itemName(x))}</b>（✦${fmt(p)}）`); openVault(after); });
+  closeBtn(); if (after) $("okB").addEventListener("click", after);
+}
+function stakeOpts(f) {
+  const K = KIT[f.id], P = pawnL().filter(x => x.ch === f.id), B = G.bets.filter(b => b.ch === f.id), body = B.some(b => b.kind === "char");
+  const has = (kind, i) => P.some(x => x.kind === kind && (kind !== "sk" || x.i === i)) || B.some(b => b.kind === kind && (kind !== "sk" || b.i === i));
+  const hpNow = K.hp - hpPawned(f.id) - B.filter(b => b.kind === "hp").reduce((a, b) => a + b.n, 0), o = [];
+  o.push({ kind: "char", v: r5(f.v * PART.char), dis: B.length ? "このキャラはもう賭けている" : "", eff: "負けると、このキャラが使用不可（DATA DELETED）" });
+  o.push({ kind: "ab", v: r5(f.v * PART.ab), dis: has("ab") ? "質に入っている／賭けている" : "", eff: `負けると、本編でアビリティ［${K.ab}］が封印` });
+  K.sk.forEach((n, i) => { if (n) o.push({ kind: "sk", i, v: r5(f.v * PART.sk), dis: has("sk", i) ? "質に入っている／賭けている" : "", eff: `負けると、本編でスキル［${n}］が封印` }); });
+  for (const n of [1, 2, 3]) o.push({ kind: "hp", n, v: r5(f.v * PART.hp * n), dis: hpNow - n < 1 ? "最大HPが1より下がってしまう" : "", eff: `負けると、本編の最大HPが ${hpNow} → ${hpNow - n}` });
+  return o.map(x => ({ ...x, ch: f.id, dis: body ? "キャラ本体を賭けている" : x.dis }));
+}
+const pickStake = f => new Promise(res => { const O = stakeOpts(f);
+  ov.open(`<h3>SOUL SCALE</h3><h2>${esc(f.name)}の、何を賭けますか？</h2><p>大きなものを賭けるほど掛け金（コスト✦）が増える。負けると質に入り、金庫の✦で買い戻せます。</p><div class="sgrid">${O.map((x, i) => `<button class="opt k-${x.kind}" type="button" data-i="${i}" ${x.dis ? "disabled" : ""}><span class="sv">✦${fmt(x.v)}</span>${esc(partName(x))}<small>${esc(x.dis || x.eff)}</small></button>`).join("")}</div><div class="row"><button class="hx dark" type="button" id="sCancel">やめる</button></div>`);
+  $("box").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { se.chip(); ov.close(); res(O[+b.dataset.i]); }); $("sCancel").onclick = () => { se.tap(); ov.close(); res(null); }; });
 
 function fit() { const s = Math.min(innerWidth / 960, innerHeight / 540); $("stage").style.transform = `translate(-50%, -50%) scale(${s})`; }
 addEventListener("resize", fit); fit();
@@ -556,7 +605,7 @@ $("psy").onclick = async () => {
 
 /* ---------- 説明・成績・賭け一覧（左メニュー） ---------- */
 const HELP = {
-  "基本": `<p><b>ディーラー</b>との1対1のカジノ勝負。ヘルプなし・復活なし。</p><ul><li>最初にラウンド数（3／5／7）を決める。ラウンドはカウントダウンで進む。</li><li>毎ラウンドの始めに、ファイターズから1人を<b>賭ける</b>。キャラごとの掛け金の分だけコストが入る。ディーラーも<b>同じ額</b>を出してくる。</li><li>賭けたら、このラウンドのゲーム（ポーカー・ルーレット・競馬・イカサマ・リボルバー）を選ぶ。毎ラウンド変えられる。</li><li>最終ラウンドが終わった時、<b>コストが多い方の勝ち</b>（同じならディーラーの勝ち）。</li><li>負けると、賭けたキャラ全員が使用不可（DATA DELETED）。ディーラーに勝つと全員戻る。設定コード［GPT RESET］でも戻る。</li><li>一度賭けたキャラは、同じ勝負では賭けられない。</li><li>左のメニュー：成績（これまでの結果）・賭け一覧（いまの賭け）・説明。左下の丸ボタンが心理（1D100）。下のLOG／CHATで記録とディーラーとの会話が見られる。</li></ul>`,
+  "基本": `<p><b>ディーラー</b>との1対1のカジノ勝負。ヘルプなし・復活なし。</p><ul><li>最初にラウンド数（3／5／7）を決める。金庫に✦があれば持ち込める（勝てば戻る・負ければ没収）。</li><li>毎ラウンドの始めに<b>魂の天秤</b>：ファイターズを1人選び、何を賭けるか決める。<br>キャラ本体（×1.6）／アビリティ（×1.0）／スキル1つ（×0.7）／最大HP −1〜−3（1につき×0.3）。大きなものほど掛け金（コスト✦）が増え、ディーラーも同額を出す。</li><li>ゲーム（ポーカー・ルーレット・競馬・イカサマ・リボルバー）は毎ラウンド選べる。</li><li>最終ラウンドが終わった時、<b>コスト✦が多い方の勝ち</b>（同じならディーラーの勝ち）。</li><li><b>勝つと</b>：勝ち越し分の✦が金庫へ。さらに戦利品として質札から1つを無料で取り返せる。</li><li><b>負けると</b>：賭けたものが全部<b>質に入る</b>。キャラ本体は使用不可、スキル・アビリティは本編のバトルで封印、最大HPは本編で減る。</li><li><b>質札</b>：金庫の✦で買い戻せる。値段は失った時の1.2倍から、来店ごとに+10%。${FLOW}回来店すると質流れになり、勝負に勝った時の戦利品でしか取り返せない。設定コード［GPT RESET］でも全部戻る。</li><li>左のメニュー：成績・賭け一覧・金庫（質札と買い戻し）・説明。左下の丸ボタンが心理（1D100）。</li></ul>`,
   "ポーカー": `<p><b>テキサスホールデム</b>（1対1）。</p><ul><li>手札2枚＋場の5枚から一番強い5枚で勝負。</li><li>ブラインド：D（ボタン）側がスモール、もう一方がビッグ（このラウンドの掛け金の5%・10%）。</li><li>コマンド：<b>FOLD</b>（降りる）／<b>CHECK</b>（賭けずに回す）／<b>CALL</b>（同額を出す）／<b>BET・RAISE</b>（右下の金額で上乗せ。1/2・2/3・3/4はポットに対する割合、MAXはオールイン）。</li><li>プリフロップ→フロップ（3枚）→ターン→リバー→ショーダウン。</li><li>役の強さ：ロイヤルフラッシュ＞ストレートフラッシュ＞フォーカード＞フルハウス＞フラッシュ＞ストレート＞スリーカード＞ツーペア＞ワンペア＞ハイカード。</li><li>心理は1つの場面（ストリート）ごとに1回。</li></ul>`,
   "ルーレット": `<p><b>アメリカンルーレット</b>（0・00あり・38ポケット）。両者が同じホイールに賭ける。</p><ul><li>下のコストを選んで盤面をタップすると賭けられる（もう一度で上乗せ／<b>リセット</b>で戻す／<b>BET</b>で前回と同じ賭け）。賭けたら<b>SPIN</b>。</li><li>配当：数字1つ <b>35倍</b>／列（2to1） <b>2倍</b>／赤・黒、EVEN・ODD、1-18・19-36 <b>1倍</b>。</li><li>0・00に落ちると外側の賭けはすべて負け。</li><li>ディーラーは先に伏せて賭けている。心理に成功すると、ディーラーの賭け先（紫のコスト）が見える。</li></ul>`,
   "競馬": `<p><b>8頭立て</b>のレース。両者が同じレースに馬券を買う。</p><ul><li>タブで馬券の種類を選び、出走表の馬をタップ。金額を決めて<b>馬券を購入</b>。何枚でも買える。買い終わったら<b>発走</b>。</li><li><b>単勝</b>：1着の馬／<b>複勝</b>：3着以内の馬</li><li><b>馬連</b>：1着・2着の2頭（順番は問わない）／<b>馬単</b>：1着→2着の順番どおり</li><li><b>ワイド</b>：3着以内に入る2頭</li><li><b>三連複</b>：1〜3着の3頭（順番は問わない）／<b>三連単</b>：1着→2着→3着の順番どおり</li><li>オッズは馬の強さから決まる。当たりにくい馬券ほど高配当。</li><li>ディーラーの馬券は伏せられている。心理に成功すると見える。</li></ul>`,
@@ -565,23 +614,30 @@ const HELP = {
 };
 function openHelp(k) { k = k || { poker: "ポーカー", roulette: "ルーレット", horse: "競馬", revolver: "リボルバー" }[G.game] || "基本"; se.tap(); ov.open(`<div class="help"><h3 style="text-align:center">HOW TO PLAY</h3><div class="tabs2">${Object.keys(HELP).map(x => `<button type="button" data-h="${x}" class="${x === k ? "on" : ""}">${x}</button>`).join("")}</div>${HELP[k]}</div>`); $("box").querySelectorAll("[data-h]").forEach(b => b.onclick = () => openHelp(b.dataset.h)); closeBtn(); }
 $("helpBtn").onclick = () => openHelp(); $("lmHelp").onclick = () => openHelp(); $("lmGame").onclick = () => openHelp();
-$("lmHist").onclick = () => { se.tap(); ov.open(`<h3>HISTORY</h3><h2>成績・履歴</h2>${G.recs.length ? `<table><tr><th>R</th><th>賭けたキャラ</th><th>ゲーム</th><th>あなた</th><th>ディーラー</th><th>結果</th></tr>${G.recs.map(r => `<tr><td>${r.r}</td><td>${esc(r.who)}</td><td>${r.g}</td><td style="color:${r.dp >= 0 ? "#ffe39a" : "#ff8a9b"}">${r.dp >= 0 ? "+" : ""}${fmt(r.dp)}</td><td style="color:${r.dd >= 0 ? "#ffe39a" : "#ff8a9b"}">${r.dd >= 0 ? "+" : ""}${fmt(r.dd)}</td><td>${esc(r.x)}</td></tr>`).join("")}</table>` : "<p>まだ記録がありません。</p>"}${G.hist.length ? `<p>ルーレットの出目：${G.hist.join("・")}</p>` : ""}`); closeBtn(); };
+$("lmVault").onclick = () => openVault();
+$("lmHist").onclick = () => { se.tap(); ov.open(`<h3>HISTORY</h3><h2>成績・履歴</h2>${G.recs.length ? `<table><tr><th>R</th><th>賭けたもの</th><th>ゲーム</th><th>あなた</th><th>ディーラー</th><th>結果</th></tr>${G.recs.map(r => `<tr><td>${r.r}</td><td>${esc(r.who)}</td><td>${r.g}</td><td style="color:${r.dp >= 0 ? "#ffe39a" : "#ff8a9b"}">${r.dp >= 0 ? "+" : ""}${fmt(r.dp)}</td><td style="color:${r.dd >= 0 ? "#ffe39a" : "#ff8a9b"}">${r.dd >= 0 ? "+" : ""}${fmt(r.dd)}</td><td>${esc(r.x)}</td></tr>`).join("")}</table>` : "<p>まだ記録がありません。</p>"}${G.hist.length ? `<p>ルーレットの出目：${G.hist.join("・")}</p>` : ""}`); closeBtn(); };
 $("lmBets").onclick = () => { se.tap(); let h = "<p>いまは賭けていません。</p>";
   if (G.game === "roulette" && RO) h = `<p>あなた：${Object.entries(RO.bets).map(([k, v]) => `${betDef(k).label} <b>${fmt(v)}</b>`).join("・") || "なし"}</p><p>ディーラー：${RO.reveal ? Object.entries(RO.dbets).map(([k, v]) => `${betDef(k).label} <b>${fmt(v)}</b>`).join("・") : "？？？（伏せられている）"}</p>`;
   if (G.game === "horse" && HR) h = `<p>あなたの馬券</p>${tkTable(HR.tk)}<p>ディーラーの馬券</p>${HR.reveal ? tkTable(HR.dtk) : "<p>？？？（伏せられている）</p>"}`;
   if (G.game === "revolver" && RV) h = `<p>場 <b>✦${fmt(RV.pot)}</b>（勝った方が総取り）</p><p>ライフ：あなた ${"♥".repeat(RV.life.p)} ／ ディーラー ${"♥".repeat(RV.life.d)} ・ SHOT ${RV.shot} / 6</p>`;
   if (G.game === "poker" && PK) h = `<p>ポット <b>${fmt(PK.pot)}</b> ／ このストリート：あなた ${fmt(PK.bet.p)}・ディーラー ${fmt(PK.bet.d)}</p>`;
-  if (G.bets.length) h += `<p style="color:#ffb0c0">賭けたキャラ：${G.bets.map(b => esc(b.name)).join("・")}</p>`;
+  if (G.bets.length) h += `<p style="color:#ffb0c0">賭けたもの：${G.bets.map(b => esc(b.name)).join("・")}</p>`;
   ov.open(`<h3>MY BETS</h3><h2>賭け一覧</h2>${h}`); closeBtn(); };
 $("menuBtn").onclick = async () => {
   se.tap(); const i = await choose(`<h3>MENU</h3><h2>メニュー</h2>`, [{ t: "ゲームの説明", s: "ルールを見る" }, { t: "降参する", s: "その場で負けになる（賭けたキャラは使用不可）" }, { t: "閉じる" }]);
-  if (i === 0) openHelp(); if (i === 1) { const j = await choose(`<h3>SURRENDER</h3><h2>本当に降参しますか？</h2><p>賭けたキャラ ${G.bets.length}人が使えなくなります。</p>`, [{ t: "降参する" }, { t: "やめる" }]); if (j === 0) finish(false, true); }
+  if (i === 0) openHelp(); if (i === 1) { const j = await choose(`<h3>SURRENDER</h3><h2>本当に降参しますか？</h2><p>賭けたもの ${G.bets.length}件が質に入ります${G.brought ? `（持ち込んだ ✦${fmt(G.brought)} も没収）` : ""}。</p>`, [{ t: "降参する" }, { t: "やめる" }]); if (j === 0) finish(false, true); }
 };
 
 /* ---------- 入口：ラウンド数 ---------- */
 function intro() {
-  $("intro").classList.add("on"); setTimeout(() => se.bell(), 600);
-  const go = n => { if (G.started) return; se.start(); G.rounds = n; G.started = true; $("intro").classList.remove("on"); bgmPlay(); log("GOLD BANK", true); log(`ラウンド数：<b>${n}</b>`); say(`${n}ラウンドですね。では、始めましょう。`); paintTop(); setTimeout(nextRound, 700); };
+  { const L = pawnL(); L.forEach(x => x.visits = (x.visits || 0) + 1); pawnS(L); }   // 来店するたびに質札の利息が付く
+  $("intro").classList.add("on"); setTimeout(() => se.bell(), 600); paintVRow();
+  const go = async n => { if (G.started) return; G.started = true; se.start(); G.rounds = n; $("intro").classList.remove("on"); bgmPlay(); log("GOLD BANK", true); log(`ラウンド数：<b>${n}</b>`);
+    const V = vault();
+    if (V >= 10) { const am = [...new Set([0, .25, .5, 1].map(f => Math.floor(V * f / 5) * 5))];
+      const i = await choose(`<h3>VAULT</h3><h2>金庫から持ち込みますか？</h2><p>金庫 ✦${fmt(V)}。持ち込んだ分はあなたの手元に入り、ディーラーも同額を出します。<br>勝てば持ち込んだ分は金庫に戻り、負ければ没収。</p>`, am.map(a => ({ t: a ? `✦${fmt(a)} 持ち込む` : "持ち込まない", s: a === V ? "全額" : "" })));
+      const X = am[i]; if (X) { vaultS(V - X); G.brought = X; G.chips.p += X; G.chips.d += X; se.chips(); log(`金庫から <b>✦${fmt(X)}</b> を持ち込んだ（ディーラーも同額）`); } }
+    say(`${n}ラウンドですね。では、始めましょう。`); paintTop(); setTimeout(nextRound, 700); };
   $("intro").querySelectorAll("[data-n]").forEach(b => b.onclick = () => go(+b.dataset.n));
   $("introSkip").onclick = () => { $("intro").querySelectorAll(".it *").forEach(x => x.style.animationDelay = "0s"); };
 }
@@ -596,19 +652,22 @@ async function nextRound() {
   openBet();
 }
 function openBet() {
-  mode("bet", "GOLD BANK"); pane("pBet"); psyOff(); say("さあ、誰を賭けますか？");
-  const L = locked(), used = new Set(G.bets.map(b => b.id)); let sel = null;
-  const avail = FIGHTERS.filter(f => !L.includes(f.id) && !used.has(f.id));
-  $("fGrid").innerHTML = FIGHTERS.map(f => { const dead = L.includes(f.id), u = used.has(f.id); return `<button class="fc${dead ? " dead" : ""}${u ? " used" : ""}" type="button" data-f="${f.id}" data-tag="${dead ? "DELETED" : u ? "BET" : ""}" style="background-image:url(${f.img})"><span>${esc(f.name)}</span><i><span class="coin" style="width:10px;height:10px"></span>${fmt(f.v)}</i></button>`; }).join("");
-  $("fGrid").querySelectorAll(".fc").forEach(b => b.onclick = () => { const f = avail.find(x => x.id === b.dataset.f); if (!f) { se.tap(); return; } sel = f; se.chip(); $("fGrid").querySelectorAll(".fc").forEach(x => x.classList.toggle("sel", x === b)); $("betT").innerHTML = `<b style="font-family:var(--fb);font-size:14px">${esc(f.name)}</b> を賭ける ・ 掛け金 <b>${fmt(f.v)}</b> コスト`; $("betGo").disabled = false; });
-  $("betGo").disabled = true; $("betT").textContent = avail.length ? "キャラを1人選んでください" : "賭けられるキャラがいません";
-  if (!avail.length) { $("betGo").disabled = false; $("betGo").textContent = "精算へ"; $("betGo").onclick = () => finish(G.chips.p > G.chips.d); return; }
+  mode("bet", "GOLD BANK"); pane("pBet"); psyOff(); say("さあ、何を賭けますか？");
+  const L = locked(); let sel = null;
+  const ok = f => !L.includes(f.id) && stakeOpts(f).some(x => !x.dis), body = id => G.bets.some(b => b.ch === id && b.kind === "char");
+  $("fGrid").innerHTML = FIGHTERS.map(f => { const dead = L.includes(f.id), u = !dead && !ok(f); return `<button class="fc${dead ? " dead" : ""}${u ? " used" : ""}" type="button" data-f="${f.id}" data-tag="${dead ? "DELETED" : u ? (body(f.id) ? "BET" : "FULL") : ""}" style="background-image:url(${f.img})"><span>${esc(f.name)}</span><i><span class="coin" style="width:10px;height:10px"></span>${fmt(f.v)}</i></button>`; }).join("");
+  $("fGrid").querySelectorAll(".fc").forEach(b => b.onclick = async () => { const f = fOf(b.dataset.f); if (!f || !ok(f)) { se.tap(); return; } se.tap(); const st = await pickStake(f); if (!st) return;
+    sel = { ...st, name: itemName(st), f }; $("fGrid").querySelectorAll(".fc").forEach(x => x.classList.toggle("sel", x === b));
+    $("betT").innerHTML = `<b style="font-family:var(--fb);font-size:14px">${esc(sel.name)}</b> を賭ける ・ 掛け金 <b>✦${fmt(sel.v)}</b>`; $("betGo").disabled = false; });
+  const any = FIGHTERS.some(ok);
+  $("betGo").disabled = true; $("betT").textContent = any ? "キャラを選んで、何を賭けるか決めてください" : "賭けられるものがありません";
+  if (!any) { $("betGo").disabled = false; $("betGo").textContent = "精算へ"; $("betGo").onclick = () => finish(G.chips.p > G.chips.d); return; }
   $("betGo").textContent = "BET";
   $("betGo").onclick = async () => {
     if (!sel) return; $("betGo").disabled = true; se.chips();
-    G.bets.push(sel); G.stake = sel.v; G.cur = sel; addChips("p", sel.v); await sleep(500); addChips("d", sel.v); se.chips();
+    G.bets.push({ ch: sel.ch, kind: sel.kind, i: sel.i, n: sel.n, v: sel.v, name: sel.name }); G.stake = sel.v; G.cur = sel.f; addChips("p", sel.v); await sleep(500); addChips("d", sel.v); se.chips();
     log(`あなたは <b>${esc(sel.name)}</b> を賭けた（+${fmt(sel.v)}）`); log(`ディーラーも同額を出した（+${fmt(sel.v)}）`);
-    say(pick(["では私も、同じだけ。", "良い目をしていますね。同額で受けましょう。", "その子の魂、確かに預かりました。", "ふふ、楽しくなってきた。"]));
+    say(sel.kind === "char" ? pick(["その子の魂、確かに預かりました。", "本体ごと……豪気ですね。"]) : sel.kind === "hp" ? pick(["命を少し削る、と。いい覚悟です。", "血の一滴まで、勝負のうちですよ。"]) : pick(["では私も、同じだけ。", "良い目をしていますね。同額で受けましょう。", "その力、負けたら私のものです。"]));
     await sleep(700); openPick();
   };
 }
@@ -619,7 +678,7 @@ function openPick() {
 function bonusStake() { if (!G.bonusStake) return; const add = Math.round(G.stake * .5); addChips("p", add); addChips("d", add); G.bonusStake = false; log(`上乗せ：両者 +${fmt(add)}`); }
 async function endRound(dp, dd, x) {
   if (G.over) return; psyOff(); G.read = false;
-  G.recs.push({ r: G.round, who: G.cur ? G.cur.name : "-", g: GNAME[G.game], dp, dd, x: x || "" });
+  G.recs.push({ r: G.round, who: G.bets.length ? G.bets[G.bets.length - 1].name : "-", g: GNAME[G.game], dp, dd, x: x || "" });
   await sleep(400);
   const html = `<h3>ROUND RESULT</h3><h2>ラウンド ${G.round} 終了</h2><p>あなた <b style="color:${dp >= 0 ? "#ffe39a" : "#ff8a9b"}">${dp >= 0 ? "+" : ""}${fmt(dp)}</b> ／ ディーラー <b style="color:${dd >= 0 ? "#ffe39a" : "#ff8a9b"}">${dd >= 0 ? "+" : ""}${fmt(dd)}</b></p><p class="bigv">${fmt(G.chips.p)} <small style="font-size:20px;color:#b3a6cc">vs</small> ${fmt(G.chips.d)}</p>`;
   await alertBox(html, G.round >= G.rounds ? "精算へ" : "次のラウンドへ");
@@ -1117,21 +1176,25 @@ async function rvTalkLoader() {
 /* ---------- 精算 ---------- */
 async function finish(win, surrender) {
   if (G.over) return; G.over = true; psyOff(); ov.close();
-  const ids = G.bets.map(b => b.id);
+  const bindEnd = () => { $("endB").onclick = () => { se.tap(); BGM.pause(); try { if (window.parent !== window) parent.postMessage({ selectear: "battleBack" }, "*"); else location.href = "index.html"; } catch { location.href = "index.html"; } }; };
+  const score = `<p class="bigv">${fmt(G.chips.p)} <small style="font-size:20px;color:#b3a6cc">vs</small> ${fmt(G.chips.d)}</p>`;
   if (win) {
-    const back = store.get(DLK, []); store.set(LOCKK, locked().filter(id => !back.includes(id))); store.set(DLK, []);
+    const back = G.brought || 0, gain = Math.max(0, G.chips.p - G.chips.d); vaultS(vault() + back + gain);
     try { const c = new Set(store.get("selectearMemClear", [])); c.add("dealer"); store.set("selectearMemClear", [...c]); } catch {}
     se.win(); say("……完敗です。またのお越しを。");
     await banner("GOLD BANK", "YOU WIN");
-    ov.open(`<h3>RESULT</h3><h2>勝利</h2><p class="bigv">${fmt(G.chips.p)} <small style="font-size:20px;color:#b3a6cc">vs</small> ${fmt(G.chips.d)}</p>${back.length ? `<p>ディーラーに奪われていたキャラ <b>${back.length}人</b> のデータが戻りました。</p>` : "<p>賭けたキャラは全員無事です。</p>"}<div class="row"><button class="hx gold" type="button" id="endB">退出する</button></div>`);
+    const tail = `<p>金庫に <b>✦${fmt(back + gain)}</b> を入れました（勝ち越し ✦${fmt(gain)}${back ? `＋持ち込み ✦${fmt(back)}` : ""}）。金庫 <b>✦${fmt(vault())}</b></p>`;
+    const show = (got) => { const L = pawnL(); ov.open(`<h3>RESULT</h3><h2>勝利</h2>${score}${tail}${got ? `<p style="color:#ffe39a">戦利品：<b>${esc(itemName(got))}</b> を取り返した！</p>` : L.length ? `<p>戦利品として、質札から<b>1つ</b>を無料で取り返せます（質流れ品も可）。</p>` : "<p>賭けたものはすべて無事です。</p>"}<div class="row">${!got && L.length ? `<button class="hx gold" type="button" id="rcB">質札から取り返す</button>` : ""}<button class="hx ${!got && L.length ? "dark" : "gold"}" type="button" id="endB">退出する</button></div>`); bindEnd();
+      const rc = $("rcB"); if (rc) rc.onclick = async () => { const i = await choose(`<h3>SPOILS</h3><h2>どれを取り返しますか？</h2>`, L.map(x => ({ t: itemName(x), s: flowed(x) ? "質流れ品" : `買い戻すと ✦${fmt(pawnPrice(x))}` }))); const x = removePawn(L[i].k); se.gain(); sparkle(); log(`戦利品：<b>${esc(itemName(x))}</b>`); show(x); }; };
+    show(null);
   } else {
-    const L = new Set(locked()); ids.forEach(id => L.add(id)); store.set(LOCKK, [...L]); const D = new Set(store.get(DLK, [])); ids.forEach(id => D.add(id)); store.set(DLK, [...D]);
+    const L = pawnL(); for (const b of G.bets) L.push({ k: "p" + Date.now() + Math.random().toString(36).slice(2, 7), ch: b.ch, kind: b.kind, i: b.i, n: b.n, v: b.v, visits: 0 }); pawnS(L);
+    const Lk = new Set(locked()); G.bets.filter(b => b.kind === "char").forEach(b => Lk.add(b.ch)); store.set(LOCKK, [...Lk]);
     se.lose(); say("あなたの賭けたもの、すべていただきます。");
     await banner("GOLD BANK", surrender ? "SURRENDER" : "DEALER WINS");
-    ov.open(`<h3>RESULT</h3><h2>敗北</h2>${surrender ? "" : `<p class="bigv">${fmt(G.chips.p)} <small style="font-size:20px;color:#b3a6cc">vs</small> ${fmt(G.chips.d)}</p>`}<p>賭けたキャラ：${G.bets.map(b => `<b>${esc(b.name)}</b>`).join("・") || "なし"}</p><p style="color:#ff9fb0">このキャラたちは使用不可になりました（DATA DELETED）。ディーラーに勝つと戻ります。</p><div class="row"><button class="hx vio" type="button" id="endB">退出する</button></div>`);
+    ov.open(`<h3>RESULT</h3><h2>敗北</h2>${surrender ? "" : score}<p>質に入ったもの：${G.bets.map(b => `<b>${esc(b.name)}</b>`).join("・") || "なし"}</p>${G.brought ? `<p>持ち込んだ ✦${fmt(G.brought)} は没収されました。</p>` : ""}<p style="color:#ff9fb0">キャラ本体は使用不可、スキル・アビリティは本編で封印、最大HPは本編で減少します。<br>金庫の✦で買い戻せます（来店ごとに10%値上がり・${FLOW}回来店で質流れ）。</p><div class="row"><button class="hx vio" type="button" id="endB">退出する</button></div>`); bindEnd();
   }
   log(win ? "勝利" : "敗北", true);
-  $("endB").onclick = () => { se.tap(); BGM.pause(); try { if (window.parent !== window) parent.postMessage({ selectear: "battleBack" }, "*"); else location.href = "index.html"; } catch { location.href = "index.html"; } };
 }
 
 /* ---------- テーブル選択の絵 ---------- */
