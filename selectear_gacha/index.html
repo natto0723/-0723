@@ -663,6 +663,38 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .fac .base b { white-space: nowrap; font-size: clamp(11px, 2vw, 20px); letter-spacing: .16em; } .fac .base small { white-space: nowrap; font-size: clamp(9px, 1.4vw, 11px); } .fac .base { height: 20%; }
 @media (max-height: 600px) { .sh-wrap { top: calc(100px + env(safe-area-inset-top, 0px)); } .sh-rail { gap: 4px; } .sh-rail button { padding: 6px 10px; } .sh-rail button small { display: none; } .sh-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); } .pd .art { aspect-ratio: 4 / 2.7; } .town-row { inset: 96px 10px 40px; } .fac { width: min(30vw, 46vh, 260px); } }
 @media (max-width: 700px) { .sh-wrap { grid-template-columns: 120px 1fr; gap: 10px; } .sh-rail button small { display: none; } .sh-grid { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 9px; } .town-row { inset: 100px 10px 50px; } }
+/* ELIX：コンビニの背景と店員ヌル */
+#shop { background: linear-gradient(180deg, rgba(5, 4, 14, .62), rgba(5, 4, 14, .82)), url(img/bb_shop.webp) center / cover no-repeat, #070a1c; }
+#shop::before { display: none; }
+#shop .sh-wrap { grid-template-columns: 168px 1fr 300px; }
+.nl { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+.nl-bub { position: relative; margin: 0 0 8px; padding: 12px 14px 14px; border-radius: 16px; background: rgba(250, 250, 255, .96); color: #1b1640; font: 700 13.5px/1.65 var(--font-body); box-shadow: 0 6px 24px rgba(0, 0, 0, .45), 0 0 0 2px rgba(95, 243, 255, .55); min-height: 62px; max-height: 46%; overflow-y: auto; cursor: pointer; }
+.nl-bub::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; background: rgba(250, 250, 255, .96); transform: translateX(-50%) rotate(45deg); box-shadow: 2px 2px 0 rgba(95, 243, 255, .55); }
+.nl-bub .who { display: block; font: 900 10px var(--font-sf); letter-spacing: .22em; color: #5b3fd6; margin-bottom: 2px; }
+.nl-bub .nx { position: absolute; right: 10px; bottom: 4px; font-size: 10px; color: #5b3fd6; animation: nlNx .8s ease-in-out infinite; }
+@keyframes nlNx { 50% { transform: translateY(3px); } }
+.nl-ch { display: grid; gap: 6px; margin: 0 0 10px; }
+.nl-ch button { height: 36px; border-radius: 10px; border: 1px solid rgba(95, 243, 255, .6); background: rgba(8, 12, 28, .9); color: #fff; font: 800 13px var(--font-body); cursor: pointer; animation: pdIn .3s ease both; animation-delay: calc(var(--i) * 60ms); }
+.nl-ch button:hover { background: rgba(95, 243, 255, .2); }
+.nl-pic { position: relative; width: 100%; cursor: pointer; border: 0; padding: 0; background: none; transform-origin: 50% 100%; }
+.nl-pic img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 18px rgba(95, 243, 255, .35)); -webkit-user-drag: none; user-select: none; }
+.nl-pic.talk { animation: nlTalk .35s ease; } .nl-pic.poke { animation: nlPoke .4s ease; }
+@keyframes nlTalk { 40% { transform: translateY(-4px); } }
+@keyframes nlPoke { 25% { transform: rotate(-2deg) scale(1.02); } 60% { transform: rotate(1.5deg); } }
+.nl-talk { position: absolute; z-index: 2; right: 8px; bottom: 10px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: linear-gradient(90deg, #4fd8ff, #b48cff); color: #08061a; font: 900 13px var(--font-body); cursor: pointer; box-shadow: 0 0 14px rgba(95, 243, 255, .5); }
+.nl-talk:disabled { filter: grayscale(1) brightness(.6); cursor: default; }
+.nl-mini { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(250, 250, 255, .95); color: #1b1640; text-align: left; font: 700 12.5px/1.55 var(--font-body); animation: pdIn .35s ease both; }
+.nl-mini img { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #5ff3ff; object-fit: cover; }
+.nl-enter { position: absolute; z-index: 30; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; background: radial-gradient(ellipse at 45% 100%, rgba(95, 243, 255, .3), rgba(5, 4, 14, .9) 65%); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); cursor: pointer; animation: sceneIn .3s ease; }
+.nl-enter img { height: min(88vh, 900px); width: auto; animation: nlIn .6s cubic-bezier(.2, 1.2, .4, 1) both; filter: drop-shadow(0 0 30px rgba(95, 243, 255, .45)); }
+.nl-enter .nl-bub { align-self: center; max-width: min(420px, 44vw); max-height: none; font-size: 15px; animation: boxIn .4s .25s cubic-bezier(.2, 1.3, .4, 1) both; }
+.nl-enter .nl-bub::after { left: -8px; top: 50%; bottom: auto; transform: translateY(-50%) rotate(45deg); box-shadow: -2px 2px 0 rgba(95, 243, 255, .55); }
+.nl-enter.out { animation: nlOut .35s ease forwards; }
+@keyframes nlIn { from { transform: translateX(40%); opacity: 0; } }
+@keyframes nlOut { to { opacity: 0; } }
+@media (max-width: 1000px) { #shop .sh-wrap { grid-template-columns: 140px 1fr 230px; } }
+@media (max-width: 700px), (max-height: 600px) { #shop .sh-wrap { grid-template-columns: 118px 1fr 190px; gap: 9px; } .nl-bub { font-size: 12px; padding: 8px 10px 10px; min-height: 44px; } .nl-ch button { height: 30px; font-size: 12px; } .nl-talk { height: 28px; padding: 0 10px; font-size: 12px; } .nl-enter .nl-bub { font-size: 13px; } }
+@media (max-height: 600px) { .shbox { padding: 12px 16px; max-height: 96vh; } .shbox .stp { margin-bottom: 8px; } .shbox .top .art { flex-basis: 84px; height: 84px; } .shbox p { margin-top: 4px; font-size: 11.5px; line-height: 1.5; } .shbox .bill { margin: 8px 0 2px; padding: 8px 12px; gap: 3px; } .shbox .acts { margin-top: 10px; } .shbox .acts button { height: 40px; } .nl-mini { margin-top: 8px; padding: 5px 8px; font-size: 11.5px; } .nl-mini img { flex-basis: 32px; width: 32px; height: 32px; } .shbox.done .art { width: 96px; height: 96px; margin: 8px auto 4px; } }
 </style>
 
 <!-- HOLOGRAM SELECT -->
@@ -716,7 +748,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   </div>
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
   <div class="town-row">
-    <button class="fac" type="button" id="facShop" style="--fc:#5ff3ff"><span class="glass"></span><img class="ico" src="img/chip_l.webp" alt=""><span class="base"><span><b>SHOP</b><small>ショップ</small></span></span></button>
+    <button class="fac" type="button" id="facShop" style="--fc:#5ff3ff"><span class="glass"></span><img class="ico" src="img/chip_l.webp" alt=""><span class="base"><span><b>ELIX</b><small>ショップ ・ エリクス</small></span></span></button>
     <button class="fac lock" type="button" id="facGame" style="--fc:#ff7ad9"><span class="glass"></span><span class="ico big">GAME</span><span class="soon">COMING SOON</span><span class="base"><span><b>GAME CORNER</b><small>ゲームコーナー（準備中）</small></span></span></button>
   </div>
   <p class="town-hint">行きたい施設をタップ</p>
@@ -726,11 +758,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 <section class="scene" id="shop" aria-label="ショップ">
   <div class="topbar">
     <button class="btn-s" type="button" id="shopBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
-    <div class="place"><b>SELECTEAR SHOP</b><small>総合マーケット</small></div>
+    <div class="place"><b>ELIX</b><small>エリクス ・ 店員 ヌル</small></div>
     <span style="width:74px"></span>
   </div>
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
-  <div class="sh-wrap"><nav class="sh-rail" id="shRail" aria-label="カテゴリー"></nav><div class="sh-main" id="shMain"></div></div>
+  <div class="sh-wrap"><nav class="sh-rail" id="shRail" aria-label="カテゴリー"></nav><div class="sh-main" id="shMain"></div>
+    <aside class="nl" id="nl" aria-label="店員ヌル"><div class="nl-bub" id="nlBub" aria-live="polite"><span class="who">NULL ・ ヌル</span><span id="nlTx"></span></div><div class="nl-ch" id="nlCh" hidden></div>
+      <button type="button" class="nl-pic" id="nlPic" aria-label="ヌルに話しかける"><img src="img/null_reg.webp" alt="レジにいる店員ヌル"></button><button type="button" class="nl-talk" id="nlTalk">💬 話す</button></aside></div>
 </section>
 <div class="shdlg" id="shDlg" hidden></div>
 
@@ -885,6 +919,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 <div class="battleLayer" id="battleLayer" hidden><iframe id="battleFrame" title="バトル" allow="autoplay"></iframe></div>
 
 <script src="shop_data.js"></script>
+<script src="shop_null.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1027,7 +1062,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} }
+  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} try { if (id !== "shop") shopBgm(false); } catch {} }
 
   /* =========================================================
      MENU
@@ -1475,13 +1510,91 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     return { tag: left >= 0 ? `残り${left}` : p.kind === "consumable" && iv.own[p.product_id] ? `所持 ${iv.own[p.product_id]}` : "" };
   }
   const priceHtml = p => p.currency === "CHIP" ? `<i class="ic-chip"></i>${p.price.toLocaleString()}` : `${p.price.toLocaleString()} pt`;
+  /* ── 店員ヌル（セリフは shop_null.js） ── */
+  const NL = window.NULL_LINES || {}, NT = window.NULL_TALKS || [];
+  const nl = { last: {}, timer: 0, idle: 0, pokes: [], talk: null, streak: 0, topics: [] };
+  function nlPick(key, v) {
+    const arr = NL[key]; if (!arr || !arr.length) return "";
+    let i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && i === nl.last[key]) i = (i + 1) % arr.length; nl.last[key] = i;
+    return arr[i].replace(/\{(\w+)\}/g, (m, k) => v && v[k] != null ? v[k] : m);
+  }
+  // 吹き出しに1文字ずつ出す
+  function nlShow(text, more) {
+    const tx = $("nlTx"); if (!tx) return; clearInterval(nl.timer);
+    const pic = $("nlPic"); pic.classList.remove("talk", "poke"); void pic.offsetWidth; pic.classList.add("talk");
+    let i = 0; tx.textContent = "";
+    const old = $("nlBub").querySelector(".nx"); if (old) old.remove();
+    nl.timer = setInterval(() => { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(nl.timer); if (more) $("nlBub").insertAdjacentHTML("beforeend", '<span class="nx">▼</span>'); } }, 30);
+  }
+  function nlSay(key, v) { const t = nlPick(key, v); if (t && !nl.talk) nlShow(t); nlIdle(); return t; }
+  function nlIdle() { clearTimeout(nl.idle); nl.idle = setTimeout(() => { if ($("shop").classList.contains("on") && $("shDlg").hidden && !nl.talk && !$("nlEnter")) nlSay("idle"); else nlIdle(); }, 20000); }
+  const nlMini = t => t ? `<div class="nl-mini"><img src="${A("img/null_face.webp")}" alt=""><span>${escH(t)}</span></div>` : "";
+  // 入店：来店記録（ログイン番号ごと）から入店セリフを選ぶ
+  function nlEnterKey() {
+    const all = store.get("selectearNullVisit", {}), r = all[slot] || {}, now = Date.now(), day = new Date().toDateString();
+    const first = !r.at, long = r.at && now - r.at > 3 * 864e5;
+    r.today = r.day === day ? (r.today || 0) + 1 : 1; r.day = day; r.at = now; all[slot] = r; store.set("selectearNullVisit", all);
+    const c = chips();
+    if (first) return ["enter_first"];
+    if (c === Infinity) return ["enter_inf"];
+    if (long) return ["enter_long"];
+    if (r.today >= 2) return ["enter_again", { n: r.today }];
+    if (c >= 10000) return ["enter_rich"];
+    if (c < 100) return ["enter_broke"];
+    return ["enter"];
+  }
+  function nlTimeKey() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "time_morning" : h < 17 ? "time_day" : h < 20 ? "time_evening" : "time_night"; }
+  function nlEnter() {
+    nlTalkEnd(); const [k, v] = nlEnterKey(), line = nlPick(k, v);
+    const o = document.createElement("div"); o.className = "nl-enter"; o.id = "nlEnter";
+    o.innerHTML = `<img src="${A("img/null_full.webp")}" alt="店員ヌル"><div class="nl-bub"><span class="who">NULL ・ ヌル</span>${escH(line)}</div>`;
+    $("shop").appendChild(o);
+    const close = () => { if (!o.isConnected || o.classList.contains("out")) return; o.classList.add("out"); setTimeout(() => o.remove(), 340); nlShow(line);
+      if (Math.random() < .4) setTimeout(() => { if ($("shop").classList.contains("on") && !nl.talk && $("shDlg").hidden) nlSay(nlTimeKey()); }, 4200); nlIdle(); };
+    o.onclick = () => { se("tap"); close(); }; setTimeout(close, 3400);
+  }
+  // タップ：5回以上続けると反応が変わる
+  function nlPoke() {
+    if (nl.talk) return nlTalkNext();
+    const now = Date.now(); nl.pokes = nl.pokes.filter(t => now - t < 5000); nl.pokes.push(now);
+    const pic = $("nlPic"); pic.classList.remove("poke", "talk"); void pic.offsetWidth; pic.classList.add("poke"); se("tap");
+    nlSay(nl.pokes.length >= 5 ? "poke_many" : "poke"); if (nl.pokes.length >= 5) nl.pokes = [];
+  }
+  // 話す：話題を振って、3つの答えから選ぶ
+  function nlTalk() {
+    if (!NT.length) return; se("decide");
+    if (nl.topics.length >= NT.length) nl.topics = [];
+    const pool = NT.filter(t => !nl.topics.includes(t.id)), tp = pool[Math.floor(Math.random() * pool.length)]; nl.topics.push(tp.id);
+    nl.talk = { tp, q: [] }; nlShow(tp.q); $("nlTalk").disabled = true;
+    const ch = $("nlCh"); ch.hidden = false;
+    ch.innerHTML = tp.c.map((c, i) => `<button type="button" data-c="${i}" style="--i:${i}">${escH(c.t)}</button>`).join("");
+    ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; nl.talk.q = tp.c[+b.dataset.c].a.slice(); nlTalkNext(); });
+    nlIdle();
+  }
+  function nlTalkNext() {
+    const t = nl.talk; if (!t || !$("nlCh").hidden) return;
+    if (!t.q.length) { nlTalkEnd(); return; }
+    const line = t.q.shift(); nl.talk = null; nlShow(line, t.q.length > 0); nl.talk = t.q.length ? t : null;
+    if (!nl.talk) $("nlTalk").disabled = false; nlIdle();
+  }
+  function nlTalkEnd() { nl.talk = null; const ch = $("nlCh"); if (ch) { ch.hidden = true; ch.innerHTML = ""; } const b = $("nlTalk"); if (b) b.disabled = false; }
+  $("nlPic").addEventListener("click", nlPoke);
+  $("nlBub").addEventListener("click", () => { if (nl.talk && $("nlCh").hidden) { se("tap"); nlTalkNext(); } });
+  $("nlTalk").addEventListener("click", nlTalk);
+  $("shop").addEventListener("pointerdown", () => nlIdle());
+  // ショップのBGM『星の降る夜』：店に入ると切り替え、出ると元の曲へ
+  let shopBgmOn = false;
+  function shopBgm(on) {
+    if (on === shopBgmOn) return; shopBgmOn = on;
+    BGM.src = A(on ? "bgm_hoshi.mp3" : trackOf(gb.track)[2]); BGM.loop = true; bgmVol(); bgmPlay();
+  }
   function openTown() { closePops(); paintChips(); show("town"); }
-  function openShop() { shInv = false; paintShop(); paintChips(); show("shop"); }
+  function openShop() { shInv = false; nl.streak = 0; paintShop(); paintChips(); show("shop"); shopBgm(true); nlEnter(); }
   function paintShop() {
     const iv = invGet(), packN = Object.values(iv.packs).reduce((a, b) => a + b, 0);
     $("shRail").innerHTML = CATS.map(c => `<button type="button" data-cat="${c.id}" aria-pressed="${!shInv && shCat === c.id}"><b>${c.id}</b><small>${c.jp}</small></button>`).join("")
       + `<button type="button" class="inv" data-cat="INV" aria-pressed="${shInv}"><b>INVENTORY</b><small>所持品</small>${packN ? `<i>${packN}</i>` : ""}</button>`;
-    for (const b of $("shRail").querySelectorAll("[data-cat]")) b.onclick = () => { se("tap"); if (b.dataset.cat === "INV") shInv = true; else { shInv = false; shCat = b.dataset.cat; } paintShop(); $("shMain").scrollTop = 0; };
+    for (const b of $("shRail").querySelectorAll("[data-cat]")) b.onclick = () => { se("tap"); if (b.dataset.cat === "INV") shInv = true; else { shInv = false; shCat = b.dataset.cat; } paintShop(); $("shMain").scrollTop = 0; nlCat(); };
     if (shInv) return paintInv(iv);
     const cat = CATS.find(c => c.id === shCat) || CATS[0], list = PRODUCTS.filter(p => shCat === "ALL" || p.category === shCat);
     $("shMain").innerHTML = `<div class="sh-head"><b>${cat.id}</b><small>${cat.jp} ・ ${list.length}点</small></div><div class="sh-grid">${list.map((p, i) => {
@@ -1489,20 +1602,32 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       return `<button type="button" class="pd${!p.enabled || st.tag === "SOLD OUT" ? " off" : ""}${st.own ? " own" : ""}" data-pid="${p.product_id}" style="--rc:${RCOL[p.rarity] || "#7fa8ff"};--i:${i}">
         <span class="art"><img src="${A(p.art)}" alt="" loading="lazy"></span><span class="rar">${p.rarity}</span>${st.tag ? `<span class="tag">${st.tag}</span>` : ""}
         <span class="tx"><small>${p.category} ・ ${escH(p.name)}</small><b>${escH(p.jp)}</b><span class="pr${st.short ? " short" : ""}">${st.own ? "✓ 所持済み" : priceHtml(p)}</span></span></button>`; }).join("")}</div>`;
-    for (const b of $("shMain").querySelectorAll("[data-pid]")) b.onclick = () => { const p = PRODUCTS.find(x => x.product_id === b.dataset.pid); if (!p.enabled) { se("tap"); return toast("準備中の商品です"); } se("decide"); confirmBuy(p); };
+    for (const b of $("shMain").querySelectorAll("[data-pid]")) b.onclick = () => { const p = PRODUCTS.find(x => x.product_id === b.dataset.pid); if (!p.enabled) { se("tap"); nlSay("pick_soon"); return toast("準備中の商品です"); } se("decide"); confirmBuy(p, nlPickLine(p)); };
+  }
+  function nlCat() {
+    if (!shInv) return nlSay("cat_" + shCat);
+    const iv = invGet(), has = Object.keys(iv.packs).length || Object.keys(iv.own).length || Object.keys(iv.cards).length;
+    nlSay(!has ? "inv_empty" : Math.random() < .5 ? "cat_INV" : "inv");
+  }
+  // 商品を手に取った時のひとこと（買えない理由があればそちら）
+  function nlPickLine(p) {
+    const st = pState(p), v = { item: p.jp, price: p.price.toLocaleString() };
+    const k = st.own ? "owned" : st.tag === "SOLD OUT" ? "soldout" : st.short ? "short"
+      : p.category === "SPECIAL" || p.stock >= 0 ? "pick_limited" : p.kind === "pack" ? "pick_pack" : p.category === "CHARACTER" ? "pick_chara" : p.category === "COSMETIC" ? "pick_skin" : "pick_item";
+    return nlSay(k, v);
   }
   function dlg(html, cls) { const d = $("shDlg"); d.innerHTML = `<div class="shbox ${cls || ""}">${html}</div>`; d.hidden = false; return d.firstElementChild; }
   function dlgClose() { $("shDlg").hidden = true; $("shDlg").innerHTML = ""; }
-  $("shDlg").addEventListener("click", e => { if (e.target === $("shDlg") && !$("shDlg").querySelector(".pk-c:not(.open)")) { se("tap"); dlgClose(); } });
+  $("shDlg").addEventListener("click", e => { if (e.target === $("shDlg") && !$("shDlg").querySelector(".pk-c:not(.open)")) { se("tap"); if ($("shDlg").querySelector('[data-a="buy"]')) nlSay("cancel"); dlgClose(); } });
   // ②購入確認：商品名・価格・所持チップ・購入後
-  function confirmBuy(p) {
+  function confirmBuy(p, line) {
     const st = pState(p), have = chips(), after = have === Infinity ? Infinity : have - p.price;
     const box = dlg(`<div class="stp"><i class="on"></i><i class="on"></i><i></i><i></i></div>
       <div class="top" style="--rc:${RCOL[p.rarity] || "#7fa8ff"}"><div class="art"><img src="${A(p.art)}" alt=""></div><div><h3>${escH(p.jp)}</h3><small>${p.category} ・ ${escH(p.name)} ・ ${p.rarity}</small><p>${escH(p.desc || "")}</p></div></div>
       <div class="bill"><div><span>価格</span><b>${priceHtml(p)}</b></div><div><span>所持チップ</span><b><i class="ic-chip"></i>${fmtChip(have)}</b></div><hr><div class="${st.short ? "ng" : "after"}"><span>購入後</span><b><i class="ic-chip"></i>${st.short ? "不足 " + fmtChip(p.price - have) : fmtChip(after)}</b></div></div>
-      ${st.ng ? `<div class="warn">${st.ng}</div>` : ""}
+      ${st.ng ? `<div class="warn">${st.ng}</div>` : ""}${nlMini(line)}
       <div class="acts"><button type="button" data-a="no">やめる</button><button type="button" class="pri" data-a="buy" ${st.ng ? "disabled" : ""}>購入する</button></div>`);
-    box.querySelector('[data-a="no"]').onclick = () => { se("tap"); dlgClose(); };
+    box.querySelector('[data-a="no"]').onclick = () => { se("tap"); nlSay("cancel"); dlgClose(); };
     box.querySelector('[data-a="buy"]').onclick = () => buy(p);
   }
   // ③チップを消費（残高チェック・購入処理）→ ④獲得（所持品へ）
@@ -1512,11 +1637,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const iv = invGet(), id = p.product_id;
     iv.bought[id] = (iv.bought[id] || 0) + 1;
     if (p.kind === "pack") iv.packs[id] = (iv.packs[id] || 0) + 1; else iv.own[id] = (iv.own[id] || 0) + 1;
-    iv.hist.unshift({ id, price: p.price, at: Date.now() }); iv.hist = iv.hist.slice(0, 100);
+    iv.hist.unshift({ id, price: p.price, at: Date.now() }); iv.hist = iv.hist.slice(0, 100); nl.streak++;
+    const bv = { item: p.jp, price: p.price.toLocaleString() }, bline = nlSay(chips() === Infinity ? "buy_inf" : p.stock >= 0 && iv.bought[id] >= p.stock ? "buy_last" : p.price >= 5000 ? "buy_big" : nl.streak >= 3 ? "buy_streak" : "buy", bv);
     invSet(iv); se("money_drop"); setTimeout(() => se("coin_scatter3"), 180); buzz([20, 40, 20]); paintChips(true); paintShop();
     const box = dlg(`<div class="stp"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="badge">PURCHASE COMPLETE</span>
       <div class="art" style="--rc:${RCOL[p.rarity] || "#7fa8ff"}"><img src="${A(p.art)}" alt=""></div><h3>${escH(p.jp)}</h3><small>${escH(p.name)}</small>
-      <p>${p.kind === "pack" ? "未開封パックとして所持品に入りました。" : "所持品に入りました。"}</p>
+      <p>${p.kind === "pack" ? "未開封パックとして所持品に入りました。" : "所持品に入りました。"}</p>${nlMini(bline)}
       <div class="acts">${p.kind === "pack" ? `<button type="button" data-a="later">あとで開封</button><button type="button" class="pri" data-a="open">今すぐ開封</button>` : `<button type="button" data-a="inv">所持品を見る</button><button type="button" class="pri" data-a="ok">OK</button>`}</div>`, "done");
     const on = (k, f) => { const b = box.querySelector(`[data-a="${k}"]`); if (b) b.onclick = f; };
     on("ok", () => { se("tap"); dlgClose(); }); on("later", () => { se("tap"); dlgClose(); });
@@ -1534,9 +1660,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     invSet(iv); se("open");
     const box = dlg(`<span class="badge" style="background:rgba(95,243,255,.12);border-color:#5ff3ff;color:#5ff3ff">PACK OPEN</span><h3 style="margin-top:10px">${escH(p.jp)}</h3><small>カードをタップしてめくる</small>
       <div class="pk-row">${got.map((r, i) => `<button type="button" class="pk-c" data-k="${i}" style="--tc:${r.c || "#9b5cff"}"><i class="bk"></i><i class="fr"><img src="${A(r.img)}" alt="">${isNew[i] ? "<em>NEW</em>" : ""}<span>${escH(r.name)}</span></i></button>`).join("")}</div>
-      <div class="acts"><button type="button" data-a="all">すべてめくる</button><button type="button" class="pri" data-a="ok" disabled>OK</button></div>`, "done");
+      <div id="pkNl">${nlMini(nlSay("open"))}</div><div class="acts"><button type="button" data-a="all">すべてめくる</button><button type="button" class="pri" data-a="ok" disabled>OK</button></div>`, "done");
     const ok = box.querySelector('[data-a="ok"]'), cards = [...box.querySelectorAll(".pk-c")];
-    const check = () => { if (cards.every(c => c.classList.contains("open"))) { ok.disabled = false; box.querySelector('[data-a="all"]').disabled = true; } };
+    const check = () => { if (cards.every(c => c.classList.contains("open")) && ok.disabled) { ok.disabled = false; box.querySelector('[data-a="all"]').disabled = true;
+      const nn = isNew.filter(Boolean).length; box.querySelector("#pkNl").innerHTML = nlMini(nlSay(nn === got.length ? "open_all_new" : nn ? "open_new" : "open_dupe")); } };
     const flip = c => { if (c.classList.contains("open")) return; c.classList.add("open"); se(isNew[+c.dataset.k] ? "reveal" : "attr"); check(); };
     cards.forEach(c => c.onclick = () => flip(c));
     box.querySelector('[data-a="all"]').onclick = () => cards.forEach((c, i) => setTimeout(() => flip(c), i * 160));
@@ -1559,7 +1686,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("facShop").addEventListener("click", () => { se("decide"); flash(); openShop(); });
   $("facGame").addEventListener("click", () => { se("tap"); toast("ゲームコーナーは準備中です"); });
   $("townBack").addEventListener("click", () => { se("tap"); show("holo"); });
-  $("shopBack").addEventListener("click", () => { se("tap"); dlgClose(); paintChips(); show("town"); });
+  let leaving = 0;
+  $("shopBack").addEventListener("click", () => { se("tap"); dlgClose(); const go = () => { clearTimeout(leaving); leaving = 0; const e = $("nlEnter"); if (e) e.remove(); nlTalkEnd(); clearTimeout(nl.idle); paintChips(); shopBgm(false); show("town"); };
+    if (leaving) return go(); nlTalkEnd(); nlSay("leave"); leaving = setTimeout(go, 1100); });
   window.addEventListener("storage", e => { if (e.key === "selectearChips") paintChips(); });
   function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); }
   async function slotSwitch(n) {
