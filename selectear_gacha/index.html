@@ -893,6 +893,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-sqi { position: relative; display: grid; place-items: center; width: 84px; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: #160828; border: 2px solid rgba(200, 160, 255, .35); color: rgba(200, 160, 255, .6); font-size: 20px; }   /* アイコン一覧は正方形 */
 .pf-sqi img { width: 100%; height: 100%; object-fit: cover; }
 .pf-sqi .rk { top: 3px; right: 3px; }
+/* アイコンは正方形のまま敷き、その上に同じ大きさのリングを重ねる（丸い切り抜き・黒い縁はなし） */
+.pf-rg, .pf-rg.img, .pf-rg.none, .pf-rg.rb, .pfb .pf-rg { padding: 0; aspect-ratio: 1; border-radius: 6px; background: none; box-shadow: none; }
+.pf-rg .pf-circ, .pf-rg.img .pf-circ, .pfb .pf-rg .pf-circ, .pfb .pf-rg.img .pf-circ { width: 100%; height: 100%; border: 0; border-radius: 6px; }
+.pf-rg.rb .pf-circ { position: relative; z-index: -2; }
+.pf-rg:not(.img):not(.none):not(.rb)::after { content: ""; position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; background: var(--rg); -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); filter: drop-shadow(0 0 4px var(--r)) drop-shadow(0 0 2px var(--r)); }
+.pf-rg.rb::before { inset: 2%; z-index: 1; -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); }
+.pf-ri .pf-rg, .pf-ri .pf-rg.img { width: 84px; margin: 0 0 4px; }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
