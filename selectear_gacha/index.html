@@ -564,7 +564,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .ic-chip { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.22em; border-radius: 50%; background: url(img/chip.webp) center / cover; }
 /* town */
 .town-row { position: absolute; inset: 110px 20px 60px; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 5vw, 70px); }
-.fac { position: relative; width: min(34vw, 300px); aspect-ratio: 3 / 3.4; border: 0; padding: 0; cursor: pointer; background: none; display: grid; place-items: end center; }
+.fac { position: relative; width: min(27vw, 280px); aspect-ratio: 3 / 3.4; border: 0; padding: 0; cursor: pointer; background: none; display: grid; place-items: end center; }
 .fac .glass { position: absolute; inset: 8% 10% 22%; border-radius: 22px 22px 8px 8px; background: linear-gradient(180deg, rgba(95, 243, 255, .1), rgba(180, 140, 255, .14)); border: 1px solid color-mix(in srgb, var(--fc) 70%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--fc) 35%, transparent), inset 0 0 40px color-mix(in srgb, var(--fc) 20%, transparent); overflow: hidden; }
 .fac .glass::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 4px), linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .22) 45%, transparent 55%); background-size: 100% 100%, 300% 100%; animation: facShine 4.5s ease-in-out infinite; }
 @keyframes facShine { 0% { background-position: 0 0, 120% 0; } 60%, 100% { background-position: 0 0, -120% 0; } }
@@ -708,6 +708,69 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 @media (max-width: 700px), (max-height: 600px) { .nlm-pic { width: 62px; height: 62px; } .nl-talk { height: 30px; padding: 0 11px; font-size: 12px; } .nlm .nl-bub { font-size: 12px; padding: 7px 11px 9px; max-width: min(280px, 56vw); } #shop .sh-main { padding-bottom: 84px; }
   .nlr-box { min-height: 70px; padding: 9px 16px 12px; font-size: 13.5px; line-height: 1.6; } .nlr-ch { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); gap: 6px; } .nlr-ch button { height: 36px; font-size: 13.5px; } .nlr-pic { width: min(96vw, 140vh); } }
 @media (max-height: 600px) { .shbox { padding: 12px 16px; max-height: 96vh; } .shbox .stp { margin-bottom: 8px; } .shbox .top .art { flex-basis: 84px; height: 84px; } .shbox p { margin-top: 4px; font-size: 11.5px; line-height: 1.5; } .shbox .bill { margin: 8px 0 2px; padding: 8px 12px; gap: 3px; } .shbox .acts { margin-top: 10px; } .shbox .acts button { height: 40px; } .nl-mini { margin-top: 8px; padding: 5px 8px; font-size: 11.5px; } .nl-mini img { flex-basis: 32px; width: 32px; height: 32px; } .shbox.done .art { width: 96px; height: 96px; margin: 8px auto 4px; } }
+
+/* ── 商品棚（ネオン棚＋POP札）：paintShop が列数ごとに .shelf へ分ける ── */
+.sh-grid { display: block; padding: 4px 6px 30px; }
+.shelf { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0 10px; padding: 18px 14px 0; margin-bottom: 70px; }
+.shelf::before { content: ""; position: absolute; inset: 0; border-radius: 10px 10px 0 0; background: linear-gradient(180deg, rgba(20, 30, 70, 0), rgba(30, 50, 110, .38)); border: 1px solid rgba(95, 243, 255, .12); border-bottom: 0; pointer-events: none; }
+.shelf::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -16px; height: 16px; border-radius: 3px; background: linear-gradient(180deg, #bffaff 0, #5ff3ff 2px, #1b4f8a 3px, #10284f 100%); box-shadow: 0 0 18px rgba(95, 243, 255, .65), 0 10px 20px rgba(0, 0, 0, .6); pointer-events: none; }
+.shelf .pd { background: none; border: 0; border-radius: 0; overflow: visible; align-items: center; text-align: center; }
+.shelf .pd:hover, .shelf .pd:active { transform: none; box-shadow: none; }
+.shelf .pd:hover .art img { transform: translateX(-50%) translateY(-6px) rotate(-2deg); }
+.shelf .pd:active .art img { transform: translateX(-50%) scale(.95); }
+.shelf .pd .art { width: 100%; aspect-ratio: 1 / 1.05; overflow: visible; background: radial-gradient(ellipse at 50% 92%, color-mix(in srgb, var(--rc) 55%, transparent), transparent 62%); }
+.shelf .pd .art img { height: auto; width: auto; max-height: 92%; max-width: 100%; bottom: 0; transition: transform .2s; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .6)) drop-shadow(0 0 12px color-mix(in srgb, var(--rc) 70%, transparent)); }
+.shelf .pd .art::after { bottom: -6px; height: 12px; opacity: .55; }
+.shelf .pd .rar { left: 50%; top: auto; bottom: -4px; transform: translateX(-50%); font-size: 8.5px; padding: 1px 6px; z-index: 2; }
+.shelf .pd .tx { position: absolute; left: 50%; top: calc(100% + 18px); transform: translateX(-50%); width: min(100%, 150px); padding: 5px 8px 6px; border-radius: 0 0 8px 8px; background: #fffdf2; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, .45); gap: 0; }
+.shelf .pd .tx::before { content: ""; position: absolute; left: 50%; top: -5px; width: 18px; height: 5px; transform: translateX(-50%); background: #9aa4c8; border-radius: 2px 2px 0 0; }
+.shelf .pd .tx small { display: none; }
+.shelf .pd .tx b { color: #1a1d33; font-size: 11.5px; }
+.shelf .pd .pr { justify-content: center; margin-top: 1px; color: #e0245e; font-size: 15px; }
+.shelf .pd.own .pr { color: #138a4c; }
+.shelf .pd .pr.short { color: #9a9fb5; }
+.shelf .pd .tag { top: 2px; right: 0; }
+.pop { position: absolute; z-index: 3; left: -2px; top: -12px; padding: 4px 9px 5px; border-radius: 4px; font: 900 11.5px var(--font-body); color: #fff; transform: rotate(-8deg); box-shadow: 0 3px 8px rgba(0, 0, 0, .5); white-space: nowrap; animation: popSw 2.6s ease-in-out infinite; transform-origin: 50% 0; pointer-events: none; }
+.pop::after { content: ""; position: absolute; left: 50%; top: -4px; width: 16px; height: 7px; transform: translateX(-50%) rotate(3deg); background: rgba(255, 255, 255, .55); }
+.pop.rec { background: #ff5aa8; } .pop.hot { background: #ff8a1f; } .pop.new { background: #ffd23f; color: #3a2a00; } .pop.lim { background: #e8304a; }
+@keyframes popSw { 50% { transform: rotate(-4deg); } }
+@media (max-height: 600px) { .shelf { padding: 14px 8px 0; gap: 0 6px; margin-bottom: 54px; } .shelf .pd .tx { top: calc(100% + 16px); padding: 3px 5px 4px; } .shelf .pd .tx b { font-size: 10px; } .shelf .pd .pr { font-size: 12px; } .pop { font-size: 9.5px; padding: 3px 6px 4px; top: -10px; } }
+/* ちびヌル（右下のミニキャラ） */
+.nlm-pic { width: auto; height: 132px; }
+.nlm-pic img { width: auto; height: 100%; border-radius: 0; box-shadow: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)) drop-shadow(0 0 14px rgba(95, 243, 255, .45)); }
+@media (max-width: 700px), (max-height: 600px) { .nlm-pic { width: auto; height: 92px; } }
+/* ── アジト：部屋えらび ── */
+#ajito { --cy: #5ff3ff; background: radial-gradient(ellipse at 50% 120%, #2a1650 0%, #0d0a24 50%, #05040b 85%); }
+.aj-list { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(14px, 3vw, 34px); padding: 70px 20px 40px; }
+.aj-card { position: relative; width: min(38vw, 340px); aspect-ratio: 4 / 3.3; border-radius: 18px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--fc) 70%, transparent); padding: 0; cursor: pointer; background: #0a0a1c; box-shadow: 0 0 26px color-mix(in srgb, var(--fc) 30%, transparent); transition: transform .18s; animation: pdIn .4s ease both; animation-delay: calc(var(--i) * 80ms); }
+.aj-card:hover { transform: translateY(-4px); }
+.aj-card .bgi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
+.aj-card .fig { position: absolute; right: 4%; bottom: 0; height: 86%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6)); }
+.aj-card .lab { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; text-align: left; background: linear-gradient(180deg, transparent, rgba(5, 4, 14, .92) 45%); }
+.aj-card .lab b { display: block; font: 900 clamp(14px, 2.2vw, 20px) var(--font-sf); letter-spacing: .18em; color: #fff; text-shadow: 0 0 12px var(--fc); }
+.aj-card .lab small { display: block; font: 700 11.5px var(--font-body); color: var(--dim); margin-top: 2px; }
+.hearts { display: flex; align-items: center; gap: 6px; margin-top: 6px; font: 900 12px var(--font-sf); color: #ff7ab8; }
+.hearts .bar { flex: 1; max-width: 140px; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.hearts .bar i { display: block; height: 100%; width: var(--p); background: linear-gradient(90deg, #ff7ab8, #ffd1e8); box-shadow: 0 0 8px #ff7ab8; transition: width .6s ease; }
+/* ── アジト：部屋の中（ノベル風） ── */
+.rm-bg { position: absolute; inset: 0; background: center / cover no-repeat; }
+.rm-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 4, 14, .15), rgba(5, 4, 14, .5)); }
+.rm-pic { cursor: pointer; }
+.rm-top { position: absolute; z-index: 3; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); padding: 6px 16px 8px; border-radius: 12px; background: rgba(8, 6, 24, .78); border: 1px solid rgba(255, 122, 184, .45); text-align: center; min-width: 200px; }
+.rm-top b { font: 900 13px var(--font-body); color: #fff; }
+.rm-top .hearts { justify-content: center; margin-top: 3px; }
+.rm-gift { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; width: min(560px, 90vw); }
+.rm-gift button { position: relative; height: 84px; border-radius: 12px; border: 2px solid #5ff3ff; background: #fff; cursor: pointer; padding: 4px; animation: pdIn .3s ease both; animation-delay: calc(var(--i) * 40ms); }
+.rm-gift button img { width: 100%; height: 100%; object-fit: contain; }
+.rm-gift button i { position: absolute; right: 4px; bottom: 2px; font: 900 11px var(--font-sf); color: #10142c; background: #ffd23f; border-radius: 6px; padding: 0 5px; font-style: normal; }
+.rm-gift button.fav::before { content: "♥"; position: absolute; left: 5px; top: 2px; color: #ff5aa8; font-size: 13px; }
+.rm-gift .back { grid-column: 1 / -1; height: 36px; background: rgba(232, 236, 248, .92); color: #3a4060; font: 800 13.5px var(--font-body); border-color: rgba(255, 255, 255, .85); }
+.lvup { position: absolute; z-index: 5; left: 50%; top: 38%; transform: translate(-50%, -50%); padding: 12px 26px; border-radius: 16px; background: linear-gradient(135deg, #ff5aa8, #b48cff); color: #fff; font: 900 22px var(--font-sf); letter-spacing: .12em; box-shadow: 0 0 40px rgba(255, 90, 168, .7); animation: lvPop 2.2s ease both; pointer-events: none; text-align: center; }
+.lvup small { display: block; font: 800 12px var(--font-body); letter-spacing: 0; margin-top: 3px; }
+@keyframes lvPop { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } 25% { transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%); } }
+.gainf { position: absolute; z-index: 5; left: 50%; top: 22%; transform: translateX(-50%); font: 900 18px var(--font-sf); color: #ff7ab8; text-shadow: 0 0 10px rgba(255, 122, 184, .8); animation: gainUp 1.4s ease both; pointer-events: none; }
+@keyframes gainUp { from { opacity: 0; transform: translate(-50%, 10px); } 20% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -30px); } }
+@media (max-width: 700px), (max-height: 600px) { .aj-card { width: min(42vw, 300px); } .rm-gift { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; } .rm-gift button { height: 64px; } .rm-top { padding: 4px 12px 6px; } }
 </style>
 
 <!-- HOLOGRAM SELECT -->
@@ -756,15 +819,32 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 <section class="scene" id="town" aria-label="タウン">
   <div class="topbar">
     <button class="btn-s" type="button" id="townBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
-    <div class="place"><b>TOWN</b><small>ショップ ・ ゲームコーナー</small></div>
+    <div class="place"><b>TOWN</b><small>ショップ ・ アジト ・ ゲームコーナー</small></div>
     <span style="width:74px"></span>
   </div>
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
   <div class="town-row">
     <button class="fac" type="button" id="facShop" style="--fc:#5ff3ff"><span class="glass"></span><img class="ico" src="img/chip_l.webp" alt=""><span class="base"><span><b>ELIX</b><small>ショップ ・ エリクス</small></span></span></button>
+    <button class="fac" type="button" id="facAjito" style="--fc:#ff7ab8"><span class="glass"></span><img class="ico" src="img/null_chibi.webp" alt="" style="width:auto;height:58%;top:14%"><span class="base"><span><b>AJITO</b><small>アジト ・ 仲間の部屋</small></span></span></button>
     <button class="fac lock" type="button" id="facGame" style="--fc:#ff7ad9"><span class="glass"></span><span class="ico big">GAME</span><span class="soon">COMING SOON</span><span class="base"><span><b>GAME CORNER</b><small>ゲームコーナー（準備中）</small></span></span></button>
   </div>
   <p class="town-hint">行きたい施設をタップ</p>
+</section>
+
+<!-- AJITO：仲間の部屋（親密度） -->
+<section class="scene" id="ajito" aria-label="アジト">
+  <div class="topbar">
+    <button class="btn-s" type="button" id="ajBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
+    <div class="place"><b>AJITO</b><small>アジト ・ 仲間の部屋</small></div>
+    <span style="width:74px"></span>
+  </div>
+  <div class="aj-list" id="ajList"></div>
+  <p class="town-hint">会いたい仲間の部屋をタップ</p>
+  <div class="nlr" id="rmRoom" hidden><div class="rm-bg" id="rmBg"></div>
+    <button class="btn-s nlr-back" type="button" id="rmBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>部屋を出る</button>
+    <div class="rm-top" id="rmTop"></div>
+    <button type="button" class="nlr-pic rm-pic" id="rmPic" aria-label="タップ"><img id="rmPicImg" src="" alt=""></button>
+    <div class="nlr-ch" id="rmCh" hidden></div><div class="nlr-box" id="rmBox" aria-live="polite"><span class="who" id="rmWho"></span><span id="rmTx"></span></div><div id="rmFx"></div></div>
 </section>
 
 <!-- SHOP -->
@@ -777,7 +857,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
   <div class="sh-wrap"><nav class="sh-rail" id="shRail" aria-label="カテゴリー"></nav><div class="sh-main" id="shMain"></div></div>
   <aside class="nlm" id="nl" aria-label="店員ヌル"><div class="nl-bub" id="nlBub" aria-live="polite" hidden><span class="who">NULL ・ ヌル</span><span id="nlTx"></span></div>
-    <div class="row"><button type="button" class="nl-talk" id="nlTalk">💬 話す</button><button type="button" class="nlm-pic" id="nlPic" aria-label="ヌルをタップ"><img src="img/null_mini.webp" alt="店員ヌル"></button></div></aside>
+    <div class="row"><button type="button" class="nl-talk" id="nlTalk">💬 話す</button><button type="button" class="nlm-pic" id="nlPic" aria-label="ヌルをタップ"><img src="img/null_chibi.webp" alt="店員ヌル"></button></div></aside>
   <div class="nlr" id="nlRoom" hidden><button class="btn-s nlr-back" type="button" id="nlBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>売り場へ</button>
     <button type="button" class="nlr-pic" id="nlrPic" aria-label="ヌルをタップ"><img src="img/null_reg.webp" alt="カウンター越しのヌル"></button>
     <div class="nlr-ch" id="nlCh" hidden></div><div class="nlr-box" id="nlrBox" aria-live="polite"><span class="who">NULL ・ ヌル</span><span id="nlrTx"></span></div></div>
@@ -936,6 +1016,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 
 <script src="shop_data.js"></script>
 <script src="shop_null.js"></script>
+<script src="ajito_data.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1066,7 +1147,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   /* =========================================================
      SOUND
      ========================================================= */
-  const SE = {}; for (const k of ["fly", "decide", "switch", "tap", "gamestart", "holo", "confirm", "attr", "reveal", "open", "cutin", "coin_scatter1", "coin_scatter3", "money_drop"]) { SE[k] = new Audio(A(`se_${k}.mp3`)); SE[k].preload = "auto"; }
+  const SE = {}; for (const k of ["fly", "decide", "switch", "tap", "gamestart", "holo", "confirm", "attr", "reveal", "open", "cutin", "coin_scatter1", "coin_scatter3", "money_drop", "fanfare"]) { SE[k] = new Audio(A(`se_${k}.mp3`)); SE[k].preload = "auto"; }
   function se(k) { if (!st.sound) return; try { const a = SE[k].cloneNode(); a.volume = Math.min(1, st.vol / 100); const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch {} }
   // ① played while the hologram is up (stopped once the card is confirmed)
   let holoEl = null;
@@ -1078,7 +1159,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} try { if (id !== "shop") shopBgm(false); } catch {} }
+  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop", "ajito"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} try { if (id !== "shop") shopBgm(false); } catch {} }
 
   /* =========================================================
      MENU
@@ -1648,13 +1729,19 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     for (const b of $("shRail").querySelectorAll("[data-cat]")) b.onclick = () => { se("tap"); if (b.dataset.cat === "INV") shInv = true; else { shInv = false; shCat = b.dataset.cat; } paintShop(); $("shMain").scrollTop = 0; nlCat(); };
     if (shInv) return paintInv(iv);
     const cat = CATS.find(c => c.id === shCat) || CATS[0], list = PRODUCTS.filter(p => shCat === "ALL" || p.category === shCat);
-    $("shMain").innerHTML = `<div class="sh-head"><b>${cat.id}</b><small>${cat.jp} ・ ${list.length}点</small></div><div class="sh-grid">${list.map((p, i) => {
+    const n = shelfCols(), cells = list.map((p, i) => {
       const st = pState(p);
       return `<button type="button" class="pd${!p.enabled || st.tag === "SOLD OUT" ? " off" : ""}${st.own ? " own" : ""}" data-pid="${p.product_id}" style="--rc:${RCOL[p.rarity] || "#7fa8ff"};--i:${i}">
-        <span class="art"><img src="${A(p.art)}" alt="" loading="lazy"></span><span class="rar">${p.rarity}</span>${st.tag ? `<span class="tag">${st.tag}</span>` : ""}
-        <span class="tx"><small>${p.category} ・ ${escH(p.name)}</small><b>${escH(p.jp)}</b><span class="pr${st.short ? " short" : ""}">${st.own ? "✓ 所持済み" : priceHtml(p)}</span></span></button>`; }).join("")}</div>`;
+        ${p.pop ? `<span class="pop ${escH(p.pop[0])}">${escH(p.pop[1])}</span>` : ""}<span class="art"><img src="${A(p.art)}" alt="" loading="lazy"></span><span class="rar">${p.rarity}</span>${st.tag ? `<span class="tag">${st.tag}</span>` : ""}
+        <span class="tx"><small>${p.category} ・ ${escH(p.name)}</small><b>${escH(p.jp)}</b><span class="pr${st.short ? " short" : ""}">${st.own ? "✓ 所持済み" : priceHtml(p)}</span></span></button>`; });
+    let rows = ""; for (let i = 0; i < cells.length; i += n) rows += `<div class="shelf" style="--n:${n}">${cells.slice(i, i + n).join("")}</div>`;
+    $("shMain").innerHTML = `<div class="sh-head"><b>${cat.id}</b><small>${cat.jp} ・ ${list.length}点</small></div><div class="sh-grid">${rows}</div>`; shelfN = n;
     for (const b of $("shMain").querySelectorAll("[data-pid]")) b.onclick = () => { const p = PRODUCTS.find(x => x.product_id === b.dataset.pid); if (!p.enabled) { se("tap"); nlSay("pick_soon"); return toast("準備中の商品です"); } se("decide"); confirmBuy(p, nlPickLine(p)); };
   }
+  // 棚1段に並べる数（画面の幅で決める）。幅が変わって数が変わったら並べ直す
+  let shelfN = 0;
+  function shelfCols() { const w = $("shMain").clientWidth || 600; return Math.max(3, Math.floor(w / (innerHeight < 600 ? 112 : 165))); }
+  addEventListener("resize", () => { if ($("shop").classList.contains("on") && !shInv && shelfCols() !== shelfN) paintShop(); });
   function nlCat() {
     if (!shInv) return nlSay("cat_" + shCat);
     const iv = invGet(), has = Object.keys(iv.packs).length || Object.keys(iv.own).length || Object.keys(iv.cards).length;
@@ -1734,6 +1821,100 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       ${cards.length ? `<div class="iv-sec"><h4>CARDS ・ カード ${cards.length}種 / ${total}枚</h4><div class="iv-cards">${cards.map(r => `<div class="iv-card" style="--tc:${r.c || "#9b5cff"}"><img src="${A(r.img)}" alt="" loading="lazy"><i>×${iv.cards[r.id]}</i><span>${escH(r.name)}</span></div>`).join("")}</div></div>` : ""}`;
     for (const b of $("shMain").querySelectorAll("[data-open]")) b.onclick = () => openPack(b.dataset.open);
   }
+  /* =========================================================
+     AJITO：仲間の部屋と親密度（データは ajito_data.js）
+     親密度：selectearBond = { "000": { null: { pt, day, n, seen: [] }, kazeno: {…} } }（ログイン番号ごと）
+     ========================================================= */
+  const ROOMS = window.AJITO_ROOMS || [], BLV = window.AJITO_LV || [0, 50, 150, 300, 500], BGAIN = window.AJITO_GAIN || { talk: 5, talkPerDay: 3, fav: 30, normal: 10 };
+  const bondAll = () => store.get("selectearBond", {});
+  function bondGet(id) { const a = bondAll(), v = (a[slot] || {})[id] || {}; return { pt: v.pt || 0, day: v.day || "", n: v.n || 0, seen: v.seen || [] }; }
+  function bondSet(id, v) { const a = bondAll(); a[slot] = a[slot] || {}; a[slot][id] = v; store.set("selectearBond", a); }
+  const bondLv = pt => { let l = 1; BLV.forEach((t, i) => { if (pt >= t) l = i + 1; }); return l; };
+  function heartsHtml(pt) {
+    const lv = bondLv(pt), max = BLV.length, lo = BLV[lv - 1], hi = BLV[lv];
+    const p = lv >= max ? 100 : Math.round((pt - lo) / (hi - lo) * 100);
+    return `<div class="hearts">♥ Lv${lv}<span class="bar" style="--p:${p}%"><i></i></span>${lv >= max ? "MAX" : `${pt}/${hi}`}</div>`;
+  }
+  // 親密度を足す。レベルが上がったら true
+  function bondAdd(id, n, kind) {
+    const b = bondGet(id), before = bondLv(b.pt), today = new Date().toDateString();
+    if (kind === "talk") { if (b.day !== today) { b.day = today; b.n = 0; } if (b.n >= BGAIN.talkPerDay) return false; b.n++; }
+    b.pt += n; bondSet(id, b); rmFx(`<div class="gainf">♥ +${n}</div>`);
+    paintRmTop(); return bondLv(b.pt) > before ? bondLv(b.pt) : false;
+  }
+  function openAjito() { closePops(); paintAjito(); show("ajito"); $("rmRoom").hidden = true; }
+  function paintAjito() {
+    $("ajList").innerHTML = ROOMS.map((r, i) => `<button type="button" class="aj-card" data-room="${r.id}" style="--fc:${r.color};--i:${i}">
+      ${r.pic ? `<img class="bgi" src="${A(r.bg)}" alt=""><img class="fig" src="${A(r.thumb)}" alt="">` : `<img class="bgi" src="${A(r.thumb)}" alt="" style="opacity:1">`}
+      <span class="lab"><b>${escH(r.en)}</b><small>${escH(r.name)} ・ ${escH(r.sub)}</small>${heartsHtml(bondGet(r.id).pt)}</span></button>`).join("");
+    for (const b of $("ajList").querySelectorAll("[data-room]")) b.onclick = () => { se("decide"); rmOpen(b.dataset.room); };
+  }
+  // ── 部屋の中（ノベル風。ショップの会話と同じ見た目） ──
+  const rm = { r: null, timer: 0, typing: false, full: () => {}, after: null, endT: 0, last: {}, cur: null };
+  const rmPick = (arr, key) => { if (!arr || !arr.length) return ""; let i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && i === rm.last[key]) i = (i + 1) % arr.length; rm.last[key] = i; return arr[i]; };
+  function rmFx(html) { const fx = $("rmFx"); fx.innerHTML = html; clearTimeout(rm.fxT); rm.fxT = setTimeout(() => { fx.innerHTML = ""; }, 2300); }
+  function paintRmTop() { if (!rm.r) return; $("rmTop").innerHTML = `<b>${escH(rm.r.name)}</b>${heartsHtml(bondGet(rm.r.id).pt)}`; }
+  function rmLine(text, next, end) {
+    const box = $("rmBox"), old = box.querySelector(".nx"); if (old) old.remove();
+    const pic = $("rmPic"); pic.classList.remove("talk", "poke"); void pic.offsetWidth; pic.classList.add("talk");
+    rm.after = next || null; clearTimeout(rm.endT); clearInterval(rm.timer);
+    const tx = $("rmTx"); let i = 0; tx.textContent = ""; rm.typing = true;
+    const done = () => { rm.typing = false; if (rm.after) box.insertAdjacentHTML("beforeend", '<span class="nx">▼</span>'); else if (end) rm.endT = setTimeout(end, 450); };
+    rm.timer = setInterval(() => { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(rm.timer); done(); } }, 30);
+    rm.full = () => { clearInterval(rm.timer); tx.textContent = text; done(); };
+  }
+  function rmTap() { if (!$("rmCh").hidden) return; if (rm.typing) return rm.full(); const f = rm.after; if (f) { rm.after = null; se("tap"); f(); } }
+  function rmSeq(lines, done) { const q = lines.filter(Boolean); if (!q.length) return done && done(); const step = () => { const t = q.shift(); if (q.length) rmLine(t, step); else rmLine(t, null, done); }; step(); }
+  function rmChoices(list, cls) {
+    rm.cur = list; const ch = $("rmCh"); ch.hidden = false; ch.className = "nlr-ch" + (cls ? " " + cls : "");
+    ch.innerHTML = list.map((c, i) => `<button type="button" data-c="${i}" class="${c.sub ? "sub" : ""}${c.cls ? " " + c.cls : ""}" style="--i:${i}">${c.html || escH(c.t)}</button>`).join("");
+    ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; rm.cur = null; list[+b.dataset.c].f(); });
+  }
+  function rmMenu() { rmChoices([{ t: "💬 話す", f: rmTalk }, { t: "🎁 プレゼント", f: rmGift }, { t: "部屋を出る", sub: true, f: rmClose }]); }
+  // レベルが上がったときの演出とセリフ
+  function rmLvUp(lv, then) {
+    se("fanfare"); buzz([30, 60, 30]);
+    rmFx(`<div class="lvup">♥ LEVEL ${lv}<small>${escH(rm.r.name)}との親密度が上がった！　新しい話題が増えた</small></div>`);
+    setTimeout(() => rmSeq([rm.r.lvUp && rm.r.lvUp[lv]], then), 900);
+  }
+  function rmTalk() {
+    const r = rm.r, lv = bondLv(bondGet(r.id).pt), b = bondGet(r.id);
+    const base = r.talksFrom ? (window[r.talksFrom] || []).map(t => ({ id: t.id, q: t.q, c: t.c })) : (r.talks || []).map((t, i) => ({ id: r.id + "_t" + i, q: t.q, c: t.c }));
+    const opened = (r.lvTalks || []).filter(t => t.lv <= lv).map(t => ({ id: r.id + "_lv" + t.lv, q: t.q, c: t.c }));
+    const fresh = opened.filter(t => !b.seen.includes(t.id));   // 解放されたばかりの話題を先に
+    const pool = fresh.length ? fresh : base.concat(opened);
+    let tp = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && tp.id === rm.lastTopic) tp = pool[(pool.indexOf(tp) + 1) % pool.length]; rm.lastTopic = tp.id;
+    if (fresh.length) { b.seen.push(tp.id); bondSet(r.id, b); }
+    const after = () => { const up = bondAdd(r.id, BGAIN.talk, "talk"); if (up) rmLvUp(up, rmMenu); else rmMenu(); };
+    if (!tp.c || !tp.c.length) return rmSeq([tp.q], after);
+    rmSeq([tp.q], () => rmChoices(tp.c.map(c => ({ t: c.t, f: () => rmSeq(c.a, after) }))));
+  }
+  function rmGift() {
+    const r = rm.r, iv = invGet(), items = PRODUCTS.filter(p => p.category === "FOOD" && (iv.own[p.product_id] || 0) > 0);
+    if (!items.length) return rmSeq([r.giftNone], () => rmChoices([{ t: "エリクスへ買いに行く", f: () => { rmClose(true); openShop(); } }, { t: "もどる", sub: true, f: rmMenu }]));
+    rmChoices(items.map(p => ({ cls: (r.fav || []).includes(p.product_id) ? "fav" : "", html: `<img src="${A(p.art)}" alt="${escH(p.jp)}" title="${escH(p.jp)}"><i>×${iv.own[p.product_id]}</i>`, f: () => rmGive(p) }))
+      .concat([{ t: "もどる", cls: "back", f: rmMenu }]), "rm-gift");
+  }
+  function rmGive(p) {
+    const r = rm.r, iv = invGet(), id = p.product_id; if (!(iv.own[id] > 0)) return rmMenu();
+    iv.own[id]--; if (!iv.own[id]) delete iv.own[id]; invSet(iv);
+    const fav = (r.fav || []).includes(id), line = fav ? r.giftFav[id] : (r.giftItem && r.giftItem[id]) || rmPick(r.giftNormal, "gn");
+    se(fav ? "reveal" : "decide");
+    rmSeq([line], () => { const up = bondAdd(r.id, fav ? BGAIN.fav : BGAIN.normal, "gift"); if (up) rmLvUp(up, rmMenu); else rmMenu(); });
+  }
+  function rmOpen(id) {
+    const r = ROOMS.find(x => x.id === id); if (!r) return; rm.r = r;
+    $("rmBg").style.backgroundImage = `url(${A(r.bg)})`; $("rmPic").hidden = !r.pic; if (r.pic) $("rmPicImg").src = A(r.pic);
+    $("rmWho").textContent = `${r.en} ・ ${r.name}`; $("rmCh").hidden = true; $("rmTx").textContent = ""; $("rmFx").innerHTML = "";
+    $("rmRoom").hidden = false; paintRmTop();
+    setTimeout(() => rmSeq([rmPick(r.greet, "greet")], rmMenu), 350);
+  }
+  function rmClose(quiet) { clearInterval(rm.timer); clearTimeout(rm.endT); rm.after = null; rm.typing = false; $("rmRoom").hidden = true; $("rmCh").hidden = true; $("rmCh").innerHTML = ""; if (!quiet) se("tap"); paintAjito(); }
+  $("rmBox").addEventListener("click", rmTap);
+  $("rmPic").addEventListener("click", () => rmTap());
+  $("rmBack").addEventListener("click", () => rmClose());
+  $("ajBack").addEventListener("click", () => { se("tap"); rmClose(true); openTown(); });
+  $("facAjito").addEventListener("click", () => { se("decide"); flash(); openAjito(); });
   $("facShop").addEventListener("click", () => { se("decide"); flash(); openShop(); });
   $("facGame").addEventListener("click", () => { se("tap"); toast("ゲームコーナーは準備中です"); });
   $("townBack").addEventListener("click", () => { se("tap"); show("holo"); });
