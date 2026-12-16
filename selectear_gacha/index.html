@@ -888,6 +888,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-zoom .pf-zsq { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1; object-fit: cover; opacity: 0; transform: scale(.7); transition: opacity .25s, transform .25s; border: 2px solid #a05cff; box-shadow: 0 0 24px rgba(160, 92, 255, .6); pointer-events: none; }
 .pf-zoom.bare .pf-zr { opacity: 0; transform: scale(1.1); } .pf-zoom.bare .pf-zsq { opacity: 1; transform: none; }
 .pf-zoom p { margin: 0; text-align: center; font: 700 15px var(--font-body); color: #fff; } .pf-zoom p small { display: block; margin-top: 4px; font-size: 11px; color: rgba(233, 220, 255, .6); }
+.pfb .pf-rg, .pfb .pf-rg.img { width: 36px; flex: none; } .pfb .pf-rg.img { padding: 13%; } .pfb .pf-rg .pf-circ { width: 100%; border-width: 1px; }   /* PROFILEボタンの枠に収める */
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -2134,12 +2135,16 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   function pfBtns() { const p = pfGet(); document.querySelectorAll("[data-pf]").forEach(b => { const o = b.querySelector(".pf-rg"); if (o) o.remove(); b.insertAdjacentHTML("afterbegin", pfIcon(p)); }); }
   const hms = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   const ymd = t => { const d = new Date(t); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`; };
-  const PF_TABS = [["pf", "プロフィール"], ["title", "称号", 1], ["icon", "アイコン", 1], ["frame", "フレーム", 1], ["skin", "カードスキン", 1], ["data", "セーブデータ"]];
+  const PF_TABS = [["pf", "プロフィール"], ["title", "称号", 1], ["icon", "アイコン"], ["frame", "フレーム", 1], ["skin", "カードスキン", 1], ["data", "セーブデータ"]];
   function openProfile() { pfFrom = $("town").classList.contains("on") ? "town" : "holo"; pfTab = "pf"; $("pfPick").hidden = true; paintProfile(); show("profile"); }
   function paintProfile() {
     $("pfNav").innerHTML = PF_TABS.map(([k, t, soon]) => `<button type="button" data-pft="${k}" aria-pressed="${pfTab === k}">${t}${soon ? "<small>準備中</small>" : ""}</button>`).join("");
     $("pfNav").querySelectorAll("[data-pft]").forEach(b => b.onclick = () => { const k = b.dataset.pft; if (PF_TABS.find(x => x[0] === k)[2]) { se("tap"); return toast("準備中です"); } se("tap"); pfTab = k; paintProfile(); });
     const M = $("pfMain"), p = pfGet(), iv = invGet();
+    if (pfTab === "icon") {   // アイコン一覧（プロフィールの「アイコンを選ぶ」と同じ中身）
+      M.innerHTML = `<div class="pf-box"><h3 class="pf-h">アイコン（${PF_ICONS.length}）</h3>${pfIconGrid(p)}<p class="pf-tip">リング：${escH(pfRingName(p.ring))}　<button type="button" class="pf-chg" id="pfRingChg3">◎ リングを選ぶ</button></p></div>`;
+      $("pfRingChg3").onclick = () => pfRingPick(); pfIconBind(M); return;
+    }
     if (pfTab === "data") {
       const pl = isPlayer();
       M.innerHTML = `<div class="pf-box pf-data"><h3 class="pf-h">セーブデータ（ログイン番号）</h3>
@@ -2190,10 +2195,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   function pfIconPick() {
     const p = pfGet(); se("tap"); const P = $("pfPick"); P.hidden = false; P.classList.remove("zoom");
     P.innerHTML = `<div><header><b>アイコン</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header>
-      <div class="pf-rgrid ic"><button type="button" class="pf-ri" data-ip="" aria-pressed="${!pfIco(p)}">${pfRingHTML(p.ring, "✦")}<b>なし</b></button>${PF_ICONS.map(I => `<button type="button" class="pf-ri" data-ip="${I.id}" aria-pressed="${p.ava === I.id}">${pfRingHTML(p.ring, `<img src="${A(I.img)}" alt="" loading="lazy">`)}<b>${escH(I.n)}</b></button>`).join("")}</div></div>`;
+      ${pfIconGrid(p)}</div>`;
     $("pfPx").onclick = () => { se("tap"); P.hidden = true; }; P.onclick = e => { if (e.target === P) P.hidden = true; };
-    P.querySelectorAll("[data-ip]").forEach(b => b.onclick = () => { const v = pfGet(); v.ava = b.dataset.ip; pfSet(v); se("decide"); P.hidden = true; paintProfile(); pfBtns(); });
+    pfIconBind(P);
   }
+  const pfIconGrid = p => `<div class="pf-rgrid ic"><button type="button" class="pf-ri" data-ip="" aria-pressed="${!pfIco(p)}">${pfRingHTML(p.ring, "✦")}<b>なし</b></button>${PF_ICONS.map(I => `<button type="button" class="pf-ri" data-ip="${I.id}" aria-pressed="${p.ava === I.id}">${pfRingHTML(p.ring, `<img src="${A(I.img)}" alt="" loading="lazy">`)}<b>${escH(I.n)}</b></button>`).join("")}</div>`;
+  function pfIconBind(R) { R.querySelectorAll("[data-ip]").forEach(b => b.onclick = () => { const v = pfGet(); v.ava = b.dataset.ip; pfSet(v); se("decide"); $("pfPick").hidden = true; paintProfile(); pfBtns(); }); }
   function pfRingPick() {
     const p = pfGet(); se("tap"); const P = $("pfPick"); P.hidden = false; P.classList.remove("zoom");
     const item = (k, name, sub, ok, rk) => `<button type="button" class="pf-ri${ok ? "" : " lock"}" data-rp="${k}" aria-pressed="${p.ring === k}"${ok ? "" : " aria-disabled=\"true\""}>${pfRingHTML(k, ok ? pfIconIn(p) : "🔒")}${rk ? `<em class="rk rk-${rk}">${rk}</em>` : ""}<b>${escH(name)}</b><small>${escH(sub)}</small></button>`;
