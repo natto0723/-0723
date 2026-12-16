@@ -875,6 +875,19 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-ri.lock .pf-rg { filter: grayscale(1) brightness(.45); } .pf-ri.lock b { color: rgba(255, 255, 255, .5); }
 .pf-ri .rk { position: absolute; top: 6px; right: 6px; padding: 1px 6px; font: 900 10px var(--font-sf); font-style: normal; border-radius: 4px; color: #120620; background: #c9a6ff; }
 .pf-ri .rk-S { background: linear-gradient(90deg, #ffd45f, #ff9f43); } .pf-ri .rk-X { color: #fff; background: linear-gradient(90deg, #ff2e63, #8a00ff); } .pf-ri .rk-DEV { color: #fff; background: linear-gradient(90deg, #00c6ff, #a05cff); }
+.pf-rg.img { padding: 13%; }
+.pf-rg .pf-circ img { object-position: center; }
+.pf-chgs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.pf-ringtx { grid-auto-flow: row; } .pf-ringtx .pf-chg { padding: 5px 10px; }
+.pf-rgrid.ic .pf-rg { width: 84px; } .pf-rgrid.ic .pf-rg.img { width: 96px; }
+.pf-slots small.pn { display: block; margin-top: 2px; font-size: 11px; color: #c9a6ff; }
+.pf-pick.zoom { cursor: pointer; }
+.pf-pick > .pf-zoom { position: relative; display: grid; justify-items: center; gap: 10px; width: min(72vmin, 440px, calc(100dvh - 150px)); background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; }
+.pf-zoom .pf-zr { width: 100%; transition: opacity .25s, transform .25s; }
+.pf-zoom .pf-zr .pf-circ { font-size: 28px; }
+.pf-zoom .pf-zsq { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 1; object-fit: cover; opacity: 0; transform: scale(.7); transition: opacity .25s, transform .25s; border: 2px solid #a05cff; box-shadow: 0 0 24px rgba(160, 92, 255, .6); pointer-events: none; }
+.pf-zoom.bare .pf-zr { opacity: 0; transform: scale(1.1); } .pf-zoom.bare .pf-zsq { opacity: 1; transform: none; }
+.pf-zoom p { margin: 0; text-align: center; font: 700 15px var(--font-body); color: #fff; } .pf-zoom p small { display: block; margin-top: 4px; font-size: 11px; color: rgba(233, 220, 255, .6); }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -1688,6 +1701,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const firstLogin = !SLOTS.includes(store.get("selectearSlot", ""));   // この端末で初めて開いた（番号の記録が無い）
   let slot = SLOTS.includes(store.get("selectearSlot", "")) ? store.get("selectearSlot", "") : "001";
   const slotName = n => SLOT_FIX[n] || store.get("selectearSlotNames", {})[n] || "";
+  const slotPlayer = n => ((store.get("selectearProfile", {})[n] || {}).name || "").trim();   // そのデータで入力したプレイヤー名
   const isPlayer = () => slot === "005";
   let dbP = null; const getDb = () => dbP || (dbP = (async () => { try { const c = window.claude; return c && c.use ? await c.use("db") : null; } catch { return null; } })());
   const slotSnap = () => { const o = {}; for (const k of SLOT_KEYS) { try { o[k] = localStorage.getItem(k) || ""; } catch { o[k] = ""; } } return o; };
@@ -2109,7 +2123,11 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     return `<${tag} class="pf-rg none${extra}" ${attrs}><span class="pf-circ">${inner}</span></${tag}>`;
   }
   const pfRingName = k => { const I = PF_IRINGS.find(x => x.id === k), R = PF_RINGS.find(x => x[0] === k); return I ? I.n : R ? "ネオン・" + R[1] : "なし"; };
-  const pfIcon = p => pfRingHTML(p.ring, "✦");   // アイコン画像は準備中（届いたら選べるようにする）
+  const PF_ICONS = ["無慈悲な2人", "警察官", "超ヤン", "ぱんだろん", "黒苺", "ヌル", "ウィザー", "青の亡霊", "エリクスチップス", "赤の亡霊", "キングホスト"]
+    .map((n, i) => ({ id: "i" + String(i + 1).padStart(2, "0"), n, img: `img/icon_${String(i + 1).padStart(2, "0")}.webp` }));   // 最初から全部使える
+  const pfIco = p => PF_ICONS.find(x => x.id === p.ava);
+  const pfIconIn = p => { const I = pfIco(p); return I ? `<img src="${A(I.img)}" alt="">` : "✦"; };
+  const pfIcon = p => pfRingHTML(p.ring, pfIconIn(p));
   let pfTab = "pf", pfFrom = "holo";
   function pfLogin() { const p = pfGet(); if (p.last && new Date(p.last).toDateString() !== new Date().toDateString()) p.prev = p.last; p.last = Date.now(); pfSet(p); }
   setInterval(() => { if (document.hidden || firstLoginOpen) return; const p = pfGet(); p.time = (p.time || 0) + 30; p.last = Date.now(); pfSet(p); }, 30000);
@@ -2125,10 +2143,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (pfTab === "data") {
       const pl = isPlayer();
       M.innerHTML = `<div class="pf-box pf-data"><h3 class="pf-h">セーブデータ（ログイン番号）</h3>
-        <div class="pf-row">いまのログイン<b>${slot}${slotName(slot) ? "　" + escH(slotName(slot)) : ""}</b></div>
+        <div class="pf-row">いまのログイン<b>${slot}${slotName(slot) ? "　" + escH(slotName(slot)) : ""}${slotPlayer(slot) ? "（" + escH(slotPlayer(slot)) + "）" : ""}</b></div>
         <p>プロフィール・チップ・所持品・親密度・CUSTOM（スキル構成と装備）を、番号ごとにこの端末へ保存します。001はCUSTOMだけ、どの端末でも同じです。</p>
         ${pl ? `<div class="pf-in"><span class="k">NO.</span><input id="pfSlotIn" inputmode="numeric" maxlength="3" placeholder="ログイン番号"></div><p><button type="button" class="pf-go" id="pfSlotGo">切り替える</button></p>`
-          : `<div class="pf-slots">${SLOTS.map(n => `<button type="button" data-pfs="${n}" aria-pressed="${n === slot}"><i>${n}</i>${slotName(n) ? escH(slotName(n)) : "（空き）"}</button>`).join("")}</div>`}</div>`;
+          : `<div class="pf-slots">${SLOTS.map(n => `<button type="button" data-pfs="${n}" aria-pressed="${n === slot}"><i>${n}</i>${slotName(n) ? escH(slotName(n)) : "（空き）"}${slotPlayer(n) ? `<small class="pn">${escH(slotPlayer(n))}</small>` : ""}</button>`).join("")}</div>`}</div>`;
       if (pl) { const go = () => slotSwitch($("pfSlotIn").value.trim().padStart(3, "0")); $("pfSlotGo").onclick = go; $("pfSlotIn").onkeydown = e => { if (e.key === "Enter") go(); }; }
       M.querySelectorAll("[data-pfs]").forEach(b => b.onclick = () => slotSwitch(b.dataset.pfs));
       return;
@@ -2136,12 +2154,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const owned = ROSTER.filter(r => iv.cards[r.id]), wins = store.get("selectearWins", {})[slot] || 0;
     const fav = i => { const r = pfChar(p.favs[i]); return `<button type="button" class="pf-fav${r ? " f" : ""}" data-pff="${i}"${r ? ` style="--tc:${r.c}"` : ""}>${r ? `<img src="${A(r.img)}" alt=""><span>${escH(r.name)}</span>` : "＋<br>カードを選ぶ"}</button>`; };
     M.innerHTML = `<div class="pf-grid">
-      <div class="pf-avac">${pfRingHTML(p.ring, '<span class="soon">ICON<br>準備中</span>', " pf-ava2", "button", 'type="button" id="pfAva" aria-label="アイコン（2回タップで正方形表示）"')}
-        <div class="pf-avan">${escH(pfRingName(p.ring))}</div><button type="button" class="pf-chg" id="pfRingChg">◎ リングを変える</button><div class="pf-tip">アイコンを2回タップで正方形表示</div></div>
+      <div class="pf-avac">${pfRingHTML(p.ring, pfIco(p) ? pfIconIn(p) : '<span class="soon">ICON<br>未設定</span>', " pf-ava2", "button", 'type="button" id="pfAva" aria-label="アイコンを大きく表示"')}
+        <div class="pf-avan">${escH(pfIco(p) ? pfIco(p).n : "アイコン未設定")}</div><div class="pf-chgs"><button type="button" class="pf-chg" id="pfIconChg">✦ アイコン</button><button type="button" class="pf-chg" id="pfRingChg">◎ リング</button></div><div class="pf-tip">タップで拡大 → もう1回でリングを外して全体表示</div></div>
       <div>
         <div class="pf-box"><h3 class="pf-h">プレイヤー名</h3><div class="pf-in"><input id="pfName" maxlength="16" placeholder="SELECTER"></div><div class="pf-id">ID　#ELX-${slot}</div></div>
         <div class="pf-box"><h3 class="pf-h">一言コメント</h3><div class="pf-in cmt"><input id="pfCmt" maxlength="40" placeholder="ひとこと（40文字まで）"></div></div>
-        <div class="pf-box"><h3 class="pf-h">アイコン ／ リング</h3><div class="pf-iconrow"><div class="pf-ico sm">${pfIcon(p)}</div><div class="pf-ringtx"><b>${escH(pfRingName(p.ring))}</b><small>アイコン画像は準備中</small><button type="button" class="pf-chg" id="pfRingChg2">リングを選ぶ（${PF_IRINGS.filter(R => pfRingVis(R) && pfRingOk(R)).length + PF_RINGS.length}/${PF_IRINGS.filter(pfRingVis).length + PF_RINGS.length}）</button></div></div></div>
+        <div class="pf-box"><h3 class="pf-h">アイコン ／ リング</h3><div class="pf-iconrow"><div class="pf-ico sm">${pfIcon(p)}</div><div class="pf-ringtx"><b>${escH(pfIco(p) ? pfIco(p).n : "アイコン未設定")}</b><small>リング：${escH(pfRingName(p.ring))}</small><button type="button" class="pf-chg" id="pfIconChg2">アイコンを選ぶ（${PF_ICONS.length}）</button><button type="button" class="pf-chg" id="pfRingChg2">リングを選ぶ（${PF_IRINGS.filter(R => pfRingVis(R) && pfRingOk(R)).length + PF_RINGS.length}/${PF_IRINGS.filter(pfRingVis).length + PF_RINGS.length}）</button></div></div></div>
         <div class="pf-box"><h3 class="pf-h">お気に入りカード</h3><div class="pf-favs">${[0, 1, 2].map(fav).join("")}</div></div>
         <div class="pf-box"><h3 class="pf-h">所持称号</h3><div class="pf-title">準備中</div></div>
       </div>
@@ -2157,13 +2175,28 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const save = (k, el) => { const v = pfGet(); v[k] = el.value.trim().slice(0, +el.maxLength); pfSet(v); };
     $("pfName").onchange = e => save("name", e.target); $("pfCmt").onchange = e => save("cmt", e.target);
     $("pfRingChg").onclick = $("pfRingChg2").onclick = () => pfRingPick();
-    { let t0 = 0; $("pfAva").onclick = () => { const now = Date.now(); if (now - t0 < 400) { t0 = 0; pfSquare(); } else { t0 = now; se("tap"); } }; }
+    $("pfIconChg").onclick = $("pfIconChg2").onclick = () => pfIconPick();
+    $("pfAva").onclick = () => pfSquare();
     M.querySelectorAll("[data-pff]").forEach(b => b.onclick = () => pfPick(+b.dataset.pff));
   }
-  function pfSquare() { se("tap"); toast("アイコン画像は準備中です（届いたら正方形で見られます）"); }
+  // タップ1回目：リング付きで拡大 → 2回目：リングを外して正方形の全体 → 3回目／外側：閉じる
+  function pfSquare() {
+    const p = pfGet(), I = pfIco(p); se("tap"); const P = $("pfPick"); P.hidden = false;
+    P.innerHTML = `<div class="pf-zoom" id="pfZoom">${pfRingHTML(p.ring, I ? pfIconIn(p) : '<span class="soon">ICON<br>未設定</span>', " pf-zr")}${I ? `<img class="pf-zsq" src="${A(I.img)}" alt="">` : ""}<p>${escH(I ? I.n : "アイコン未設定")}<small>${I ? "タップでリングを外す" : "タップで閉じる"}</small></p></div>`;
+    let st = 0; const Z = $("pfZoom");
+    P.onclick = e => { if (e.target === P || st === 1 || !I) { P.hidden = true; P.classList.remove("zoom"); return; } st = 1; se("tap"); Z.classList.add("bare"); Z.querySelector("small").textContent = "タップで閉じる"; };
+    P.classList.add("zoom");
+  }
+  function pfIconPick() {
+    const p = pfGet(); se("tap"); const P = $("pfPick"); P.hidden = false; P.classList.remove("zoom");
+    P.innerHTML = `<div><header><b>アイコン</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header>
+      <div class="pf-rgrid ic"><button type="button" class="pf-ri" data-ip="" aria-pressed="${!pfIco(p)}">${pfRingHTML(p.ring, "✦")}<b>なし</b></button>${PF_ICONS.map(I => `<button type="button" class="pf-ri" data-ip="${I.id}" aria-pressed="${p.ava === I.id}">${pfRingHTML(p.ring, `<img src="${A(I.img)}" alt="" loading="lazy">`)}<b>${escH(I.n)}</b></button>`).join("")}</div></div>`;
+    $("pfPx").onclick = () => { se("tap"); P.hidden = true; }; P.onclick = e => { if (e.target === P) P.hidden = true; };
+    P.querySelectorAll("[data-ip]").forEach(b => b.onclick = () => { const v = pfGet(); v.ava = b.dataset.ip; pfSet(v); se("decide"); P.hidden = true; paintProfile(); pfBtns(); });
+  }
   function pfRingPick() {
-    const p = pfGet(); se("tap"); const P = $("pfPick"); P.hidden = false;
-    const item = (k, name, sub, ok, rk) => `<button type="button" class="pf-ri${ok ? "" : " lock"}" data-rp="${k}" aria-pressed="${p.ring === k}"${ok ? "" : " aria-disabled=\"true\""}>${pfRingHTML(k, ok ? "" : "🔒")}${rk ? `<em class="rk rk-${rk}">${rk}</em>` : ""}<b>${escH(name)}</b><small>${escH(sub)}</small></button>`;
+    const p = pfGet(); se("tap"); const P = $("pfPick"); P.hidden = false; P.classList.remove("zoom");
+    const item = (k, name, sub, ok, rk) => `<button type="button" class="pf-ri${ok ? "" : " lock"}" data-rp="${k}" aria-pressed="${p.ring === k}"${ok ? "" : " aria-disabled=\"true\""}>${pfRingHTML(k, ok ? pfIconIn(p) : "🔒")}${rk ? `<em class="rk rk-${rk}">${rk}</em>` : ""}<b>${escH(name)}</b><small>${escH(sub)}</small></button>`;
     P.innerHTML = `<div><header><b>アイコンリング</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header>
       <h4 class="pf-rh">報酬リング</h4><div class="pf-rgrid">${PF_IRINGS.filter(pfRingVis).map(R => item(R.id, R.n, pfRingOk(R) ? (R.dev ? "開発者限定" : "入手済み") : R.cond, pfRingOk(R), R.rk)).join("")}</div>
       <h4 class="pf-rh">ネオンリング</h4><div class="pf-rgrid">${item("", "なし", "リングを付けない", true)}${PF_RINGS.map(([k, n]) => item(k, "ネオン・" + n, "最初から使える", true)).join("")}</div></div>`;
