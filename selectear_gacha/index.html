@@ -666,34 +666,43 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 /* ELIX：コンビニの背景と店員ヌル */
 #shop { background: linear-gradient(180deg, rgba(5, 4, 14, .62), rgba(5, 4, 14, .82)), url(img/bb_shop.webp) center / cover no-repeat, #070a1c; }
 #shop::before { display: none; }
-#shop .sh-wrap { grid-template-columns: 168px 1fr 300px; }
-.nl { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
-.nl-bub { position: relative; margin: 0 0 8px; padding: 12px 14px 14px; border-radius: 16px; background: rgba(250, 250, 255, .96); color: #1b1640; font: 700 13.5px/1.65 var(--font-body); box-shadow: 0 6px 24px rgba(0, 0, 0, .45), 0 0 0 2px rgba(95, 243, 255, .55); min-height: 62px; max-height: 46%; overflow-y: auto; cursor: pointer; }
-.nl-bub::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 18px; height: 18px; background: rgba(250, 250, 255, .96); transform: translateX(-50%) rotate(45deg); box-shadow: 2px 2px 0 rgba(95, 243, 255, .55); }
-.nl-bub .who { display: block; font: 900 10px var(--font-sf); letter-spacing: .22em; color: #5b3fd6; margin-bottom: 2px; }
-.nl-bub .nx { position: absolute; right: 10px; bottom: 4px; font-size: 10px; color: #5b3fd6; animation: nlNx .8s ease-in-out infinite; }
-@keyframes nlNx { 50% { transform: translateY(3px); } }
-.nl-ch { display: grid; gap: 6px; margin: 0 0 10px; }
-.nl-ch button { height: 36px; border-radius: 10px; border: 1px solid rgba(95, 243, 255, .6); background: rgba(8, 12, 28, .9); color: #fff; font: 800 13px var(--font-body); cursor: pointer; animation: pdIn .3s ease both; animation-delay: calc(var(--i) * 60ms); }
-.nl-ch button:hover { background: rgba(95, 243, 255, .2); }
-.nl-pic { position: relative; width: 100%; cursor: pointer; border: 0; padding: 0; background: none; transform-origin: 50% 100%; }
-.nl-pic img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 18px rgba(95, 243, 255, .35)); -webkit-user-drag: none; user-select: none; }
-.nl-pic.talk { animation: nlTalk .35s ease; } .nl-pic.poke { animation: nlPoke .4s ease; }
-@keyframes nlTalk { 40% { transform: translateY(-4px); } }
-@keyframes nlPoke { 25% { transform: rotate(-2deg) scale(1.02); } 60% { transform: rotate(1.5deg); } }
-.nl-talk { position: absolute; z-index: 2; right: 8px; bottom: 10px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: linear-gradient(90deg, #4fd8ff, #b48cff); color: #08061a; font: 900 13px var(--font-body); cursor: pointer; box-shadow: 0 0 14px rgba(95, 243, 255, .5); }
-.nl-talk:disabled { filter: grayscale(1) brightness(.6); cursor: default; }
+#shop .sh-main { padding-bottom: 110px; }
+.nl-bub { position: relative; padding: 10px 14px 12px; border-radius: 16px; background: rgba(250, 250, 255, .97); color: #1b1640; font: 700 13.5px/1.65 var(--font-body); box-shadow: 0 6px 24px rgba(0, 0, 0, .45), 0 0 0 2px rgba(95, 243, 255, .55); }
+.nl-bub .who, .nlr-box .who { display: block; font: 900 10px var(--font-sf); letter-spacing: .22em; color: #5b3fd6; margin-bottom: 2px; }
+/* 右下のミニキャラ */
+.nlm { position: absolute; z-index: 6; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.nlm > * { pointer-events: auto; }
+.nlm .nl-bub { width: max-content; max-width: min(320px, 62vw); margin-right: 18px; cursor: pointer; animation: boxIn .3s cubic-bezier(.2, 1.3, .4, 1); }
+.nlm .nl-bub::after { content: ""; position: absolute; right: 26px; bottom: -8px; width: 16px; height: 16px; background: rgba(250, 250, 255, .97); transform: rotate(45deg); box-shadow: 2px 2px 0 rgba(95, 243, 255, .55); }
+.nlm .row { display: flex; align-items: flex-end; gap: 8px; }
+.nlm-pic { width: 84px; height: 84px; border: 0; padding: 0; background: none; cursor: pointer; transform-origin: 50% 100%; animation: nlBob 3s ease-in-out infinite; }
+.nlm-pic img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; box-shadow: 0 0 0 3px #5ff3ff, 0 0 22px rgba(95, 243, 255, .6); -webkit-user-drag: none; user-select: none; }
+.nlm-pic.talk { animation: nlTalk .35s ease; } .nlm-pic.poke { animation: nlPoke .4s ease; }
+@keyframes nlBob { 50% { transform: translateY(-4px); } }
+@keyframes nlTalk { 40% { transform: translateY(-6px) scale(1.04); } }
+@keyframes nlPoke { 25% { transform: rotate(-8deg) scale(1.08); } 60% { transform: rotate(6deg); } }
+.nl-talk { height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: linear-gradient(90deg, #4fd8ff, #b48cff); color: #08061a; font: 900 13px var(--font-body); cursor: pointer; box-shadow: 0 0 14px rgba(95, 243, 255, .5); white-space: nowrap; }
 .nl-mini { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(250, 250, 255, .95); color: #1b1640; text-align: left; font: 700 12.5px/1.55 var(--font-body); animation: pdIn .35s ease both; }
 .nl-mini img { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #5ff3ff; object-fit: cover; }
-.nl-enter { position: absolute; z-index: 30; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; background: radial-gradient(ellipse at 45% 100%, rgba(95, 243, 255, .3), rgba(5, 4, 14, .9) 65%); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); cursor: pointer; animation: sceneIn .3s ease; }
-.nl-enter img { height: min(88vh, 900px); width: auto; animation: nlIn .6s cubic-bezier(.2, 1.2, .4, 1) both; filter: drop-shadow(0 0 30px rgba(95, 243, 255, .45)); }
-.nl-enter .nl-bub { align-self: center; max-width: min(420px, 44vw); max-height: none; font-size: 15px; animation: boxIn .4s .25s cubic-bezier(.2, 1.3, .4, 1) both; }
-.nl-enter .nl-bub::after { left: -8px; top: 50%; bottom: auto; transform: translateY(-50%) rotate(45deg); box-shadow: -2px 2px 0 rgba(95, 243, 255, .55); }
-.nl-enter.out { animation: nlOut .35s ease forwards; }
-@keyframes nlIn { from { transform: translateX(40%); opacity: 0; } }
-@keyframes nlOut { to { opacity: 0; } }
-@media (max-width: 1000px) { #shop .sh-wrap { grid-template-columns: 140px 1fr 230px; } }
-@media (max-width: 700px), (max-height: 600px) { #shop .sh-wrap { grid-template-columns: 118px 1fr 190px; gap: 9px; } .nl-bub { font-size: 12px; padding: 8px 10px 10px; min-height: 44px; } .nl-ch button { height: 30px; font-size: 12px; } .nl-talk { height: 28px; padding: 0 10px; font-size: 12px; } .nl-enter .nl-bub { font-size: 13px; } }
+/* カウンター越しの会話（ノベル風） */
+.nlr { position: absolute; z-index: 40; inset: 0; background: linear-gradient(180deg, rgba(5, 4, 14, .25), rgba(5, 4, 14, .55)), url(img/bb_shop.webp) 30% center / cover no-repeat, #070a1c; animation: sceneIn .3s ease; overflow: clip; }
+.nlr-back { position: absolute; z-index: 3; top: calc(12px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
+.nlr-pic { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(1100px, 96vw, 150vh); border: 0; padding: 0; background: none; cursor: pointer; }
+.nlr-pic img { display: block; width: 100%; height: auto; -webkit-mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent); filter: drop-shadow(0 0 30px rgba(95, 243, 255, .35)); -webkit-user-drag: none; user-select: none; animation: nlrIn .5s cubic-bezier(.2, 1.1, .4, 1) both; }
+.nlr-pic.talk img { animation: nlrTalk .35s ease; } .nlr-pic.poke img { animation: nlrPoke .4s ease; }
+@keyframes nlrIn { from { transform: translateY(8%); opacity: 0; } }
+@keyframes nlrTalk { 40% { transform: translateY(-1.2%); } }
+@keyframes nlrPoke { 30% { transform: translateX(-1%) rotate(-.6deg); } 65% { transform: translateX(.8%); } }
+.nlr-box { position: absolute; z-index: 2; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(880px, 94vw); min-height: 96px; padding: 14px 22px 18px; border-radius: 16px; background: linear-gradient(180deg, rgba(14, 12, 40, .92), rgba(8, 6, 24, .95)); border: 1px solid rgba(95, 243, 255, .6); box-shadow: 0 0 30px rgba(95, 243, 255, .25); color: #fff; font: 700 16px/1.75 var(--font-body); cursor: pointer; }
+.nlr-box .who { color: #5ff3ff; font-size: 11px; }
+.nlr-box .nx { position: absolute; right: 16px; bottom: 8px; font-size: 12px; color: #5ff3ff; animation: nlNx .8s ease-in-out infinite; }
+@keyframes nlNx { 50% { transform: translateY(3px); } }
+.nlr-ch { position: absolute; z-index: 3; left: 50%; bottom: calc(130px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(460px, 80vw); display: grid; gap: 8px; }
+.nlr-ch button { height: 44px; border-radius: 12px; border: 1px solid rgba(95, 243, 255, .7); background: rgba(8, 12, 28, .9); color: #fff; font: 800 14.5px var(--font-body); cursor: pointer; box-shadow: 0 0 14px rgba(95, 243, 255, .25); animation: pdIn .3s ease both; animation-delay: calc(var(--i) * 70ms); }
+.nlr-ch button:hover { background: rgba(95, 243, 255, .22); }
+.nlr-ch button.sub { border-color: rgba(255, 255, 255, .3); color: var(--dim); }
+@media (max-width: 700px), (max-height: 600px) { .nlm-pic { width: 62px; height: 62px; } .nl-talk { height: 30px; padding: 0 11px; font-size: 12px; } .nlm .nl-bub { font-size: 12px; padding: 7px 11px 9px; max-width: min(280px, 56vw); } #shop .sh-main { padding-bottom: 84px; }
+  .nlr-box { min-height: 70px; padding: 9px 16px 12px; font-size: 13.5px; line-height: 1.6; } .nlr-ch { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); gap: 6px; } .nlr-ch button { height: 34px; font-size: 13px; } .nlr-pic { width: min(96vw, 140vh); } }
 @media (max-height: 600px) { .shbox { padding: 12px 16px; max-height: 96vh; } .shbox .stp { margin-bottom: 8px; } .shbox .top .art { flex-basis: 84px; height: 84px; } .shbox p { margin-top: 4px; font-size: 11.5px; line-height: 1.5; } .shbox .bill { margin: 8px 0 2px; padding: 8px 12px; gap: 3px; } .shbox .acts { margin-top: 10px; } .shbox .acts button { height: 40px; } .nl-mini { margin-top: 8px; padding: 5px 8px; font-size: 11.5px; } .nl-mini img { flex-basis: 32px; width: 32px; height: 32px; } .shbox.done .art { width: 96px; height: 96px; margin: 8px auto 4px; } }
 </style>
 
@@ -762,9 +771,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     <span style="width:74px"></span>
   </div>
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
-  <div class="sh-wrap"><nav class="sh-rail" id="shRail" aria-label="カテゴリー"></nav><div class="sh-main" id="shMain"></div>
-    <aside class="nl" id="nl" aria-label="店員ヌル"><div class="nl-bub" id="nlBub" aria-live="polite"><span class="who">NULL ・ ヌル</span><span id="nlTx"></span></div><div class="nl-ch" id="nlCh" hidden></div>
-      <button type="button" class="nl-pic" id="nlPic" aria-label="ヌルに話しかける"><img src="img/null_reg.webp" alt="レジにいる店員ヌル"></button><button type="button" class="nl-talk" id="nlTalk">💬 話す</button></aside></div>
+  <div class="sh-wrap"><nav class="sh-rail" id="shRail" aria-label="カテゴリー"></nav><div class="sh-main" id="shMain"></div></div>
+  <aside class="nlm" id="nl" aria-label="店員ヌル"><div class="nl-bub" id="nlBub" aria-live="polite" hidden><span class="who">NULL ・ ヌル</span><span id="nlTx"></span></div>
+    <div class="row"><button type="button" class="nl-talk" id="nlTalk">💬 話す</button><button type="button" class="nlm-pic" id="nlPic" aria-label="ヌルをタップ"><img src="img/null_mini.webp" alt="店員ヌル"></button></div></aside>
+  <div class="nlr" id="nlRoom" hidden><button class="btn-s nlr-back" type="button" id="nlBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>売り場へ</button>
+    <button type="button" class="nlr-pic" id="nlrPic" aria-label="ヌルをタップ"><img src="img/null_reg.webp" alt="カウンター越しのヌル"></button>
+    <div class="nlr-ch" id="nlCh" hidden></div><div class="nlr-box" id="nlrBox" aria-live="polite"><span class="who">NULL ・ ヌル</span><span id="nlrTx"></span></div></div>
 </section>
 <div class="shdlg" id="shDlg" hidden></div>
 
@@ -1512,22 +1524,24 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const priceHtml = p => p.currency === "CHIP" ? `<i class="ic-chip"></i>${p.price.toLocaleString()}` : `${p.price.toLocaleString()} pt`;
   /* ── 店員ヌル（セリフは shop_null.js） ── */
   const NL = window.NULL_LINES || {}, NT = window.NULL_TALKS || [];
-  const nl = { last: {}, timer: 0, idle: 0, pokes: [], talk: null, streak: 0, topics: [] };
+  const nl = { last: {}, timer: 0, idle: 0, hide: 0, endT: 0, pokes: [], streak: 0, topics: [], after: null, cur: null, typing: false, full: () => {} };
   function nlPick(key, v) {
     const arr = NL[key]; if (!arr || !arr.length) return "";
     let i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && i === nl.last[key]) i = (i + 1) % arr.length; nl.last[key] = i;
     return arr[i].replace(/\{(\w+)\}/g, (m, k) => v && v[k] != null ? v[k] : m);
   }
-  // 吹き出しに1文字ずつ出す
-  function nlShow(text, more) {
-    const tx = $("nlTx"); if (!tx) return; clearInterval(nl.timer);
-    const pic = $("nlPic"); pic.classList.remove("talk", "poke"); void pic.offsetWidth; pic.classList.add("talk");
-    let i = 0; tx.textContent = "";
-    const old = $("nlBub").querySelector(".nx"); if (old) old.remove();
-    nl.timer = setInterval(() => { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(nl.timer); if (more) $("nlBub").insertAdjacentHTML("beforeend", '<span class="nx">▼</span>'); } }, 30);
+  // 1文字ずつ出す（売り場はミニキャラの吹き出し、会話中はカウンターのセリフ枠）
+  function nlType(tx, text, done) { clearInterval(nl.timer); let i = 0; tx.textContent = ""; nl.typing = true;
+    nl.timer = setInterval(() => { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(nl.timer); nl.typing = false; if (done) done(); } }, 30);
+    nl.full = () => { clearInterval(nl.timer); tx.textContent = text; nl.typing = false; if (done) done(); }; }
+  const nlBounce = id => { const pic = $(id); pic.classList.remove("talk", "poke"); void pic.offsetWidth; pic.classList.add("talk"); };
+  function nlShow(text) {
+    if (!$("nlRoom").hidden) return;
+    const bub = $("nlBub"); bub.hidden = false; nlBounce("nlPic"); clearTimeout(nl.hide);
+    nlType($("nlTx"), text, () => { nl.hide = setTimeout(() => { bub.hidden = true; }, Math.max(4500, text.length * 140)); });
   }
-  function nlSay(key, v) { const t = nlPick(key, v); if (t && !nl.talk) nlShow(t); nlIdle(); return t; }
-  function nlIdle() { clearTimeout(nl.idle); nl.idle = setTimeout(() => { if ($("shop").classList.contains("on") && $("shDlg").hidden && !nl.talk && !$("nlEnter")) nlSay("idle"); else nlIdle(); }, 20000); }
+  function nlSay(key, v) { const t = nlPick(key, v); if (t) nlShow(t); nlIdle(); return t; }
+  function nlIdle() { clearTimeout(nl.idle); nl.idle = setTimeout(() => { if ($("shop").classList.contains("on") && $("shDlg").hidden && $("nlRoom").hidden) nlSay("idle"); else nlIdle(); }, 20000); }
   const nlMini = t => t ? `<div class="nl-mini"><img src="${A("img/null_face.webp")}" alt=""><span>${escH(t)}</span></div>` : "";
   // 入店：来店記録（ログイン番号ごと）から入店セリフを選ぶ
   function nlEnterKey() {
@@ -1545,42 +1559,61 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   function nlTimeKey() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "time_morning" : h < 17 ? "time_day" : h < 20 ? "time_evening" : "time_night"; }
   function nlEnter() {
-    nlTalkEnd(); const [k, v] = nlEnterKey(), line = nlPick(k, v);
-    const o = document.createElement("div"); o.className = "nl-enter"; o.id = "nlEnter";
-    o.innerHTML = `<img src="${A("img/null_full.webp")}" alt="店員ヌル"><div class="nl-bub"><span class="who">NULL ・ ヌル</span>${escH(line)}</div>`;
-    $("shop").appendChild(o);
-    const close = () => { if (!o.isConnected || o.classList.contains("out")) return; o.classList.add("out"); setTimeout(() => o.remove(), 340); nlShow(line);
-      if (Math.random() < .4) setTimeout(() => { if ($("shop").classList.contains("on") && !nl.talk && $("shDlg").hidden) nlSay(nlTimeKey()); }, 4200); nlIdle(); };
-    o.onclick = () => { se("tap"); close(); }; setTimeout(close, 3400);
+    nlRoomClose(true); const [k, v] = nlEnterKey(); $("nlBub").hidden = true;
+    setTimeout(() => { if (!$("shop").classList.contains("on")) return; nlSay(k, v);
+      if (Math.random() < .4) setTimeout(() => { if ($("shop").classList.contains("on") && $("nlRoom").hidden && $("shDlg").hidden) nlSay(nlTimeKey()); }, 6500); }, 450);
   }
-  // タップ：5回以上続けると反応が変わる
+  // ミニキャラをタップ：一言（5秒以内に5回で反応が変わる）
   function nlPoke() {
-    if (nl.talk) return nlTalkNext();
-    const now = Date.now(); nl.pokes = nl.pokes.filter(t => now - t < 5000); nl.pokes.push(now);
-    const pic = $("nlPic"); pic.classList.remove("poke", "talk"); void pic.offsetWidth; pic.classList.add("poke"); se("tap");
-    nlSay(nl.pokes.length >= 5 ? "poke_many" : "poke"); if (nl.pokes.length >= 5) nl.pokes = [];
+    const now = Date.now(); nl.pokes = nl.pokes.filter(t => now - t < 5000); nl.pokes.push(now); se("tap");
+    const many = nl.pokes.length >= 5; if (many) nl.pokes = [];
+    const t = nlPick(many ? "poke_many" : "poke");
+    if (!$("nlRoom").hidden) { const cur = nl.cur; $("nlCh").hidden = true; $("nlCh").innerHTML = ""; nl.cur = null; nlRoomLine(t, null, "poke", () => cur ? nlChoices(cur) : nlMenu()); return; }
+    nlShow(t); const pic = $("nlPic"); pic.classList.remove("talk"); void pic.offsetWidth; pic.classList.add("poke"); nlIdle();
   }
-  // 話す：話題を振って、3つの答えから選ぶ
-  function nlTalk() {
-    if (!NT.length) return; se("decide");
+  // ── カウンター越しの会話（ノベル風） ──
+  // q：これから順に話すセリフ。終わったら next() を呼ぶ
+  // next があれば▼を出してタップ待ち、なければ読み終わりで end を呼ぶ
+  function nlRoomLine(text, next, anim, end) {
+    const box = $("nlrBox"), old = box.querySelector(".nx"); if (old) old.remove();
+    const pic = $("nlrPic"); pic.classList.remove("talk", "poke"); void pic.offsetWidth; pic.classList.add(anim || "talk");
+    nl.after = next || null; clearTimeout(nl.endT);
+    nlType($("nlrTx"), text, () => { if (nl.after) box.insertAdjacentHTML("beforeend", '<span class="nx">▼</span>'); else if (end) nl.endT = setTimeout(end, 450); });
+  }
+  function nlRoomTap() {
+    if (!$("nlCh").hidden) return;
+    if (nl.typing) { nl.full(); return; }
+    const f = nl.after; if (f) { nl.after = null; se("tap"); f(); }
+  }
+  function nlRoomSeq(lines, done) { const q = lines.slice(); const step = () => { const t = q.shift(); if (q.length) nlRoomLine(t, step); else nlRoomLine(t, null, null, done); }; step(); }
+  function nlChoices(list) {
+    nl.cur = list; const ch = $("nlCh"); ch.hidden = false;
+    ch.innerHTML = list.map((c, i) => `<button type="button" data-c="${i}" class="${c.sub ? "sub" : ""}" style="--i:${i}">${escH(c.t)}</button>`).join("");
+    ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; nl.cur = null; list[+b.dataset.c].f(); });
+  }
+  function nlTopic() {
+    if (!NT.length) return nlMenu();
     if (nl.topics.length >= NT.length) nl.topics = [];
     const pool = NT.filter(t => !nl.topics.includes(t.id)), tp = pool[Math.floor(Math.random() * pool.length)]; nl.topics.push(tp.id);
-    nl.talk = { tp, q: [] }; nlShow(tp.q); $("nlTalk").disabled = true;
-    const ch = $("nlCh"); ch.hidden = false;
-    ch.innerHTML = tp.c.map((c, i) => `<button type="button" data-c="${i}" style="--i:${i}">${escH(c.t)}</button>`).join("");
-    ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; nl.talk.q = tp.c[+b.dataset.c].a.slice(); nlTalkNext(); });
+    nlRoomSeq([tp.q], () => nlChoices(tp.c.map(c => ({ t: c.t, f: () => nlRoomSeq(c.a, nlMenu) }))));
+  }
+  function nlMenu() { nlChoices([{ t: "もっと話す", f: nlTopic }, { t: "売り場に戻る", sub: true, f: () => { se("tap"); nlRoomClose(); } }]); }
+  function nlRoomOpen() {
+    se("decide"); clearTimeout(nl.idle); clearTimeout(nl.hide); $("nlBub").hidden = true;
+    $("nlRoom").hidden = false; $("nlCh").hidden = true; $("nlrTx").textContent = "";
+    nlTopic();
+  }
+  function nlRoomClose(quiet) {
+    clearInterval(nl.timer); clearTimeout(nl.endT); nl.after = null; nl.cur = null; nl.typing = false;
+    $("nlRoom").hidden = true; $("nlCh").hidden = true; $("nlCh").innerHTML = "";
     nlIdle();
   }
-  function nlTalkNext() {
-    const t = nl.talk; if (!t || !$("nlCh").hidden) return;
-    if (!t.q.length) { nlTalkEnd(); return; }
-    const line = t.q.shift(); nl.talk = null; nlShow(line, t.q.length > 0); nl.talk = t.q.length ? t : null;
-    if (!nl.talk) $("nlTalk").disabled = false; nlIdle();
-  }
-  function nlTalkEnd() { nl.talk = null; const ch = $("nlCh"); if (ch) { ch.hidden = true; ch.innerHTML = ""; } const b = $("nlTalk"); if (b) b.disabled = false; }
   $("nlPic").addEventListener("click", nlPoke);
-  $("nlBub").addEventListener("click", () => { if (nl.talk && $("nlCh").hidden) { se("tap"); nlTalkNext(); } });
-  $("nlTalk").addEventListener("click", nlTalk);
+  $("nlrPic").addEventListener("click", e => { e.stopPropagation(); if (nl.typing || nl.after) return nlRoomTap(); if ($("nlCh").hidden) return; nlPoke(); });
+  $("nlrBox").addEventListener("click", nlRoomTap);
+  $("nlBub").addEventListener("click", () => { se("tap"); $("nlBub").hidden = true; });
+  $("nlTalk").addEventListener("click", nlRoomOpen);
+  $("nlBack").addEventListener("click", () => { se("tap"); nlRoomClose(); });
   $("shop").addEventListener("pointerdown", () => nlIdle());
   // ショップのBGM『星の降る夜』：店に入ると切り替え、出ると元の曲へ
   let shopBgmOn = false;
@@ -1687,8 +1720,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("facGame").addEventListener("click", () => { se("tap"); toast("ゲームコーナーは準備中です"); });
   $("townBack").addEventListener("click", () => { se("tap"); show("holo"); });
   let leaving = 0;
-  $("shopBack").addEventListener("click", () => { se("tap"); dlgClose(); const go = () => { clearTimeout(leaving); leaving = 0; const e = $("nlEnter"); if (e) e.remove(); nlTalkEnd(); clearTimeout(nl.idle); paintChips(); shopBgm(false); show("town"); };
-    if (leaving) return go(); nlTalkEnd(); nlSay("leave"); leaving = setTimeout(go, 1100); });
+  $("shopBack").addEventListener("click", () => { se("tap"); dlgClose(); const go = () => { clearTimeout(leaving); leaving = 0; nlRoomClose(true); clearTimeout(nl.idle); paintChips(); shopBgm(false); show("town"); };
+    if (leaving) return go(); nlRoomClose(true); nlSay("leave"); leaving = setTimeout(go, 1100); });
   window.addEventListener("storage", e => { if (e.key === "selectearChips") paintChips(); });
   function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); }
   async function slotSwitch(n) {
