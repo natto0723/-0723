@@ -900,6 +900,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-rg:not(.img):not(.none):not(.rb)::after { content: ""; position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; background: var(--rg); -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); filter: drop-shadow(0 0 4px var(--r)) drop-shadow(0 0 2px var(--r)); }
 .pf-rg.rb::before { inset: 2%; z-index: 1; -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 85%, #000 86% 98%, transparent 100%); }
 .pf-ri .pf-rg, .pf-ri .pf-rg.img { width: 84px; margin: 0 0 4px; }
+.pf-rg.img .pf-circ { clip-path: var(--clip); border-radius: 0; }   /* リングの外に出たアイコンは切り取る */
+.pf-rg:not(.img):not(.none) .pf-circ { clip-path: circle(44% at 50% 50%); border-radius: 0; }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -2126,14 +2128,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ["r13", "俺はエデンのワルだ", "S", "シャドウガーデン（エデンのワル）を攻略", (c) => c.includes("shadow")],
     ["r14", "報われない選択", "OP", "OP限定", () => false, 2]   // 2：000・001だけ
   ].map(([id, n, rk, cond, ok, dev, collab], i) => ({ id, n, rk, cond, ok, dev: !!dev, op01: dev === 2, collab: !!collab, img: `img/ring_${String(i + 1).padStart(2, "0")}.webp`,
-    hole: [80, 76, 79, 75.5, 76, 76, 74.5, 74, 75, 73.5, 67.5, 72.5, 69.5, 74][i] }));   // リングごとの穴の大きさ（画像の幅に対する%、測った穴＋少しリングの下に潜る分）
+    clip: [[43.3, 49.9, 50.3], [41.5, 50.1, 50], [43.4, 49.7, 49.3], [42, 49.2, 49.6], [42.6, 49.8, 49.1], [42.1, 49.9, 51.5], [42.4, 49, 51.1], [42, 49.8, 51], [42.7, 50, 49.2], [40, 49.5, 52.3], [40.1, 49.4, 49.3], [40.5, 49.5, 53.1], [40.6, 49, 49.7], [39.8, 49.8, 49.5]][i] }));   // アイコンを見せる丸（半径・中心x・中心y、画像の幅に対する%）：リングの帯の真ん中で切るので外にはみ出ず隙間もできない
   const pfDevAll = () => ["000", "001", "002"].includes(slot);
   const pfOp01 = () => ["000", "001"].includes(slot);
   const pfRingOk = R => { if (R.op01) return pfOp01(); if (pfDevAll()) return true; if (R.dev) return false; return R.ok(store.get("selectearMemClear", []), store.get("selectearMemClearHard", [])); };
   const pfRingVis = R => R.op01 ? pfOp01() : !R.dev || pfDevAll();
   function pfRingHTML(k, inner, extra = "", tag = "span", attrs = "") {
     const I = PF_IRINGS.find(x => x.id === k), R = PF_RINGS.find(x => x[0] === k);
-    if (I) return `<${tag} class="pf-rg img${extra}" style="--hole:${I.hole}%" ${attrs}><span class="pf-circ">${inner}</span><img class="rimg" src="${A(I.img)}" alt=""></${tag}>`;
+    if (I) return `<${tag} class="pf-rg img${extra}" style="--clip:circle(${I.clip[0]}% at ${I.clip[1]}% ${I.clip[2]}%)" ${attrs}><span class="pf-circ">${inner}</span><img class="rimg" src="${A(I.img)}" alt=""></${tag}>`;
     if (R) return `<${tag} class="pf-rg${k === "rainbow" ? " rb" : ""}${extra}" style="--r:${R[2]}" ${attrs}><span class="pf-circ">${inner}</span></${tag}>`;
     return `<${tag} class="pf-rg none${extra}" ${attrs}><span class="pf-circ">${inner}</span></${tag}>`;
   }
