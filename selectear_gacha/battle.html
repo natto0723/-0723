@@ -2703,7 +2703,7 @@ function addStatus(c, key, src, opt = {}) {
 function addDebt(c, n, src, self = false) {
   if (!alive(c) || n <= 0) return false;
   if (src && src.side !== c.side && !self && patrol(c.side, "借金の押し付け")) return false;
-  c.s.debt += n; fx("debt", { u: c.uid, n }); log(`${nm(c)}の借金+${n}（${c.s.debt}）`);
+  c.s.debt += n; fx("debt", { u: c.uid, n }); fx("snd", { s: "moneyDrop" }); log(`${nm(c)}の借金+${n}（${c.s.debt}）`);
   if (c.id === "nishida") fx("line", { u: c.uid, t: BOSO[Math.min(3, c.s.debt - 1)] || BOSO[3] });
   return true;
 }
@@ -2719,7 +2719,7 @@ function collect(c, forced = false) {
     c.yonige = false; c.s.debt = 0; c.s.home = 1;
     fx("word", { u: c.uid, t: "夜逃げ！", c: "#3ddc84" }); O({ type: "fx", fx: "home", uid: c.uid }); log(`${nm(c)}は取り立ての直前に夜逃げした（借金0・1ラウンド狙われない）`); return;
   }
-  fx("roul", { t: "取り立て", opts: ["5ダメージ"], res: 0, quick: true, so: true }); O({ type: "fx", fx: "collect", uid: c.uid });
+  fx("roul", { t: "取り立て", opts: ["5ダメージ"], res: 0, quick: true, so: true }); fx("snd", { s: "coins" }); O({ type: "fx", fx: "collect", uid: c.uid });
   log(`${nm(c)}に取り立て！`, "e");
   damage(null, c, 5, { pierce: true, raw: true, via: "collect" });
   c.s.debt = forced ? 0 : Math.max(0, c.s.debt - 3);
@@ -2991,8 +2991,8 @@ function runAuto(c, abId) {
     }
     case "nishida": {
       const r = 1 + rand(9); cut();
-      fx("roul", { t: "賭狂ルーレット", opts: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], res: r - 1, so: true }); O({ type: "fx", fx: "gamble", uid: c.uid, n: r });
-      if (r === 7) { sideOf(c.side).temp += 7; fx("money", { side: c.side, n: 7, so: true }); log("西田：7！ ◆+7"); }
+      fx("snd", { s: "moneyRoll" }); fx("roul", { t: "賭狂ルーレット", opts: ["1", "2", "3", "4", "5", "6", "7", "8", "9"], res: r - 1, so: true }); O({ type: "fx", fx: "gamble", uid: c.uid, n: r });
+      if (r === 7) { sideOf(c.side).temp += 7; fx("snd", { s: "coins" }); fx("money", { side: c.side, n: 7, so: true }); log("西田：7！ ◆+7"); }
       else { log(`西田：${r}。外れ`); addDebt(c, 1, null, true); }
       break;
     }
@@ -3237,7 +3237,7 @@ const SKILL = {
   "sakayori:1": (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, 4, { single: true }); damage(null, c, 3, { pierce: true, raw: true }); },
   "sato:0": (c, t) => { if (t.noCounter) { fx("word", { u: t.uid, t: "反撃無効", c: "#ff2f5b" }); log(`${nm(t)}には報いが効かない`); return; } damage(c, t, Math.max(0, c.max - c.hp), { single: true }); },
   "sato:1": (c, t) => { t.s.cover = { by: c.uid, r: 1, reflect: true }; fx("shield", { u: t.uid, c: "#ffe45c" }); fx("st", { u: t.uid, t: "キャリー", c: "#ffe45c" }); },
-  "nishida:0": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "タイミー", c: "#3fb6ff" }); if (c.s.debt) { c.s.debt = 0; fx("snd", { s: "register" }); fx("word", { u: c.uid, t: "借金返済", c: "#ffe45c" }); } c.s.restrain = Math.max(c.s.restrain, 1); },
+  "nishida:0": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "タイミー", c: "#3fb6ff" }); if (c.s.debt) { c.s.debt = 0; fx("snd", { s: "coins" }); fx("word", { u: c.uid, t: "借金返済", c: "#ffe45c" }); } c.s.restrain = Math.max(c.s.restrain, 1); },
   "nishida:1": c => { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) return; const t = pick(es); fx("roul", { t: "ルッキズムルーレット", opts: es.map(nm), res: es.indexOf(t), so: true }); O({ type: "fx", fx: "lookism", uid: c.uid, to: t.uid, text: CH[t.id].rank }); damage(c, t, RANKDMG[CH[t.id].rank]); },
   "utsugi:0": (c, t) => damage(c, t, 2, { single: true }),
   "utsugi:1": (c, t) => { t.s.poison = 0; t.s.restrain = 0; t.s.sleep = false; O({ type: "fx", fx: "cleanse", uid: t.uid }); fx("snd", { s: "cleanse", so: true }); fx("word", { u: t.uid, t: "スッキリ", c: "#5dff9a" }); },
@@ -3248,7 +3248,7 @@ const SKILL = {
     else damage(c, t, 2, { single: true });
   },
   "chou:0": (c, t) => damage(c, t, t.s.restrain > 0 ? 5 : 3, { single: true }),
-  "chou:1": (c, t) => { if (t.s.debt > 0) { const n = t.s.debt * 2; t.s.debt = 0; fx("snd", { s: "register" }); damage(c, t, n, { single: true }); } else { addDebt(t, 1, c); damage(c, t, 2, { single: true }); } },
+  "chou:1": (c, t) => { if (t.s.debt > 0) { const n = t.s.debt * 2; t.s.debt = 0; fx("snd", { s: "coins" }); damage(c, t, n, { single: true }); } else { addDebt(t, 1, c); damage(c, t, 2, { single: true }); } },
   "kazano:0": c => { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) return; const t = sinTarget(es), n = 1 + rand(3); fx("roul", { t: "イカサマルーレット", opts: ["1", "2", "3"], res: n - 1, so: true }); O({ type: "roulette", title: "イカサマの中身", choices: ["1", "2", "3", "4", "5", "毒"], result: n - 1 }); O({ type: "fx", fx: "ikasama", uid: c.uid, to: t.uid }); damage(c, t, n, { raw: false }); if (rand(3) === 0) { fx("word", { u: c.uid, t: "自爆", c: "#ff2f5b" }); hurt(c, n, null); } },
   "kazano:1": c => addStatus(c, "inv", c),
   "hirabayashi:1": (c, t) => { S.interrupt = t.uid; t.skipOnce = true; addStatus(t, "powR", c, { n: 1 }); fx("word", { u: t.uid, t: "次に動く", c: "#3fb6ff" }); },
@@ -3315,7 +3315,7 @@ Object.assign(SKILL, {
 });
 
 /* ---------- CUSTOM：スキル入れ替え候補（各キャラ3つ）。カスタムで2枠を選び直すとバトルに反映 ---------- */
-const gainMoney = (c, n) => { sideOf(c.side).money += n; fx("snd", { s: "register" }); fx("word", { u: c.uid, t: `◆+${n}`, c: "#f2c14e" }); };
+const gainMoney = (c, n) => { sideOf(c.side).money += n; fx("snd", { s: "coins" }); fx("word", { u: c.uid, t: `◆+${n}`, c: "#f2c14e" }); };
 const ALTSK = {
   morooka: [
     { n: "お祓い", c: 1, tg: "ally", t: "仲間1人のデバフを全部解く", f: (c, t) => { const n = clearDebuffs(t); fx("snd", { s: "cleanse" }); fx("word", { u: t.uid, t: n ? "お祓い完了" : "何も憑いてない", c: "#9fe6ff" }); } },
@@ -4060,7 +4060,11 @@ const SEFILE = {
   start: "se_gamestart.mp3",     // BATTLE START
   victory: "se_confirm.mp3",     // VICTORY
   defeat: "se_b_shatter.mp3",    // DEFEAT（盤面が崩れる）
-  trap: "se_b_skill.mp3"         // トラップ発動（居合）
+  trap: "se_b_skill.mp3",        // トラップ発動（居合）
+  // コインシリーズ（お金の出入り）
+  coinsA: "se_coin_scatter1.mp3", coinsB: "se_coin_scatter2.mp3", coinsC: "se_coin_scatter3.mp3", coinsD: "se_coin_scatter4.mp3",   // 小銭をばらまいた音1〜4（"coins"で4つからランダム）
+  moneyDrop: "se_money_drop.mp3",  // お金を落とす（借金が増える）
+  moneyRoll: "se_money_roll.mp3"   // お金転がる（賭狂ルーレット）
 };
 const SEBUF = {};
 const SE_AVAILABLE = Object.values(SEFILE);   // files added to the page (names from SEFILE); the rest use the synthesised sounds
@@ -4071,9 +4075,10 @@ SFX.abil = SFX.abil || (() => { SFX.kyuin(); SFX.dodon(); });
 SFX.cutin = SFX.cutin || (() => SFX.abil());
 // fallbacks when a UI file is missing
 SFX.victory = SFX.victory || (() => SFX.win()); SFX.menu = SFX.menu || (() => SFX.click()); SFX.decide = SFX.decide || (() => SFX.turn()); SFX.start = SFX.start || (() => SFX.turn()); SFX.trap = SFX.trap || (() => SFX.click());
+for (const k of ["coinsA", "coinsB", "coinsC", "coinsD", "moneyDrop", "moneyRoll"]) SFX[k] = SFX[k] || (() => SFX.coin());
 SFX.charge = SFX.charge || (() => tone(200, .8, "sawtooth", .06, 1600));
 let SIMRUN = false;   // 勝率シミュレーター中：演出・音・描画を飛ばして中身だけ回す
-const sfx = (k, a) => { if (SIMRUN) return; try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
+const sfx = (k, a) => { if (SIMRUN) return; if (k === "coins") k = "coins" + "ABCD"[Math.floor(Math.random() * 4)]; try { if (playFile(k)) return; SFX[k] && SFX[k](a); } catch {} };
 // the old effect engine's own sounds use the files too when present
 
 /* ---------- battle backgrounds ---------- */
@@ -4828,7 +4833,7 @@ async function onRepay() {
   if (!opts.length) return;
   const how = await askOptions("借金1を返す方法", opts, true); if (!how) return;
   if (NET.on) { play({ t: "repay", who: t, how }); return; }
-  await act(() => { const d = ch(t); if (how === "mana") pay(s, 1, null); else { const p = payers.find(x => x.uid === t) || payers.sort((a, b) => b.hp - a.hp)[0]; hurt(p, 1, null, { pierce: true }); } d.s.debt--; fx("snd", { s: "register" }); log(`${nm(d)}の借金を1返した（${how === "mana" ? "◆" : "HP"}）`); });
+  await act(() => { const d = ch(t); if (how === "mana") pay(s, 1, null); else { const p = payers.find(x => x.uid === t) || payers.sort((a, b) => b.hp - a.hp)[0]; hurt(p, 1, null, { pierce: true }); } d.s.debt--; fx("snd", { s: "coins" }); log(`${nm(d)}の借金を1返した（${how === "mana" ? "◆" : "HP"}）`); });
 }
 function canHelp(s) { const sd = sideOf(s); return sd.help && sd.size === 3 && lostCount(s) === lostNeed(s) - 1; }
 async function onHelp() { if (NET.on) { play({ t: "help" }); return; } await act(() => doHelp(ch(S.turnUid).side)); }
@@ -4931,7 +4936,7 @@ async function netExec(c, a) {
   if (a.t === "card") { const k = sd.hand.find(x => x.uid === a.k); if (!k || !canPlay(s, k, c)) return; if (!a.dub) await springTrap(c, CARDS[k.cid].k, a.tgt); if (S.winner !== null || !alive(c)) return; await act2(() => a.v == null ? playCard(s, a.k, a.tgt, c) : playCard(s, a.k, a.tgt, c, a.v)); return; }
   if (a.t === "help") { if (canHelp(s)) await act2(() => doHelp(s)); return; }
   if (a.t === "repay") { const d = ch(a.who); if (!d || !(d.s.debt > 0)) return; const payers = aliveOf(s).filter(x => x.hp > 1);
-    await act2(() => { if (a.how === "mana") pay(s, 1, null); else { const p = payers.find(x => x.uid === a.who) || payers.sort((x, y) => y.hp - x.hp)[0]; if (!p) return; hurt(p, 1, null, { pierce: true }); } d.s.debt--; fx("snd", { s: "register" }); log(`${nm(d)}の借金を1返した（${a.how === "mana" ? "◆" : "HP"}）`); }); }
+    await act2(() => { if (a.how === "mana") pay(s, 1, null); else { const p = payers.find(x => x.uid === a.who) || payers.sort((x, y) => y.hp - x.hp)[0]; if (!p) return; hurt(p, 1, null, { pierce: true }); } d.s.debt--; fx("snd", { s: "coins" }); log(`${nm(d)}の借金を1返した（${a.how === "mana" ? "◆" : "HP"}）`); }); }
 }
 async function netMain(c) {
   while (S.winner === null && alive(c) && S.turnUid === c.uid) {
@@ -5330,7 +5335,7 @@ const SOUNDTRACK = () => {
 };
 
 /* 効果音の一覧（演出タブ）。f: ファイル名、無いものはプログラムで鳴らす合成音 */
-const SE_NAME = { hitS: "打撃・小", hitM: "打撃・中", hitL: "打撃・大", crit: "会心の一撃", heavy: "重い一撃", fire: "龍炎", clang: "装甲で防ぐ", guard: "ガード", kyuin: "skillカットイン", skillcut: "skill発動", shatter: "シールド割れ", barrierBreak: "バリア破壊", abil: "ability発動", cutin: "キャラ専用カットイン", power: "パワーアップ", powerUp: "強化", buff: "バフ", barrier: "バリア", barrierUp: "バリア強化", ice: "凍結", click: "ボタン・タップ", menu: "コマンド開閉・伏せる", decide: "決定・ターン終了", start: "BATTLE START", victory: "VICTORY", defeat: "DEFEAT", trap: "トラップ発動",
+const SE_NAME = { coinsA: "小銭をばらまく1", coinsB: "小銭をばらまく2", coinsC: "小銭をばらまく3", coinsD: "小銭をばらまく4", moneyDrop: "お金を落とす", moneyRoll: "お金が転がる", hitS: "打撃・小", hitM: "打撃・中", hitL: "打撃・大", crit: "会心の一撃", heavy: "重い一撃", fire: "龍炎", clang: "装甲で防ぐ", guard: "ガード", kyuin: "skillカットイン", skillcut: "skill発動", shatter: "シールド割れ", barrierBreak: "バリア破壊", abil: "ability発動", cutin: "キャラ専用カットイン", power: "パワーアップ", powerUp: "強化", buff: "バフ", barrier: "バリア", barrierUp: "バリア強化", ice: "凍結", click: "ボタン・タップ", menu: "コマンド開閉・伏せる", decide: "決定・ターン終了", start: "BATTLE START", victory: "VICTORY", defeat: "DEFEAT", trap: "トラップ発動",
   whoosh: "風切り", dodon: "ドドン", count: "カウント", heal: "回復", poison: "毒", chain: "鎖・拘束", death: "ロスト", cute: "かわいい", evade: "回避", stampPon: "スタンプ", coin: "コイン", register: "レジ", cleanse: "浄化", heartbeat: "心音", tick: "時計", gong: "号令の鐘", wail: "亡霊の声", lull: "子守歌", rewind: "巻き戻し", ffwd: "早送り", seraph: "天使", bell: "鐘", stigma: "聖痕", revive: "復活", siren: "サイレン", turn: "ターン", win: "勝利（合成）", lose: "敗北（合成）", charge: "チャージ",
   "sg:slash": "斬撃", "sg:hit": "ヒット", "sg:boom": "爆発", "sg:ko": "撃破", "sg:glitch": "グリッチ", "sg:dark": "闇", "sg:brk": "ブレイク", "sg:rise": "上昇", "sg:mixv": "ウルトラミキサーの声", "sg:fanf": "ファンファーレ",
   "ck:hit": "ちいかわ・ヒット", "ck:hit2": "ちいかわ・ヒット2", "ck:atk": "ちいかわ・攻撃", "ck:ko": "ちいかわ・撃破", "ck:jingle": "ちいかわ・ジングル" };
@@ -5344,7 +5349,8 @@ const SE_GROUP = [
   ["UI・画面操作", ["click", "menu", "decide", "turn", "start", "victory", "defeat", "win", "lose"]],
   ["攻撃・ダメージ", ["hitS", "hitM", "hitL", "crit", "heavy", "fire", "whoosh", "dodon", "clang", "guard", "shatter", "barrierBreak", "evade", "death"]],
   ["強化・回復・状態", ["power", "powerUp", "buff", "charge", "barrier", "barrierUp", "ice", "heal", "cleanse", "revive", "poison", "chain"]],
-  ["skill・ability・カットイン", ["kyuin", "skillcut", "abil", "cutin", "trap"]]
+  ["skill・ability・カットイン", ["kyuin", "skillcut", "abil", "cutin", "trap"]],
+  ["コイン・お金", ["coinsA", "coinsB", "coinsC", "coinsD", "moneyDrop", "moneyRoll", "coin", "register"]]
 ];
 const SE_LIST = () => {
   const row = k => [k, SE_NAME[k] || k, SEFILE[k] || "合成音"], used = new Set(SE_GROUP.flatMap(g => g[1]));
@@ -5476,7 +5482,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 124, HOLD_EVERY = 3;
+const BUILD = 125, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;

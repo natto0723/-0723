@@ -489,7 +489,7 @@ function openVault(after) {
   se.tap(); const L = pawnL(), V = vault();
   const row = x => { const f = flowed(x), p = pawnPrice(x); return `<tr><td>${esc(fOf(x.ch).name)}</td><td>${esc(partName(x))}</td><td>${f ? `<b style="color:#ff8a9b">質流れ</b>` : `あと${FLOW - (x.visits || 0)}回`}</td><td>${f ? "-" : "✦" + fmt(p)}</td><td>${f ? `<small>勝負に勝つと取り返せる</small>` : `<button class="hx ${V >= p ? "gold" : "dark"}" type="button" data-buy="${x.k}" ${V >= p ? "" : "disabled"} style="height:30px;min-width:96px;font-size:12px;padding:0 14px;font-family:var(--fb)">買い戻す</button>`}</td></tr>`; };
   ov.open(`<h3>VAULT ・ PAWN</h3><h2>金庫と質札</h2><p class="bigv" style="font-size:42px">✦${fmt(V)}</p><p>金庫の✦は、勝負に持ち込んだり、質札の買い戻しに使えます。<br>買い戻しの値段は来店するたびに10%上がり、${FLOW}回来店すると<b>質流れ</b>（勝負に勝たないと戻らない）。</p>${L.length ? `<table class="pw"><tr><th>キャラ</th><th>質に入ったもの</th><th>期限</th><th>値段</th><th></th></tr>${L.map(row).join("")}</table>` : "<p>質札はありません。</p>"}`);
-  $("box").querySelectorAll("[data-buy]").forEach(b => b.onclick = () => { const x = pawnL().find(y => y.k === b.dataset.buy); if (!x || flowed(x)) return; const p = pawnPrice(x); if (vault() < p) return; vaultS(vault() - p); removePawn(x.k); se.gain(); sparkle(); log(`買い戻し：<b>${esc(itemName(x))}</b>（✦${fmt(p)}）`); openVault(after); });
+  $("box").querySelectorAll("[data-buy]").forEach(b => b.onclick = () => { const x = pawnL().find(y => y.k === b.dataset.buy); if (!x || flowed(x)) return; const p = pawnPrice(x); if (vault() < p) return; vaultS(vault() - p); removePawn(x.k); se.gain(); se.coins(); sparkle(); log(`買い戻し：<b>${esc(itemName(x))}</b>（✦${fmt(p)}）`); openVault(after); });
   closeBtn(); if (after) $("okB").addEventListener("click", after);
 }
 function stakeOpts(f) {
@@ -533,6 +533,9 @@ const se = {
   bell() { tone(1320, .9, "sine", .18); tone(1760, .7, "sine", .1, .05); }
 };
 Object.assign(se, {
+  coins() { sefile(pick(["se_coin_scatter1.mp3", "se_coin_scatter2.mp3", "se_coin_scatter3.mp3", "se_coin_scatter4.mp3"])); },
+  moneyDrop() { sefile("se_money_drop.mp3"); },
+  moneyRoll() { sefile("se_money_roll.mp3"); },
   hover() { tone(2600, .035, "sine", .035); },
   flip() { noise(.07, .14, 0, 3500); tone(900, .05, "triangle", .05, .02); },
   gain() { [1320, 1760, 2093, 2637].forEach((f, i) => tone(f, .25, "triangle", .06, i * .06)); },
@@ -579,7 +582,7 @@ function pane(id) { document.querySelectorAll(".pane").forEach(p => p.classList.
 function banner(s, b) { se.whoosh(); if (b === "YOU WIN") { sparkle(); se.gain(); } const B = $("banner"); $("bnS").textContent = s; $("bnB").textContent = b; B.classList.remove("on"); void B.offsetWidth; B.classList.add("on"); return sleep(1500); }
 function flyNum(n, who) { const el = document.createElement("div"); el.className = "fly"; el.textContent = (n >= 0 ? "+" : "") + fmt(n); el.style.color = n >= 0 ? "#ffe39a" : "#ff8a9b"; el.style.left = who === "p" ? "640px" : "760px"; el.style.top = "46px"; $("stage").appendChild(el); setTimeout(() => el.remove(), 1500); }
 function sparkle() { for (let i = 0; i < 40; i++) { const s = document.createElement("i"); s.className = "spk"; s.textContent = "✦"; s.style.left = (Math.random() * 960) + "px"; s.style.fontSize = (10 + Math.random() * 20) + "px"; s.style.animationDelay = (Math.random() * .7) + "s"; s.style.animationDuration = (1.4 + Math.random() * 1.2) + "s"; $("stage").appendChild(s); setTimeout(() => s.remove(), 3600); } }
-function addChips(who, n) { G.chips[who] = Math.max(0, G.chips[who] + n); if (n) flyNum(n, who); paintTop(); }
+function addChips(who, n) { if (who === "p" && n > 0) se.coins(); if (who === "p" && n < 0) se.moneyDrop(); G.chips[who] = Math.max(0, G.chips[who] + n); if (n) flyNum(n, who); paintTop(); }
 const ov = { open(html) { $("box").innerHTML = html; $("ov").classList.add("on"); return $("box"); }, close() { $("ov").classList.remove("on"); } };
 function choose(html, opts) { return new Promise(res => { const b = ov.open(html + opts.map((o, i) => `<button class="opt" type="button" data-i="${i}">${o.t}${o.s ? `<small>${o.s}</small>` : ""}</button>`).join("")); b.querySelectorAll("[data-i]").forEach(x => x.onclick = () => { se.tap(); ov.close(); res(+x.dataset.i); }); }); }
 function alertBox(html, btn = "OK") { return new Promise(res => { ov.open(html + `<div class="row"><button class="hx gold" type="button" id="okB">${btn}</button></div>`); $("okB").onclick = () => { se.tap(); ov.close(); res(); }; }); }
@@ -636,7 +639,7 @@ function intro() {
     const V = vault();
     if (V >= 10) { const am = [...new Set([0, .25, .5, 1].map(f => Math.floor(V * f / 5) * 5))];
       const i = await choose(`<h3>VAULT</h3><h2>金庫から持ち込みますか？</h2><p>金庫 ✦${fmt(V)}。持ち込んだ分はあなたの手元に入り、ディーラーも同額を出します。<br>勝てば持ち込んだ分は金庫に戻り、負ければ没収。</p>`, am.map(a => ({ t: a ? `✦${fmt(a)} 持ち込む` : "持ち込まない", s: a === V ? "全額" : "" })));
-      const X = am[i]; if (X) { vaultS(V - X); G.brought = X; G.chips.p += X; G.chips.d += X; se.chips(); log(`金庫から <b>✦${fmt(X)}</b> を持ち込んだ（ディーラーも同額）`); } }
+      const X = am[i]; if (X) { se.moneyRoll(); vaultS(V - X); G.brought = X; G.chips.p += X; G.chips.d += X; se.chips(); log(`金庫から <b>✦${fmt(X)}</b> を持ち込んだ（ディーラーも同額）`); } }
     say(`${n}ラウンドですね。では、始めましょう。`); paintTop(); setTimeout(nextRound, 700); };
   $("intro").querySelectorAll("[data-n]").forEach(b => b.onclick = () => go(+b.dataset.n));
   $("introSkip").onclick = () => { $("intro").querySelectorAll(".it *").forEach(x => x.style.animationDelay = "0s"); };
@@ -847,7 +850,7 @@ async function pkShow() {
 async function pkEnd(w, fold) {
   PK.done = true; psyOff(); $("pkAct").innerHTML = ""; $("pkBet").hidden = true;
   if (w === "split") { const h = Math.floor(PK.pot / 2); G.chips.p += h; G.chips.d += PK.pot - h; log("引き分け（ポットを分ける）"); }
-  else { G.chips[w] += PK.pot; log(`${w === "p" ? "あなた" : "ディーラー"}がポット <b>${fmt(PK.pot)}</b> を獲得`); }
+  else { if (w === "p") se.coins(); G.chips[w] += PK.pot; log(`${w === "p" ? "あなた" : "ディーラー"}がポット <b>${fmt(PK.pot)}</b> を獲得`); }
   if (!fold) { PK.show = true; pkPaint(); }
   paintTop(); se.chips(); say(w === "p" ? pick(["……お見事。", "やりますね。"]) : w === "d" ? pick(["いただきます。", "運も実力のうちですよ。"]) : "痛み分けですね。");
   await sleep(500);
@@ -922,7 +925,7 @@ $("rClr").onclick = () => { if (RO.spun) return; G.chips.p += rTotal(); RO.bets 
 $("rRebet").onclick = () => { if (RO.spun || !lastRou) return; const t = Object.values(lastRou).reduce((a, b) => a + b, 0); if (t > G.chips.p) return; RO.bets = { ...lastRou }; G.chips.p -= t; se.chips(); paintTop(); rBoard(); rBtns(); };
 $("spin").onclick = () => rSpin();
 async function rSpin() {
-  if (RO.spun || !rTotal()) return; RO.spun = true; lastRou = { ...RO.bets }; psyOff(); rBtns();
+  if (RO.spun || !rTotal()) return; se.moneyRoll(); RO.spun = true; lastRou = { ...RO.bets }; psyOff(); rBtns();
   log(`あなたの賭け：${Object.entries(RO.bets).map(([k, v]) => `${betDef(k).label} ${fmt(v)}`).join("・")}`); say("ノー・モア・ベット。"); se.bell();
   const k = rnd(WHEEL.length), res = WHEEL[k], sa = Math.PI * 2 / WHEEL.length;
   const T = 5200, w0 = wheelA, w1 = w0 + Math.PI * 2 * (2 + Math.random()), b0 = Math.random() * 7, bEnd = w1 + k * sa - Math.PI * 2 * 5;
@@ -1014,7 +1017,7 @@ function hBet() {
   const step = D[0] || 5;
   $("hBet").querySelectorAll("[data-st]").forEach(b => b.onclick = () => { se.tap(); HR.amt = Math.max(Math.min(step, max), Math.min(max, HR.amt + (b.dataset.st === "+" ? step : -step))); hBet(); });
   $("hBet").querySelectorAll("[data-a]").forEach(b => b.onclick = () => { se.chip(); HR.amt = b.dataset.a === "max" ? max : Math.min(max, +b.dataset.a); hBet(); });
-  $("hBuy").onclick = () => { if (!ok || HR.amt <= 0 || HR.amt > G.chips.p) return; G.chips.p -= HR.amt; HR.tk.push({ t: HR.t, sel: HR.sel.slice(), amt: HR.amt, odds: od }); se.chips(); paintTop(); log(`馬券：${t.n} ${selTxt(HR.t, HR.sel)} <b>${fmt(HR.amt)}</b>（${od.toFixed(1)}倍）`); HR.sel = []; hList(); hBet(); };
+  $("hBuy").onclick = () => { if (!ok || HR.amt <= 0 || HR.amt > G.chips.p) return; G.chips.p -= HR.amt; se.moneyDrop(); HR.tk.push({ t: HR.t, sel: HR.sel.slice(), amt: HR.amt, odds: od }); se.chips(); paintTop(); log(`馬券：${t.n} ${selTxt(HR.t, HR.sel)} <b>${fmt(HR.amt)}</b>（${od.toFixed(1)}倍）`); HR.sel = []; hList(); hBet(); };
   $("hGo").onclick = () => hRun();
 }
 function hRace() { $("race").innerHTML = `<div id="hCall">まもなく発走です</div><div class="rail"></div>` + HR.H.map((h, i) => `<div class="lane" style="top:${56 + i * 15}px"></div>`).join("") + `<div class="stl"></div><div class="fin"></div>` + HR.H.map((h, i) => `<div class="horse" id="hz${i}" style="top:${54 + i * 15}px;transform:translateX(2px)">${horseSVG(WAKU[i][0])}<b style="color:${WAKU[i][1]}">${i + 1}</b></div>`).join(""); }
@@ -1095,13 +1098,13 @@ async function playRevolver() {
   $("gunW").innerHTML = gunSVG("g"); gunAim(0); gunPass(""); rvRoles(); rvPaint();
   say("ようこそ、私のお気に入りの卓へ。");
   const n = await rvLifePick(); RV.life = { p: n, d: n }; RV.max = n;
-  const amt = Math.min(Math.round(G.stake * mult), G.chips.p, G.chips.d); G.chips.p -= amt; G.chips.d -= amt; RV.pot = amt * 2; paintTop(); se.chips();
+  const amt = Math.min(Math.round(G.stake * mult), G.chips.p, G.chips.d); G.chips.p -= amt; G.chips.d -= amt; RV.pot = amt * 2; paintTop(); se.chips(); se.moneyDrop();
   log(`ライフ <b>${n}</b>・場に両者 <b>${fmt(amt)}</b> ずつ（計 ${fmt(RV.pot)}）`); rvPaint();
   while (RV.shot < 6 && RV.life.p > 0 && RV.life.d > 0 && !G.over) await rvShot();
   if (G.over) return;
   psyOff(); $("dBadge").hidden = true;
   const w = RV.life.p > RV.life.d ? "p" : RV.life.d > RV.life.p ? "d" : "";
-  if (w) { G.chips[w] += RV.pot; log(`${rvName(w)}が場の <b>${fmt(RV.pot)}</b> を総取り`); } else { G.chips.p += RV.pot / 2; G.chips.d += RV.pot / 2; log("引き分け（場を返却）"); }
+  if (w) { if (w === "p") se.coins(); G.chips[w] += RV.pot; log(`${rvName(w)}が場の <b>${fmt(RV.pot)}</b> を総取り`); } else { G.chips.p += RV.pot / 2; G.chips.d += RV.pot / 2; log("引き分け（場を返却）"); }
   paintTop(); if (w === "d") se.lose();
   say(w === "p" ? "……見事です。弾より先に、心を撃ち抜かれましたか。" : w === "d" ? "運命は、いつも私の側に転がる。" : "……決着は、また次の機会に。");
   await sleep(600);
@@ -1179,7 +1182,7 @@ async function finish(win, surrender) {
   const bindEnd = () => { $("endB").onclick = () => { se.tap(); BGM.pause(); try { if (window.parent !== window) parent.postMessage({ selectear: "battleBack" }, "*"); else location.href = "index.html"; } catch { location.href = "index.html"; } }; };
   const score = `<p class="bigv">${fmt(G.chips.p)} <small style="font-size:20px;color:#b3a6cc">vs</small> ${fmt(G.chips.d)}</p>`;
   if (win) {
-    const back = G.brought || 0, gain = Math.max(0, G.chips.p - G.chips.d); vaultS(vault() + back + gain);
+    const back = G.brought || 0, gain = Math.max(0, G.chips.p - G.chips.d); vaultS(vault() + back + gain); setTimeout(() => { se.coins(); se.moneyRoll(); }, 1700);
     try { const c = new Set(store.get("selectearMemClear", [])); c.add("dealer"); store.set("selectearMemClear", [...c]); } catch {}
     se.win(); say("……完敗です。またのお越しを。");
     await banner("GOLD BANK", "YOU WIN");
@@ -1190,7 +1193,7 @@ async function finish(win, surrender) {
   } else {
     const L = pawnL(); for (const b of G.bets) L.push({ k: "p" + Date.now() + Math.random().toString(36).slice(2, 7), ch: b.ch, kind: b.kind, i: b.i, n: b.n, v: b.v, visits: 0 }); pawnS(L);
     const Lk = new Set(locked()); G.bets.filter(b => b.kind === "char").forEach(b => Lk.add(b.ch)); store.set(LOCKK, [...Lk]);
-    se.lose(); say("あなたの賭けたもの、すべていただきます。");
+    se.lose(); se.moneyDrop(); say("あなたの賭けたもの、すべていただきます。");
     await banner("GOLD BANK", surrender ? "SURRENDER" : "DEALER WINS");
     ov.open(`<h3>RESULT</h3><h2>敗北</h2>${surrender ? "" : score}<p>質に入ったもの：${G.bets.map(b => `<b>${esc(b.name)}</b>`).join("・") || "なし"}</p>${G.brought ? `<p>持ち込んだ ✦${fmt(G.brought)} は没収されました。</p>` : ""}<p style="color:#ff9fb0">キャラ本体は使用不可、スキル・アビリティは本編で封印、最大HPは本編で減少します。<br>金庫の✦で買い戻せます（来店ごとに10%値上がり・${FLOW}回来店で質流れ）。</p><div class="row"><button class="hx vio" type="button" id="endB">退出する</button></div>`); bindEnd();
   }
