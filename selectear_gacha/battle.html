@@ -5471,7 +5471,7 @@ let rqEdit = null, rqAns = null, memOn = false, codeOpen = false, sheetView = nu
 // 記憶のコードは本人だけが知るもの：コード文字列はファイルに置かず、ハッシュで照合する。履歴にも名前を残さない
 const MEM_CODE = "mem", MEM_HASH = "84ff842704b493d4a41fe1bfe81078e44de100afeeefbb2ac95c9a93680b566a";
 const codeHash = async v => { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch { return ""; } };
-const CODES = { [MEM_CODE]: { name: "記憶", secret: true, t: "「記憶」タブが開く。ストーリーとキャラクターデザイン（今は案内人のキャラクターシートを閲覧）。ホログラムに戻ると閉じる" } };
+const CODES = { [MEM_CODE]: { name: "記憶", secret: true, t: "「記憶」タブが開く。ストーリーとキャラクターデザイン（今は案内人とヌルのキャラクターシートを閲覧）。ホログラムに戻ると閉じる" } };
 const codeLog = () => { try { const L = JSON.parse(localStorage.getItem("selectearCodes") || "[]") || []; return L.filter(x => x && CODES[x.code]); } catch { return []; } };
 try { const L0 = JSON.parse(localStorage.getItem("selectearCodes") || "[]") || []; if (L0.some(x => x && !CODES[x.code])) localStorage.setItem("selectearCodes", JSON.stringify(L0.filter(x => x && CODES[x.code]))); } catch {}
 function codeAdd(c) { const L = codeLog().filter(x => x.code !== c); L.unshift({ code: c, at: Date.now() }); try { localStorage.setItem("selectearCodes", JSON.stringify(L.slice(0, 30))); } catch {} }
@@ -5485,12 +5485,14 @@ function dvSure() {
   setTimeout(() => { if (b.isConnected && b.dataset.armed === "1") { delete b.dataset.armed; b.classList.remove("armed"); b.innerHTML = was; } }, 3500);
   return false;
 }
-const SHEETS = { kazano: "img/sheet_kazano.webp" };
+const SHEETS = { kazano: "img/sheet_kazano.webp", null: "img/sheet_null.webp" };
+const SHEET_EXTRA = { null: { name: "ヌル" } }; // ファイター以外の人物（並びの後ろに足す）
+const shName = id => (CH[id] || SHEET_EXTRA[id]).name;
 const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 133, HOLD_EVERY = 3;
+const BUILD = 134, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5717,9 +5719,9 @@ function openDevSetup() {
   } else if (tab === "mem") {
     body = `<section class="memsec"><h2>記憶<small class="dim">ストーリーとキャラクターデザイン ・ ホログラムに戻ると閉じます</small></h2>
       <div class="lbgrp"><small>キャラクターシート</small></div>
-      <div class="sheets">${[...IDS].sort((a, b) => !!SHEETS[b] - !!SHEETS[a]).map(id => `<button type="button" class="sh${SHEETS[id] ? "" : " none"}" data-sheet="${id}"${SHEETS[id] ? "" : " disabled"}><img src="${SHEETS[id] || dImg(id)}" alt="" loading="lazy"><b>${esc(CH[id].short || CH[id].name)}</b><small>${SHEETS[id] ? "閲覧できます" : "準備中"}</small></button>`).join("")}</div>
+      <div class="sheets">${[...[...IDS].sort((a, b) => !!SHEETS[b] - !!SHEETS[a]), ...Object.keys(SHEET_EXTRA)].map(id => `<button type="button" class="sh${SHEETS[id] ? "" : " none"}" data-sheet="${id}"${SHEETS[id] ? "" : " disabled"}><img src="${SHEETS[id] || dImg(id)}" alt="" loading="lazy"><b>${esc(CH[id] ? CH[id].short || CH[id].name : SHEET_EXTRA[id].name)}</b><small>${SHEETS[id] ? "閲覧できます" : "準備中"}</small></button>`).join("")}</div>
       <p class="dvhint">ストーリーやデザインを作る機能は、形を相談してからここに足していきます。</p></section>
-      ${sheetView && SHEETS[sheetView] ? `<div class="sheetv" id="sheetV"><div class="sv-h"><b>${esc(CH[sheetView].name)} ・ キャラクターシート</b><button type="button" id="sheetZ">拡大</button><button type="button" id="sheetX">閉じる</button></div><div class="sv-b"><img src="${SHEETS[sheetView]}" alt="${esc(CH[sheetView].name)}のキャラクターシート"></div></div>` : ""}`;
+      ${sheetView && SHEETS[sheetView] ? `<div class="sheetv" id="sheetV"><div class="sv-h"><b>${esc(shName(sheetView))} ・ キャラクターシート</b><button type="button" id="sheetZ">拡大</button><button type="button" id="sheetX">閉じる</button></div><div class="sv-b"><img src="${SHEETS[sheetView]}" alt="${esc(shName(sheetView))}のキャラクターシート"></div></div>` : ""}`;
   } else if (tab === "req") {
     const items = REQ.online ? REQ.items.slice().sort((a, b) => (!!b.pin - !!a.pin) || (b.at || 0) - (a.at || 0)) : markLoad().map((x, i) => ({ ...x, id: String(i), status: x.status || (x.done ? "done" : "new") })).reverse(), local = REQ.online ? markLoad().filter(x => !x.done) : [];
     body = `<section><h2>依頼<small class="dim">${REQ.online ? "あなたから私へ ・ 共有中：Claudeが直接読みます" : "この端末だけに保存中（共有が使えない環境）"}</small></h2>
