@@ -4118,7 +4118,11 @@ const TRACKS = [
   { id: "wings", name: "Wings of Victory", src: "bgm_wings.mp3", hidden: true },  // ドラえもん（ウルトラミキサー後）
   { id: "theophilos", name: "Case Theophilos", src: "bgm_theophilos.mp3", hidden: true },  // ドラえもん（ウルトラミキサー前）
   { id: "responsibility", name: "Responsibility", src: "bgm_responsibility.mp3", hidden: true },  // チャッピー＆ウィザー（覚醒前）
-  { id: "tsushin", name: "通信障害", src: "bgm_tsushin.mp3", hidden: true }  // チャッピー＆ウィザー（覚醒後）
+  { id: "tsushin", name: "通信障害", src: "bgm_tsushin.mp3", hidden: true },  // チャッピー＆ウィザー（覚醒後）
+  { id: "dev", name: "Hologram Dialogue", src: "bgm_dev.mp3", hidden: true },  // 開発者モード
+  { id: "nichijou", name: "ドラえもんの開幕", src: "bgm_nichijou.mp3", hidden: true },  // ドラえもん（開幕）
+  { id: "hoshi", name: "星の降る夜", src: "bgm_hoshi.mp3", hidden: true },  // ショップ
+  { id: "gambling", name: "gambling", src: "bgm_gambling.mp3", hidden: true }  // カジノ
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -4126,6 +4130,7 @@ const BGM = (() => { try { if (HOST && HOST.__bgmShare) return HOST.__bgmShare()
 const BGM_SHARED = !!(HOST && HOST.__bgmShare);
 let bgmWanted = false;
 const trackOf = id => TRACKS.find(t => t.id === id) || TRACKS[0];
+const SLOT001 = (() => { try { return JSON.parse(localStorage.getItem("selectearSlot")) === "001"; } catch { return false; } })();   // 001だけ：全曲をサウンドトラックに表示
 function bgmVolume() { BGM.volume = Math.max(0, Math.min(1, PREF.bgm / 100 * .65)); }
 // inside 箱庭 the page's own music keeps playing into battle; the battle plays its own only in a MEMORY or after the soundtrack is touched
 const EMBED = window.parent !== window;
@@ -4140,7 +4145,7 @@ function bgmPlay() {
 function renderST() {
   $("stName").textContent = (S && S.bgmLock ? "🔒 " : "") + trackOf(curTrack()).name;
   $("stBtn").classList.toggle("on", !BGM.paused); $("bgmBtn").classList.toggle("on", !BGM.paused);
-  $("stList").innerHTML = TRACKS.filter(t => !t.hidden || (S && S.bgmLock === t.id)).map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
+  $("stList").innerHTML = TRACKS.filter(t => !t.hidden || SLOT001 || (S && S.bgmLock === t.id)).map((t, i) => `<button type="button" class="tr" data-tr="${t.id}" aria-pressed="${t.id === curTrack()}" ${S && S.bgmLock && t.id !== S.bgmLock ? "disabled" : ""}>${t.id === curTrack() && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${esc(t.name)}<small>${S && S.bgmLock === t.id ? "MEMORY 固定" : "BATTLE"}</small></button>`).join("");
   $("stList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { stTouched = true; PREF.track = b.dataset.tr; PREF.bgmOn = true; savePref(); BGM.src = trackOf(PREF.track).src; bgmPlay(); });
   $("stPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める";
 }
@@ -5352,7 +5357,7 @@ addEventListener("pointerdown", () => { if ($("devset") && !$("devset").hidden &
 const SOUNDTRACK = () => {
   const use = {}; for (const [k, m] of Object.entries(MEMORIES)) if (m.bgm) (use[m.bgm] = use[m.bgm] || []).push(m.name);
   use.moonlight = ["シャドウ覚醒後"]; use.wings = ["ドラえもん・ウルトラミキサー後"];
-  return [{ id: "dev", name: "Hologram Dialogue", src: DEV_BGM, use: ["開発者モード"] }, ...TRACKS.map(t => ({ ...t, use: use[t.id] || (t.hidden ? [] : ["通常バトル"]) })), { id: "nichijou", name: "ドラえもんの開幕", src: "bgm_nichijou.mp3", use: ["ドラえもん・開幕"] }, { id: "mute", name: "無音", src: "", use: ["効果音だけを確認する"] }];
+  return [{ id: "dev", name: "Hologram Dialogue", src: DEV_BGM, use: ["開発者モード"] }, ...TRACKS.filter(t => !["dev", "nichijou", "hoshi", "gambling"].includes(t.id)).map(t => ({ ...t, use: use[t.id] || (t.hidden ? [] : ["通常バトル"]) })), { id: "nichijou", name: "ドラえもんの開幕", src: "bgm_nichijou.mp3", use: ["ドラえもん・開幕"] }, { id: "mute", name: "無音", src: "", use: ["効果音だけを確認する"] }];
 };
 
 /* 効果音の一覧（演出タブ）。f: ファイル名、無いものはプログラムで鳴らす合成音 */
@@ -5505,7 +5510,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 136, HOLD_EVERY = 3;
+const BUILD = 137, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;

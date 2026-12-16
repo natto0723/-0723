@@ -859,6 +859,22 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-sq img { width: min(70vmin, 420px); aspect-ratio: 1; object-fit: cover; object-position: center 12%; border: 2px solid #a05cff; box-shadow: 0 0 24px rgba(160, 92, 255, .6); }
 .pfb .pf-rg { padding: 2px; } .pfb .pf-rg .pf-circ { width: 30px; border-width: 1.5px; font-size: 14px; }
 .pfb i { display: none; }
+.pf-rg.img { background: none; box-shadow: none; padding: 15%; }
+.pf-rg.img .rimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 0 6px rgba(0, 0, 0, .5)); }
+.pf-rg .pf-circ .soon { font: 700 12px/1.3 var(--font-sf); letter-spacing: .1em; color: rgba(233, 220, 255, .55); text-align: center; }
+.pf-ava2 { width: min(100%, 230px); }
+.pf-ringtx { display: grid; gap: 4px; justify-items: start; } .pf-ringtx b { font: 700 14px var(--font-body); color: #fff; } .pf-ringtx small { font-size: 11px; color: rgba(233, 220, 255, .55); }
+.pf-iconrow { justify-content: flex-start; }
+.pf-rh { margin: 10px 0 6px; font: 700 12px var(--font-body); color: #c9a6ff; letter-spacing: .1em; }
+.pf-rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.pf-ri { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 6px; text-align: center; color: #fff; background: rgba(30, 10, 60, .6); border: 1px solid rgba(160, 92, 255, .35); border-radius: 10px; cursor: pointer; }
+.pf-ri .pf-rg { width: 76px; margin-bottom: 4px; } .pf-ri .pf-rg.img { width: 92px; margin: -6px 0 -2px; }
+.pf-ri .pf-circ { font-size: 18px; }
+.pf-ri b { font: 700 11px/1.35 var(--font-body); } .pf-ri small { font-size: 10px; line-height: 1.35; color: rgba(233, 220, 255, .6); }
+.pf-ri[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 14px rgba(160, 92, 255, .7); }
+.pf-ri.lock .pf-rg { filter: grayscale(1) brightness(.45); } .pf-ri.lock b { color: rgba(255, 255, 255, .5); }
+.pf-ri .rk { position: absolute; top: 6px; right: 6px; padding: 1px 6px; font: 900 10px var(--font-sf); font-style: normal; border-radius: 4px; color: #120620; background: #c9a6ff; }
+.pf-ri .rk-S { background: linear-gradient(90deg, #ffd45f, #ff9f43); } .pf-ri .rk-X { color: #fff; background: linear-gradient(90deg, #ff2e63, #8a00ff); } .pf-ri .rk-DEV { color: #fff; background: linear-gradient(90deg, #00c6ff, #a05cff); }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -1559,7 +1575,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const gb = Object.assign({ on: true, level: 60 }, store.get("selectear_gacha_bgm", {}), { track: "relative" });   // 01 at every start
   Object.defineProperty(gb, "level", { get: () => SND.bgm, set: v => { SND.bgm = v; sndSave(); }, enumerable: false, configurable: true });
   Object.defineProperty(gb, "on", { get: () => SND.on !== false, set: v => { SND.on = !!v; sndSave(); }, enumerable: false, configurable: true });
-  const trackOf = id => TRACKS.find(t => t[0] === id) || TRACKS[0];
+  // 001（開発者共有データ）だけ：隠し曲・場所の曲もサウンドトラックに全部並べる
+  const TRACKS_ALL = [["saigo", "最後の鼓動", "bgm_saigo.mp3"], ["moonlight", "moonlight", "bgm_moonlight.mp3"], ["kurukuru", "Kuru kuru world", "bgm_kurukuru.mp3"], ["strife", "Unwanted strife", "bgm_strife.mp3"], ["ordeal", "Graceful Ordeal", "bgm_ordeal.mp3"], ["nemesis", "Nemesis", "bgm_nemesis.mp3"], ["luna", "Luna Witch Parade", "bgm_luna.mp3"], ["wings", "Wings of Victory", "bgm_wings.mp3"], ["theophilos", "Case Theophilos", "bgm_theophilos.mp3"], ["responsibility", "Responsibility", "bgm_responsibility.mp3"], ["tsushin", "通信障害", "bgm_tsushin.mp3"], ["dev", "Hologram Dialogue", "bgm_dev.mp3"], ["nichijou", "ドラえもんの開幕", "bgm_nichijou.mp3"], ["hoshi", "星の降る夜", "bgm_hoshi.mp3"], ["gambling", "gambling", "bgm_gambling.mp3"]];
+  const trackList = () => store.get("selectearSlot", "") === "001" ? TRACKS.concat(TRACKS_ALL) : TRACKS;
+  const trackOf = id => trackList().find(t => t[0] === id) || TRACKS[0];
   const BGM = new Audio(A(trackOf(gb.track)[2])); BGM.loop = true; BGM.preload = "auto"; window.__bgm = BGM;
   let inBattle = false, duck = false;
   function bgmVol() { BGM.volume = Math.max(0, Math.min(1, gb.level / 100 * .65 * (duck ? .3 : 1))); }
@@ -1655,7 +1674,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const saveGb = () => store.set("selectear_gacha_bgm", gb), saveSt2 = () => store.set("selectear_settings2", st);
   function paintHud() {
     $("gStName").textContent = trackOf(gb.track)[1]; $("gStBtn").classList.toggle("on", !BGM.paused);
-    $("gStList").innerHTML = TRACKS.map(([id, n], i) => `<button type="button" data-tr="${id}" aria-pressed="${id === gb.track}">${id === gb.track && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${n}</button>`).join("");
+    $("gStList").innerHTML = trackList().map(([id, n], i) => `<button type="button" data-tr="${id}" aria-pressed="${id === gb.track}">${id === gb.track && !BGM.paused ? "♪" : String(i + 1).padStart(2, "0")} ${n}</button>`).join("");
     $("gStList").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { gb.track = b.dataset.tr; gb.on = true; saveGb(); BGM.src = A(trackOf(gb.track)[2]); bgmPlay(); paintHud(); });
     $("gStPlay").textContent = BGM.paused ? "▶ 流す" : "⏸ 止める"; $("gBgmVol").value = gb.level; $("gVol").value = st.vol;
     for (const [id, k] of [["gVib", "vib"]]) { $(id).textContent = st[k] ? "ON" : "OFF"; $(id).classList.toggle("on", !!st[k]); }
@@ -2061,15 +2080,40 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const pfAll = () => store.get("selectearProfile", {});
   const pfGet = () => ({ name: "", cmt: "", ava: "", ring: "purple", favs: [], time: 0, last: 0, prev: 0, ...(pfAll()[slot] || {}) });
   const pfSet = v => { const a = pfAll(); a[slot] = v; store.set("selectearProfile", a); };
-  const pfChar = id => ROSTER.find(r => r.id === id);
-  /* アイコンリング（丸アイコンの周りの輪）：色ちがいのネオン。画像のリングは後で足す */
+  const pfChar = id => ROSTER.find(r => r.id === id) || MEMX.find(r => r.id === id);   // お気に入りカード：メモリーを含む全カード
+  /* アイコンリング：色ちがいのネオン6種（最初から）＋画像リング13種（メモリー撃破などの報酬）
+     000・001・002 は開発者データとして全部解放（開発者限定の2種もここだけ）。それ以外は条件どおり */
   const PF_RINGS = [["purple", "紫", "#a05cff"], ["blue", "青", "#4fb3ff"], ["pink", "ピンク", "#ff5fc8"], ["gold", "金", "#f2c94c"], ["white", "白", "#ffffff"], ["rainbow", "虹", "#d58bff"]];
-  const pfRing = (k, extra = "") => { const R = PF_RINGS.find(x => x[0] === k); return R ? `class="pf-rg${k === "rainbow" ? " rb" : ""}${extra}" style="--r:${R[2]}"` : `class="pf-rg none${extra}"`; };
-  const pfIcon = (c, p) => `<span ${pfRing(p.ring)}><span class="pf-circ">${c ? `<img src="${A(c.img)}" alt="">` : "✦"}</span></span>`;
+  const PF_IRINGS = [   // [id, 名前, ランク, 条件の文, 判定（clear=クリア済みメモリー, hard=HARDクリア済み）, 開発者限定, コラボ]
+    ["r01", "チャッピー撃破報酬", "A", "［チャッピー＆ウィザー］をクリア", (c) => c.includes("chappy")],
+    ["r02", "ウィザー撃破報酬", "A", "エンヴィー・スクエア（ウィザー）をクリア", (c) => c.includes("wither")],
+    ["r03", "ヌル撃破報酬", "S", "null-ヌル- をクリア", (c) => c.includes("null")],
+    ["r04", "無慈悲なAIの完全攻略", "X", "［チャッピー＆ウィザー］をHARDでクリア", (c, h) => h.includes("chappy")],
+    ["r05", "黒苺撃破報酬", "S", "黒苺をクリア", (c) => c.includes("kuro")],
+    ["r06", "警察庁長官撃破報酬", "S", "警察庁長官をクリア", (c) => c.includes("pride")],
+    ["r07", "ドラえもん撃破報酬", "S", "ドラえもんをクリア（コラボ限定）", (c) => c.includes("dora"), 0, 1],
+    ["r08", "超ヤン撃破報酬", "A", "アンガーコロシアム（超ヤン）をクリア", (c) => c.includes("anger")],
+    ["r09", "ちいかわ撃破報酬", "S", "ちいかわをクリア（コラボ限定）", (c) => c.includes("chii"), 0, 1],
+    ["r10", "ぱんだろん撃破報酬", "S", "ぱんだろんをクリア", (c) => c.includes("panda")],
+    ["r11", "生粋のSFゲーマー", "DEV", "開発者限定", () => false, 1],
+    ["r12", "グランドゼロは足元にも及ばない", "DEV", "開発者限定", () => false, 1],
+    ["r13", "俺はエデンのワルだ", "S", "シャドウガーデン（エデンのワル）を攻略", (c) => c.includes("shadow")]
+  ].map(([id, n, rk, cond, ok, dev, collab], i) => ({ id, n, rk, cond, ok, dev: !!dev, collab: !!collab, img: `img/ring_${String(i + 1).padStart(2, "0")}.webp` }));
+  const pfDevAll = () => ["000", "001", "002"].includes(slot);
+  const pfRingOk = R => { if (pfDevAll()) return true; if (R.dev) return false; return R.ok(store.get("selectearMemClear", []), store.get("selectearMemClearHard", [])); };
+  const pfRingVis = R => !R.dev || pfDevAll();
+  function pfRingHTML(k, inner, extra = "", tag = "span", attrs = "") {
+    const I = PF_IRINGS.find(x => x.id === k), R = PF_RINGS.find(x => x[0] === k);
+    if (I) return `<${tag} class="pf-rg img${extra}" ${attrs}><span class="pf-circ">${inner}</span><img class="rimg" src="${A(I.img)}" alt=""></${tag}>`;
+    if (R) return `<${tag} class="pf-rg${k === "rainbow" ? " rb" : ""}${extra}" style="--r:${R[2]}" ${attrs}><span class="pf-circ">${inner}</span></${tag}>`;
+    return `<${tag} class="pf-rg none${extra}" ${attrs}><span class="pf-circ">${inner}</span></${tag}>`;
+  }
+  const pfRingName = k => { const I = PF_IRINGS.find(x => x.id === k), R = PF_RINGS.find(x => x[0] === k); return I ? I.n : R ? "ネオン・" + R[1] : "なし"; };
+  const pfIcon = p => pfRingHTML(p.ring, "✦");   // アイコン画像は準備中（届いたら選べるようにする）
   let pfTab = "pf", pfFrom = "holo";
   function pfLogin() { const p = pfGet(); if (p.last && new Date(p.last).toDateString() !== new Date().toDateString()) p.prev = p.last; p.last = Date.now(); pfSet(p); }
   setInterval(() => { if (document.hidden || firstLoginOpen) return; const p = pfGet(); p.time = (p.time || 0) + 30; p.last = Date.now(); pfSet(p); }, 30000);
-  function pfBtns() { const p = pfGet(), c = pfChar(p.ava); document.querySelectorAll("[data-pf]").forEach(b => { const o = b.querySelector(".pf-rg"); if (o) o.remove(); b.insertAdjacentHTML("afterbegin", pfIcon(c, p)); }); }
+  function pfBtns() { const p = pfGet(); document.querySelectorAll("[data-pf]").forEach(b => { const o = b.querySelector(".pf-rg"); if (o) o.remove(); b.insertAdjacentHTML("afterbegin", pfIcon(p)); }); }
   const hms = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   const ymd = t => { const d = new Date(t); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`; };
   const PF_TABS = [["pf", "プロフィール"], ["title", "称号", 1], ["icon", "アイコン", 1], ["frame", "フレーム", 1], ["skin", "カードスキン", 1], ["data", "セーブデータ"]];
@@ -2077,7 +2121,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   function paintProfile() {
     $("pfNav").innerHTML = PF_TABS.map(([k, t, soon]) => `<button type="button" data-pft="${k}" aria-pressed="${pfTab === k}">${t}${soon ? "<small>準備中</small>" : ""}</button>`).join("");
     $("pfNav").querySelectorAll("[data-pft]").forEach(b => b.onclick = () => { const k = b.dataset.pft; if (PF_TABS.find(x => x[0] === k)[2]) { se("tap"); return toast("準備中です"); } se("tap"); pfTab = k; paintProfile(); });
-    const M = $("pfMain"), p = pfGet(), iv = invGet(), c = pfChar(p.ava);
+    const M = $("pfMain"), p = pfGet(), iv = invGet();
     if (pfTab === "data") {
       const pl = isPlayer();
       M.innerHTML = `<div class="pf-box pf-data"><h3 class="pf-h">セーブデータ（ログイン番号）</h3>
@@ -2092,14 +2136,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const owned = ROSTER.filter(r => iv.cards[r.id]), wins = store.get("selectearWins", {})[slot] || 0;
     const fav = i => { const r = pfChar(p.favs[i]); return `<button type="button" class="pf-fav${r ? " f" : ""}" data-pff="${i}"${r ? ` style="--tc:${r.c}"` : ""}>${r ? `<img src="${A(r.img)}" alt=""><span>${escH(r.name)}</span>` : "＋<br>カードを選ぶ"}</button>`; };
     M.innerHTML = `<div class="pf-grid">
-      <div class="pf-avac"><button type="button" ${pfRing(p.ring, " pf-ava2")} id="pfAva" aria-label="アイコン（2回タップで正方形表示）"><span class="pf-circ">${c ? `<img src="${A(c.img)}" alt="">` : "✦"}</span></button>
-        <div class="pf-avan">${c ? escH(c.name) : "アバター未設定"}</div><button type="button" class="pf-chg" id="pfAvaChg">✎ アバター変更</button><div class="pf-tip">アイコンを2回タップで正方形表示</div></div>
+      <div class="pf-avac">${pfRingHTML(p.ring, '<span class="soon">ICON<br>準備中</span>', " pf-ava2", "button", 'type="button" id="pfAva" aria-label="アイコン（2回タップで正方形表示）"')}
+        <div class="pf-avan">${escH(pfRingName(p.ring))}</div><button type="button" class="pf-chg" id="pfRingChg">◎ リングを変える</button><div class="pf-tip">アイコンを2回タップで正方形表示</div></div>
       <div>
         <div class="pf-box"><h3 class="pf-h">プレイヤー名</h3><div class="pf-in"><input id="pfName" maxlength="16" placeholder="SELECTER"></div><div class="pf-id">ID　#ELX-${slot}</div></div>
         <div class="pf-box"><h3 class="pf-h">一言コメント</h3><div class="pf-in cmt"><input id="pfCmt" maxlength="40" placeholder="ひとこと（40文字まで）"></div></div>
-        <div class="pf-box"><h3 class="pf-h">アイコン ／ リング</h3><div class="pf-iconrow"><div class="pf-ico sm">${pfIcon(c, p)}</div></div>
-          <div class="pf-rings"><button type="button" data-ring="" aria-pressed="${!p.ring}" aria-label="リングなし"><i></i></button>${PF_RINGS.map(([k, n, col]) => `<button type="button" data-ring="${k}" aria-pressed="${p.ring === k}" aria-label="${n}" title="${n}" style="--r:${col};--rg:${k === "rainbow" ? "conic-gradient(#ff5f8f, #ffd45f, #5fff9a, #5fd4ff, #a05cff, #ff5f8f)" : col}"><i></i></button>`).join("")}</div></div>
-        <div class="pf-box"><h3 class="pf-h">お気に入りカード</h3><div class="pf-favs">${[0, 1, 2].map(fav).join("")}</div>${owned.length ? "" : '<p class="pf-soon">カードを手に入れると選べます（ショップのパックから）</p>'}</div>
+        <div class="pf-box"><h3 class="pf-h">アイコン ／ リング</h3><div class="pf-iconrow"><div class="pf-ico sm">${pfIcon(p)}</div><div class="pf-ringtx"><b>${escH(pfRingName(p.ring))}</b><small>アイコン画像は準備中</small><button type="button" class="pf-chg" id="pfRingChg2">リングを選ぶ（${PF_IRINGS.filter(R => pfRingVis(R) && pfRingOk(R)).length + PF_RINGS.length}/${PF_IRINGS.filter(pfRingVis).length + PF_RINGS.length}）</button></div></div></div>
+        <div class="pf-box"><h3 class="pf-h">お気に入りカード</h3><div class="pf-favs">${[0, 1, 2].map(fav).join("")}</div></div>
         <div class="pf-box"><h3 class="pf-h">所持称号</h3><div class="pf-title">準備中</div></div>
       </div>
       <div class="pf-col3">
@@ -2113,17 +2156,23 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("pfName").value = p.name; $("pfCmt").value = p.cmt;
     const save = (k, el) => { const v = pfGet(); v[k] = el.value.trim().slice(0, +el.maxLength); pfSet(v); };
     $("pfName").onchange = e => save("name", e.target); $("pfCmt").onchange = e => save("cmt", e.target);
-    $("pfAvaChg").onclick = () => pfPick("ava");
+    $("pfRingChg").onclick = $("pfRingChg2").onclick = () => pfRingPick();
     { let t0 = 0; $("pfAva").onclick = () => { const now = Date.now(); if (now - t0 < 400) { t0 = 0; pfSquare(); } else { t0 = now; se("tap"); } }; }
-    M.querySelectorAll("[data-ring]").forEach(b => b.onclick = () => { const v = pfGet(); v.ring = b.dataset.ring; pfSet(v); se("decide"); paintProfile(); pfBtns(); });
-    M.querySelectorAll("[data-pff]").forEach(b => b.onclick = () => { if (!owned.length) { se("tap"); return toast("まだカードを持っていません"); } pfPick(+b.dataset.pff); });
+    M.querySelectorAll("[data-pff]").forEach(b => b.onclick = () => pfPick(+b.dataset.pff));
   }
-  function pfSquare() { const c = pfChar(pfGet().ava); if (!c) { se("tap"); return toast("アバターを選ぶと見られます"); }
-    se("decide"); const P = $("pfPick"); P.hidden = false;
-    P.innerHTML = `<div><header><b>${escH(c.name)} ・ アイコン</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header><div class="pf-sq"><img src="${A(c.img)}" alt="${escH(c.name)}の正方形アイコン"></div></div>`;
-    $("pfPx").onclick = () => { se("tap"); P.hidden = true; }; P.onclick = e => { if (e.target === P) P.hidden = true; }; }
+  function pfSquare() { se("tap"); toast("アイコン画像は準備中です（届いたら正方形で見られます）"); }
+  function pfRingPick() {
+    const p = pfGet(); se("tap"); const P = $("pfPick"); P.hidden = false;
+    const item = (k, name, sub, ok, rk) => `<button type="button" class="pf-ri${ok ? "" : " lock"}" data-rp="${k}" aria-pressed="${p.ring === k}"${ok ? "" : " aria-disabled=\"true\""}>${pfRingHTML(k, ok ? "" : "🔒")}${rk ? `<em class="rk rk-${rk}">${rk}</em>` : ""}<b>${escH(name)}</b><small>${escH(sub)}</small></button>`;
+    P.innerHTML = `<div><header><b>アイコンリング</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header>
+      <h4 class="pf-rh">報酬リング</h4><div class="pf-rgrid">${PF_IRINGS.filter(pfRingVis).map(R => item(R.id, R.n, pfRingOk(R) ? (R.dev ? "開発者限定" : "入手済み") : R.cond, pfRingOk(R), R.rk)).join("")}</div>
+      <h4 class="pf-rh">ネオンリング</h4><div class="pf-rgrid">${item("", "なし", "リングを付けない", true)}${PF_RINGS.map(([k, n]) => item(k, "ネオン・" + n, "最初から使える", true)).join("")}</div></div>`;
+    $("pfPx").onclick = () => { se("tap"); P.hidden = true; }; P.onclick = e => { if (e.target === P) P.hidden = true; };
+    P.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { if (b.classList.contains("lock")) { se("tap"); return toast(PF_IRINGS.find(x => x.id === b.dataset.rp).cond + "で手に入ります"); }
+      const v = pfGet(); v.ring = b.dataset.rp; pfSet(v); se("decide"); P.hidden = true; paintProfile(); pfBtns(); });
+  }
   function pfPick(which) {
-    const p = pfGet(), iv = invGet(), isAva = which === "ava", list = isAva ? ROSTER : ROSTER.filter(r => iv.cards[r.id]), cur = isAva ? p.ava : p.favs[which];
+    const p = pfGet(), isAva = which === "ava", list = ROSTER.concat(MEMX.filter(m => !ROSTER.some(r => r.id === m.id))), cur = isAva ? p.ava : p.favs[which];
     se("tap"); const P = $("pfPick"); P.hidden = false;
     P.innerHTML = `<div><header><b>${isAva ? "アバターにするキャラクター" : `お気に入りカード ${which + 1}枚目`}</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header>
       <div class="pf-pg"><button type="button" class="off" data-pp="">${isAva ? "なし" : "外す"}</button>${list.map(r => `<button type="button" data-pp="${r.id}" style="--tc:${r.c}" aria-pressed="${r.id === cur}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${escH(r.name)}</span></button>`).join("")}</div></div>`;
