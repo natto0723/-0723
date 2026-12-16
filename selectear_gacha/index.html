@@ -868,7 +868,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-rh { margin: 10px 0 6px; font: 700 12px var(--font-body); color: #c9a6ff; letter-spacing: .1em; }
 .pf-rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .pf-ri { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 6px; text-align: center; color: #fff; background: rgba(30, 10, 60, .6); border: 1px solid rgba(160, 92, 255, .35); border-radius: 10px; cursor: pointer; }
-.pf-ri .pf-rg { width: 76px; margin-bottom: 4px; } .pf-ri .pf-rg.img { width: 92px; margin: -6px 0 -2px; }
+.pf-ri .pf-rg { width: 80px; margin: 0 0 4px; } .pf-ri .pf-rg.img { width: 92px; margin: -6px 0 -2px; }
 .pf-ri .pf-circ { font-size: 18px; }
 .pf-ri b { font: 700 11px/1.35 var(--font-body); } .pf-ri small { font-size: 10px; line-height: 1.35; color: rgba(233, 220, 255, .6); }
 .pf-ri[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 14px rgba(160, 92, 255, .7); }
@@ -888,7 +888,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-zoom.bare .pf-zr { opacity: 0; transform: scale(1.1); } .pf-zoom.bare .pf-zsq { opacity: 1; transform: none; }
 .pf-zoom p { margin: 0; text-align: center; font: 700 15px var(--font-body); color: #fff; } .pf-zoom p small { display: block; margin-top: 4px; font-size: 11px; color: rgba(233, 220, 255, .6); }
 .pfb .pf-rg, .pfb .pf-rg.img { width: 36px; flex: none; } .pfb .pf-rg .pf-circ { width: 100%; border-width: 1px; }
-.pf-rg.img, .pfb .pf-rg.img { padding: 0; aspect-ratio: 1; } .pf-rg.img .pf-circ, .pfb .pf-rg.img .pf-circ { width: 74%; }   /* 画像リング：内側の丸はリング画像の74%（%は親ではなく自分の幅基準）*/   /* PROFILEボタンの枠に収める */
+.pf-rg.img, .pfb .pf-rg.img { padding: 0; aspect-ratio: 1; } .pf-rg.img .pf-circ, .pfb .pf-rg.img .pf-circ { width: var(--hole, 74%); }   /* 画像リング：内側の丸はリング画像の74%（%は親ではなく自分の幅基準）*/   /* PROFILEボタンの枠に収める */
 .pf-rgrid.ic .pf-rg.none { padding: 0; background: none; } .pf-rgrid.ic .pf-rg.none .pf-circ { border: 2px solid rgba(200, 160, 255, .35); }   /* アイコン一覧はリング無しで並べる */
 .pf-sqi { position: relative; display: grid; place-items: center; width: 84px; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: #160828; border: 2px solid rgba(200, 160, 255, .35); color: rgba(200, 160, 255, .6); font-size: 20px; }   /* アイコン一覧は正方形 */
 .pf-sqi img { width: 100%; height: 100%; object-fit: cover; }
@@ -2118,14 +2118,15 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ["r12", "グランドゼロは足元にも及ばない", "OP", "OP限定", () => false, 1],
     ["r13", "俺はエデンのワルだ", "S", "シャドウガーデン（エデンのワル）を攻略", (c) => c.includes("shadow")],
     ["r14", "報われない選択", "OP", "OP限定", () => false, 2]   // 2：000・001だけ
-  ].map(([id, n, rk, cond, ok, dev, collab], i) => ({ id, n, rk, cond, ok, dev: !!dev, op01: dev === 2, collab: !!collab, img: `img/ring_${String(i + 1).padStart(2, "0")}.webp` }));
+  ].map(([id, n, rk, cond, ok, dev, collab], i) => ({ id, n, rk, cond, ok, dev: !!dev, op01: dev === 2, collab: !!collab, img: `img/ring_${String(i + 1).padStart(2, "0")}.webp`,
+    hole: [80, 76, 79, 75.5, 76, 76, 74.5, 74, 75, 73.5, 67.5, 72.5, 69.5, 74][i] }));   // リングごとの穴の大きさ（画像の幅に対する%、測った穴＋少しリングの下に潜る分）
   const pfDevAll = () => ["000", "001", "002"].includes(slot);
   const pfOp01 = () => ["000", "001"].includes(slot);
   const pfRingOk = R => { if (R.op01) return pfOp01(); if (pfDevAll()) return true; if (R.dev) return false; return R.ok(store.get("selectearMemClear", []), store.get("selectearMemClearHard", [])); };
   const pfRingVis = R => R.op01 ? pfOp01() : !R.dev || pfDevAll();
   function pfRingHTML(k, inner, extra = "", tag = "span", attrs = "") {
     const I = PF_IRINGS.find(x => x.id === k), R = PF_RINGS.find(x => x[0] === k);
-    if (I) return `<${tag} class="pf-rg img${extra}" ${attrs}><span class="pf-circ">${inner}</span><img class="rimg" src="${A(I.img)}" alt=""></${tag}>`;
+    if (I) return `<${tag} class="pf-rg img${extra}" style="--hole:${I.hole}%" ${attrs}><span class="pf-circ">${inner}</span><img class="rimg" src="${A(I.img)}" alt=""></${tag}>`;
     if (R) return `<${tag} class="pf-rg${k === "rainbow" ? " rb" : ""}${extra}" style="--r:${R[2]}" ${attrs}><span class="pf-circ">${inner}</span></${tag}>`;
     return `<${tag} class="pf-rg none${extra}" ${attrs}><span class="pf-circ">${inner}</span></${tag}>`;
   }
