@@ -816,7 +816,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-row b { margin-left: auto; font: 700 15px var(--font-sf); color: #fff; letter-spacing: .04em; text-align: right; }
 .pf-row b.soon, .pf-soon { font: 700 11px var(--font-body); color: rgba(233, 220, 255, .45); letter-spacing: 0; }
 .pf-title { display: grid; place-items: center; min-height: 56px; font: 700 15px var(--font-body); color: rgba(233, 220, 255, .45); border: 1px dashed rgba(200, 160, 255, .35); }
-.pf-pick { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: rgba(4, 2, 10, .8); }
+.pf-pick { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; padding: calc(60px + env(safe-area-inset-top, 0px)) 16px 12px; background: rgba(4, 2, 10, .8); }
 .pf-pick > div { width: min(760px, 100%); max-height: 100%; overflow: auto; padding: 14px; background: #12061f; border: 1px solid #a05cff; box-shadow: 0 0 30px rgba(160, 92, 255, .5); }
 .pf-pick header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .pf-pick header b { font: 700 15px var(--font-body); color: #fff; } .pf-pick header button { margin-left: auto; }
 .pf-pg { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
@@ -836,6 +836,29 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 @media (max-width: 980px) { .pf-grid { grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); } .pf-grid > .pf-col3 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .pf-grid > .pf-col3 .pf-box + .pf-box { margin-top: 0; } }
 @media (max-height: 600px), (max-width: 700px) { .pf-wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: calc(58px + env(safe-area-inset-top, 0px)); gap: 8px; } .pf-nav { flex-direction: row; overflow-x: auto; } .pf-nav button { min-height: 36px; padding: 4px 10px; font-size: 12px; white-space: nowrap; flex: none; } .pf-nav button small { display: none; } }
 @media (max-height: 600px) and (min-width: 700px) { .pf-grid { grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .pf-grid > .pf-col3 { grid-column: auto; display: block; } .pf-grid > .pf-col3 .pf-box + .pf-box { margin-top: 8px; } .pf-box { padding: 8px 10px; } .pf-box + .pf-box { margin-top: 8px; } .pf-h { margin-bottom: 6px; font-size: 12px; } .pf-in { min-height: 36px; } .pf-in input { font-size: 15px; } .pf-ico { width: 60px; font-size: 24px; } .pf-row { min-height: 32px; font-size: 12px; } .pf-row b { font-size: 13px; } .pf-title { min-height: 40px; } .pf-ava .chg { font-size: 11px; padding: 4px 8px; } }
+.pf-avac { display: grid; justify-items: center; gap: 10px; padding-top: 6px; }
+.pf-rg { --r: #a05cff; --rg: var(--r); position: relative; display: grid; place-items: center; padding: 6px; border-radius: 50%; background: var(--rg); box-shadow: 0 0 18px color-mix(in srgb, var(--r) 70%, transparent), 0 0 4px var(--r); }
+.pf-rg.none { background: rgba(200, 160, 255, .18); box-shadow: none; }
+.pf-rg.rb { --r: #d58bff; background: none; isolation: isolate; }
+.pf-rg.rb::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: conic-gradient(from 0deg, #ff5f8f, #ffd45f, #5fff9a, #5fd4ff, #a05cff, #ff5f8f); animation: pfSpin 6s linear infinite; }
+@keyframes pfSpin { to { transform: rotate(360deg); } }
+.pf-rg .pf-circ { width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #160828; border: 3px solid #0a0414; color: rgba(200, 160, 255, .6); }
+.pf-rg .pf-circ img { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; }
+.pf-ava2 { width: min(100%, 210px); padding: 6px; border: 0; cursor: pointer; touch-action: manipulation; }
+.pf-ava2 .pf-circ { font-size: 64px; }
+.pf-avan { font: 700 13px var(--font-body); color: #fff; text-align: center; }
+.pf-chg { padding: 7px 14px; font: 700 12px var(--font-body); color: #fff; background: rgba(10, 4, 22, .85); border: 1px solid rgba(200, 160, 255, .7); border-radius: 8px; cursor: pointer; }
+.pf-tip { font-size: 11px; color: rgba(233, 220, 255, .55); text-align: center; }
+.pf-rings { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.pf-rings button { width: 34px; height: 34px; padding: 3px; border-radius: 50%; border: 2px solid transparent; background: none; cursor: pointer; }
+.pf-rings button i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--rg); box-shadow: 0 0 8px var(--r); }
+.pf-rings button[data-ring=""] i { background: none; border: 2px dashed rgba(200, 160, 255, .6); box-shadow: none; }
+.pf-rings button[aria-pressed="true"] { border-color: #fff; }
+.pf-ico.sm { width: 84px; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.pf-sq { display: grid; justify-items: center; gap: 10px; }
+.pf-sq img { width: min(70vmin, 420px); aspect-ratio: 1; object-fit: cover; object-position: center 12%; border: 2px solid #a05cff; box-shadow: 0 0 24px rgba(160, 92, 255, .6); }
+.pfb .pf-rg { padding: 2px; } .pfb .pf-rg .pf-circ { width: 30px; border-width: 1.5px; font-size: 14px; }
+.pfb i { display: none; }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -1087,7 +1110,6 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <div class="grow"><span>BGM</span><input type="range" id="gBgmVol" min="0" max="100" step="5"></div>
   <div class="grow"><span>効果音（SE）</span><input type="range" id="gVol" min="0" max="100" step="5"></div>
   <div class="grow"><span>振動（対応端末）</span><button type="button" class="gtog" id="gVib"></button></div>
-  <div class="gslot" id="gSlot"></div>
 </div>
 <div class="gpop" id="gMenuPop" hidden role="menu" aria-label="メニュー"><h4>MENU</h4>
   <button type="button" class="gitem" data-g="home">🏠 セレクティア（ホーム）へ</button>
@@ -2037,13 +2059,17 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
      selectearProfile = { "000": { name, cmt, ava, favs: [id,id,id], time(秒), last(ms), prev(ms) } }
      勝利数は battle.html が selectearWins = { "000": n } に数える */
   const pfAll = () => store.get("selectearProfile", {});
-  const pfGet = () => ({ name: "", cmt: "", ava: "", favs: [], time: 0, last: 0, prev: 0, ...(pfAll()[slot] || {}) });
+  const pfGet = () => ({ name: "", cmt: "", ava: "", ring: "purple", favs: [], time: 0, last: 0, prev: 0, ...(pfAll()[slot] || {}) });
   const pfSet = v => { const a = pfAll(); a[slot] = v; store.set("selectearProfile", a); };
   const pfChar = id => ROSTER.find(r => r.id === id);
+  /* アイコンリング（丸アイコンの周りの輪）：色ちがいのネオン。画像のリングは後で足す */
+  const PF_RINGS = [["purple", "紫", "#a05cff"], ["blue", "青", "#4fb3ff"], ["pink", "ピンク", "#ff5fc8"], ["gold", "金", "#f2c94c"], ["white", "白", "#ffffff"], ["rainbow", "虹", "#d58bff"]];
+  const pfRing = (k, extra = "") => { const R = PF_RINGS.find(x => x[0] === k); return R ? `class="pf-rg${k === "rainbow" ? " rb" : ""}${extra}" style="--r:${R[2]}"` : `class="pf-rg none${extra}"`; };
+  const pfIcon = (c, p) => `<span ${pfRing(p.ring)}><span class="pf-circ">${c ? `<img src="${A(c.img)}" alt="">` : "✦"}</span></span>`;
   let pfTab = "pf", pfFrom = "holo";
   function pfLogin() { const p = pfGet(); if (p.last && new Date(p.last).toDateString() !== new Date().toDateString()) p.prev = p.last; p.last = Date.now(); pfSet(p); }
   setInterval(() => { if (document.hidden || firstLoginOpen) return; const p = pfGet(); p.time = (p.time || 0) + 30; p.last = Date.now(); pfSet(p); }, 30000);
-  function pfBtns() { const c = pfChar(pfGet().ava); document.querySelectorAll("[data-pf] i").forEach(i => i.innerHTML = c ? `<img src="${A(c.img)}" alt="">` : "✦"); }
+  function pfBtns() { const p = pfGet(), c = pfChar(p.ava); document.querySelectorAll("[data-pf]").forEach(b => { const o = b.querySelector(".pf-rg"); if (o) o.remove(); b.insertAdjacentHTML("afterbegin", pfIcon(c, p)); }); }
   const hms = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
   const ymd = t => { const d = new Date(t); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`; };
   const PF_TABS = [["pf", "プロフィール"], ["title", "称号", 1], ["icon", "アイコン", 1], ["frame", "フレーム", 1], ["skin", "カードスキン", 1], ["data", "セーブデータ"]];
@@ -2066,11 +2092,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const owned = ROSTER.filter(r => iv.cards[r.id]), wins = store.get("selectearWins", {})[slot] || 0;
     const fav = i => { const r = pfChar(p.favs[i]); return `<button type="button" class="pf-fav${r ? " f" : ""}" data-pff="${i}"${r ? ` style="--tc:${r.c}"` : ""}>${r ? `<img src="${A(r.img)}" alt=""><span>${escH(r.name)}</span>` : "＋<br>カードを選ぶ"}</button>`; };
     M.innerHTML = `<div class="pf-grid">
-      <div><button type="button" class="pf-ava" id="pfAva">${c ? `<img src="${A(c.img)}" alt=""><span class="nm">${escH(c.name)}</span>` : '<span class="none">✦</span>'}<span class="chg">✎ アバター変更</span></button></div>
+      <div class="pf-avac"><button type="button" ${pfRing(p.ring, " pf-ava2")} id="pfAva" aria-label="アイコン（2回タップで正方形表示）"><span class="pf-circ">${c ? `<img src="${A(c.img)}" alt="">` : "✦"}</span></button>
+        <div class="pf-avan">${c ? escH(c.name) : "アバター未設定"}</div><button type="button" class="pf-chg" id="pfAvaChg">✎ アバター変更</button><div class="pf-tip">アイコンを2回タップで正方形表示</div></div>
       <div>
         <div class="pf-box"><h3 class="pf-h">プレイヤー名</h3><div class="pf-in"><input id="pfName" maxlength="16" placeholder="SELECTER"></div><div class="pf-id">ID　#ELX-${slot}</div></div>
         <div class="pf-box"><h3 class="pf-h">一言コメント</h3><div class="pf-in cmt"><input id="pfCmt" maxlength="40" placeholder="ひとこと（40文字まで）"></div></div>
-        <div class="pf-box"><h3 class="pf-h">アイコン ／ フレーム</h3><div class="pf-iconrow"><div class="pf-ico">${c ? `<img src="${A(c.img)}" alt="">` : "✦"}</div><div class="pf-ico frame">フレーム<br>準備中</div></div></div>
+        <div class="pf-box"><h3 class="pf-h">アイコン ／ リング</h3><div class="pf-iconrow"><div class="pf-ico sm">${pfIcon(c, p)}</div></div>
+          <div class="pf-rings"><button type="button" data-ring="" aria-pressed="${!p.ring}" aria-label="リングなし"><i></i></button>${PF_RINGS.map(([k, n, col]) => `<button type="button" data-ring="${k}" aria-pressed="${p.ring === k}" aria-label="${n}" title="${n}" style="--r:${col};--rg:${k === "rainbow" ? "conic-gradient(#ff5f8f, #ffd45f, #5fff9a, #5fd4ff, #a05cff, #ff5f8f)" : col}"><i></i></button>`).join("")}</div></div>
         <div class="pf-box"><h3 class="pf-h">お気に入りカード</h3><div class="pf-favs">${[0, 1, 2].map(fav).join("")}</div>${owned.length ? "" : '<p class="pf-soon">カードを手に入れると選べます（ショップのパックから）</p>'}</div>
         <div class="pf-box"><h3 class="pf-h">所持称号</h3><div class="pf-title">準備中</div></div>
       </div>
@@ -2085,9 +2113,15 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("pfName").value = p.name; $("pfCmt").value = p.cmt;
     const save = (k, el) => { const v = pfGet(); v[k] = el.value.trim().slice(0, +el.maxLength); pfSet(v); };
     $("pfName").onchange = e => save("name", e.target); $("pfCmt").onchange = e => save("cmt", e.target);
-    $("pfAva").onclick = () => pfPick("ava");
+    $("pfAvaChg").onclick = () => pfPick("ava");
+    { let t0 = 0; $("pfAva").onclick = () => { const now = Date.now(); if (now - t0 < 400) { t0 = 0; pfSquare(); } else { t0 = now; se("tap"); } }; }
+    M.querySelectorAll("[data-ring]").forEach(b => b.onclick = () => { const v = pfGet(); v.ring = b.dataset.ring; pfSet(v); se("decide"); paintProfile(); pfBtns(); });
     M.querySelectorAll("[data-pff]").forEach(b => b.onclick = () => { if (!owned.length) { se("tap"); return toast("まだカードを持っていません"); } pfPick(+b.dataset.pff); });
   }
+  function pfSquare() { const c = pfChar(pfGet().ava); if (!c) { se("tap"); return toast("アバターを選ぶと見られます"); }
+    se("decide"); const P = $("pfPick"); P.hidden = false;
+    P.innerHTML = `<div><header><b>${escH(c.name)} ・ アイコン</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header><div class="pf-sq"><img src="${A(c.img)}" alt="${escH(c.name)}の正方形アイコン"></div></div>`;
+    $("pfPx").onclick = () => { se("tap"); P.hidden = true; }; P.onclick = e => { if (e.target === P) P.hidden = true; }; }
   function pfPick(which) {
     const p = pfGet(), iv = invGet(), isAva = which === "ava", list = isAva ? ROSTER : ROSTER.filter(r => iv.cards[r.id]), cur = isAva ? p.ava : p.favs[which];
     se("tap"); const P = $("pfPick"); P.hidden = false;
@@ -2253,16 +2287,22 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     SKIPINTRO: () => { const b = store.get("selectearBattle2", {}); b.noIntro = true; store.set("selectearBattle2", b); return [true, "メモリーの開幕演出：スキップ"]; },
     INTRO: () => { const b = store.get("selectearBattle2", {}); b.noIntro = false; store.set("selectearBattle2", b); return [true, "メモリーの開幕演出：表示に戻しました"]; }
   };
-  $("gEvForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const k = $("gEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("gEvMsg"); if (!k) return;
-    const say = ([ok, t]) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
-    if (k === "GPTRESET") { const n = cwLock().length; store.set("selectearCwLock", []); store.set("selectearDlPawn", []); se(n ? "reveal" : "tap"); $("gEvIn").value = ""; paintRoster(); return say([!!n, n ? `GPT RESET：削除されたキャラ${n}人のデータを復元しました` : "GPT RESET：削除されたキャラはいません"]); }   // 5回タップ前でも使える
+  /* イベントコードは ☰ メニューに統一（ここ＝タウン・ホログラムなどの☰、バトル画面ではバトルの☰）。どちらから入れても全部のコードが効く
+     gRun(入力) → [ok, 文] を返す。バトルの☰に入った、こちら側のコード（メモリー開示など）は postMessage "ev:code" で届く */
+  const MEM_HASH = "84ff842704b493d4a41fe1bfe81078e44de100afeeefbb2ac95c9a93680b566a";
+  const evHash = async v => { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } catch { return ""; } };
+  async function gRun(raw, inBattle) {
+    const k = raw.trim().toUpperCase().replace(/[\s-]/g, ""); if (!k) return null;
+    let res = null; const say = r => { res = r; }, clr = () => {};
+    if (!isPlayer() && await evHash(raw.trim()) === MEM_HASH) { if (inBattle) return [true, "@mem"]; store.set("selectearMemGo", 1); se("reveal"); setTimeout(() => { closePops(); openBattle("dev", "holo"); }, 500); return [true, "記憶を開きます（開発者モード）"]; }
+    if (k === "MEMORY" || k === "HARD") { se("tap"); return [false, "このコードはオンラインの部屋で、バトル画面の☰から入力してください"]; }
+    (() => {
+    if (k === "GPTRESET") { const n = cwLock().length; store.set("selectearCwLock", []); store.set("selectearDlPawn", []); se(n ? "reveal" : "tap"); paintRoster(); return say([!!n, n ? `GPT RESET：削除されたキャラ${n}人のデータを復元しました` : "GPT RESET：削除されたキャラはいません"]); }   // 5回タップ前でも使える
     if (isPlayer() && !BATTLE_CODES.includes(k)) { se("tap"); return say([false, "無効なコードです"]); }   // 005：裏コードは使えない
-    if (GCODES[k]) { se("reveal"); say(GCODES[k]()); $("gEvIn").value = ""; return; }
+    if (GCODES[k]) { se("reveal"); say(GCODES[k]()); return; }
     // all！ 全メモリーを開示／all？ 全メモリーを初期状態に戻す
-    if (/^ALL[！!]$/.test(k)) { se("reveal"); say(GCODES.OPENALL()); $("gEvIn").value = ""; return; }
-    if (/^ALL[？?]$/.test(k)) { se("tap"); say(GCODES.VEIL()); $("gEvIn").value = ""; return; }
+    if (/^ALL[！!]$/.test(k)) { se("reveal"); say(GCODES.OPENALL()); return; }
+    if (/^ALL[？?]$/.test(k)) { se("tap"); say(GCODES.VEIL()); return; }
     // [フィールド名＋番号？] 初期状態に戻す／[フィールド名＋番号！] 詳細を開示する（例：sleepbed01？）
     const fm = k.match(/^([A-Z]+)(\d{2})([？?！!])$/), FW = { SLEEPBED: "sloth", FLAREFACTORY: "gluttony", GOLDBANK: "greed", ENVYSQUARE: "envy", LOVENEON: "lust", ANGERSTREET: "wrath", PRIDENEO: "pride", GROUNDZERO: "zero", COLLAB: "collab" };
     if (fm && FW[fm[1]]) {
@@ -2270,11 +2310,19 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       if (!m) { se("tap"); return say([false, "無効なコードです"]); }
       const set = isCollab(m) ? memSeen : memOpen; open ? set.add(m.id) : set.delete(m.id);
       store.set("selectearMemSeen2", [...memSeen]); store.set("selectearMemOpen", [...memOpen]); memSel = m.id; memWorld = m.world; paintMemory();
-      se(open ? "reveal" : "tap"); $("gEvIn").value = ""; return say([true, open ? `${m.name}：詳細を開示しました` : "メモリーを初期状態に戻しました"]);
+      se(open ? "reveal" : "tap"); return say([true, open ? `${m.name}：詳細を開示しました` : "メモリーを初期状態に戻しました"]);
     }
     if (BATTLE_CODES.includes(k)) { se("tap"); return say([false, "このコードはバトル中の☰メニューから入力してください"]); }
     se("tap"); say([false, "無効なコードです"]);
+  })();
+    return res;
+  }
+  $("gEvForm").addEventListener("submit", async e => {
+    e.preventDefault(); const m = $("gEvMsg"), r = await gRun($("gEvIn").value); if (!r) return;
+    m.textContent = r[1]; m.className = r[0] ? "ok" : "ng"; if (r[0]) $("gEvIn").value = "";
   });
+  addEventListener("message", async e => { const d = e.data, f = $("battleFrame"); if (!d || d.selectear !== "ev:code" || !f || e.source !== f.contentWindow) return;
+    const r = await gRun(String(d.k || ""), true); try { f.contentWindow.postMessage({ selectear: "ev:res", r: r || [false, "無効なコードです"] }, "*"); } catch {} });
   $("memGo").addEventListener("click", () => { if ($("memGo").disabled) return; se("decide"); buzz(30); flash(); if (memM().casino) { setTimeout(() => openBattle(`memory=${memSel}`, "memory", "casino.html"), 380); return; } openSel(); });   // ディーラー：カジノ（賭けるキャラは中で選ぶ）
   /* fighter select */
   // メモリーを変えた時：そのメモリーで選べないキャラ（ドラえもん専用のメモリーファイターズなど）を外し、人数に合わせる

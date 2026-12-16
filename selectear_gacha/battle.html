@@ -4740,13 +4740,24 @@ const EVCODES = {
   INTRO: { t: "メモリーの開幕演出：表示に戻しました", f: () => { PREF.noIntro = false; savePref(); } },
   "タイトル": { pub: true, t: "タイトルへ戻ります", f: () => { setTimeout(() => { closeDrawer(); goTitle(); }, 500); } }   // 戦闘用イベントコード（チャッピー＆ウィザーで設定から戻れない時も）
 };
-$("evForm").onsubmit = e => {
+/* イベントコードは☰メニューに統一：バトル用（EVCODES）・オンラインの部屋（memory／hard）・記憶・ホーム側のコード（メモリー開示など。親ページで処理）のどれでも効く */
+function memOpenNow() { codeAdd(MEM_CODE); memOn = true; codeOpen = false; DEV.tab = "mem"; saveDev(); if (!S || S.dev) { closeDrawer(); openDevSetup(); } }
+const evParent = raw => new Promise(res => { if (window.parent === window) return res(null); const t = setTimeout(() => { removeEventListener("message", f); res(null); }, 2500);
+  const f = e => { const d = e.data; if (!d || d.selectear !== "ev:res") return; clearTimeout(t); removeEventListener("message", f); res(d.r); }; addEventListener("message", f); try { parent.postMessage({ selectear: "ev:code", k: raw }, "*"); } catch { clearTimeout(t); res(null); } });
+$("evForm").onsubmit = async e => {
   e.preventDefault();
-  const k = $("evIn").value.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("evMsg"), C = EVCODES[k];
+  const raw = $("evIn").value, k = raw.trim().toUpperCase().replace(/[\s-]/g, ""), m = $("evMsg"), C = EVCODES[k];
   const say = (t, ok) => { m.textContent = t; m.className = ok ? "ok" : "ng"; };
   if (!k) return;
+  if (onlCode(k)) { say(ONL.ev, true); $("evIn").value = ""; return; }
+  if (!PLAYER && await codeHash(raw.trim()) === MEM_HASH) { sfx("decide"); $("evIn").value = ""; say("記憶が開きました（開発者モード・ホログラムに戻ると閉じます）", true); memOpenNow(); return; }
+  if (!C || (PLAYER && !C.pub)) {
+    if (NET.on) { sfx("click"); return say("オンライン対戦ではイベントコードは使えません", false); }
+    const r = await evParent(raw); if (r && r[1] === "@mem") { memOpenNow(); return say("記憶が開きました", true); }
+    if (r) { say(r[1], r[0]); if (r[0]) $("evIn").value = ""; return; }
+    sfx("click"); return say("無効なコードです", false);
+  }
   if (NET.on) { sfx("click"); return say("オンライン対戦ではイベントコードは使えません", false); }
-  if (!C || (PLAYER && !C.pub)) { sfx("click"); return say("無効なコードです", false); }
   const needS = !["SKIPINTRO", "INTRO", "CHEAT"].includes(k);
   if (needS && (!S || S.winner !== null)) return say("このコードはバトル中に入力してください", false);
   if (C.once) { S.evUsed = S.evUsed || {}; if (S.evUsed[k]) return say("このコードは受付済みです", false); S.evUsed[k] = 1; }
@@ -5494,7 +5505,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 135, HOLD_EVERY = 3;
+const BUILD = 136, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5736,7 +5747,7 @@ function openDevSetup() {
   const nReq = reqOpen();
   el.innerHTML = `<div class="in">
     <header><button type="button" id="dvBack">‹ 戻る</button><h1>開発者モード</h1><span class="tag">DEV</span></header>
-    ${codeOpen ? `<div class="codebox">${memOn ? "" : `<div class="codein"><input type="text" id="dvCodeIn" maxlength="20" placeholder="イベントコードを入力" autocomplete="off"><button type="button" class="pri" id="dvCodeGo">入力</button></div>`}
+    ${codeOpen ? `<div class="codebox"><p class="dvhint">コードは右上の☰メニューから入力します</p>
       <small>入力したコード</small>${codeLog().map(x => { const C = CODES[x.code]; return C ? `<div class="codeit"><b>${C.secret ? "🔒 非公開のコード" : esc(x.code)}</b><em>${esc(C.name)}${x.code === MEM_CODE && memOn ? " ・ 開放中" : ""}</em><p>${esc(C.t)}</p>${x.code === MEM_CODE && memOn ? '<button type="button" class="mini" data-gomem>記憶へ</button>' : ""}</div>` : ""; }).join("") || '<p class="dvhint">まだありません</p>'}</div>` : ""}
     <nav class="dvtabs">${dvTabs().map(([k, l, sl]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}"><span class="tl">${l}</span><span class="ts">${sl}</span>${k === "req" ? `<i>${nReq || ""}</i>` : ""}</button>`).join("")}<button type="button" class="codebtn" id="dvCode" aria-label="イベントコード">${memOn ? "記憶 ✦" : "コード"}</button></nav>
     ${dvToast ? `<p class="dvtoast">${esc(dvToast)}</p>` : ""}
@@ -7739,6 +7750,10 @@ function onlReroll() {   // 1人だけ・1回だけ。引き直したらその�
   if (ONL.roll !== 1 || ONL.gs < 0) return; ONL.roll = 2; ONL.team[ONL.gs] = IDS[Math.floor(Math.random() * IDS.length)]; ONL.lastRe = ONL.gs; ONL.gs = -1;
   sfx("power"); onlUpd({ [onlKey("Team")]: ONL.team.slice(), [onlKey("Roll")]: 2 }); onlRender(); setTimeout(() => { if (ONL.room && !ONL.room[onlKey("Ready")]) onlReady(); }, 1400);
 }
+/* オンラインの部屋のコード（☰メニューから入力）。選べる状態の時だけ true を返す */
+function onlCode(k) { const el = $("online"), R = ONL.room; if (!el || el.hidden || ONL.st !== "room" || !R || R[onlKey("Ready")] || !["MEMORY", "HARD"].includes(k)) return false;
+  if (k === "MEMORY") { ONL.mem = true; ONL.ev = ONL.hard ? "MEMORY：入力済み（今はHARD版の一覧です）" : "MEMORY：メモリーキャラとメモリーファイターズが選べます"; sfx("power"); }
+      else if (k === "HARD") { ONL.hard = true; ONL.team = ONL.team.filter(id => IDS.includes(id)); ONL.ev = "HARD：メモリーの一覧がHARD版に切り替わりました"; sfx("power"); }  onlRender(); return true; }
 function onlRender() {
   const el = $("online"); if (!el || el.hidden) return;
   const R = ONL.room, head = `<header><button type="button" id="onBack">‹ 戻る</button><h1>ONLINE</h1><span class="tag">ROOM MATCH</span></header>`;
@@ -7764,7 +7779,7 @@ function onlRender() {
       <div class="onroster">${IDS.map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>
       ${ONL.hard ? `<h4 class="onmx hd">HARD MEMORY<small class="dim">［hard］入力済み・メモリーHARDのボスと同じ強さ（HP倍率・状態異常無効）・あなただけ使えます</small></h4><div class="onroster">${ONL_MEMX.filter(id => CH[onlBase(id)]).map(id => tile("h:" + id, "onp", ONL.team.includes("h:" + id), !pickable)).join("")}</div>`
         : ONL.mem ? `<h4 class="onmx">MEMORY FIGHTERS<small class="dim">［memory］入力済み・あなただけ使えます</small></h4><div class="onroster">${ONL_MEMX.filter(id => CH[onlBase(id)]).map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>` : ""}
-      <form class="onev" id="onEv"><input id="onEvIn" placeholder="イベントコード" autocomplete="off" maxlength="20"${pickable ? "" : " disabled"}><button type="submit"${pickable ? "" : " disabled"}>入力</button>${ONL.ev ? `<span class="${ONL.mem ? "ok" : "ng"}">${esc(ONL.ev)}</span>` : ""}</form>`;
+      <p class="onev"><span class="dim">イベントコード（memory・hard）は右上の☰メニューから</span>${ONL.ev ? `<span class="${ONL.mem ? "ok" : "ng"}">${esc(ONL.ev)}</span>` : ""}</p>`;
     body = `<section class="onc"><div class="oncode"><small>部屋コード</small><b>${esc(ONL.code)}</b><small>${me === 0 ? "相手にこの4桁を伝えてください" : "入室しました"}</small></div>
       <div class="onmem"><div class="on${myReady ? " ok" : ""}"><b>あなた</b><small>${me === 0 ? "ホスト" : "ゲスト"} ・ ${myReady ? "準備OK" : "選んでいます"}</small></div><div class="on${opReady ? " ok" : ""}${opIn ? "" : " none"}"><b>相手</b><small>${!opIn ? "入室を待っています…" : opReady ? "準備OK" : "選んでいます"}</small></div></div>
       ${modeRow}${pick}
@@ -7783,8 +7798,7 @@ function onlRender() {
   if (q("#onDraw")) q("#onDraw").onclick = onlDraw;
   if (q("#onRe")) q("#onRe").onclick = onlReroll;
   el.querySelectorAll("[data-onm]").forEach(b => b.onclick = () => { const R = ONL.room; if (!R || onlRole() !== 0 || b.disabled || (R.mode || "brawl") === b.dataset.onm) return; sfx("decide"); ONL.team = []; ONL.gs = -1; ONL.roll = 0; onlUpd({ mode: b.dataset.onm, hReady: false, gReady: false, hTeam: [], gTeam: [], hRoll: 0, gRoll: 0 }); });
-  if (q("#onEv")) q("#onEv").onsubmit = e => { e.preventDefault(); const k = q("#onEvIn").value.trim().toUpperCase().replace(/[\s-]/g, ""); if (!k) return; if (k === "MEMORY") { ONL.mem = true; ONL.ev = ONL.hard ? "MEMORY：入力済み（今はHARD版の一覧です）" : "MEMORY：メモリーキャラとメモリーファイターズが選べます"; sfx("power"); }
-      else if (k === "HARD") { ONL.hard = true; ONL.team = ONL.team.filter(id => IDS.includes(id)); ONL.ev = "HARD：メモリーの一覧がHARD版に切り替わりました"; sfx("power"); } else { ONL.ev = "無効なコードです"; sfx("click"); } onlRender(); };
+
   el.querySelectorAll("[data-onp]").forEach(b => b.onclick = () => { const id = b.dataset.onp, i = ONL.team.indexOf(id); if (i >= 0) ONL.team.splice(i, 1); else if (ONL.team.length < 3) ONL.team.push(id); else { ONL.err = "3人までです。外したい人をもう一度タップ"; onlRender(); return; } ONL.err = ""; sfx("click"); onlRender(); });
   el.querySelectorAll("[data-ont]").forEach(b => b.onclick = () => { const i = +b.dataset.ont; if (ONL.room && (ONL.room.mode || "brawl") === "gacha") { if (ONL.roll !== 1) return; ONL.gs = ONL.gs === i ? -1 : i; } else ONL.team.splice(i, 1); sfx("click"); onlRender(); });
 }
@@ -7805,6 +7819,7 @@ function onlRender() {
   if (h === "custom") { openCustom(); return; }
   if (h === "online") { openOnline(); return; }
   if (PLAYER) { try { parent.postMessage({ selectear: "battleBack" }, "*"); } catch {} return; }
+  try { if (localStorage.getItem("selectearMemGo")) { localStorage.removeItem("selectearMemGo"); codeAdd(MEM_CODE); memOn = true; DEV.tab = "mem"; saveDev(); } } catch {}   // ホーム側の☰で記憶のコードが入った
   openDevSetup();
 })();
 </script>
