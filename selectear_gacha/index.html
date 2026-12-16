@@ -698,11 +698,15 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .nlr-box .nx { position: absolute; right: 16px; bottom: 8px; font-size: 12px; color: #5ff3ff; animation: nlNx .8s ease-in-out infinite; }
 @keyframes nlNx { 50% { transform: translateY(3px); } }
 .nlr-ch { position: absolute; z-index: 3; left: 50%; bottom: calc(130px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(460px, 80vw); display: grid; gap: 8px; }
-.nlr-ch button { height: 44px; border-radius: 12px; border: 1px solid rgba(95, 243, 255, .7); background: rgba(8, 12, 28, .9); color: #fff; font: 800 14.5px var(--font-body); cursor: pointer; box-shadow: 0 0 14px rgba(95, 243, 255, .25); animation: pdIn .3s ease both; animation-delay: calc(var(--i) * 70ms); }
-.nlr-ch button:hover { background: rgba(95, 243, 255, .22); }
-.nlr-ch button.sub { border-color: rgba(255, 255, 255, .3); color: var(--dim); }
+.nlr-ch button { height: 46px; border-radius: 12px; border: 2px solid #5ff3ff; background: #fff; color: #10142c; font: 800 15px var(--font-body); letter-spacing: .02em; cursor: pointer; box-shadow: 0 4px 0 rgba(10, 14, 40, .55), 0 0 18px rgba(95, 243, 255, .45); animation: pdIn .3s ease both; animation-delay: calc(var(--i) * 70ms); transition: transform .12s, background .12s; }
+.nlr-ch button:hover, .nlr-ch button:focus-visible { background: #dffcff; transform: translateY(-1px); outline: none; }
+.nlr-ch button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(10, 14, 40, .55), 0 0 12px rgba(95, 243, 255, .4); }
+.nlr-ch button.sub { border-color: rgba(255, 255, 255, .85); background: rgba(232, 236, 248, .92); color: #3a4060; }
+/* 選択肢が出ている間はヌルと背景を暗くする */
+.nlr::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(4, 4, 12, .62); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.nlr:has(.nlr-ch:not([hidden]))::before { opacity: 1; }
 @media (max-width: 700px), (max-height: 600px) { .nlm-pic { width: 62px; height: 62px; } .nl-talk { height: 30px; padding: 0 11px; font-size: 12px; } .nlm .nl-bub { font-size: 12px; padding: 7px 11px 9px; max-width: min(280px, 56vw); } #shop .sh-main { padding-bottom: 84px; }
-  .nlr-box { min-height: 70px; padding: 9px 16px 12px; font-size: 13.5px; line-height: 1.6; } .nlr-ch { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); gap: 6px; } .nlr-ch button { height: 34px; font-size: 13px; } .nlr-pic { width: min(96vw, 140vh); } }
+  .nlr-box { min-height: 70px; padding: 9px 16px 12px; font-size: 13.5px; line-height: 1.6; } .nlr-ch { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); gap: 6px; } .nlr-ch button { height: 36px; font-size: 13.5px; } .nlr-pic { width: min(96vw, 140vh); } }
 @media (max-height: 600px) { .shbox { padding: 12px 16px; max-height: 96vh; } .shbox .stp { margin-bottom: 8px; } .shbox .top .art { flex-basis: 84px; height: 84px; } .shbox p { margin-top: 4px; font-size: 11.5px; line-height: 1.5; } .shbox .bill { margin: 8px 0 2px; padding: 8px 12px; gap: 3px; } .shbox .acts { margin-top: 10px; } .shbox .acts button { height: 40px; } .nl-mini { margin-top: 8px; padding: 5px 8px; font-size: 11.5px; } .nl-mini img { flex-basis: 32px; width: 32px; height: 32px; } .shbox.done .art { width: 96px; height: 96px; margin: 8px auto 4px; } }
 </style>
 
