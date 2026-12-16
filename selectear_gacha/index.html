@@ -915,6 +915,9 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-ft img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55)); }
 .pf-ft .gl { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, .28), transparent 35%); }
 .pf-stage .sh { position: absolute; left: 50%; bottom: 6%; width: 46%; height: 5%; transform: translateX(-50%) scaleX(var(--sx, 1)); border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, .65), transparent 70%); pointer-events: none; }
+.pf-ri.bare .pf-circ, .pf-zr.bare .pf-circ { background: none; }   /* フレームだけを見せる */
+.pf-fig span { position: relative; } .pf-fig span img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }   /* 縦長（ヌル）もはみ出さない */
+.pf-fig b { overflow-wrap: anywhere; }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -2178,10 +2181,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       return;
     }
     if (pfTab === "frame") {   // フレーム一覧（反映するのはフレームだけ）
-      M.innerHTML = `<div class="pf-box"><h3 class="pf-h">フレーム</h3><p class="pf-tip">タップで拡大 → もう1回タップで反映（外側で戻る）</p>${pfRingGrid(p)}</div>`;
+      M.innerHTML = `<div class="pf-box"><h3 class="pf-h">フレーム</h3><p class="pf-tip">タップで拡大 → もう1回タップで反映（外側で戻る）</p>${pfRingGrid(p, 1)}</div>`;
       M.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const k = b.dataset.rp;
         if (b.classList.contains("lock")) { se("tap"); return toast(PF_IRINGS.find(x => x.id === k).cond + "で手に入ります"); }
-        pfPreview(pfRingHTML(k, pfIco(p) ? pfIconIn(p) : "✦", " pf-zr"), pfRingName(k), () => { const v = pfGet(); v.ring = k; pfSet(v); }); });
+        pfPreview(pfRingHTML(k, "", " pf-zr bare"), pfRingName(k), () => { const v = pfGet(); v.ring = k; pfSet(v); }); });
       return;
     }
     if (pfTab === "figure") { pfFigTab(M); return; }
@@ -2241,8 +2244,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   const pfIconGrid = p => `<div class="pf-rgrid ic"><button type="button" class="pf-ri" data-ip="" aria-pressed="${!pfIco(p)}"><span class="pf-sqi">✦</span><b>なし</b></button>${pfIcons().map(I => `<button type="button" class="pf-ri" data-ip="${I.id}" aria-pressed="${p.ava === I.id}"><span class="pf-sqi"><img src="${A(I.img)}" alt="" loading="lazy">${I.op01 ? '<em class="rk rk-OP">OP</em>' : ""}</span><b>${escH(I.n)}</b></button>`).join("")}</div>`;
   function pfIconBind(R) { R.querySelectorAll("[data-ip]").forEach(b => b.onclick = () => { const v = pfGet(); v.ava = b.dataset.ip; pfSet(v); se("decide"); $("pfPick").hidden = true; paintProfile(); pfBtns(); }); }
-  function pfRingGrid(p) {
-    const item = (k, name, sub, ok, rk) => `<button type="button" class="pf-ri${ok ? "" : " lock"}" data-rp="${k}" aria-pressed="${p.ring === k}"${ok ? "" : " aria-disabled=\"true\""}>${pfRingHTML(k, ok ? pfIconIn(p) : "🔒")}${rk ? `<em class="rk rk-${rk}">${rk}</em>` : ""}<b>${escH(name)}</b><small>${escH(sub)}</small></button>`;
+  function pfRingGrid(p, bare) {   // bare：フレームタブ。中にアイコンを入れず、フレームだけで並べる
+    const item = (k, name, sub, ok, rk) => `<button type="button" class="pf-ri${ok ? "" : " lock"}${bare ? " bare" : ""}" data-rp="${k}" aria-pressed="${p.ring === k}"${ok ? "" : " aria-disabled=\"true\""}>${pfRingHTML(k, ok ? (bare ? "" : pfIconIn(p)) : "🔒")}${rk ? `<em class="rk rk-${rk}">${rk}</em>` : ""}<b>${escH(name)}</b><small>${escH(sub)}</small></button>`;
     return `<h4 class="pf-rh">報酬フレーム</h4><div class="pf-rgrid">${PF_IRINGS.filter(pfRingVis).map(R => item(R.id, R.n, pfRingOk(R) ? (R.dev ? "OP限定" : "入手済み") : R.cond, pfRingOk(R), R.rk)).join("")}</div>
       <h4 class="pf-rh">ネオンフレーム</h4><div class="pf-rgrid">${item("", "なし", "フレームを付けない", true)}${PF_RINGS.map(([k, n]) => item(k, "ネオン・" + n, "最初から使える", true)).join("")}</div>`;
   }
