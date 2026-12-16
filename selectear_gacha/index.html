@@ -1562,10 +1562,20 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     return ["enter"];
   }
   function nlTimeKey() { const h = new Date().getHours(); return h >= 5 && h < 11 ? "time_morning" : h < 17 ? "time_day" : h < 20 ? "time_evening" : "time_night"; }
+  // 入店のあとの一言：季節イベントの期間中は季節ネタ、普段は時間帯か雑談を半々
+  function nlAfterKey() {
+    const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+    const s = (window.NULL_SEASONS || []).find(x => md >= x.from && md <= x.to && NL[x.key]);
+    if (s) return s.key;
+    return Math.random() < .5 && NL.daily ? "daily" : nlTimeKey();
+  }
+  // 入店：毎回カウンター越しの会話から始める（入店セリフ→あとの一言→売り場を見る／話す）
   function nlEnter() {
-    nlRoomClose(true); const [k, v] = nlEnterKey(); $("nlBub").hidden = true;
-    setTimeout(() => { if (!$("shop").classList.contains("on")) return; nlSay(k, v);
-      if (Math.random() < .4) setTimeout(() => { if ($("shop").classList.contains("on") && $("nlRoom").hidden && $("shDlg").hidden) nlSay(nlTimeKey()); }, 6500); }, 450);
+    const [k, v] = nlEnterKey(); $("nlBub").hidden = true;
+    const lines = [nlPick(k, v), nlPick(nlAfterKey())].filter(Boolean);
+    nlRoomShow();
+    nl.endT = setTimeout(() => { if (!$("shop").classList.contains("on") || $("nlRoom").hidden) return;
+      nlRoomSeq(lines, () => nlChoices([{ t: "売り場を見る", f: () => nlRoomClose() }, { t: "話す", f: nlTopic }])); }, 500);
   }
   // ミニキャラをタップ：一言（5秒以内に5回で反応が変わる）
   function nlPoke() {
@@ -1602,11 +1612,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     nlRoomSeq([tp.q], () => nlChoices(tp.c.map(c => ({ t: c.t, f: () => nlRoomSeq(c.a, nlMenu) }))));
   }
   function nlMenu() { nlChoices([{ t: "もっと話す", f: nlTopic }, { t: "売り場に戻る", sub: true, f: () => { se("tap"); nlRoomClose(); } }]); }
-  function nlRoomOpen() {
-    se("decide"); clearTimeout(nl.idle); clearTimeout(nl.hide); $("nlBub").hidden = true;
-    $("nlRoom").hidden = false; $("nlCh").hidden = true; $("nlrTx").textContent = "";
-    nlTopic();
+  function nlRoomShow() {
+    clearTimeout(nl.idle); clearTimeout(nl.hide); clearTimeout(nl.endT); clearInterval(nl.timer); $("nlBub").hidden = true;
+    nl.after = null; nl.cur = null; nl.typing = false;
+    $("nlRoom").hidden = false; $("nlCh").hidden = true; $("nlCh").innerHTML = ""; $("nlrTx").textContent = "";
+    const old = $("nlrBox").querySelector(".nx"); if (old) old.remove();
   }
+  function nlRoomOpen() { se("decide"); nlRoomShow(); nlTopic(); }
   function nlRoomClose(quiet) {
     clearInterval(nl.timer); clearTimeout(nl.endT); nl.after = null; nl.cur = null; nl.typing = false;
     $("nlRoom").hidden = true; $("nlCh").hidden = true; $("nlCh").innerHTML = "";
