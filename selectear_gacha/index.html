@@ -889,6 +889,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-zoom p { margin: 0; text-align: center; font: 700 15px var(--font-body); color: #fff; } .pf-zoom p small { display: block; margin-top: 4px; font-size: 11px; color: rgba(233, 220, 255, .6); }
 .pfb .pf-rg, .pfb .pf-rg.img { width: 36px; flex: none; } .pfb .pf-rg .pf-circ { width: 100%; border-width: 1px; }
 .pf-rg.img, .pfb .pf-rg.img { padding: 0; aspect-ratio: 1; } .pf-rg.img .pf-circ, .pfb .pf-rg.img .pf-circ { width: 74%; }   /* 画像リング：内側の丸はリング画像の74%（%は親ではなく自分の幅基準）*/   /* PROFILEボタンの枠に収める */
+.pf-rgrid.ic .pf-rg.none { padding: 0; background: none; } .pf-rgrid.ic .pf-rg.none .pf-circ { border: 2px solid rgba(200, 160, 255, .35); }   /* アイコン一覧はリング無しで並べる */
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -2199,7 +2200,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("pfPx").onclick = () => { se("tap"); P.hidden = true; }; P.onclick = e => { if (e.target === P) P.hidden = true; };
     pfIconBind(P);
   }
-  const pfIconGrid = p => `<div class="pf-rgrid ic"><button type="button" class="pf-ri" data-ip="" aria-pressed="${!pfIco(p)}">${pfRingHTML(p.ring, "✦")}<b>なし</b></button>${PF_ICONS.map(I => `<button type="button" class="pf-ri" data-ip="${I.id}" aria-pressed="${p.ava === I.id}">${pfRingHTML(p.ring, `<img src="${A(I.img)}" alt="" loading="lazy">`)}<b>${escH(I.n)}</b></button>`).join("")}</div>`;
+  const pfIconGrid = p => `<div class="pf-rgrid ic"><button type="button" class="pf-ri" data-ip="" aria-pressed="${!pfIco(p)}">${pfRingHTML("", "✦")}<b>なし</b></button>${PF_ICONS.map(I => `<button type="button" class="pf-ri" data-ip="${I.id}" aria-pressed="${p.ava === I.id}">${pfRingHTML("", `<img src="${A(I.img)}" alt="" loading="lazy">`)}<b>${escH(I.n)}</b></button>`).join("")}</div>`;
   function pfIconBind(R) { R.querySelectorAll("[data-ip]").forEach(b => b.onclick = () => { const v = pfGet(); v.ava = b.dataset.ip; pfSet(v); se("decide"); $("pfPick").hidden = true; paintProfile(); pfBtns(); }); }
   function pfRingPick() {
     const p = pfGet(); se("tap"); const P = $("pfPick"); P.hidden = false; P.classList.remove("zoom");
