@@ -2052,6 +2052,13 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 .onl .onev { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .onl .onev input { width: 160px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; } .onl .onev .ok { color: #5dff9a; font-size: 12px; } .onl .onev .ng { color: #ff8aa6; font-size: 12px; }
 .netwait { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); translate: -50% 0; z-index: 60; padding: 6px 14px; border-radius: 99px; background: rgba(20, 12, 30, .88); border: 1px solid #ff5fa8; color: #ffd2e6; font-size: 12px; pointer-events: none; animation: netPulse 1.6s ease-in-out infinite; }
 @keyframes netPulse { 50% { opacity: .55; } }
+.devset .lshead { margin: 10px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--pc); background: linear-gradient(120deg, var(--pc2), #0d0a18 70%); box-shadow: 0 0 18px color-mix(in srgb, var(--pc) 35%, transparent); } .devset .lshead b { display: block; font-size: 18px; letter-spacing: .12em; color: var(--pc); } .devset .lshead span { font-size: 13px; color: #eee; }
+.devset .lsgrid { display: grid; gap: 10px; } .devset .lscard { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--pc) 50%, #333); background: #120e1e; } .devset .lscard > img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; }
+.devset .lscard h3 { margin: 0 0 6px; font-size: 16px; } .devset .lscard h3 small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--pc); }
+.devset .lsrow { padding: 6px 0; border-top: 1px dashed #ffffff1f; font-size: 13px; } .devset .lsrow b { margin: 0 4px; } .devset .lsrow p { margin: 3px 0 0; color: #ddd; line-height: 1.55; } .devset .lsrow .lab { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 99px; background: #ffffff1a; color: var(--silver); margin-right: 4px; } .devset .lsrow .lab.ab { background: color-mix(in srgb, var(--pc) 30%, transparent); color: #fff; } .devset .lsrow .auto { font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid #888; }
+.devset .lsrow.nw { background: #5dff9a12; border: 1px solid #5dff9a55; border-radius: 8px; padding: 6px 8px; margin-top: 4px; } .devset .lsrow.nw .lab { background: #5dff9a33; color: #b8ffd2; } .devset .lsrow.nw small { display: block; margin-top: 3px; font-size: 11px; color: var(--silver); }
+.devset .lstip { margin-top: 6px; padding: 7px 9px; border-radius: 8px; background: #ffffff0d; } .devset .lstip em { font-style: normal; font-size: 11px; color: var(--pc); } .devset .lstip p { margin: 2px 0 0; font-size: 13px; line-height: 1.6; }
+@media (max-width: 520px) { .devset .lscard { grid-template-columns: 88px 1fr; } }
 </style>
 </head>
 <body>
@@ -3349,7 +3356,9 @@ const ALTSK = {
   kazano: [
     { n: "物乞い", c: 1, tg: "none", t: "アイテムを1枚引く", f: c => { draw(c.side, 1); fx("word", { u: c.uid, t: "恵んでもらった", c: "#f2c14e" }); } },
     { n: "道案内", c: 1, tg: "allyOther", t: "仲間1人に疾走（その仲間は自分の番にもう1回動ける）", f: (c, t) => addStatus(t, "dash", c) },
-    { n: "捨て身", c: 2, tg: "enemy", t: "敵1人に3ダメージ、自分に1ダメージ", f: (c, t) => { damage(c, t, 3, { single: true }); damage(null, c, 1, { pierce: true, raw: true }); } }],
+    { n: "捨て身", c: 2, tg: "enemy", t: "敵1人に3ダメージ、自分に1ダメージ", f: (c, t) => { damage(c, t, 3, { single: true }); damage(null, c, 1, { pierce: true, raw: true }); } },
+    // 初心者向け（新規・001だけ入れ替え候補）：狙う敵を自分で選べるルーレット
+    { n: "指さしルーレット", c: 2, tg: "enemy", p1: true, t: "選んだ敵1人に1〜3ダメージ。1/3で自分にも同じダメージ", f: (c, t) => { const n = 1 + rand(3); fx("roul", { t: "指さしルーレット", opts: ["1", "2", "3"], res: n - 1, so: true }); O({ type: "fx", fx: "ikasama", uid: c.uid, to: t.uid }); damage(c, t, n, { raw: false }); if (rand(3) === 0) { fx("word", { u: c.uid, t: "自爆", c: "#ff2f5b" }); hurt(c, n, null); } } }],
   hirabayashi: [
     { n: "根回し", c: 1, tg: "allyOther", t: "仲間1人にパワー+1と装甲1", f: (c, t) => { addStatus(t, "powR", c, { n: 1 }); addStatus(t, "armor", c, { n: 1 }); } },
     { n: "圧力", c: 2, tg: "enemy", t: "敵1人に弱体化2", f: (c, t) => addStatus(t, "down", c, { n: 2 }) },
@@ -3381,11 +3390,15 @@ const ALTSK = {
   ohashi: [
     { n: "ツケ払い", c: 1, tg: "enemy", t: "敵1人に1ダメージと借金+1", f: (c, t) => { damage(c, t, 1, { single: true }); addDebt(t, 1, c); } },
     { n: "同伴", c: 1, tg: "allyOther", t: "仲間1人と自分に装甲1", f: (c, t) => { addStatus(t, "armor", c, { n: 1 }); addStatus(c, "armor", c, { n: 1 }); } },
-    { n: "シャンパンコール", c: 3, tg: "none", t: "仲間全員を1回復してパワー+1", f: c => { fx("snd", { s: "dodon" }); for (const x of aliveOf(c.side)) { heal(x, 1, c); addStatus(x, "powR", c, { n: 1 }); } } }],
+    { n: "シャンパンコール", c: 3, tg: "none", t: "仲間全員を1回復してパワー+1", f: c => { fx("snd", { s: "dodon" }); for (const x of aliveOf(c.side)) { heal(x, 1, c); addStatus(x, "powR", c, { n: 1 }); } } },
+    // 初心者向け（新規・001だけ）：借金の準備なしで相手のskillを借りる
+    { n: "指名営業", c: 3, tg: "enemy", p1: true, t: "敵1人に借金+1。その敵のskillを、このターン使える", f: (c, t) => { addDebt(t, 1, c); c.iro = t.id; fx("st", { u: c.uid, t: `${CH[t.id].short}のskill`, c: "#ff6ec8", snd: "cute" }); } }],
   kobukuda: [
     { n: "DDoS", c: 2, tg: "none", t: "敵全員に1ダメージ", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 1); } },
     { n: "ウイルス", c: 1, tg: "enemy", t: "敵1人に毒", f: (c, t) => addStatus(t, "poison", c) },
-    { n: "ファイアウォール", c: 1, tg: "ally", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) }]
+    { n: "ファイアウォール", c: 1, tg: "ally", t: "仲間1人に装甲2", f: (c, t) => addStatus(t, "armor", c, { n: 2 }) },
+    // 初心者向け（新規・001だけ）：ジョブは盗まず、敵のabilityだけをその場で使う
+    { n: "クラック", c: 2, tg: "enemy", p1: true, t: "敵1人のabilityを、その場で使う。データ+1", f: (c, t) => { c.s.data = (c.s.data || 0) + 1; fx("st", { u: t.uid, t: "クラック", c: "#5dff9a", snd: "ice" }); log(`小福田は${nm(t)}のabilityを使った（データ${c.s.data}）`); const a = CH[t.id].ab; if (a.k === "start") runAuto(c, t.id); else if (a.k === "choose") S.pendingStolen = t.id; } }]
 };
 const shrinkMax = (t, n) => { t.max = Math.max(1, t.max - n); if (t.maxBase) t.maxBase = Math.max(1, t.maxBase - n); t.hp = Math.min(t.hp, t.max); fx("heal", { u: t.uid, n: 0, hp: t.hp, max: t.max }); fx("word", { u: t.uid, t: `最大HP-${n}`, c: "#ff6ec8" }); };
 const randFoe = c => { const es = aliveOf(foe(c.side)).filter(targetable); return es.length ? pick(es) : null; };
@@ -3460,7 +3473,8 @@ Object.assign(ALTSK, {   // メモリーファイターズ（裏コマンド：�
     { n: "包囲網", c: 2, tg: "none", t: "敵全員に1ダメージ", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) damage(c, t, 1); } }]
 });
 const MEM_CU = ["null", "pandaron", "sid", "chiikawa", "wither", "kuroichigo", "chou_m", "ohashi_m", "hirabayashi_m", "alpha", "beta", "usagi", "hachiware", "boku", "uru", "ghost_b", "ghost_r"];
-for (const [id, L] of Object.entries(ALTSK)) { if (!CH[id]) continue; CH[id].base = CH[id].sk.slice(); CH[id].alts = L.map((d, j) => { const k = id + ":x" + j; SKILL[k] = d.f; return { n: d.n, c: d.c, tg: d.tg, t: d.t, k, alt: true }; }); }
+const IS001 = (() => { try { return JSON.parse(localStorage.getItem("selectearSlot")) === "001"; } catch { return false; } })();   // 初心者向けの新規skill（p1）は001だけ候補に出す
+for (const [id, L] of Object.entries(ALTSK)) { if (!CH[id]) continue; CH[id].base = CH[id].sk.slice(); CH[id].alts = L.map((d, j) => { const k = id + ":x" + j; SKILL[k] = d.f; return d.p1 && !IS001 ? null : { n: d.n, c: d.c, tg: d.tg, t: d.t, k, alt: true, p1: d.p1 }; }).filter(Boolean); }
 /* ---------- スキル工房（開発者モード）：作ったスキルは全キャラのカスタム入れ替え候補になる ----------
    部品の組み合わせだけで動く（新しい仕組みのコードは使わない）ので、作ってすぐ安全に反映できる。発動中の失敗はログに出して止まらない */
 const USK_KEY = "selectearUserSkills";
@@ -5206,7 +5220,8 @@ async function start(ally, enemy, opt = {}) {
   CUTSEEN.clear(); if (typeof dvmStop === "function" && !DVM.paused) dvmStop(400, true);
   LAST = { ally, enemy, opt };
   $("menuBtn").classList.remove("cw-broken"); $("menuBtn").disabled = false;
-  if (!opt.dev && !NET.on) { const L = cwLocked(), bad = ally.filter(id => L.includes(id)); if (bad.length) { cwDeletedNotice(bad); return; } }   // チャッピー＆ウィザーで削除されたキャラは使えない
+  if (!opt.dev && !NET.on) { const L = cwLocked(), bad = ally.filter(id => L.includes(id)); if (bad.length) { cwDeletedNotice(bad); return; } }
+  if (!opt.dev && !NET.on) { const no = ally.filter(id => !ownsId(id)); if (no.length) { ownNotice(no); return; } }   // 所持制（001以外）   // チャッピー＆ウィザーで削除されたキャラは使えない
   document.querySelectorAll(".result,.modal").forEach(x => x.remove());
   $("devset") && $("devset").remove();
   UI.mode = null; UI.targets = null; UI.resolve = null; UI.detail = null;
@@ -5483,7 +5498,7 @@ function reqDel(id) { if (REQ.online) { try { parent.postMessage({ selectear: "r
 /* ---------- 開発者モード：検証（編成・対戦）/ 調整 / スキル / カード / 演出 / 背景 / 依頼 ---------- */
 const DEV = (() => { try { const d = JSON.parse(localStorage.getItem("selectearDev2") || "null"); if (d && d.side) return d; } catch {} return null; })() || { side: [["kazano", "hirabayashi", "kobukuda"], ["yamanaka", "nishida", "ushida"]], mods: [[{}, {}, {}], [{}, {}, {}]], money: [0, 0], cpu: "normal", sel: [0, 0] };
 const saveDev = () => { try { localStorage.setItem("selectearDev2", JSON.stringify(DEV)); } catch {} };
-const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["skill", "能力", "能力"], ["card", "手札", "手札"], ["gauge", "蓄積", "蓄積"], ["world", "法則", "法則"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["prop", "提案", "提案"], ["req", "依頼", "依頼"], ["save", "保存", "保存"]];
+const DVTABS = [["lab", "検証", "検証"], ["chara", "調整", "調整"], ["list", "一覧", "一覧"], ["skill", "能力", "能力"], ["card", "手札", "手札"], ["gauge", "蓄積", "蓄積"], ["world", "法則", "法則"], ["fx", "演出", "演出"], ["bg", "背景", "背景"], ["prop", "提案", "提案"], ["req", "依頼", "依頼"], ["save", "保存", "保存"]];
 /* 記憶（イベントコードで開く。ホログラムに戻ると閉じる＝このページを開いている間だけ） */
 let rqEdit = null, rqAns = null, memOn = false, codeOpen = false, sheetView = null;
 // 記憶のコードは本人だけが知るもの：コード文字列はファイルに置かず、ハッシュで照合する。履歴にも名前を残さない
@@ -5506,11 +5521,25 @@ function dvSure() {
 const SHEETS = { kazano: "img/sheet_kazano.webp", null: "img/sheet_null.webp" };
 const SHEET_EXTRA = { null: { name: "ヌル" } }; // ファイター以外の人物（並びの後ろに足す）
 const shName = id => (CH[id] || SHEET_EXTRA[id]).name;
+/* 一覧：最初に選ぶ2つのパック（ダーク＝縛られない／ライト＝背負う）と、初心者向けのキャラページ。見るだけ */
+const PACKS = {
+  dark:  { name: "DARK PACK", jp: "ダークパック", head: "縛られずに、自分のやり方で勝つ", c: "#a46bff", c2: "#2a0d4a", ids: ["kazano", "ohashi", "kobukuda"] },
+  light: { name: "LIGHT PACK", jp: "ライトパック", head: "仲間を背負い、最後までやり切る", c: "#ffd45a", c2: "#5a4310", ids: ["hirabayashi", "sato", "nishida"] }
+};
+const CPAGE = {
+  kazano:      { one: "心のすき間を読んで、気の向くまま道を示す人", tip: "手札が多いのが強み。困ったらまずアイテムを使ってみよう。危なくなったら〈無敵の人〉で身を守る" },
+  ohashi:      { one: "夜の街で笑い、つけは明日に回す男", tip: "借金はこわがらずに使ってOK。取り立てが来る前に〈夜逃〉で帳消しにできる" },
+  kobukuda:    { one: "影からシステムに潜りこむ男", tip: "毎ターン、いちばん強そうな敵のabilityを盗もう。データが3になったら本気モード" },
+  hirabayashi: { one: "甘えを許さない、チームの司令塔", tip: "自分で戦うより、仲間に役割を配るのが仕事。強い仲間を〈段取り〉でもう一度動かそう" },
+  sato:        { one: "一度決めたら折れない、勝負の職人", tip: "打たれ強いので前に立とう。ダメージを受けるほど〈報い〉が強くなる" },
+  nishida:     { one: "大きく賭けても、一線だけは越えない勝負師", tip: "借金がたまったら〈タイミー〉で返しながら仲間を守る。ランクの低い敵には〈ルッキズムルーレット〉がよく効く" }
+};
+const NEWSK = id => (ALTSK[id] || []).filter(d => d.p1);   // 初心者向けの新規skill（001だけ入れ替え候補）
 const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 146, HOLD_EVERY = 3;
+const BUILD = 147, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5734,6 +5763,18 @@ function openDevSetup() {
       <div class="cfil">${[["all", "全部"], ["open", "未チェック"], ["done", "チェック済み"], ["hold", "保留"]].map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${propFilter === k}">${l}</button>`).join("")}</div>
       ${views.map(v => { const items = by(v), all = L.filter(x => x.view === v); if (!all.length) return ""; return dvFold("pv:" + v, `${v}（${all.filter(x => x.checked).length}/${all.length}）`, items.map(x => `<div class="prop${x.checked ? " done" : ""}"><button type="button" class="chk" data-pc="${esc(x.id)}" aria-pressed="${x.checked}" aria-label="チェック">${x.checked ? "✓" : ""}</button><div class="m"><div class="h"><b>${esc(x.title)}</b>${x.tag ? `<em>${esc(x.tag)}</em>` : ""}</div><p>${esc(x.t)}</p>${optRow(x, "po", x.note)}
           ${propNote === x.id ? `<textarea data-pnt="${esc(x.id)}" rows="2" placeholder="思ったこと・やってほしいこと">${esc(x.note)}</textarea><div class="row2"><button type="button" class="mini pri" data-pns="${esc(x.id)}">メモを保存</button><button type="button" class="mini" data-pnc>閉じる</button></div>` : `<button type="button" class="mini nb" data-pno="${esc(x.id)}">${x.note ? "メモ：" + esc(x.note.slice(0, 40)) + (x.note.length > 40 ? "…" : "") : "＋ メモ"}</button>`}<div class="pact"><button type="button" class="mini" data-pfw="${esc(x.id)}">${x.fwd ? "転送済み・もう一度送る" : "↪ メモごと依頼に転送"}</button><button type="button" class="mini${x.hold ? " held" : ""}" data-phd="${esc(x.id)}">${x.hold ? `⏸ 保留中（${Math.max(0, BUILD - (x.hb || BUILD))}回経過）・解除` : "⏸ 保留"}</button></div></div></div>`).join("") || '<p class="dvhint">この絞り込みでは0件</p>'); }).join("")}</section>`;
+  } else if (tab === "list") {
+    const pk = PACKS[DEV.pk] ? DEV.pk : "dark", P = PACKS[pk];
+    body = `<section class="lstsec"><h2>一覧<small class="dim">最初に選ぶパックと、初心者向けのキャラページ ・ 見るだけ</small></h2>
+      <div class="seg" id="lsPk">${Object.entries(PACKS).map(([k, x]) => `<button type="button" data-lspk="${k}" aria-pressed="${k === pk}">${x.name}</button>`).join("")}</div>
+      <div class="lshead" style="--pc:${P.c};--pc2:${P.c2}"><b>${P.name}</b><span>${esc(P.head)}</span></div>
+      <div class="lsgrid">${P.ids.map(id => { const d = CH[id], pg = CPAGE[id] || {}, ab = d.ab, sk = d.base || d.sk, nw = NEWSK(id);
+        return `<article class="lscard" style="--pc:${P.c}"><img src="${img(id)}" alt="" loading="lazy"><div class="lsbody">
+          <h3>${esc(d.name)}<small>${esc(pg.one || "")}</small></h3>
+          <div class="lsrow"><em class="lab ab">ability</em><b>〈${esc(ab.n)}〉</b><p>${rich(ab.t)}</p></div>
+          ${sk.map(x => `<div class="lsrow"><em class="lab">skill</em>${x.c === "auto" ? '<span class="auto">自動</span>' : costTag(x.c)}<b>〈${esc(x.n)}〉</b><p>${rich(x.t)}</p></div>`).join("")}
+          ${nw.map(x => `<div class="lsrow nw"><em class="lab">初心者向け・新規</em>${costTag(x.c)}<b>〈${esc(x.n)}〉</b><p>${rich(x.t)}</p><small>001だけ、CUSTOMの入れ替え候補に出ます</small></div>`).join("")}
+          ${pg.tip ? `<div class="lstip"><em>遊び方のコツ</em><p>${esc(pg.tip)}</p></div>` : ""}</div></article>`; }).join("")}</div></section>`;
   } else if (tab === "mem") {
     body = `<section class="memsec"><h2>記憶<small class="dim">ストーリーとキャラクターデザイン ・ ホログラムに戻ると閉じます</small></h2>
       <div class="lbgrp"><small>キャラクターシート</small></div>
@@ -5766,6 +5807,7 @@ function openDevSetup() {
   on("#dvBack", () => { dvmStop(400, true); stPlay = null; goTitle(); });
   q("[data-tab]").forEach(b => b.onclick = () => { DEV.tab = b.dataset.tab; uDraft = null; cDraft = null; skPick = false; abReq = false; bgView = null; saveDev(); sfx("menu"); el.scrollTop = 0; re(); el.scrollTop = 0; });
   bindBgPick(el, () => { bgView = null; re(); });
+  q("[data-lspk]").forEach(b => b.onclick = () => { DEV.pk = b.dataset.lspk; saveDev(); sfx("click"); re(); });
   // 検証
   q("[data-slot]").forEach(b => b.onclick = () => { const [s, i] = b.dataset.slot.split(":").map(Number); DEV.sel = [s, i]; saveDev(); sfx("click"); re(); });
   q("[data-cnt]").forEach(b => b.onclick = () => { const [s, d] = b.dataset.cnt.split(":").map(Number); const L = DEV.side[s]; if (d > 0 && L.length < 17) { L.push(pick(IDS)); DEV.mods[s].push({}); } if (d < 0 && L.length > 1) { L.pop(); DEV.mods[s].pop(); } DEV.sel = [DEV.sel[0], Math.min(DEV.sel[1], DEV.side[DEV.sel[0]].length - 1)]; saveDev(); re(); });
@@ -6489,6 +6531,9 @@ async function cwDupCheck() {
 }
 /* データベース強制削除：チャッピー＆ウィザーで降参・敗北すると、その戦闘の3人がどのフィールドでも使えなくなる（勝てば復元／設定のイベントコード［GPT RESET］で解除） */
 const CW_LOCK_KEY = "selectearCwLock";
+/* 所持制：001だけ全員。他の番号は最初のパックと手に入れたキャラだけ（selectearOwn は index.html と共通） */
+function ownList() { try { const n = JSON.parse(localStorage.getItem("selectearSlot") || "null") || "001"; if (n === "001") return null; const r = (JSON.parse(localStorage.getItem("selectearOwn") || "{}") || {})[n]; return r && Array.isArray(r.ids) ? r.ids : []; } catch { return null; } }
+const ownsId = id => { const L = ownList(); return !L || L.includes(id) || L.includes(String(id).replace(/_m$/, "")); };
 function cwLocked() { try { return JSON.parse(localStorage.getItem(CW_LOCK_KEY) || "[]"); } catch { return []; } }
 function cwLockSet(L) { try { localStorage.setItem(CW_LOCK_KEY, JSON.stringify([...new Set(L)])); } catch {} }
 async function cwEnd(w) {
@@ -6498,6 +6543,11 @@ async function cwEnd(w) {
   cwLockSet([...cwLocked(), ...ids]);
   await cwDevCard(["敗北を検知しました", "データベースを強制削除します", `${ids.length}件のプログラムを実行中…`, { cmd: `DROP TABLE fighters WHERE id IN (${ids.join(", ")});` }, `${ids.map(id => CH[id].name).join("・")}のデータは削除されました。`],
     { red: true, tg: ids.map(id => ({ h: "DATABASE", n: CH[id].name, w: "fighter data" })) });
+}
+function ownNotice(ids) {
+  const d = document.createElement("div"); d.className = "modal";
+  d.innerHTML = `<div class="box"><h3>LOCKED</h3><p>${ids.map(id => esc(CH[id] ? CH[id].name : id)).join("・")} はまだ持っていません。</p><p class="dim">パックで手に入れると使えるようになります。</p><div class="opts"><button type="button">戻る</button></div></div>`;
+  if (typeof bootCover === "function") bootCover(false); d.style.zIndex = 400; document.body.append(d); d.querySelector("button").onclick = () => { sfx("click"); d.remove(); goTitle(); };
 }
 function cwDeletedNotice(ids) {
   const d = document.createElement("div"); d.className = "modal cwdel";
@@ -7606,7 +7656,7 @@ function openCustom(sel, pick) {
   bootCover(false); applyOverrides(false); applySkillSets();
   S = null; $("app").hidden = true; closeDrawer(); applyBg();
   let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
-  const ids = cuMem ? MEM_CU : IDS.filter(id => CH[id].rank), cur = sel && ids.includes(sel) ? sel : ids[0], d = CH[cur], SL = SKSETS[cur] || d.sk;
+  const ids = cuMem ? MEM_CU : (() => { const all = IDS.filter(id => CH[id].rank), o = all.filter(ownsId); return o.length ? o : all; })(), cur = sel && ids.includes(sel) ? sel : ids[0], d = CH[cur], SL = SKSETS[cur] || d.sk;
   const abK = d.ab ? { start: "ターン開始時", passive: "常時", choose: "選んで発動" }[d.ab.k] || "" : "";
   const cImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp" })[id] || img(id);
   const eq = eqOf(cur), tot = eqTotal(cur), sum = eqSumText(tot), hpNow = Math.max(1, d.hp + tot.hp);

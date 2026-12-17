@@ -918,6 +918,44 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pf-ri.bare .pf-circ, .pf-zr.bare .pf-circ { background: none; }   /* フレームだけを見せる */
 .pf-fig span { position: relative; } .pf-fig span img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }   /* 縦長（ヌル）もはみ出さない */
 .pf-fig b { overflow-wrap: anywhere; }
+/* 最初のパック選び */
+.unown { position: relative; filter: grayscale(1) brightness(.4); }
+.unown::after { content: "LOCKED"; position: absolute; inset: 0; display: grid; place-items: center; font: 900 11px/1 monospace; letter-spacing: .14em; color: #cfc6ff; text-shadow: 0 0 6px #000; pointer-events: none; }
+.pg-gate { position: fixed; inset: 0; z-index: 8900; display: grid; place-items: safe center; padding: 16px; overflow: auto; background: radial-gradient(90% 70% at 30% 20%, #2a0d55, transparent 70%), radial-gradient(80% 60% at 80% 90%, #4a3608, transparent 70%), #06030d; }
+.pg-gate[hidden] { display: none; }
+.pg-in { width: min(720px, 100%); display: grid; gap: clamp(8px, 2.5dvh, 18px); justify-items: center; text-align: center; }
+.pg-h small { letter-spacing: .3em; font-size: 11px; color: #b9a8ff; } .pg-h h2 { margin: 6px 0 4px; font-size: clamp(22px, 5vw, 30px); } .pg-h p { margin: 0; color: #cfc8e6; font-size: 13px; }
+.pg-packs { display: flex; gap: clamp(14px, 5vw, 40px); justify-content: center; flex-wrap: wrap; }
+.pg-pack { all: unset; container-type: inline-size; cursor: pointer; display: grid; gap: 10px; justify-items: center; width: clamp(110px, min(38vw, calc((100dvh - 230px) * .667)), 220px); transition: transform .3s, opacity .3s, filter .3s; -webkit-tap-highlight-color: transparent; }
+.pg-pack:focus-visible { outline: 2px solid var(--pc); outline-offset: 6px; border-radius: 12px; }
+.pg-packs.picked .pg-pack:not(.sel) { opacity: .45; filter: grayscale(.6); transform: scale(.94); }
+.pg-pack.sel { transform: scale(1.05); }
+.pk-art { position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; display: grid; align-content: center; justify-items: center; gap: 2px;
+  background: radial-gradient(70% 45% at 50% 40%, color-mix(in srgb, var(--pc) 45%, transparent), transparent 70%), linear-gradient(160deg, var(--pc2), #07040e 55%, var(--pc2));
+  border: 2px solid var(--pc); box-shadow: 0 0 22px color-mix(in srgb, var(--pc) 45%, transparent), inset 0 0 30px #0009; animation: pgFloat 3.2s ease-in-out infinite; }
+.pg-pack.light .pk-art { animation-delay: -1.6s; }
+.pg-pack.sel .pk-art { box-shadow: 0 0 40px var(--pc), inset 0 0 30px #0008; }
+.pk-art .crimp { position: absolute; left: 0; right: 0; height: 14px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--pc) 70%, #fff) 0 6px, color-mix(in srgb, var(--pc) 40%, #000) 6px 12px); opacity: .85; }
+.pk-art .crimp.t { top: 0; } .pk-art .crimp.b { bottom: 0; }
+.pk-art .sym { width: 34%; aspect-ratio: 1; border-radius: 50%; margin-bottom: 8px; }
+.pg-pack.dark .sym { box-shadow: inset -14px 6px 0 0 var(--pc), 0 0 18px var(--pc); transform: rotate(-20deg); }
+.pg-pack.light .sym { background: radial-gradient(circle, #fff7d6 0 34%, var(--pc) 36% 48%, transparent 50%), repeating-conic-gradient(var(--pc) 0 8deg, transparent 8deg 30deg); filter: drop-shadow(0 0 10px var(--pc)); }
+.pk-art .brand { font-size: 4.6cqw; letter-spacing: .32em; color: #fff9; } .pk-art .pn { font: 900 18cqw/1 system-ui, sans-serif; letter-spacing: .08em; color: #fff; text-shadow: 0 0 14px var(--pc), 0 0 2px var(--pc); }
+.pk-art .pp { font-size: 5.6cqw; letter-spacing: .5em; color: var(--pc); } .pk-art .cnt { position: absolute; bottom: 10%; font-style: normal; font-size: 4.4cqw; letter-spacing: .2em; color: #fffa; }
+.pk-art .shine { position: absolute; inset: -40% -60%; background: linear-gradient(105deg, transparent 42%, #ffffff55 50%, transparent 58%); animation: pgShine 3.4s ease-in-out infinite; pointer-events: none; }
+.pk-cap { display: grid; gap: 2px; } .pk-cap b { font-size: 15px; color: var(--pc); } .pk-cap small { font-size: 12px; color: #ddd; line-height: 1.5; }
+.pg-pack.tear .pk-art { animation: pgShake .9s ease-in both; }
+.pg-cards { display: flex; gap: clamp(8px, 3vw, 18px); justify-content: center; flex-wrap: wrap; }
+.pg-cards[hidden] { display: none; }
+.pg-card { width: clamp(84px, min(27vw, calc((100dvh - 200px) * .714)), 170px); display: grid; gap: 6px; opacity: 0; animation: pgDeal .7s cubic-bezier(.2, .9, .3, 1.2) var(--d) forwards; }
+.pg-card img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 10px; border: 2px solid var(--tc); box-shadow: 0 0 18px color-mix(in srgb, var(--tc) 60%, transparent); }
+.pg-card span { display: grid; } .pg-card small { font-size: 10px; color: #bbb; } .pg-card b { font-size: 13px; }
+.pg-acts .pf-go { min-width: 220px; }
+@keyframes pgFloat { 50% { transform: translateY(-6px); } }
+@keyframes pgShine { 0%, 40% { transform: translateX(-60%); } 80%, 100% { transform: translateX(60%); } }
+@keyframes pgShake { 0% { transform: none; } 20% { transform: rotate(-3deg) scale(1.03); } 40% { transform: rotate(3deg) scale(1.06); } 60% { transform: rotate(-4deg) scale(1.1); } 80% { transform: scale(1.2); filter: brightness(2); } 100% { transform: scale(1.35); opacity: 0; filter: brightness(4); } }
+@keyframes pgDeal { from { opacity: 0; transform: translateY(40px) rotateY(90deg) scale(.8); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pk-art, .pk-art .shine, .pg-card { animation: none !important; opacity: 1; } }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -1001,6 +1039,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 </section>
 <div class="lg-gate" id="lgGate" hidden><div class="lg-box"><h2>LOGIN</h2><p>この端末では初めてです。ログイン番号を入力してください</p>
   <input id="lgIn" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="000" aria-label="ログイン番号"><button type="button" class="pf-go" id="lgGo">ログイン</button><small id="lgMsg"></small></div></div>
+<!-- 最初のパック選び（001以外・その番号で初めて遊ぶとき）。パックは画像なしでコードで描く -->
+<div class="pg-gate" id="pgGate" hidden><div class="pg-in">
+  <div class="pg-h"><small>WELCOME TO SELECTEAR</small><h2>最初のパックを選ぼう</h2><p>選んだパックの3人が、最初の仲間になります</p></div>
+  <div class="pg-packs" id="pgPacks"></div>
+  <div class="pg-cards" id="pgCards" hidden></div>
+  <div class="pg-acts"><button type="button" class="pf-go" id="pgGo" disabled>パックを選んでください</button></div>
+</div></div>
 <section class="scene" id="ajito" aria-label="アジト">
   <div class="topbar">
     <button class="btn-s" type="button" id="ajBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button>
@@ -1345,17 +1390,24 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   /* チャッピー＆ウィザーで削除されたキャラ（どのフィールドでも使えない）。勝利かイベントコード［GPT RESET］で戻る */
   const cwLock = () => store.get("selectearCwLock", []);
-  const live = () => { const L = cwLock(), r = ROSTER.filter(x => !L.includes(x.id)); return r.length ? r : ROSTER; };
+  /* 所持制：001［開発者共有データ］だけ全員使える。他の番号は、最初に選んだパックと、あとで手に入れたキャラだけ
+     selectearOwn = { "003": { pack: "dark", ids: [...], at } }（番号ごと） */
+  const OWN_KEY = "selectearOwn", curSlot = () => store.get("selectearSlot", "001");
+  const ownRec = () => store.get(OWN_KEY, {})[curSlot()] || null;
+  const owns = id => curSlot() === "001" || !!(ownRec() && ownRec().ids.includes(id));
+  function ownAdd(ids, pack) { const n = curSlot(); if (n === "001") return; const O = store.get(OWN_KEY, {}), r = O[n] || { ids: [], at: Date.now() }; if (pack) r.pack = pack; for (const id of ids) if (!r.ids.includes(id)) r.ids.push(id); O[n] = r; store.set(OWN_KEY, O); }
+  const live = () => { const L = cwLock(), r = ROSTER.filter(x => !L.includes(x.id) && owns(x.id)); return r.length ? r : ROSTER.filter(x => owns(x.id)).length ? ROSTER.filter(x => owns(x.id)) : ROSTER; };
   function paintRoster() {
     $("roster").innerHTML = ROSTER.map(r => cardPick(r, "data-r", oshi === r.id, oshi === r.id ? "推し" : "")).join("");
-    for (const b of document.querySelectorAll("[data-r]")) { if (cwLock().includes(b.dataset.r)) { b.classList.add("cwdead"); b.addEventListener("click", e => { e.stopImmediatePropagation(); se("tap"); toast("このキャラのデータは削除されています"); }, true); }
+    for (const b of document.querySelectorAll("[data-r]")) { if (!owns(b.dataset.r)) { b.classList.add("unown"); b.addEventListener("click", e => { e.stopImmediatePropagation(); se("tap"); toast("このキャラはまだ持っていません"); }, true); continue; }
+      if (cwLock().includes(b.dataset.r)) { b.classList.add("cwdead"); b.addEventListener("click", e => { e.stopImmediatePropagation(); se("tap"); toast("このキャラのデータは削除されています"); }, true); }
       b.addEventListener("click", () => { const id = b.dataset.r; if (!uraTap(id)) se("tap"); oshi = id; paintRoster(); paintDraw(); }); }
   }
   function paintDraw() {
     let ok = true, note = "";
     if (mode === "oshi" && !oshi) { ok = false; note = "推しを1人選んでね"; }
     if (mode === "oshi" && oshi) note = `${view(ROSTER.find(r => r.id === oshi)).name} 確定！ ※引き直しはできません`;
-    if (mode === "normal") note = `全${ROSTER.length}人から3人。ダブりあり`;
+    if (mode === "normal") note = curSlot() === "001" ? `全${ROSTER.length}人から3人。ダブりあり` : `手持ちの${live().length}人から3人。ダブりあり`;
     $("drawBtn").disabled = !ok; $("drawNote").textContent = note;
   }
   paintStyle(); paintMode();
@@ -1969,7 +2021,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const got = [...Array(p.count || 3)].map(() => ROSTER[Math.floor(Math.random() * ROSTER.length)]);
     const isNew = got.map((r, i) => !iv.cards[r.id] && got.findIndex(x => x.id === r.id) === i);
     for (const r of got) iv.cards[r.id] = (iv.cards[r.id] || 0) + 1;
-    invSet(iv); se("open");
+    invSet(iv); ownAdd(got.map(r => r.id)); se("open");
     const box = dlg(`<span class="badge" style="background:rgba(95,243,255,.12);border-color:#5ff3ff;color:#5ff3ff">PACK OPEN</span><h3 style="margin-top:10px">${escH(p.jp)}</h3><small>カードをタップしてめくる</small>
       <div class="pk-row">${got.map((r, i) => `<button type="button" class="pk-c" data-k="${i}" style="--tc:${r.c || "#9b5cff"}"><i class="bk"></i><i class="fr"><img src="${A(r.img)}" alt="">${isNew[i] ? "<em>NEW</em>" : ""}<span>${escH(r.name)}</span></i></button>`).join("")}</div>
       <div id="pkNl">${nlMini(nlSay("open"))}</div><div class="acts"><button type="button" data-a="all">すべてめくる</button><button type="button" class="pri" data-a="ok" disabled>OK</button></div>`, "done");
@@ -2096,7 +2148,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("shopBack").addEventListener("click", () => { se("tap"); dlgClose(); const go = () => { clearTimeout(leaving); leaving = 0; nlRoomClose(true); clearTimeout(nl.idle); paintChips(); shopBgm(false); show("town"); };
     if (leaving) return go(); nlRoomClose(true); nlSay("leave"); leaving = setTimeout(go, 1100); });
   window.addEventListener("storage", e => { if (e.key === "selectearChips") paintChips(); });
-  function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); try { pfBtns(); if ($("profile").classList.contains("on")) paintProfile(); } catch {} }
+  function slotApply() { document.body.classList.toggle("p005", isPlayer()); paintSlot(); setTimeout(() => { try { paintRoster(); paintDraw(); packCheck(); } catch {} }, 60); try { pfBtns(); if ($("profile").classList.contains("on")) paintProfile(); } catch {} }
   async function slotSwitch(n) {
     if (!SLOTS.includes(n)) return toast("その番号はありません");
     if (n === slot) return;
@@ -2199,7 +2251,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       M.querySelectorAll("[data-pfs]").forEach(b => b.onclick = () => slotSwitch(b.dataset.pfs));
       return;
     }
-    const owned = ROSTER.filter(r => iv.cards[r.id]), wins = store.get("selectearWins", {})[slot] || 0;
+    const owned = ROSTER.filter(r => owns(r.id)), wins = store.get("selectearWins", {})[slot] || 0;
     const fav = i => { const r = pfChar(p.favs[i]); return `<button type="button" class="pf-fav${r ? " f" : ""}" data-pff="${i}"${r ? ` style="--tc:${r.c}"` : ""}>${r ? `<img src="${A(r.img)}" alt=""><span>${escH(r.name)}</span>` : "＋<br>カードを選ぶ"}</button>`; };
     M.innerHTML = `<div class="pf-grid">
       <div class="pf-avac">${pfRingHTML(p.ring, pfIco(p) ? pfIconIn(p) : '<span class="soon">ICON<br>未設定</span>', " pf-ava2", "button", 'type="button" id="pfAva" aria-label="アイコンを大きく表示"')}
@@ -2318,6 +2370,38 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("lgGo").onclick = go; $("lgIn").onkeydown = e => { if (e.key === "Enter") go(); };
   } else pfLogin();
   pfBtns();
+  /* ===== 最初のパック選び（ダーク／ライト）===== */
+  const SPACKS = {
+    dark:  { name: "DARK", jp: "ダークパック", head: "縛られずに、自分のやり方で勝つ", c: "#a46bff", c2: "#2a0d4a", ids: ["kazano", "ohashi", "kobukuda"] },
+    light: { name: "LIGHT", jp: "ライトパック", head: "仲間を背負い、最後までやり切る", c: "#ffd45a", c2: "#5a4310", ids: ["hirabayashi", "sato", "nishida"] }
+  };
+  let pgSel = null, pgDone = false;
+  function packCheck() {
+    if (firstLoginOpen || curSlot() === "001" || ownRec()) { $("pgGate").hidden = true; return; }
+    if (!$("pgGate").hidden) return;
+    pgSel = null; pgDone = false; $("pgCards").hidden = true; $("pgCards").innerHTML = ""; $("pgPacks").hidden = false;
+    $("pgPacks").innerHTML = Object.entries(SPACKS).map(([k, P]) => `<button type="button" class="pg-pack ${k}" data-pg="${k}" style="--pc:${P.c};--pc2:${P.c2}">
+      <span class="pk-art"><i class="crimp t"></i><i class="crimp b"></i><i class="sym"></i><i class="shine"></i>
+        <small class="brand">SELECTEAR</small><b class="pn">${P.name}</b><small class="pp">PACK</small><em class="cnt">3 CARDS</em></span>
+      <span class="pk-cap"><b>${escH(P.jp)}</b><small>${escH(P.head)}</small></span></button>`).join("");
+    $("pgGo").disabled = true; $("pgGo").textContent = "パックを選んでください";
+    $("pgPacks").querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { pgSel = b.dataset.pg; se("switch");
+      $("pgPacks").querySelectorAll("[data-pg]").forEach(x => x.classList.toggle("sel", x === b)); $("pgPacks").classList.add("picked");
+      $("pgGo").disabled = false; $("pgGo").textContent = `${SPACKS[pgSel].jp}を開ける`; });
+    $("pgGate").hidden = false;
+  }
+  $("pgGo").addEventListener("click", () => {
+    if (pgDone) { $("pgGate").hidden = true; se("decide"); paintRoster(); paintDraw(); try { pfBtns(); } catch {} toast("最初の仲間が加わりました"); return; }
+    if (!pgSel) return;
+    const P = SPACKS[pgSel], b = $("pgPacks").querySelector(".sel"); $("pgGo").disabled = true;
+    se("confirm"); b.classList.add("tear");
+    setTimeout(() => { flash(); se("open");
+      ownAdd(P.ids, pgSel); pgDone = true; $("pgPacks").hidden = true;
+      const rs = P.ids.map(id => ROSTER.find(r => r.id === id));
+      $("pgCards").innerHTML = rs.map((r, i) => `<div class="pg-card" style="--tc:${r.c};--d:${i * .28}s"><img src="${A(r.img)}" alt=""><span><small>${escH(r.role || "")}</small><b>${escH(r.name)}</b></span></div>`).join("");
+      $("pgCards").hidden = false; setTimeout(() => { se("reveal"); $("pgGo").disabled = false; $("pgGo").textContent = "この3人ではじめる"; }, 1100);
+    }, 900);
+  });
   /* ONLINE：ルームマッチの部屋（rooms/<4桁>）と選択（rooms/<4桁>/acts）をバトル画面に中継する */
   const NETB = { un: [] };
   netUnsubAll = () => netUnsub();
@@ -2530,9 +2614,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("msSlots").innerHTML = [...Array(TS()).keys()].map(i => { const r0 = pool().find(x => x.id === memTeam[i]), r = r0 && view(r0);
       return r ? `<button type="button" class="ms-slot on" data-sl="${i}" style="--tc:${PC[i]};--cc:${r.c}"><img src="${A(r.img)}" alt=""><span class="no">${i + 1}<u>P</u></span><span class="nm"><small>${esc(r.role || "")}</small><b>${esc(r.name)}</b></span></button>`
         : `<div class="ms-slot" style="--tc:color-mix(in srgb, ${PC[i]} 40%, #2a2438)"><span class="no">${i + 1}<u>P</u></span><span class="q">?</span><span class="nm"><b>選択してください</b></span></div>`; }).join("");
-    $("msGrid").querySelectorAll("[data-pk]").forEach(b => { if (cwLock().includes(b.dataset.pk)) b.classList.add("cwdead"); });
+    $("msGrid").querySelectorAll("[data-pk]").forEach(b => { if (!owns(b.dataset.pk)) b.classList.add("unown"); else if (cwLock().includes(b.dataset.pk)) b.classList.add("cwdead"); });
     $("msGrid").querySelectorAll("[data-pk]").forEach(b => b.onclick = () => {
       const id = b.dataset.pk;
+      if (!owns(id)) { se("tap"); toast("このキャラはまだ持っていません"); return; }
       if (cwLock().includes(id)) { se("tap"); toast("このキャラのデータは削除されています"); return; }
       if (uraTap(id, true)) { if (!memTeam.includes(id)) { if (memTeam.length >= TS()) memTeam[TS() - 1] = id; else memTeam.push(id); } paintSel(); return; }   // 裏仕様（5連打）：変身したキャラをそのまま選ぶ
       const at = memTeam.indexOf(id);
