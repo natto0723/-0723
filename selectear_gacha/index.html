@@ -673,6 +673,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pk-c .fr span { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 3px 3px; font: 700 9.5px var(--font-body); text-align: center; background: linear-gradient(0deg, rgba(0, 0, 0, .9), transparent); white-space: nowrap; overflow: hidden; }
 .pk-c .fr em { position: absolute; left: 4px; top: 4px; padding: 1px 5px; border-radius: 5px; background: #ff3b6b; font: 900 9px var(--font-sf); font-style: normal; }
 @keyframes pkWiggle { 50% { transform: translateY(-3px); } }
+.pk-c .fr em.pcg { background: linear-gradient(135deg, #ff8ad8, #9b5cff); letter-spacing: .04em; }
+.pk-pc { margin: 6px auto 2px; padding: 6px 12px; width: fit-content; border-radius: 999px; background: rgba(155, 92, 255, .16); border: 1px solid rgba(255, 122, 217, .55); font: 800 13px var(--font-body); color: #ffd6f2; animation: gotIn .4s cubic-bezier(.3, 1.4, .5, 1); }
+.pr s, .bill s { margin-right: 6px; font-size: .78em; font-weight: 700; color: #9a8fb8; text-decoration-thickness: 2px; }
+.odds { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); font: 700 12px var(--font-body); text-align: left; }
+.odds summary { cursor: pointer; color: #cfe8ff; }
+.odds > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; margin: 8px 0 6px; max-height: 150px; overflow: auto; }
+.odds > div span { display: flex; justify-content: space-between; gap: 8px; color: #fff; font-weight: 800; } .odds > div b { font-weight: 600; color: #b9b2d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.odds small { color: #ffb3e6; }
 #town, #shop { overflow: clip; }
 .fac .ico.big { font-size: clamp(22px, 4.2vw, 48px); top: 32%; }
 .fac .base b { white-space: nowrap; font-size: clamp(11px, 2vw, 20px); letter-spacing: .16em; } .fac .base small { white-space: nowrap; font-size: clamp(9px, 1.4vw, 11px); } .fac .base { height: 20%; }
@@ -1883,7 +1891,17 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     for (const [k, n] of Object.entries(PIECE_RING)) X("ex_ring_" + k, "ネオンフレーム：" + n, "FRAME", "once", 3, ringArt((PF_RINGS.find(x => x[0] === k) || [])[2] || "#fff"), "プロフィールのフレームに使える");
     return L;
   }
-  const allProducts = () => PRODUCTS.concat(exProducts());
+  // 日替わり：見た目と贈り物から、日付で決まる2品を3割引（毎日0時に入れ替わる・1日1個まで）
+  const dayKey = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  function dailyProducts() {
+    const pool = PRODUCTS.filter(p => (p.category === "LOOK" || p.category === "GIFT") && p.enabled && p.currency === "CHIP"), k = dayKey();
+    if (pool.length < 2) return [];
+    let h = k >>> 0; const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const a = Math.floor(rnd() * pool.length); let b = Math.floor(rnd() * (pool.length - 1)); if (b >= a) b++;
+    return [pool[a], pool[b]].map(p => ({ ...p, product_id: "daily_" + k + "_" + p.product_id, base: p.product_id, category: "DAILY", was: p.price, price: Math.ceil(p.price * 0.7 / 10) * 10, stock: 1, pop: ["hot", "3割引"] }));
+  }
+  const oid = p => p.base || p.product_id;   // 所持品に入れる時のID（日替わりは元の商品として入る）
+  const allProducts = () => PRODUCTS.concat(exProducts(), dailyProducts());
   const pFind = id => allProducts().find(x => x.product_id === id);
   const invGet = () => { const a = store.get("selectearInv", {}), v = a[slot] || {}; return { own: v.own || {}, cards: v.cards || {}, packs: v.packs || {}, bought: v.bought || {}, hist: v.hist || [] }; };
   const invSet = v => { const a = store.get("selectearInv", {}); a[slot] = v; store.set("selectearInv", a); };
@@ -1906,15 +1924,15 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   function pState(p) {
     const iv = invGet();
     if (!p.enabled) return { ng: "準備中", tag: "準備中" };
-    if (p.kind === "once" && (iv.own[p.product_id] || (p.chara && owns(p.chara)))) return { ng: "所持済み（再購入できません）", tag: "所持済み", own: true };
+    if (p.kind === "once" && (iv.own[oid(p)] || (p.chara && owns(p.chara)))) return { ng: "所持済み（再購入できません）", tag: "所持済み", own: true };
     if (p.stock >= 0 && (iv.bought[p.product_id] || 0) >= p.stock) return { ng: "売り切れ", tag: "SOLD OUT" };
     if (p.currency === "PIECE") return pieces() < p.price ? { ng: "メモリーピースが足りません", short: true, tag: "" } : { tag: "" };
     if (p.currency !== "CHIP") return { ng: "交換ポイントが足りません", tag: "準備中" };
     const left = p.stock >= 0 ? p.stock - (iv.bought[p.product_id] || 0) : -1;
     if (chips() < p.price) return { ng: "チップが足りません", short: true, tag: left >= 0 ? `残り${left}` : "" };
-    return { tag: left >= 0 ? `残り${left}` : p.kind === "consumable" && iv.own[p.product_id] ? `所持 ${iv.own[p.product_id]}` : "" };
+    return { tag: left >= 0 ? `残り${left}` : p.kind === "consumable" && iv.own[oid(p)] ? `所持 ${iv.own[oid(p)]}` : "" };
   }
-  const priceHtml = p => p.currency === "CHIP" ? `<i class="ic-chip"></i>${p.price.toLocaleString()}` : p.currency === "PIECE" ? `<i class="ic-pc"></i>${p.price.toLocaleString()}` : `${p.price.toLocaleString()} pt`;
+  const priceHtml = p => p.currency === "CHIP" ? `${p.was ? `<s>${p.was.toLocaleString()}</s>` : ""}<i class="ic-chip"></i>${p.price.toLocaleString()}` : p.currency === "PIECE" ? `<i class="ic-pc"></i>${p.price.toLocaleString()}` : `${p.price.toLocaleString()} pt`;
   /* ── 店員ヌル（セリフは shop_null.js） ── */
   const NL = window.NULL_LINES || {}, NT = window.NULL_TALKS || [];
   const nl = { last: {}, timer: 0, idle: 0, hide: 0, endT: 0, pokes: [], streak: 0, topics: [], after: null, cur: null, typing: false, full: () => {} };
@@ -2036,7 +2054,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       + `<button type="button" class="inv" data-cat="INV" aria-pressed="${shInv}"><b>INVENTORY</b><small>所持品</small>${packN ? `<i>${packN}</i>` : ""}</button>`;
     for (const b of $("shRail").querySelectorAll("[data-cat]")) b.onclick = () => { se("tap"); if (b.dataset.cat === "INV") shInv = true; else { shInv = false; shCat = b.dataset.cat; } paintShop(); $("shMain").scrollTop = 0; nlCat(); };
     if (shInv) return paintInv(iv);
-    const cat = CATS.find(c => c.id === shCat) || CATS[0], list = allProducts().filter(p => shCat === "ALL" || p.category === shCat);
+    const cat = CATS.find(c => c.id === shCat) || CATS[0], list = allProducts().filter(p => shCat === "ALL" ? p.category !== "DAILY" : p.category === shCat);
     const n = shelfCols(), cells = list.map((p, i) => {
       const st = pState(p);
       return `<button type="button" class="pd${!p.enabled || st.tag === "SOLD OUT" ? " off" : ""}${st.own ? " own" : ""}" data-pid="${p.product_id}" style="--rc:${RCOL[p.rarity] || "#7fa8ff"};--i:${i}">
@@ -2059,7 +2077,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   function nlPickLine(p) {
     const st = pState(p), v = { item: p.jp, price: p.price.toLocaleString() };
     const k = st.own ? "owned" : st.tag === "SOLD OUT" ? "soldout" : st.short ? "short"
-      : p.category === "SPECIAL" || p.stock >= 0 ? "pick_limited" : p.kind === "pack" ? "pick_pack" : p.category === "CHARACTER" ? "pick_chara" : p.category === "COSMETIC" ? "pick_skin" : "pick_item";
+      : p.category === "DAILY" ? "pick_daily" : p.stock >= 0 ? "pick_limited" : p.kind === "pack" ? "pick_pack" : p.chara ? "pick_chara" : p.category === "LOOK" ? "pick_skin" : "pick_item";
     return nlSay(k, v);
   }
   function dlg(html, cls) { const d = $("shDlg"); d.innerHTML = `<div class="shbox ${cls || ""}">${html}</div>`; d.hidden = false; return d.firstElementChild; }
@@ -2071,7 +2089,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const box = dlg(`<div class="stp"><i class="on"></i><i class="on"></i><i></i><i></i></div>
       <div class="top" style="--rc:${RCOL[p.rarity] || "#7fa8ff"}"><div class="art"><img src="${A(p.art)}" alt=""></div><div><h3>${escH(p.jp)}</h3><small>${p.category} ・ ${escH(p.name)} ・ ${p.rarity}</small><p>${escH(p.desc || "")}</p></div></div>
       <div class="bill"><div><span>価格</span><b>${priceHtml(p)}</b></div><div><span>${pc ? "所持ピース" : "所持チップ"}</span><b>${ic}${fmtChip(have)}</b></div><hr><div class="${st.short ? "ng" : "after"}"><span>${pc ? "交換後" : "購入後"}</span><b>${ic}${st.short ? "不足 " + fmtChip(p.price - have) : fmtChip(after)}</b></div></div>
-      ${st.ng ? `<div class="warn">${st.ng}</div>` : ""}${nlMini(line)}
+      ${p.kind === "pack" ? packOdds(p) : ""}${st.ng ? `<div class="warn">${st.ng}</div>` : ""}${nlMini(line)}
       <div class="acts"><button type="button" data-a="no">やめる</button><button type="button" class="pri" data-a="buy" ${st.ng ? "disabled" : ""}>${pc ? "交換する" : "購入する"}</button></div>`);
     box.querySelector('[data-a="no"]').onclick = () => { se("tap"); nlSay("cancel"); dlgClose(); };
     box.querySelector('[data-a="buy"]').onclick = () => buy(p);
@@ -2082,7 +2100,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (p.currency === "PIECE") setPieces(pieces() - p.price); else setChips(chips() - p.price);
     const iv = invGet(), id = p.product_id;
     iv.bought[id] = (iv.bought[id] || 0) + 1;
-    if (p.kind === "pack") iv.packs[id] = (iv.packs[id] || 0) + 1; else iv.own[id] = (iv.own[id] || 0) + 1;
+    if (p.kind === "pack") iv.packs[id] = (iv.packs[id] || 0) + 1; else iv.own[oid(p)] = (iv.own[oid(p)] || 0) + 1;
     iv.hist.unshift({ id, price: p.price, at: Date.now() }); iv.hist = iv.hist.slice(0, 100); nl.streak++;
     const bv = { item: p.jp, price: p.price.toLocaleString() }, bline = nlSay(chips() === Infinity ? "buy_inf" : p.stock >= 0 && iv.bought[id] >= p.stock ? "buy_last" : p.price >= 5000 ? "buy_big" : nl.streak >= 3 ? "buy_streak" : "buy", bv);
     invSet(iv); if (p.chara) ownAdd([p.chara]); se("money_drop"); setTimeout(() => se("coin_scatter3"), 180); buzz([20, 40, 20]); paintChips(true); paintShop();
@@ -2095,23 +2113,32 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     on("inv", () => { se("tap"); dlgClose(); shInv = true; paintShop(); });
     on("open", () => openPack(id));
   }
-  // パック開封：中身はキャラクターカード（重複あり）。カードをタップしてめくる
+  // パックの出る確率（1枚ごと）。ピースパックは持っていないキャラが3倍出やすい
+  const packW = p => ROSTER.map(r => p.weighted && !owns(r.id) ? 3 : 1);
+  function packOdds(p) {
+    const W = packW(p), s = W.reduce((a, b) => a + b, 0), pc = w => (w / s * 100).toFixed(1) + "%";
+    const sum = W.every(w => w === W[0]) ? `各キャラ ${pc(W[0])}` : `持っていないキャラ ${pc(3)}／持っているキャラ ${pc(1)}`;
+    return `<details class="odds"><summary>出る確率（1枚ごと）：${sum}</summary><div>${ROSTER.map((r, i) => `<span><b>${escH(r.name)}</b>${pc(W[i])}</span>`).join("")}</div><small>すでに持っているキャラが出たら、そのカードはメモリーピース1個になります</small></details>`;
+  }
+  // パック開封：中身はキャラクターカード。持っているキャラ（被り）はメモリーピース1個に変わる。カードをタップしてめくる
   function openPack(id) {
     const p = pFind(id), iv = invGet();
     if (!p || !(iv.packs[id] > 0)) return;
     iv.packs[id]--; if (!iv.packs[id]) delete iv.packs[id];
-    const W = ROSTER.map(r => p.weighted && !owns(r.id) ? 3 : 1), wsum = W.reduce((a, b) => a + b, 0);   // ピースパック：持っていないキャラは3倍出やすい
+    const W = packW(p), wsum = W.reduce((a, b) => a + b, 0);
     const roll = () => { let x = Math.random() * wsum; for (let i = 0; i < ROSTER.length; i++) { x -= W[i]; if (x < 0) return ROSTER[i]; } return ROSTER[ROSTER.length - 1]; };
     const got = [...Array(p.count || 3)].map(roll);
-    const isNew = got.map((r, i) => !iv.cards[r.id] && got.findIndex(x => x.id === r.id) === i);
-    for (const r of got) iv.cards[r.id] = (iv.cards[r.id] || 0) + 1;
-    invSet(iv); ownAdd(got.map(r => r.id)); se("open");
+    const seen = new Set(ROSTER.filter(r => owns(r.id)).map(r => r.id)), isDup = got.map(r => { const d = seen.has(r.id); seen.add(r.id); return d; }), isNew = isDup.map(d => !d);
+    const pcGot = isDup.filter(Boolean).length;
+    got.forEach((r, i) => { if (!isDup[i]) iv.cards[r.id] = (iv.cards[r.id] || 0) + 1; });
+    invSet(iv); ownAdd(got.filter((r, i) => !isDup[i]).map(r => r.id)); if (pcGot) setPieces(pieces() + pcGot); se("open");
     const box = dlg(`<span class="badge" style="background:rgba(95,243,255,.12);border-color:#5ff3ff;color:#5ff3ff">PACK OPEN</span><h3 style="margin-top:10px">${escH(p.jp)}</h3><small>カードをタップしてめくる</small>
-      <div class="pk-row">${got.map((r, i) => `<button type="button" class="pk-c" data-k="${i}" style="--tc:${r.c || "#9b5cff"}"><i class="bk"></i><i class="fr"><img src="${A(r.img)}" alt="">${isNew[i] ? "<em>NEW</em>" : ""}<span>${escH(r.name)}</span></i></button>`).join("")}</div>
-      <div id="pkNl">${nlMini(nlSay("open"))}</div><div class="acts"><button type="button" data-a="all">すべてめくる</button><button type="button" class="pri" data-a="ok" disabled>OK</button></div>`, "done");
+      <div class="pk-row">${got.map((r, i) => `<button type="button" class="pk-c" data-k="${i}" style="--tc:${r.c || "#9b5cff"}"><i class="bk"></i><i class="fr"><img src="${A(r.img)}" alt="">${isNew[i] ? "<em>NEW</em>" : `<em class="pcg">+1 PIECE</em>`}<span>${escH(r.name)}</span></i></button>`).join("")}</div>
+      <div id="pkNl">${nlMini(nlSay("open"))}</div>${pcGot ? `<div class="pk-pc" hidden>被り ${pcGot}枚 → <i class="ic-pc"></i>メモリーピース +${pcGot}</div>` : ""}<div class="acts"><button type="button" data-a="all">すべてめくる</button><button type="button" class="pri" data-a="ok" disabled>OK</button></div>`, "done");
     const ok = box.querySelector('[data-a="ok"]'), cards = [...box.querySelectorAll(".pk-c")];
     const check = () => { if (cards.every(c => c.classList.contains("open")) && ok.disabled) { ok.disabled = false; box.querySelector('[data-a="all"]').disabled = true;
-      const nn = isNew.filter(Boolean).length; box.querySelector("#pkNl").innerHTML = nlMini(nlSay(nn === got.length ? "open_all_new" : nn ? "open_new" : "open_dupe")); } };
+      const nn = isNew.filter(Boolean).length; box.querySelector("#pkNl").innerHTML = nlMini(nlSay(nn === got.length ? "open_all_new" : nn ? "open_new" : "open_dupe"));
+      const pp = box.querySelector(".pk-pc"); if (pp) { pp.hidden = false; paintChips(); } } };
     const flip = c => { if (c.classList.contains("open")) return; c.classList.add("open"); se(isNew[+c.dataset.k] ? "reveal" : "attr"); check(); };
     cards.forEach(c => c.onclick = () => flip(c));
     box.querySelector('[data-a="all"]').onclick = () => cards.forEach((c, i) => setTimeout(() => flip(c), i * 160));
@@ -2200,7 +2227,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     rmSeq([tp.q], () => rmChoices(tp.c.map(c => ({ t: c.t, f: () => rmSeq(c.a, after) }))));
   }
   function rmGift() {
-    const r = rm.r, iv = invGet(), items = PRODUCTS.filter(p => p.category === "FOOD" && (iv.own[p.product_id] || 0) > 0);
+    const r = rm.r, iv = invGet(), items = PRODUCTS.filter(p => p.category === "GIFT" && (iv.own[p.product_id] || 0) > 0);
     if (!items.length) return rmSeq([r.giftNone], () => rmChoices([{ t: "エリクスへ買いに行く", f: () => { rmClose(true); openShop(); } }, { t: "もどる", sub: true, f: rmMenu }]));
     rmChoices(items.map(p => ({ cls: (r.fav || []).includes(p.product_id) ? "fav" : "", html: `<img src="${A(p.art)}" alt="${escH(p.jp)}" title="${escH(p.jp)}"><i>×${iv.own[p.product_id]}</i>`, f: () => rmGive(p) }))
       .concat([{ t: "もどる", cls: "back", f: rmMenu }]), "rm-gift");
