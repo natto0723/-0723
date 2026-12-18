@@ -46,12 +46,26 @@
 .fx-place.on { opacity: 1; }
 .fx-nar { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; margin: 0; text-align: center; font: 700 clamp(18px, 4.6cqw, 36px) var(--font-body); letter-spacing: .3em; color: #e8ecff; text-shadow: 0 0 18px #6b7cff, 0 3px 0 #000; opacity: 0; transition: opacity 1.2s; pointer-events: none; z-index: 3; }
 .fx-nar.on { opacity: 1; }
-.fx-title { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; text-align: center; pointer-events: none; z-index: 3; transition: opacity .6s; }
-.fx-title small { display: block; font: 800 clamp(12px, 2.6cqw, 24px) var(--font-display); letter-spacing: .8em; color: #fff; text-shadow: 0 0 4px #000, 0 0 14px #4a5cff, 2px 2px 0 #000, -1px -1px 0 #000; opacity: 0; transform: translateY(10px); margin-bottom: 8px; }
-.fx-title span { display: block; font: 400 clamp(36px, 10cqw, 112px)/1 var(--font-num, var(--font-display)); letter-spacing: .22em; color: #fff; -webkit-text-stroke: 2px #1a1a5a; paint-order: stroke fill; text-shadow: 4px 4px 0 #000, 0 0 30px #7d6bff, 0 0 80px #ff4fa8; opacity: 0; transform: scale(1.6); filter: blur(12px); }
-.fx-title.on small { opacity: 1; transform: none; transition: all .8s; }
-.fx-title.on span { opacity: 1; transform: none; filter: none; transition: all .6s .5s cubic-bezier(.2, .8, .2, 1); }
-.fx-title.gone { opacity: 0; }
+.fx-title { position: absolute; left: 0; right: 0; bottom: 12%; margin: 0; text-align: center; pointer-events: none; z-index: 3; transition: opacity .6s, filter .6s; }
+.fx-title .tt-s { display: flex; align-items: center; justify-content: center; gap: 1.2em; font: 800 clamp(16px, 3.1cqw, 36px) "Shippori Mincho B1", var(--font-display); letter-spacing: .5em; color: #fff; text-shadow: 0 0 3px #000, 0 0 12px #000, 0 0 18px #6b7cff, 2px 2px 0 #000; margin-bottom: .55em; }
+.fx-title .tt-s i { font-style: normal; display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(8px); }
+.fx-title .tt-s::before, .fx-title .tt-s::after { content: ""; width: 18cqw; height: 1px; background: linear-gradient(90deg, transparent, #9fb4ff, #fff); transform: scaleX(0); transform-origin: right; }
+.fx-title .tt-s::after { background: linear-gradient(90deg, #fff, #9fb4ff, transparent); transform-origin: left; }
+.fx-title .tt-b { position: relative; display: inline-block; font: 900 clamp(40px, 11cqw, 132px)/1 "Cinzel", var(--font-display); letter-spacing: .16em; padding-left: .16em; }
+.fx-title .tt-b i { font-style: normal; display: inline-block; background: linear-gradient(180deg, #ffffff 0%, #ffffff 38%, #b8c4ff 58%, #6d5cff 82%, #2b1d8f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: scale(2.8) translateY(-6%); filter: blur(14px); }
+.fx-title .tt-b::after { content: ""; position: absolute; inset: -10% -4%; background: linear-gradient(105deg, transparent 40%, #ffffffcc 50%, transparent 60%); background-size: 250% 100%; background-position: 130% 0; mix-blend-mode: overlay; opacity: 0; }
+.fx-title .tt-ring { position: absolute; left: 50%; top: 62%; width: 30cqw; aspect-ratio: 3 / 1; translate: -50% -50%; border-radius: 50%; border: 2px solid #b8c4ff; box-shadow: 0 0 30px #6d5cff, inset 0 0 30px #6d5cff; opacity: 0; scale: .2; }
+.fx-title.on .tt-s i { animation: ttIn .7s calc(var(--i) * .08s) ease-out forwards; }
+.fx-title.on .tt-s::before, .fx-title.on .tt-s::after { animation: ttLine .9s .3s cubic-bezier(.2, .8, .2, 1) forwards; }
+.fx-title.on .tt-b i { animation: ttSlam .5s calc(.55s + var(--i) * .085s) cubic-bezier(.2, .9, .3, 1.15) forwards; }
+.fx-title.on .tt-b::after { animation: ttShine 1.1s 1.5s ease-in-out forwards; }
+.fx-title.on .tt-ring { animation: ttRing 1s 1.1s ease-out forwards; }
+@keyframes ttIn { to { opacity: 1; filter: none; transform: none; } }
+@keyframes ttLine { to { transform: scaleX(1); } }
+@keyframes ttSlam { 60% { opacity: 1; transform: scale(.92); filter: blur(0) drop-shadow(0 0 30px #fff); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 14px #7d8bff) drop-shadow(0 0 40px #6d5cff) drop-shadow(3px 4px 0 #000); } }
+@keyframes ttShine { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -30% 0; } }
+@keyframes ttRing { 0% { opacity: .9; scale: .2; } 100% { opacity: 0; scale: 2.2; } }
+.fx-title.gone { opacity: 0; filter: blur(6px); }
 .fx-talk { position: absolute; left: 50%; bottom: max(28px, 8cqh); width: min(760px, calc(100cqw - 32px)); transform: translate(-50%, 24px); opacity: 0; padding: 24px 22px 18px; border-radius: 14px; background: linear-gradient(180deg, #0c0a1ed9, #05040ce6); border: 1px solid #8d7dff66; box-shadow: 0 10px 40px #000a, 0 0 24px #5a4dff33; transition: opacity .45s, transform .45s cubic-bezier(.2, .8, .2, 1); z-index: 4; }
 .fx-talk.on { opacity: 1; transform: translate(-50%, 0); }
 .fx-who { position: absolute; left: 16px; top: -16px; padding: 4px 16px; border-radius: 8px; background: var(--wc, #8d7dff); color: #07050f; font: 900 15px var(--font-body); letter-spacing: .06em; transform: skewX(-8deg); box-shadow: 0 4px 14px #0008; }
@@ -158,13 +172,14 @@
     o = o || {};
     const root = o.root || document.body, steps = (script && script.steps) || [], vars = o.vars || {};
     const fill = s => String(s ?? "").replace(/\{player\}/g, vars.player || "あなた");
+    if (!document.getElementById("fx-font")) { const l = document.createElement("link"); l.id = "fx-font"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Shippori+Mincho+B1:wght@800&display=swap"; document.head.append(l); }
     if (!document.getElementById("fx-css")) { const st = document.createElement("style"); st.id = "fx-css"; st.textContent = CSS; document.head.append(st); }
     return new Promise(res => {
       const d = document.createElement("div"); d.className = "fx";
       if (script.color) d.style.setProperty("--mc", script.color);
       d.innerHTML = `<div class="fx-shk"><div class="fx-bg"></div><div class="fx-bg"></div><div class="fx-rain"></div><div class="fx-vig"></div>
         <div class="fx-imgs"></div>
-        <div class="fx-place"><small></small><b></b></div><p class="fx-nar"></p><p class="fx-title"><small></small><span></span></p>
+        <div class="fx-place"><small></small><b></b></div><p class="fx-nar"></p><div class="fx-title"><i class="tt-ring"></i><div class="tt-s"></div><div class="tt-b"></div></div>
         <div class="fx-talk"><span class="fx-who"></span><p class="fx-line"></p><i class="fx-next">▼</i></div>
         <div class="fx-cut"><i class="band"></i><i class="art"></i><b></b><small></small></div>
         <div class="fx-mo"><div class="mo-vig"></div><div class="mo-stage"><div class="mo-rays"></div><div class="mo-card"><div class="mo-art"></div><i class="mo-glint"></i><span class="mo-rank">EX</span><div class="mo-plate"><small>BOSS</small><b></b></div><span class="mo-hp">HP ???</span></div>
@@ -203,7 +218,8 @@
         imageHide(s) { const ids = s.slot === "all" ? Object.keys(IMG) : [s.slot || "A"]; ids.forEach(id => { const e = IMG[id]; if (!e) return; e.classList.add("gone"); delete IMG[id]; T.push(setTimeout(() => e.remove(), 600)); }); },
         place(s) { q(".fx-place small").textContent = fill(s.small); q(".fx-place b").textContent = fill(s.main); q(".fx-place").classList.add("on"); },
         nar(s) { q(".fx-nar").textContent = fill(s.text); q(".fx-nar").classList.add("on"); },
-        title(s) { const t = q(".fx-title"); t.classList.remove("on", "gone"); q(".fx-title small").textContent = fill(s.small); q(".fx-title span").textContent = fill(s.main); void t.offsetWidth; t.classList.add("on"); },
+        title(s) { const t = q(".fx-title"); t.classList.remove("on", "gone"); const sp = (el, txt) => { el.innerHTML = [...fill(txt)].map((c, k) => `<i style="--i:${k}">${esc(c)}</i>`).join(""); };
+          sp(q(".fx-title .tt-s"), s.small); q(".fx-title .tt-s").innerHTML = `<span>${q(".fx-title .tt-s").innerHTML}</span>`; sp(q(".fx-title .tt-b"), s.main); void t.offsetWidth; t.classList.add("on"); },
         textHide(s) { const w = s.which || "all"; if (w === "all" || w === "place") q(".fx-place").classList.remove("on"); if (w === "all" || w === "nar") q(".fx-nar").classList.remove("on"); if (w === "all" || w === "title") q(".fx-title").classList.add("gone"); },
         async talk(s) { q(".fx-talk").classList.add("on"); who.textContent = fill(s.who); who.style.setProperty("--wc", s.color || script.color || "#8d7dff"); line.classList.toggle("mono", !!s.mono); await type(fill(s.text)); await tap(); },
         talkHide() { q(".fx-talk").classList.remove("on"); },
