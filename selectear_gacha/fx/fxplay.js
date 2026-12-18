@@ -65,6 +65,7 @@
 @keyframes ttSlam { 60% { opacity: 1; transform: scale(.92); filter: blur(0) drop-shadow(0 0 30px #fff); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 14px #7d8bff) drop-shadow(0 0 40px #6d5cff) drop-shadow(3px 4px 0 #000); } }
 @keyframes ttShine { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -30% 0; } }
 @keyframes ttRing { 0% { opacity: .9; scale: .2; } 100% { opacity: 0; scale: 2.2; } }
+.fx-title.nos .tt-s { display: none; }
 .fx-title.gone { opacity: 0; filter: blur(6px); }
 .fx-talk { position: absolute; left: 50%; bottom: max(28px, 8cqh); width: min(760px, calc(100cqw - 32px)); transform: translate(-50%, 24px); opacity: 0; padding: 24px 22px 18px; border-radius: 14px; background: linear-gradient(180deg, #0c0a1ed9, #05040ce6); border: 1px solid #8d7dff66; box-shadow: 0 10px 40px #000a, 0 0 24px #5a4dff33; transition: opacity .45s, transform .45s cubic-bezier(.2, .8, .2, 1); z-index: 4; }
 .fx-talk.on { opacity: 1; transform: translate(-50%, 0); }
@@ -279,7 +280,7 @@
         place(s) { q(".fx-place small").textContent = fill(s.small); q(".fx-place b").textContent = fill(s.main); q(".fx-place").classList.add("on"); },
         nar(s) { q(".fx-nar").textContent = fill(s.text); q(".fx-nar").classList.add("on"); },
         title(s) { const t = q(".fx-title"); t.classList.remove("on", "gone"); const sp = (el, txt) => { el.innerHTML = [...fill(txt)].map((c, k) => `<i style="--i:${k}">${esc(c)}</i>`).join(""); };
-          sp(q(".fx-title .tt-s"), s.small); q(".fx-title .tt-s").innerHTML = `<span>${q(".fx-title .tt-s").innerHTML}</span>`; sp(q(".fx-title .tt-b"), s.main); t.classList.toggle("crimson", s.tone === "crimson"); void t.offsetWidth; t.classList.add("on"); },
+          sp(q(".fx-title .tt-s"), s.small); q(".fx-title .tt-s").innerHTML = `<span>${q(".fx-title .tt-s").innerHTML}</span>`; sp(q(".fx-title .tt-b"), s.main); t.classList.toggle("crimson", s.tone === "crimson"); t.classList.toggle("nos", !fill(s.small).trim()); void t.offsetWidth; t.classList.add("on"); },
         textHide(s) { const w = s.which || "all"; if (w === "all" || w === "place") q(".fx-place").classList.remove("on"); if (w === "all" || w === "nar") q(".fx-nar").classList.remove("on"); if (w === "all" || w === "title") q(".fx-title").classList.add("gone"); },
         async talk(s) { q(".fx-talk").classList.add("on"); who.textContent = fill(s.who); who.style.setProperty("--wc", s.color || script.color || "#8d7dff"); line.classList.toggle("mono", !!s.mono); await type(fill(s.text)); await tap(); },
         talkHide() { q(".fx-talk").classList.remove("on"); },
