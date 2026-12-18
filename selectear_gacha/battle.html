@@ -1288,72 +1288,6 @@ body.dr.sh-s #app { animation: sgShakeS .32s linear; } body.dr.sh-l #app { anima
 .dri.z1 .dri-img2 { opacity: 1; transform: scale(1.04); filter: saturate(1) brightness(.85); transition: opacity 1.4s, transform 6s ease-out, filter 2s; animation: driQuake .5s linear 2; }
 @keyframes driQuake { 0%, 100% { translate: 0 0; } 25% { translate: -6px 4px; } 50% { translate: 5px -5px; } 75% { translate: -4px -3px; } }
 /* ナイトクルー（響鬼）の開幕：雨の最上階 → 不滅の神器 → 不滅の王 → カットイン → ボスカード */
-.hbi { background: #02030a; --mc: #8d7dff; }
-.hbi-place, .hbi-nar, .hbi-title { width: 100%; justify-self: stretch; }
-.hbi-bg { position: absolute; inset: -3%; background: center / cover no-repeat; opacity: 0; transform: scale(1.12); transition: opacity 1.4s, transform 14s linear, filter 1s; }
-.hbi-bg.a { background-image: url(img/hb/bg_stairs.webp); filter: brightness(.5) saturate(.85); }
-.hbi-bg.b { background-image: url(img/hb/bg_hall.webp); filter: brightness(.75); }
-.hbi.s1 .hbi-bg.a { opacity: 1; transform: scale(1.02); }
-.hbi.p2 .hbi-bg.a { opacity: 0; transition: opacity .3s; }
-.hbi.p2 .hbi-bg.b { opacity: 1; transform: scale(1.02); }
-.hbi.p3 .hbi-bg.b { filter: brightness(.35) blur(2px); }
-.hbi.p5 .hbi-bg.b { filter: brightness(.45) blur(4px); }
-.hbi-rain { position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 1s; }
-.hbi-rain i { position: absolute; top: -20%; width: 1px; height: var(--h); background: linear-gradient(transparent, #bcd3ff99); transform: rotate(12deg); animation: hbRain var(--d) linear infinite; animation-delay: var(--dl); }
-@keyframes hbRain { to { translate: -18vh 140vh; } }
-.hbi.p2 .hbi-rain { opacity: 0; }
-.hbi-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 35%, #000c 100%); }
-.hbi-place { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; transition: opacity 1s; pointer-events: none; }
-.hbi-place small { font: 800 clamp(11px, 1.8vw, 16px) var(--font-num); letter-spacing: .7em; color: #9fb4ff; text-shadow: 0 0 12px #3b5bff; }
-.hbi-place b { font: 400 clamp(36px, 8vw, 84px)/1.1 var(--font-display); letter-spacing: .2em; color: #fff; text-shadow: 0 0 24px #6b7cff, 0 4px 0 #000; }
-.hbi.place .hbi-place { opacity: 1; }
-.hbi-talk { position: absolute; left: 50%; bottom: max(40px, 8vh); width: min(760px, calc(100vw - 32px)); transform: translate(-50%, 24px); opacity: 0; padding: 24px 22px 18px; border-radius: 14px; background: linear-gradient(180deg, #0c0a1ed9, #05040ce6); border: 1px solid #8d7dff66; box-shadow: 0 10px 40px #000a, 0 0 24px #5a4dff33; transition: opacity .45s, transform .45s cubic-bezier(.2, .8, .2, 1); z-index: 4; }
-.hbi.talk .hbi-talk { opacity: 1; transform: translate(-50%, 0); }
-.hbi-who { position: absolute; left: 16px; top: -16px; padding: 4px 16px; border-radius: 8px; background: var(--wc, #8d7dff); color: #07050f; font: 900 15px var(--font-body); letter-spacing: .06em; transform: skewX(-8deg); box-shadow: 0 4px 14px #0008; }
-.hbi-who:empty { display: none; }
-.hbi-line { margin: 0; min-height: 2.4em; font: 700 clamp(17px, 4vw, 25px)/1.5 var(--font-body); color: #fff; letter-spacing: .05em; text-shadow: 0 2px 6px #000; }
-.hbi-line.mono { color: #cfd6ff; font-style: italic; }
-.hbi-nar { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; margin: 0; text-align: center; font: 700 clamp(20px, 4.6vw, 36px) var(--font-body); letter-spacing: .3em; color: #e8ecff; text-shadow: 0 0 18px #6b7cff, 0 3px 0 #000; opacity: 0; transition: opacity 1.2s; pointer-events: none; z-index: 3; }
-.hbi.nar .hbi-nar { opacity: 1; }
-.hbi-kz { position: absolute; right: 4vw; bottom: 0; height: min(78vh, 560px); aspect-ratio: 640 / 700; background: url(img/hb/kazano_shock.webp) bottom / contain no-repeat; opacity: 0; transform: translateY(30px); pointer-events: none; z-index: 2; }
-.hbi.kz .hbi-kz { animation: hbPop .45s cubic-bezier(.2, 1.5, .4, 1) forwards, hbJolt .5s .45s ease-out; }
-.hbi.kzout .hbi-kz { opacity: 0; transition: opacity .6s; animation: none; }
-@keyframes hbPop { from { opacity: 0; transform: translateY(40px) scale(.9); } to { opacity: 1; transform: none; } }
-@keyframes hbJolt { 0%, 100% { translate: -50% 0; } 20% { translate: calc(-50% - 8px) -6px; } 40% { translate: calc(-50% + 7px) 3px; } 60% { translate: calc(-50% - 4px) 2px; } }
-.hbi-logo { position: absolute; left: 50%; top: 46%; width: min(82vw, 900px); aspect-ratio: 2 / 1; translate: -50% -50%; background: url(img/hb/logo.webp) center / contain no-repeat; opacity: 0; scale: 1.6; filter: blur(14px) brightness(2); pointer-events: none; z-index: 3; }
-.hbi.logo .hbi-logo { opacity: 1; scale: 1; filter: drop-shadow(0 0 26px #5a7dff) brightness(1); transition: opacity .5s, scale .7s cubic-bezier(.2, .9, .3, 1.1), filter .9s; }
-.hbi.logout .hbi-logo { opacity: 0; scale: .92; transition: opacity .6s, scale .6s; }
-.hbi-relic { position: absolute; left: 50%; top: 46%; width: min(120vw, 1500px); aspect-ratio: 1400 / 933; translate: -50% -50%; background: url(img/hb/relic.webp) center / contain no-repeat; mix-blend-mode: screen; opacity: 0; scale: .8; pointer-events: none; z-index: 2; }
-.hbi.relic .hbi-relic { opacity: 1; scale: 1.08; transition: opacity 1s, scale 7s ease-out; animation: hbGlow 2.4s ease-in-out infinite; }
-.hbi.relicout .hbi-relic { opacity: 0; transition: opacity .8s; }
-@keyframes hbGlow { 50% { filter: brightness(1.35); } }
-.hbi-title { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; text-align: center; pointer-events: none; z-index: 3; }
-.hbi-title small { display: block; font: 800 clamp(14px, 2.6vw, 24px) var(--font-display); letter-spacing: .8em; color: #fff; text-shadow: 0 0 4px #000, 0 0 14px #4a5cff, 2px 2px 0 #000, -1px -1px 0 #000; opacity: 0; transform: translateY(10px); margin-bottom: 8px; }
-.hbi-title span { display: block; font: 400 clamp(44px, 10vw, 112px)/1 var(--font-num, var(--font-display)); letter-spacing: .22em; color: #fff; -webkit-text-stroke: 2px #1a1a5a; paint-order: stroke fill; text-shadow: 4px 4px 0 #000, 0 0 30px #7d6bff, 0 0 80px #ff4fa8; opacity: 0; transform: scale(1.6); filter: blur(12px); }
-.hbi.title .hbi-title small { opacity: 1; transform: none; transition: all .8s; }
-.hbi.title .hbi-title span { opacity: 1; transform: none; filter: none; transition: all .6s .5s cubic-bezier(.2, .8, .2, 1); }
-.hbi.titleout .hbi-title { opacity: 0; transition: opacity .6s; }
-.hbi-chibi { position: absolute; left: 50%; bottom: 0; height: min(84vh, 640px); aspect-ratio: 2 / 3; translate: -50% 0; background: url(img/hb/hibiki_chibi.webp) bottom / contain no-repeat; opacity: 0; transform: translateY(40px); pointer-events: none; z-index: 2; }
-.hbi.chibi .hbi-chibi { animation: hbPop .5s cubic-bezier(.2, 1.5, .4, 1) forwards; }
-.hbi.chibi2 .hbi-chibi { animation: hbPop .5s forwards, hbJolt .45s ease-out 2; }
-.hbi.chibiout .hbi-chibi { opacity: 0; transition: opacity .4s; animation: none; }
-.hbi-next { position: absolute; right: 18px; bottom: 8px; font-style: normal; font-size: 13px; color: var(--mc); opacity: 0; }
-.hbi.wait .hbi-next { opacity: 1; animation: dot 1s infinite; }
-.hbi { cursor: pointer; }
-.hbi-cut { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
-.hbi-cut .band { position: absolute; left: -10%; right: -10%; top: 50%; height: min(46vh, 300px); translate: 0 -50%; rotate: -6deg; background: linear-gradient(90deg, #1b1060, #ff3d9a 50%, #2238ff); clip-path: inset(0 100% 0 0); box-shadow: 0 0 40px #ff3d9a88; }
-.hbi-cut .band::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(110deg, #fff1 0 2px, transparent 2px 22px); }
-.hbi-cut .art { position: absolute; left: 50%; top: 50%; height: min(96vh, 720px); aspect-ratio: 760 / 1058; translate: -50% -50%; background: url(img/hb/hibiki_art.webp) center / contain no-repeat; opacity: 0; transform: translateX(60vw); filter: drop-shadow(0 0 22px #ff4fa8); }
-.hbi-cut b { position: absolute; left: 8vw; top: 50%; translate: 0 -50%; font: 400 clamp(40px, 9vw, 96px)/1 var(--font-display); letter-spacing: .14em; color: #fff; text-shadow: 0 0 20px #ff3d9a, 4px 4px 0 #000; opacity: 0; transform: translateX(-40px); writing-mode: vertical-rl; }
-.hbi-cut b em { font-style: normal; font-size: .36em; letter-spacing: .5em; margin-left: .3em; color: #ffd0ec; text-shadow: 0 0 10px #ff3d9a, 2px 2px 0 #000; }
-.hbi-cut small { position: absolute; right: 8vw; top: 50%; translate: 0 -50%; font: 800 clamp(12px, 2vw, 18px) var(--font-num); letter-spacing: .5em; color: #fff; writing-mode: vertical-rl; opacity: 0; }
-.hbi.cut .hbi-cut .band { clip-path: inset(0 0 0 0); transition: clip-path .35s cubic-bezier(.6, 0, .2, 1); }
-.hbi.cut .hbi-cut .art { opacity: 1; transform: none; transition: opacity .2s .2s, transform .45s .2s cubic-bezier(.2, .9, .3, 1); }
-.hbi.cut .hbi-cut b, .hbi.cut .hbi-cut small { opacity: 1; transform: none; transition: all .4s .45s; }
-.hbi.cutout .hbi-cut { opacity: 0; transform: scale(1.06); transition: opacity .45s, transform .45s; }
-.hbi .mo { position: absolute; inset: 0; background: none; z-index: 6; opacity: 0; transition: opacity .5s; }
-.hbi.boss .mo { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .hbi-rain i { animation: none; display: none; } }
 .dri-t { position: absolute; margin: 0; text-align: center; z-index: 3; padding: 0 16px; word-break: keep-all; }
 .dri-t small { display: block; font: 800 clamp(13px, 2.4vw, 22px) var(--font-num); letter-spacing: .5em; color: #d9b8ff; text-shadow: 0 0 14px #8a3cff, 2px 2px 0 #000; opacity: 0; transform: translateY(10px); margin-bottom: 12px; }
 .dri-t span { display: block; font: 900 clamp(40px, 11vw, 120px)/1.1 var(--font-display); letter-spacing: .12em; color: #fff; -webkit-text-stroke: 2px #3a0a6a; paint-order: stroke fill; text-shadow: 4px 4px 0 #000, 0 0 30px #a45cff, 0 0 80px #6a1cff; opacity: 0; transform: scale(1.6); filter: blur(12px); }
@@ -2206,6 +2140,8 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
   <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>音量は ⚙ 設定で</span></div>
 </div>
 
+<script src="fx/fxplay.js"></script>
+<script src="fx/hb_script.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -5672,7 +5608,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 155, HOLD_EVERY = 3;
+const BUILD = 156, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -7299,82 +7235,15 @@ function drMixFx(e) {   // 2枚のカードが重なって1枚になる
 const HB = { bgm: "bgm_unholy.mp3", rain: "se_rain.mp3", card: "img/hb/card_hibiki.webp", order: "鬼退治", win: "響鬼を撃破で勝利（仮）", col: "#8d7dff" };
 const hbPlayer = () => { try { const n = JSON.parse(localStorage.getItem("selectearSlot") || "null") || "001"; return ((JSON.parse(localStorage.getItem("selectearProfile") || "{}") || {})[n] || {}).name?.trim() || "あなた"; } catch { return "あなた"; } };
 function hbIntro() {
-  return new Promise(res => {
-    for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
-    const music = src => { BGM.pause(); BGM.src = src; BGM.loop = true; bgmWanted = true; bgmVolume(); if (PREF.bgmOn) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } };
-    BGM.pause();   // 階段の場面は音楽なし、雨音だけ（「全員が息を飲んだ。」でフェードアウト）
-    const rain = mkAudio(); rain.src = HB.rain; rain.loop = true; bgmVolume(); const rainVol = PREF.bgmOn === false ? 0 : BGM.volume; rain.volume = rainVol;
-    if (rainVol) { const p = rain.play(); if (p && p.catch) p.catch(() => {}); }
-    const rainFade = ms => { const t0 = performance.now(); const f = () => { if (rain.paused) return; const k = Math.min(1, (performance.now() - t0) / ms); rain.volume = rainVol * (1 - k); if (k < 1) requestAnimationFrame(f); else rain.pause(); }; requestAnimationFrame(f); };
-    const me = hbPlayer(), d = document.createElement("div"); d.className = "wzi hbi";
-    d.innerHTML = `<div class="hbi-bg a"></div><div class="hbi-bg b"></div><div class="hbi-rain"></div><div class="hbi-vig"></div>
-      <div class="hbi-place"><small>UNDEAD SIGNAL</small><b>最上階</b></div>
-      <div class="hbi-kz"></div><div class="hbi-relic"></div><div class="hbi-logo" role="img" aria-label="不滅の神器 UNDEAD"></div><div class="hbi-chibi"></div>
-      <p class="hbi-title"><small>不滅の神器</small><span>UNDEAD</span></p><p class="hbi-nar"></p>
-      <div class="hbi-talk"><span class="hbi-who"></span><p class="hbi-line"></p><i class="hbi-next">▼</i></div>
-      <div class="hbi-cut"><i class="band"></i><i class="art"></i><b><em>不滅の王</em>響鬼</b><small>NIGHT CREW</small></div>
-      <div class="wzi mo"><div class="mo-vig"></div>
-        <div class="mo-stage"><div class="mo-rays"></div><div class="mo-card"><div class="mo-art" style="background-image:url(${HB.card})"></div><i class="mo-glint"></i><span class="mo-rank">EX</span><div class="mo-plate"><small>BOSS</small><b>不滅の王 響鬼</b></div><span class="mo-hp">HP ???</span></div>
-          <div class="mo-cap"><small>MEMORY BOSS</small><b>響鬼</b><span>[ability] スペシャルゲージ</span></div></div>
-        <p class="mo-order"><small>MISSION</small><span>${HB.order}</span></p>
-        <div class="mo-cond"><h4>勝利条件</h4><p class="w"><i>WIN</i>${esc(HB.win)}</p><small>ナイトクルー ・ 場所：スリープベッド</small></div></div>
-      <button type="button" class="sgi-skip">スキップ ›</button>`;
-    d.style.setProperty("--mc", HB.col); d.querySelector(".mo").style.setProperty("--mc", HB.col);
-    for (let i = 0; i < 70; i++) { const r = document.createElement("i"); r.style.left = Math.random() * 130 + "%"; r.style.setProperty("--h", (40 + Math.random() * 70) + "px"); r.style.setProperty("--d", (.45 + Math.random() * .4) + "s"); r.style.setProperty("--dl", (-Math.random() * 2) + "s"); d.querySelector(".hbi-rain").append(r); }
-    document.body.append(d);
-    let done = false, wait = null, typing = null; const T = [];
-    const on = c => d.classList.add(c), off = c => d.classList.remove(c), mo = c => d.querySelector(".mo").classList.add(c);
-    const sleep = ms => new Promise(r => { if (!done) T.push(setTimeout(r, ms)); });
-    const who = d.querySelector(".hbi-who"), line = d.querySelector(".hbi-line"), nar = d.querySelector(".hbi-nar");
-    // クリック（またはEnter・スペース）で次へ。打ち途中なら先に全文を出す
-    const tap = () => new Promise(r => { if (done) return; wait = r; on("wait"); });
-    const next = () => { if (done) return; if (typing) { typing(); return; } if (wait) { const r = wait; wait = null; off("wait"); sfx("click"); r(); } };
-    const type = text => new Promise(r => { line.textContent = ""; let j = 0; const A = [...text];
-      const iv = setInterval(() => { line.textContent += A[j++]; if (j >= A.length) fin1(); }, 55);
-      const fin1 = () => { clearInterval(iv); line.textContent = text; typing = null; r(); }; typing = fin1; T.push(iv); });
-    const talk = async (name, text, col, mono) => { on("talk"); who.textContent = name; who.style.setProperty("--wc", col || HB.col); line.classList.toggle("mono", !!mono); await type(text); await tap(); };
-    const key = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } };
-    const fin = now => { if (done) return; done = true; rain.pause(); T.forEach(t => { clearTimeout(t); clearInterval(t); }); removeEventListener("keydown", key); if (now) { d.remove(); res(); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
-    d.addEventListener("click", e => { if (!e.target.closest(".sgi-skip")) next(); });
-    addEventListener("keydown", key);
-    d.querySelector(".sgi-skip").onclick = () => fin(true);
-    (async () => {
-      // 1. 雨の最上階（音楽なし）
-      await sleep(150); on("s1");
-      await sleep(800); on("place"); sgSe("rise", .5);
-      await sleep(2900); off("place"); await sleep(600);
-      await talk(me, "（やっと最上階だ。正直疲れた。）", "#9fb4ff", true);
-      on("kz"); sgShake("s"); sgSe("hit", .5);
-      await talk("案内人", "（っ……、、、）", "#b36bff", true);
-      off("talk"); on("kzout"); await sleep(500);
-      nar.textContent = "全員が息を飲んだ。"; on("nar"); rainFade(2600); await sleep(1200); await tap(); off("nar"); await sleep(500);
-      sgShake("l"); sgFlash("#cfd8ff", .35, .5);
-      await talk(me, "「あれは…！？！？」", "#9fb4ff");
-      // 2. 大広間 → 不滅の神器（ロゴ）→ 神器のアップ「不滅の神器：UNDEAD」
-      off("talk"); sgFlash("#ffffff", .9, .7); sfx("flashD"); sgSe("boom", .6); music(HB.bgm); on("p2");
-      await sleep(2400); on("logo"); sgSe("dark", .9); sfx("heavy"); sgShake("s");
-      await sleep(3600); on("logout"); on("p3");
-      await sleep(300); on("relic"); sfx("power");
-      await sleep(1600); on("title"); sfx("abil");
-      await sleep(3400); on("relicout"); on("titleout"); await sleep(800);
-      // 3. 不滅の王：響鬼、本人登場
-      on("chibi"); sfx("cutin");
-      await sleep(900);
-      await talk("響鬼", "「う、うわぁ……」", "#ff6fbf");
-      on("chibi2");
-      await talk("響鬼", "「マジ？あれ私ですよね💦」", "#ff6fbf");
-      // 4. カットイン
-      off("talk"); on("chibiout"); on("cut"); sgFlash("#ffffff", .85, .5); sfx("flash"); sfx("kyuin"); sgSe("slash", .7);
-      await sleep(2400); on("cutout"); await sleep(500);
-      // 5. 開幕アニメーション（ボスカード → 号令 → 勝利条件）
-      on("p5"); on("boss"); mo("s2"); sgSe("brk", .7); sgFlash(HB.col, .55, .45);
-      await sleep(900); sfx("power");
-      await sleep(1500); mo("glint");
-      await sleep(2300); mo("s3"); sgSe("dark", .8); sfx("heavy"); sgFlash("#fff", .6, .4);
-      await sleep(2600); mo("s4"); sfx("olAnnounce02_1");
-      await sleep(3200); fin();
-    })();
-  });
+  // 演出エンジン（fx/fxplay.js）でブロックの並び（fx/hb_script.js）を再生する
+  for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
+  BGM.pause(); bgmVolume();
+  const host = document.createElement("div"); host.style.cssText = "position:fixed;inset:0;z-index:300"; document.body.append(host);
+  return FX.play(FX_SCRIPTS.hbIntro, { root: host, vars: { player: hbPlayer() },
+    se: (k, v) => { if (k.startsWith("sg:")) sgSe(k.slice(3), v); else sfx(k); },
+    bgm: src => { BGM.pause(); BGM.src = src; BGM.loop = true; bgmWanted = true; bgmVolume(); if (PREF.bgmOn) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } },
+    bgmStop: () => BGM.pause(),
+    vol: () => (PREF.bgmOn === false ? 0 : BGM.volume) }).then(() => host.remove());
 }
 function drIntro() {
   return new Promise(res => {

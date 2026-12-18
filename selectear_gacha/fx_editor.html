@@ -1,0 +1,294 @@
+<title>演出エディタ</title>
+<meta name="claude:search" content="SELECTEAR の開幕アニメーションをブロックを並べて作る演出エディタ。背景・画像・セリフ・効果音・フラッシュ・待ち時間などのブロックを上から順に並べ、プレビューで再生して確認し、保存する。動画編集ソフトやノベルゲームのスクリプトエディタに近い、暗い色のツール画面。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Chakra+Petch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0a14;--panel:#14121f;--panel2:#1c1930;--line:#2d2948;--ink:#ecebf5;--dim:#9a96b8;--acc:#8d7dff;--hot:#ff4fa8;--ok:#58e0a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:#0b0a14f2;border-bottom:1px solid var(--line)}
+.top h1{margin:0 auto 0 0;font:400 22px/1.1 "Zen Antique",serif;letter-spacing:.06em}
+.top h1 small{display:block;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.2em;color:var(--acc)}
+.st{font-size:13px;color:var(--dim)}
+.st.dirty{color:#ffcf5a}.st.ok{color:var(--ok)}.st.err{color:#ff6b7a}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:700}
+.btn:hover{border-color:var(--acc)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#0b0a14}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#0b0a14}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));max-width:1500px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.left{position:sticky;top:76px;align-self:start;display:grid;gap:10px}
+@media(max-width:900px){.left{position:static}}
+.stage{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.stage .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--dim);padding:16px;background:radial-gradient(circle at 50% 40%,#1c1930,#05040a)}
+.stage .idle b{display:block;font:400 26px "Zen Antique",serif;color:var(--ink);margin-bottom:6px}
+.trans{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.trans label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);margin-left:auto}
+.trans input[type=range]{width:110px}
+.tip{margin:0;font-size:13px;color:var(--dim)}
+.tip b{color:var(--ink)}
+.list{display:grid;gap:6px;counter-reset:n}
+.row{border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.row.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.row.now{background:#241f45}
+.rh{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;min-height:46px;cursor:pointer}
+.rh .n{flex:none;width:2.2em;font:600 12px "Chakra Petch",sans-serif;color:var(--dim);text-align:right}
+.rh .ic{flex:none;width:1.6em;text-align:center}
+.rh .nm{flex:none;font-weight:700;font-size:14px}
+.rh .sm{flex:1;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh .k{flex:none;display:flex;gap:4px}
+.ib{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:14px;display:grid;place-items:center}
+.ib:hover{border-color:var(--acc)}
+.cat-scr .rh{border-left:4px solid #5aa2ff}.cat-txt .rh{border-left:4px solid #ffcf5a}.cat-talk .rh{border-left:4px solid var(--hot)}.cat-fx .rh{border-left:4px solid #b78bff}.cat-snd .rh{border-left:4px solid var(--ok)}.cat-time .rh{border-left:4px solid #8a86a8}
+.row{overflow:hidden}
+@media(max-width:600px){.rh{flex-wrap:wrap}.rh .sm{order:5;flex-basis:100%;padding-left:4.4em;white-space:normal}.rh .k{margin-left:auto}.ib{width:34px;height:34px}}
+.ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;padding:10px 12px 14px;border-top:1px solid var(--line);background:var(--panel2)}
+.f{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.f.wide{grid-column:1/-1}
+.f input[type=text],.f select,.f textarea,.f input[type=number]{width:100%;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#0e0c18;font-size:16px;color:var(--ink)}
+.f textarea{min-height:64px;resize:vertical}
+.f .rg{display:flex;align-items:center;gap:8px}.f .rg input{flex:1}.f .rg output{width:3em;text-align:right;color:var(--ink);font:600 13px "Chakra Petch",sans-serif}
+.f .ck{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--ink)}
+.f .pv{display:flex;gap:6px}.f .pv select{flex:1}
+.f input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:#0e0c18;padding:2px}
+.thumb{height:64px;aspect-ratio:16/9;border-radius:6px;background:#000 center/contain no-repeat;border:1px solid var(--line)}
+.add{display:flex;justify-content:center;margin-top:6px}
+.pal{border:1px solid var(--acc);border-radius:12px;background:var(--panel);padding:12px;display:grid;gap:10px}
+.pal h3{margin:0;font-size:13px;color:var(--dim);font-weight:700}
+.pal .g{display:flex;flex-wrap:wrap;gap:6px}
+.pal .g button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:14px}
+.pal .g button:hover{border-color:var(--acc)}
+.help{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);font-size:13px;color:var(--dim)}
+.help summary{cursor:pointer;color:var(--ink);font-weight:700}
+.help ul{margin:8px 0 0;padding-left:1.2em}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<header class="top">
+  <h1><small>SELECTEAR · FX EDITOR</small>演出エディタ</h1>
+  <span class="st" id="st">読み込み中…</span>
+  <button class="btn" id="undo" type="button" disabled>↶ 元に戻す</button>
+  <button class="btn main" id="save" type="button" disabled>保存</button>
+</header>
+
+<main class="wrap">
+  <section class="left">
+    <div class="stage" id="stage"><div class="idle"><div><b id="sname">響鬼 開幕アニメーション</b>▶ を押すとここで再生します</div></div></div>
+    <div class="trans">
+      <button class="btn hot" id="playAll" type="button">▶ 最初から再生</button>
+      <button class="btn" id="playSel" type="button">▶ 選んだブロックから</button>
+      <button class="btn" id="stop" type="button" disabled>■ 止める</button>
+      <label>音量 <input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label>
+    </div>
+    <p class="tip">画面をクリックすると、セリフや「クリックを待つ」が先に進みます。<b>{player}</b> と書くと、ゲームではプレイヤー名に置き換わります。</p>
+    <details class="help">
+      <summary>使い方</summary>
+      <ul>
+        <li>ブロックは上から順番に実行されます。「待つ」を入れないと、次のブロックがすぐに続きます。</li>
+        <li>ブロックをクリックすると中身を編集できます。↑↓で並べ替え、⧉で複製、✕で削除します。</li>
+        <li>「＋ ブロックを追加」は、選んでいるブロックのすぐ下に入ります。</li>
+        <li>「保存」するとこのエディタに残ります。ゲームに入れるときは、Claude に「反映して」と伝えてください。</li>
+        <li>画像は「A〜D」の枠に出します。同じ枠に新しい画像を出すと入れ替わります。</li>
+      </ul>
+    </details>
+    <button class="btn" id="reset" type="button">ゲームの今の版に戻す</button>
+  </section>
+
+  <section>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<script src="fx/fxplay.js"></script>
+<script src="fx/hb_script.js"></script>
+<script src="fx/catalog.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const C = window.FX_CATALOG, T = FX.TYPES, DOC = "scripts/hbIntro";
+const DEFAULT = JSON.parse(JSON.stringify(FX_SCRIPTS.hbIntro));
+let script = JSON.parse(JSON.stringify(DEFAULT)), sel = -1, open = -1, palAt = -1, dirty = false, hist = [], db = null, canSave = false, player = null;
+
+const SEMAP = {}; C.se.forEach(([, rows]) => rows.forEach(r => SEMAP[r[0]] = r));
+const IMGMAP = {}; C.img.forEach(r => IMGMAP[r[0]] = r);
+const CAT = { bg: "scr", bgLook: "scr", rain: "scr", image: "scr", imageJolt: "scr", imageHide: "scr", place: "txt", nar: "txt", title: "txt", textHide: "txt", talk: "talk", talkHide: "talk",
+  cutin: "fx", boss: "fx", glint: "fx", order: "fx", win: "fx", flash: "fx", shake: "fx", se: "snd", bgm: "snd", bgmStop: "snd", loop: "snd", loopStop: "snd", wait: "time", click: "time" };
+const GROUPS = [["画面", ["bg", "bgLook", "rain", "image", "imageJolt", "imageHide"]], ["文字", ["place", "nar", "title", "textHide"]], ["会話", ["talk", "talkHide"]],
+  ["演出", ["flash", "shake", "cutin", "boss", "glint", "order", "win"]], ["音", ["se", "bgm", "bgmStop", "loop", "loopStop"]], ["タイミング", ["wait", "click"]]];
+const NEW = {
+  bg: { img: "img/hb/bg_hall.webp", bright: .75, blur: 0, fx: "fade" }, bgLook: { bright: .4, blur: 2 }, rain: { on: true },
+  image: { slot: "A", img: "img/hb/hibiki_chibi.webp", size: 84, pos: "center", y: "bottom", enter: "pop" }, imageJolt: { slot: "A" }, imageHide: { slot: "A" },
+  place: { small: "PLACE", main: "場所" }, nar: { text: "ナレーション" }, title: { small: "小さい文字", main: "TITLE" }, textHide: { which: "all" },
+  talk: { who: "響鬼", text: "「セリフ」", color: "#ff6fbf", mono: false }, talkHide: {},
+  cutin: { img: "img/hb/hibiki_art.webp", sub: "不滅の王", main: "響鬼", side: "NIGHT CREW", color: "#ff3d9a", sec: 2.4 },
+  boss: { img: "img/hb/card_hibiki.webp", name: "不滅の王 響鬼", rank: "EX", capSmall: "MEMORY BOSS", capMain: "響鬼", capSub: "" }, glint: {}, order: { text: "号令" }, win: { text: "勝利条件", foot: "" },
+  flash: { color: "#ffffff", power: .85, sec: .5 }, shake: { power: "s" },
+  se: { key: "heavy", vol: 1 }, bgm: { file: "bgm_unholy.mp3" }, bgmStop: {}, loop: { file: "se_rain.mp3", vol: 1 }, loopStop: { sec: 2.6 },
+  wait: { sec: 1 }, click: {}
+};
+const opt = (L, v) => L.map(([k, n]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(n)}</option>`).join("");
+const imgOpts = (kinds, v) => opt(C.img.filter(r => kinds.includes(r[2])).map(r => [r[0], r[1]]), v);
+const SLOTS = [["A", "A"], ["B", "B"], ["C", "C"], ["D", "D"]];
+// 各ブロックの入力欄
+const F = {
+  bg: s => [sel_("img", "画像", imgOpts(["bg"], s.img), true), rng("bright", "明るさ", s.bright, 0, 1, .05), rng("blur", "ぼかし", s.blur, 0, 12, 1), sel_("fx", "切り替え方", opt([["fade", "ふわっと"], ["cut", "パッと"]], s.fx))],
+  bgLook: s => [rng("bright", "明るさ", s.bright, 0, 1, .05), rng("blur", "ぼかし", s.blur, 0, 12, 1)],
+  rain: s => [sel_("on", "雨", opt([["true", "降らせる"], ["false", "止める"]], s.on !== false))],
+  image: s => [sel_("slot", "枠", opt(SLOTS, s.slot)), sel_("img", "画像", imgOpts(["pic", "card"], s.img), true), rng("size", "大きさ（画面の高さ%）", s.size, 20, 160, 1),
+    sel_("pos", "横の位置", opt([["left", "左"], ["center", "中央"], ["right", "右"]], s.pos)), sel_("y", "縦の位置", opt([["bottom", "下に立たせる"], ["middle", "真ん中"]], s.y)),
+    sel_("enter", "出かた", opt([["pop", "ポンと跳ねる"], ["fade", "ふわっと"], ["zoom", "ゆっくり寄る"], ["slam", "ドンと現れる"]], s.enter)),
+    sel_("blend", "合成", opt([["normal", "ふつう"], ["screen", "黒を透かす（光る素材向き）"]], s.blend || "normal")), chk("glow", "明滅させる", s.glow)],
+  imageJolt: s => [sel_("slot", "枠", opt(SLOTS, s.slot))],
+  imageHide: s => [sel_("slot", "枠", opt([...SLOTS, ["all", "すべて"]], s.slot))],
+  place: s => [txt("small", "小さい文字（上）", s.small), txt("main", "大きい文字", s.main)],
+  nar: s => [txt("text", "文", s.text, true)],
+  title: s => [txt("small", "小さい文字（上）", s.small), txt("main", "大きい文字", s.main)],
+  textHide: s => [sel_("which", "消す文字", opt([["all", "すべて"], ["place", "場所の文字"], ["nar", "ナレーション"], ["title", "大きなタイトル"]], s.which))],
+  talk: s => [txt("who", "話す人（{player} でプレイヤー名）", s.who), col("color", "名札の色", s.color), area("text", "セリフ", s.text), chk("mono", "心の声（斜めの文字）", s.mono)],
+  talkHide: () => [],
+  cutin: s => [sel_("img", "絵", imgOpts(["pic", "card"], s.img), true), txt("sub", "小さい文字", s.sub), txt("main", "大きい文字", s.main), txt("side", "右の英字", s.side), col("color", "帯の色", s.color), rng("sec", "表示する秒数", s.sec, .5, 6, .1)],
+  boss: s => [sel_("img", "カード画像", imgOpts(["card", "pic"], s.img), true), txt("name", "カードの名前", s.name), txt("rank", "ランク", s.rank), txt("capSmall", "右の小さい英字", s.capSmall), txt("capMain", "右の大きい名前", s.capMain), txt("capSub", "右の説明（空なら非表示）", s.capSub)],
+  glint: () => [], order: s => [txt("text", "号令", s.text)], win: s => [txt("text", "勝利条件", s.text, true), txt("foot", "下の小さい文字", s.foot, true)],
+  flash: s => [col("color", "色", s.color), rng("power", "強さ", s.power, .1, 1, .05), rng("sec", "長さ（秒）", s.sec, .1, 2, .05)],
+  shake: s => [sel_("power", "強さ", opt([["s", "小さく"], ["l", "大きく"]], s.power))],
+  se: s => [seSel(s.key), rng("vol", "音量", s.vol, .1, 1, .05)],
+  bgm: s => [sel_("file", "曲", opt(C.bgm, s.file), true)], bgmStop: () => [],
+  loop: s => [sel_("file", "音", opt(C.loop, s.file)), rng("vol", "音量", s.vol, .1, 1, .05)], loopStop: s => [rng("sec", "消えるまでの秒数", s.sec, 0, 8, .1)],
+  wait: s => [rng("sec", "秒数", s.sec, .1, 10, .1)], click: () => []
+};
+function sel_(k, l, o, w) { return `<label class="f${w ? " wide" : ""}">${l}<select data-k="${k}">${o}</select></label>`; }
+function txt(k, l, v, w) { return `<label class="f${w ? " wide" : ""}">${l}<input type="text" data-k="${k}" value="${esc(v)}"></label>`; }
+function area(k, l, v) { return `<label class="f wide">${l}<textarea data-k="${k}">${esc(v)}</textarea></label>`; }
+function col(k, l, v) { return `<label class="f">${l}<input type="color" data-k="${k}" value="${esc(v || "#ffffff")}"></label>`; }
+function chk(k, l, v) { return `<label class="f"><span class="ck"><input type="checkbox" data-k="${k}"${v ? " checked" : ""}> ${l}</span></label>`; }
+function rng(k, l, v, a, b, st) { v = v ?? a; return `<label class="f">${l}<span class="rg"><input type="range" data-k="${k}" data-num min="${a}" max="${b}" step="${st}" value="${v}"><output>${v}</output></span></label>`; }
+function seSel(v) { return `<label class="f wide">効果音<span class="pv"><select data-k="key">${C.se.map(([g, rows]) => `<optgroup label="${esc(g)}">${opt(rows.map(r => [r[0], r[1]]), v)}</optgroup>`).join("")}</select><button type="button" class="ib" data-try title="試聴">▶</button></span></label>`; }
+
+function summary(s) {
+  const n = x => (x ?? "").toString();
+  switch (s.t) {
+    case "bg": return (IMGMAP[s.img] || [, s.img])[1] + (s.fx === "cut" ? "・パッと" : "");
+    case "bgLook": return `明るさ ${s.bright} ・ ぼかし ${s.blur}`;
+    case "rain": return s.on === false ? "止める" : "降らせる";
+    case "image": return `枠${s.slot}：${(IMGMAP[s.img] || [, s.img])[1]}`;
+    case "imageJolt": case "imageHide": return s.slot === "all" ? "すべて" : "枠" + s.slot;
+    case "place": case "title": return `${n(s.small)} ／ ${n(s.main)}`;
+    case "nar": case "order": return n(s.text);
+    case "win": return n(s.text);
+    case "textHide": return { all: "すべて", place: "場所の文字", nar: "ナレーション", title: "大きなタイトル" }[s.which] || "";
+    case "talk": return `${n(s.who)}：${n(s.text)}`;
+    case "cutin": return `${n(s.sub)} ${n(s.main)}`;
+    case "boss": return n(s.name);
+    case "se": return (SEMAP[s.key] || [, s.key])[1];
+    case "bgm": return (C.bgm.find(r => r[0] === s.file) || [, s.file])[1];
+    case "loop": return (C.loop.find(r => r[0] === s.file) || [, s.file])[1];
+    case "loopStop": return `${s.sec} 秒で消す`;
+    case "flash": return `強さ ${s.power} ・ ${s.sec} 秒`;
+    case "shake": return s.power === "l" ? "大きく" : "小さく";
+    case "wait": return `${s.sec} 秒`;
+    default: return "";
+  }
+}
+function render() {
+  const L = script.steps;
+  $("list").innerHTML = L.map((s, i) => { const t = T[s.t] || { name: s.t, icon: "?" };
+    return `<div class="row cat-${CAT[s.t] || "time"}${i === sel ? " sel" : ""}" data-i="${i}">
+      <div class="rh" data-open="${i}"><span class="n">${i + 1}</span><span class="ic" aria-hidden="true">${t.icon}</span><span class="nm">${esc(t.name)}</span><span class="sm">${esc(summary(s))}</span>
+      <span class="k"><button type="button" class="ib" data-act="up" title="上へ">↑</button><button type="button" class="ib" data-act="down" title="下へ">↓</button><button type="button" class="ib" data-act="dup" title="複製">⧉</button><button type="button" class="ib" data-act="del" title="削除">✕</button></span></div>
+      ${i === open ? `<div class="ed">${(F[s.t] || (() => []))(s).join("") || `<p class="tip">設定はありません。</p>`}</div>` : ""}
+      ${i === palAt ? palette() : ""}</div>`; }).join("") + (palAt === L.length ? palette() : "") +
+    `<div class="add"><button class="btn" type="button" data-addend>＋ ブロックを追加${sel >= 0 ? `（${sel + 1} の下）` : "（最後）"}</button></div>`;
+}
+function palette() { return `<div class="pal"><h3>追加するブロックを選んでください</h3>${GROUPS.map(([g, ks]) => `<div><h3>${g}</h3><div class="g">${ks.map(k => `<button type="button" data-new="${k}">${T[k].icon} ${esc(T[k].name)}</button>`).join("")}</div></div>`).join("")}<div class="g"><button type="button" data-cancel>やめる</button></div></div>`; }
+
+function snap() { hist.push(JSON.stringify(script.steps)); if (hist.length > 60) hist.shift(); $("undo").disabled = false; }
+function mark() { dirty = true; status(); }
+function status(msg, cls) { const st = $("st"); if (msg) { st.textContent = msg; st.className = "st " + (cls || ""); return; }
+  st.textContent = dirty ? "未保存の変更があります" : "保存済み"; st.className = "st " + (dirty ? "dirty" : "ok"); $("save").disabled = !dirty || !canSave; }
+
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button"), L = script.steps;
+  if (b && b.dataset.new) { snap(); const at = palAt; const s = Object.assign({ t: b.dataset.new }, JSON.parse(JSON.stringify(NEW[b.dataset.new]))); if (s.t === "image" && IMGMAP[s.img]) s.aspect = IMGMAP[s.img][3];
+    L.splice(at, 0, s); sel = open = at; palAt = -1; mark(); render(); return; }
+  if (b && b.hasAttribute("data-cancel")) { palAt = -1; render(); return; }
+  if (b && b.hasAttribute("data-addend")) { palAt = sel >= 0 ? sel + 1 : L.length; render(); return; }
+  if (b && b.hasAttribute("data-try")) { const k = b.closest(".f").querySelector("select").value; playSe(k, 1); return; }
+  const row = e.target.closest(".row"); if (!row) return; const i = +row.dataset.i;
+  if (b && b.dataset.act) { const a = b.dataset.act; snap();
+    if (a === "up" && i > 0) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; sel = open = i - 1; }
+    else if (a === "down" && i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; sel = open = i + 1; }
+    else if (a === "dup") { L.splice(i + 1, 0, JSON.parse(JSON.stringify(L[i]))); sel = open = i + 1; }
+    else if (a === "del") { L.splice(i, 1); sel = Math.min(i, L.length - 1); open = -1; }
+    else { hist.pop(); return; }
+    palAt = -1; mark(); render(); return; }
+  if (e.target.closest(".rh")) { sel = i; open = open === i ? -1 : i; palAt = -1; render(); }
+});
+let typingSnap = false;
+$("list").addEventListener("input", e => {
+  const el = e.target, k = el.dataset.k; if (!k) return; const i = +el.closest(".row").dataset.i, s = script.steps[i];
+  if (!typingSnap) { snap(); typingSnap = true; }
+  let v = el.type === "checkbox" ? el.checked : el.value;
+  if (el.hasAttribute("data-num")) { v = +v; const o = el.parentNode.querySelector("output"); if (o) o.textContent = v; }
+  if (k === "on") v = v === "true";
+  s[k] = v;
+  if (k === "img" && IMGMAP[v]) s.aspect = IMGMAP[v][3];
+  const sm = el.closest(".row").querySelector(".sm"); if (sm) sm.textContent = summary(s);
+  mark();
+});
+$("list").addEventListener("change", () => { typingSnap = false; });
+$("undo").onclick = () => { if (!hist.length) return; script.steps = JSON.parse(hist.pop()); $("undo").disabled = !hist.length; open = -1; palAt = -1; mark(); render(); };
+$("reset").onclick = () => { snap(); script = JSON.parse(JSON.stringify(DEFAULT)); sel = open = palAt = -1; mark(); render(); status("ゲームの今の版を読み込みました（まだ保存していません）", "dirty"); };
+
+// 音
+let bgmA = null; const live = [];
+const vol = () => +$("vol").value;
+function playSe(k, v) { const r = SEMAP[k]; if (!r) return; const a = new Audio(r[2]); a.volume = Math.min(1, vol() * (v || 1)); live.push(a); a.play().catch(() => {}); }
+function stopSound() { if (bgmA) { bgmA.pause(); bgmA = null; } live.splice(0).forEach(a => a.pause()); }
+// 再生
+let playing = null;
+function play(from) {
+  stopPlay(); const st = $("stage"); st.querySelector(".idle").hidden = true;
+  $("stop").disabled = false;
+  playing = FX.play(script, { root: st, from, vars: { player: player || "あなた" }, skip: false,
+    se: (k, v) => { if (k === "click") return; playSe(k, v); },
+    bgm: f => { if (bgmA) bgmA.pause(); bgmA = new Audio(f); bgmA.loop = true; bgmA.volume = vol() * .8; bgmA.play().catch(() => {}); },
+    bgmStop: () => { if (bgmA) { bgmA.pause(); bgmA = null; } },
+    vol: () => vol() * .8,
+    onStep: i => { document.querySelectorAll(".row.now").forEach(r => r.classList.remove("now")); const r = document.querySelector(`.row[data-i="${i}"]`); if (r) { r.classList.add("now"); r.scrollIntoView({ block: "nearest" }); } } });
+  const mine = playing; playing.then(() => { if (playing === mine) endPlay(); });
+}
+function stopPlay() { const fx = $("stage").querySelector(".fx"); if (fx && fx.fxStop) fx.fxStop(); stopSound(); }
+function endPlay() { playing = null; stopSound(); $("stage").querySelector(".idle").hidden = false; $("stop").disabled = true; document.querySelectorAll(".row.now").forEach(r => r.classList.remove("now")); }
+$("playAll").onclick = () => play(0);
+$("playSel").onclick = () => play(Math.max(0, sel));
+$("stop").onclick = () => { stopPlay(); endPlay(); };
+
+// 保存（このエディタのデータベース）
+$("save").onclick = async () => {
+  if (!db) return; $("save").disabled = true; status("保存中…");
+  try { await db.doc(DOC).set({ name: script.name || "響鬼 開幕アニメーション", color: script.color || "#8d7dff", steps: JSON.stringify(script.steps), savedAt: new Date().toLocaleString("ja-JP") });
+    dirty = false; status(); status("保存しました。ゲームに入れるときは Claude に「反映して」と伝えてください", "ok"); }
+  catch (e) { status("保存できませんでした（" + (e && e.code || "エラー") + "）", "err"); $("save").disabled = false; }
+};
+addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+render(); status("読み込み中…");
+(async () => {
+  const timer = setTimeout(() => { if (!db) status("保存先につながりません。編集と再生はできます", "err"); }, 10000);
+  try { db = window.claude && await window.claude.use("db"); } catch { db = null; }
+  clearTimeout(timer);
+  if (!db) { status("保存先につながりません。編集と再生はできます", "err"); return; }
+  try { const snapD = await db.doc(DOC).get();
+    if (snapD.exists) { const d = snapD.data(); const steps = JSON.parse(d.steps || "[]"); if (Array.isArray(steps) && steps.length && !dirty) { script = { name: d.name, color: d.color, steps: JSON.parse(JSON.stringify(steps)) }; render(); } }
+    canSave = true; dirty ? status() : status(snapD.exists ? "保存済みの版を読み込みました" : "まだ保存していません（ゲームの今の版を表示中）", "ok");
+  } catch (e) { status("読み込めませんでした（" + (e && e.code || "エラー") + "）", "err"); }
+})();
+}
+</script>
