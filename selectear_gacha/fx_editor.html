@@ -143,7 +143,7 @@ const F = {
   rain: s => [sel_("on", "雨", opt([["true", "降らせる"], ["false", "止める"]], s.on !== false))],
   image: s => [sel_("slot", "枠", opt(SLOTS, s.slot)), sel_("img", "画像", imgOpts(["pic", "card"], s.img), true), rng("size", "大きさ（画面の高さ%）", s.size, 20, 160, 1),
     sel_("pos", "横の位置", opt([["left", "左"], ["center", "中央"], ["right", "右"]], s.pos)), sel_("y", "縦の位置", opt([["bottom", "下に立たせる"], ["middle", "真ん中"]], s.y)),
-    sel_("enter", "出かた", opt([["pop", "ポンと跳ねる"], ["fade", "ふわっと"], ["zoom", "ゆっくり寄る"], ["slam", "ドンと現れる"]], s.enter)),
+    sel_("enter", "出かた", opt([["pop", "ポンと跳ねる"], ["fade", "ふわっと"], ["zoom", "ゆっくり寄る"], ["slam", "ドンと現れる"], ["approach", "全体から迫ってくる"]], s.enter)),
     sel_("blend", "合成", opt([["normal", "ふつう"], ["screen", "黒を透かす（光る素材向き）"]], s.blend || "normal")), chk("glow", "明滅させる", s.glow)],
   imageJolt: s => [sel_("slot", "枠", opt(SLOTS, s.slot))],
   imageHide: s => [sel_("slot", "枠", opt([...SLOTS, ["all", "すべて"]], s.slot))],

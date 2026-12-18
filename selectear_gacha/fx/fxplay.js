@@ -29,6 +29,9 @@
 .fx-img.in-pop { animation: fxPop .5s cubic-bezier(.2, 1.5, .4, 1) forwards; }
 .fx-img.in-fade { opacity: 1; transition: opacity 1s; }
 .fx-img.in-zoom { opacity: 1; scale: 1.08; transition: opacity 1s, scale 7s ease-out; }
+.fx-img.in-approach { animation: fxApproach var(--zd, 5s) cubic-bezier(.55, 0, .85, .5) forwards; }
+.fx-img.in-approach.glow { animation: fxApproach var(--zd, 5s) cubic-bezier(.55, 0, .85, .5) forwards, fxGlow 2.4s ease-in-out infinite; }
+@keyframes fxApproach { 0% { opacity: 0; scale: .72; } 8% { opacity: 1; } 100% { opacity: 1; scale: 1.45; } }
 .fx-img.in-slam { animation: fxSlam .7s cubic-bezier(.2, .9, .3, 1.1) forwards; }
 .fx-img.in-zoom.glow, .fx-img.in-fade.glow { animation: fxGlow 2.4s ease-in-out infinite; }
 .fx-img.jolt { animation: fxPop .01s forwards, fxJolt .45s ease-out 2; opacity: 1; }
@@ -62,8 +65,8 @@
 .fx-cut .band { position: absolute; left: -10%; right: -10%; top: 50%; height: min(46cqh, 300px); translate: 0 -50%; rotate: -6deg; background: linear-gradient(90deg, #1b1060, var(--cc) 50%, #2238ff); clip-path: inset(0 100% 0 0); box-shadow: 0 0 40px color-mix(in srgb, var(--cc) 55%, transparent); }
 .fx-cut .band::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(110deg, #fff1 0 2px, transparent 2px 22px); }
 .fx-cut .art { position: absolute; left: 50%; top: 50%; height: min(96cqh, 720px); aspect-ratio: 760 / 1058; translate: -50% -50%; background: center / contain no-repeat; opacity: 0; transform: translateX(60cqw); filter: drop-shadow(0 0 22px var(--cc)); }
-.fx-cut b { position: absolute; left: 8cqw; top: 50%; translate: 0 -50%; font: 400 clamp(32px, 9cqw, 96px)/1 var(--font-display); letter-spacing: .14em; color: #fff; text-shadow: 0 0 20px var(--cc), 4px 4px 0 #000; opacity: 0; transform: translateX(-40px); writing-mode: vertical-rl; }
-.fx-cut b em { font-style: normal; font-size: .36em; letter-spacing: .5em; margin-left: .3em; color: #ffd0ec; text-shadow: 0 0 10px var(--cc), 2px 2px 0 #000; }
+.fx-cut b { position: absolute; left: 4cqw; top: 50%; translate: 0 -50%; font: 400 clamp(28px, 6.2cqw, 84px)/1 var(--font-display); letter-spacing: .1em; color: #fff; text-shadow: 0 0 20px var(--cc), 4px 4px 0 #000; opacity: 0; transform: translateX(-40px); white-space: nowrap; z-index: 2; }
+.fx-cut b em { font-style: normal; font-size: .5em; letter-spacing: .2em; margin-right: .35em; vertical-align: .25em; color: #ffd0ec; text-shadow: 0 0 10px var(--cc), 2px 2px 0 #000; }
 .fx-cut small { position: absolute; right: 8cqw; top: 50%; translate: 0 -50%; font: 800 clamp(11px, 2cqw, 18px) var(--font-num); letter-spacing: .5em; color: #fff; writing-mode: vertical-rl; opacity: 0; }
 .fx-cut.on .band { clip-path: inset(0 0 0 0); transition: clip-path .35s cubic-bezier(.6, 0, .2, 1); }
 .fx-cut.on .art { opacity: 1; transform: none; transition: opacity .2s .2s, transform .45s .2s cubic-bezier(.2, .9, .3, 1); }
