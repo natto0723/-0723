@@ -528,7 +528,7 @@ body.p005 [data-holo="dev"], body.p005 [data-g="dev"] { display: none !important
 .ms-slot .nm small { font: 700 10px var(--font-body); color: var(--tc); } .ms-slot .nm b { font: 900 clamp(12px, 1.6vw, 18px) var(--font-body); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ms-slot:not(.on) .nm b { color: rgba(255, 255, 255, .45); font-size: 12px; }
 .ms-slot.on:hover::after { box-shadow: inset 0 0 0 3px #fff, inset 0 -60px 60px -30px color-mix(in srgb, var(--tc) 60%, transparent); }
-.ms-slot.pop { animation: msPop .45s cubic-bezier(.2, 1.4, .3, 1); }
+.ms-slot.slpop { animation: msPop .45s cubic-bezier(.2, 1.4, .3, 1); }
 @keyframes msPop { 0% { transform: translateY(30px) scale(.92); filter: brightness(3); } 100% { transform: none; filter: none; } }
 .ms-chal { position: absolute; z-index: 10; inset: 0; border: 0; padding: 0; background: rgba(4, 2, 8, .3); display: grid; place-items: center; cursor: pointer; pointer-events: none; }
 .ms-chal .band { pointer-events: auto; }
@@ -2680,7 +2680,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       if (at >= 0) { memTeam.splice(at, 1); se("tap"); paintSel(); return; }   // tap again = take back (no duplicates)
       if (memTeam.length >= TS()) memTeam[TS() - 1] = id; else memTeam.push(id);
       se(memTeam.length === TS() ? "attr" : "decide"); buzz(20); paintSel();
-      const sl = $("msSlots").querySelectorAll(".ms-slot")[Math.min(memTeam.length, TS()) - 1]; if (sl) retrig(sl, "pop");
+      const sl = $("msSlots").querySelectorAll(".ms-slot")[Math.min(memTeam.length, TS()) - 1]; if (sl) retrig(sl, "slpop");
     });
     $("msSlots").querySelectorAll("[data-sl]").forEach(b => b.onclick = () => { memTeam.splice(+b.dataset.sl, 1); se("tap"); paintSel(); });
     const ch = $("msChal"), was = !ch.hidden; ch.hidden = !full;
