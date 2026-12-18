@@ -1337,10 +1337,6 @@ body.dr.sh-s #app { animation: sgShakeS .32s linear; } body.dr.sh-l #app { anima
 .hbi.chibi .hbi-chibi { animation: hbPop .5s cubic-bezier(.2, 1.5, .4, 1) forwards; }
 .hbi.chibi2 .hbi-chibi { animation: hbPop .5s forwards, hbJolt .45s ease-out 2; }
 .hbi.chibiout .hbi-chibi { opacity: 0; transition: opacity .4s; animation: none; }
-.hbi-king { position: absolute; left: 0; right: 0; top: 7%; margin: 0; width: 100%; justify-self: stretch; text-align: center; pointer-events: none; z-index: 3; opacity: 0; transform: translateY(-14px); transition: opacity .6s, transform .6s; }
-.hbi-king small { display: block; font: 800 clamp(12px, 2vw, 18px) var(--font-display); letter-spacing: .8em; color: #ffd0ec; text-shadow: 0 0 10px #ff4fa8, 0 2px 0 #000, 0 0 2px #000; }
-.hbi-king span { display: block; font: 400 clamp(34px, 7vw, 72px)/1.05 var(--font-display); letter-spacing: .2em; color: #fff; -webkit-text-stroke: 2px #3a0a3a; paint-order: stroke fill; text-shadow: 3px 3px 0 #000, 0 0 26px #ff4fa8, 0 0 60px #7d6bff; }
-.hbi.king .hbi-king { opacity: 1; transform: none; }
 .hbi-next { position: absolute; right: 18px; bottom: 8px; font-style: normal; font-size: 13px; color: var(--mc); opacity: 0; }
 .hbi.wait .hbi-next { opacity: 1; animation: dot 1s infinite; }
 .hbi { cursor: pointer; }
@@ -1349,6 +1345,7 @@ body.dr.sh-s #app { animation: sgShakeS .32s linear; } body.dr.sh-l #app { anima
 .hbi-cut .band::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(110deg, #fff1 0 2px, transparent 2px 22px); }
 .hbi-cut .art { position: absolute; left: 50%; top: 50%; height: min(96vh, 720px); aspect-ratio: 760 / 1058; translate: -50% -50%; background: url(img/hb/hibiki_art.webp) center / contain no-repeat; opacity: 0; transform: translateX(60vw); filter: drop-shadow(0 0 22px #ff4fa8); }
 .hbi-cut b { position: absolute; left: 8vw; top: 50%; translate: 0 -50%; font: 400 clamp(40px, 9vw, 96px)/1 var(--font-display); letter-spacing: .14em; color: #fff; text-shadow: 0 0 20px #ff3d9a, 4px 4px 0 #000; opacity: 0; transform: translateX(-40px); writing-mode: vertical-rl; }
+.hbi-cut b em { font-style: normal; font-size: .36em; letter-spacing: .5em; margin-left: .3em; color: #ffd0ec; text-shadow: 0 0 10px #ff3d9a, 2px 2px 0 #000; }
 .hbi-cut small { position: absolute; right: 8vw; top: 50%; translate: 0 -50%; font: 800 clamp(12px, 2vw, 18px) var(--font-num); letter-spacing: .5em; color: #fff; writing-mode: vertical-rl; opacity: 0; }
 .hbi.cut .hbi-cut .band { clip-path: inset(0 0 0 0); transition: clip-path .35s cubic-bezier(.6, 0, .2, 1); }
 .hbi.cut .hbi-cut .art { opacity: 1; transform: none; transition: opacity .2s .2s, transform .45s .2s cubic-bezier(.2, .9, .3, 1); }
@@ -5613,7 +5610,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 152, HOLD_EVERY = 3;
+const BUILD = 153, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -7237,20 +7234,23 @@ function drMixFx(e) {   // 2枚のカードが重なって1枚になる
 /* 戦闘前アニメーション（5秒・SEなし）：台詞 → フェード → 指令 */
 /* ドラえもん：日常（はい/いいえ）→ 暗転 → グランドゼロクラス「全力で戦え」 */
 /* ナイトクルー（響鬼）の開幕。バトルはまだ無いので、開発者モードの［演出］から確認する */
-const HB = { bgm: "bgm_unholy.mp3", card: "img/hb/card_hibiki.webp", order: "鬼退治", win: "響鬼を撃破で勝利（仮）", col: "#8d7dff" };
+const HB = { bgm: "bgm_unholy.mp3", rain: "se_rain.mp3", card: "img/hb/card_hibiki.webp", order: "鬼退治", win: "響鬼を撃破で勝利（仮）", col: "#8d7dff" };
 const hbPlayer = () => { try { const n = JSON.parse(localStorage.getItem("selectearSlot") || "null") || "001"; return ((JSON.parse(localStorage.getItem("selectearProfile") || "{}") || {})[n] || {}).name?.trim() || "あなた"; } catch { return "あなた"; } };
 function hbIntro() {
   return new Promise(res => {
     for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
     const music = src => { BGM.pause(); BGM.src = src; BGM.loop = true; bgmWanted = true; bgmVolume(); if (PREF.bgmOn) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } };
-    BGM.pause();   // 階段の場面は音楽なし（雨音の素材が届いたらここで流す）
+    BGM.pause();   // 階段の場面は音楽なし、雨音だけ（「全員が息を飲んだ。」でフェードアウト）
+    const rain = mkAudio(); rain.src = HB.rain; rain.loop = true; bgmVolume(); const rainVol = PREF.bgmOn === false ? 0 : BGM.volume; rain.volume = rainVol;
+    if (rainVol) { const p = rain.play(); if (p && p.catch) p.catch(() => {}); }
+    const rainFade = ms => { const t0 = performance.now(); const f = () => { if (rain.paused) return; const k = Math.min(1, (performance.now() - t0) / ms); rain.volume = rainVol * (1 - k); if (k < 1) requestAnimationFrame(f); else rain.pause(); }; requestAnimationFrame(f); };
     const me = hbPlayer(), d = document.createElement("div"); d.className = "wzi hbi";
     d.innerHTML = `<div class="hbi-bg a"></div><div class="hbi-bg b"></div><div class="hbi-rain"></div><div class="hbi-vig"></div>
       <div class="hbi-place"><small>UNDEAD SIGNAL</small><b>最上階</b></div>
       <div class="hbi-kz"></div><div class="hbi-relic"></div><div class="hbi-logo" role="img" aria-label="不滅の神器 UNDEAD"></div><div class="hbi-chibi"></div>
-      <p class="hbi-title"><small>不滅の神器</small><span>UNDEAD</span></p><p class="hbi-king"><small>不滅の王</small><span>響鬼</span></p><p class="hbi-nar"></p>
+      <p class="hbi-title"><small>不滅の神器</small><span>UNDEAD</span></p><p class="hbi-nar"></p>
       <div class="hbi-talk"><span class="hbi-who"></span><p class="hbi-line"></p><i class="hbi-next">▼</i></div>
-      <div class="hbi-cut"><i class="band"></i><i class="art"></i><b>響鬼</b><small>NIGHT CREW</small></div>
+      <div class="hbi-cut"><i class="band"></i><i class="art"></i><b><em>不滅の王</em>響鬼</b><small>NIGHT CREW</small></div>
       <div class="wzi mo"><div class="mo-vig"></div>
         <div class="mo-stage"><div class="mo-rays"></div><div class="mo-card"><div class="mo-art" style="background-image:url(${HB.card})"></div><i class="mo-glint"></i><span class="mo-rank">EX</span><div class="mo-plate"><small>BOSS</small><b>不滅の王 響鬼</b></div><span class="mo-hp">HP ???</span></div>
           <div class="mo-cap"><small>MEMORY BOSS</small><b>響鬼</b><span>[ability] スペシャルゲージ</span></div></div>
@@ -7272,7 +7272,7 @@ function hbIntro() {
       const fin1 = () => { clearInterval(iv); line.textContent = text; typing = null; r(); }; typing = fin1; T.push(iv); });
     const talk = async (name, text, col, mono) => { on("talk"); who.textContent = name; who.style.setProperty("--wc", col || HB.col); line.classList.toggle("mono", !!mono); await type(text); await tap(); };
     const key = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } };
-    const fin = now => { if (done) return; done = true; T.forEach(t => { clearTimeout(t); clearInterval(t); }); removeEventListener("keydown", key); if (now) { d.remove(); res(); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
+    const fin = now => { if (done) return; done = true; rain.pause(); T.forEach(t => { clearTimeout(t); clearInterval(t); }); removeEventListener("keydown", key); if (now) { d.remove(); res(); return; } d.classList.add("out"); setTimeout(() => { d.remove(); res(); }, 500); };
     d.addEventListener("click", e => { if (!e.target.closest(".sgi-skip")) next(); });
     addEventListener("keydown", key);
     d.querySelector(".sgi-skip").onclick = () => fin(true);
@@ -7285,7 +7285,7 @@ function hbIntro() {
       on("kz"); sgShake("s"); sgSe("hit", .5);
       await talk("案内人", "（っ……、、、）", "#b36bff", true);
       off("talk"); on("kzout"); await sleep(500);
-      nar.textContent = "全員が息を飲んだ。"; on("nar"); await sleep(1200); await tap(); off("nar"); await sleep(500);
+      nar.textContent = "全員が息を飲んだ。"; on("nar"); rainFade(2600); await sleep(1200); await tap(); off("nar"); await sleep(500);
       sgShake("l"); sgFlash("#cfd8ff", .35, .5);
       await talk(me, "「あれは…！？！？」", "#9fb4ff");
       // 2. 大広間 → 不滅の神器（ロゴ）→ 神器のアップ「不滅の神器：UNDEAD」
@@ -7296,13 +7296,13 @@ function hbIntro() {
       await sleep(1600); on("title"); sfx("abil");
       await sleep(3400); on("relicout"); on("titleout"); await sleep(800);
       // 3. 不滅の王：響鬼、本人登場
-      on("chibi"); on("king"); sfx("cutin");
+      on("chibi"); sfx("cutin");
       await sleep(900);
       await talk("響鬼", "「う、うわぁ……」", "#ff6fbf");
       on("chibi2");
       await talk("響鬼", "「マジ？あれ私ですよね💦」", "#ff6fbf");
       // 4. カットイン
-      off("talk"); on("chibiout"); off("king"); on("cut"); sfx("kyuin"); sgSe("slash", .7);
+      off("talk"); on("chibiout"); on("cut"); sfx("kyuin"); sgSe("slash", .7);
       await sleep(2400); on("cutout"); await sleep(500);
       // 5. 開幕アニメーション（ボスカード → 号令 → 勝利条件）
       on("p5"); on("boss"); mo("s2"); sgSe("brk", .7); sgFlash(HB.col, .55, .45);
