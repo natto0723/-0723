@@ -2140,8 +2140,8 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
   <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>音量は ⚙ 設定で</span></div>
 </div>
 
-<script src="fx/fxplay.js?v=164"></script>
-<script src="fx/hb_script.js?v=164"></script>
+<script src="fx/fxplay.js?v=165"></script>
+<script src="fx/hb_script.js?v=165"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2285,6 +2285,29 @@ Object.assign(CH, {
     sk: [{ n: "ひらりマント", c: 2, tg: "none", t: "次の自分のターンまで、受けるダメージを完全に反射する" }, { n: "ラジコン戦車", c: 2, tg: "none", t: "ランダムな敵に1ダメージを2回" },
       { n: "ママ〜！", c: 1, tg: "none", t: "自分を2回復" }, { n: "最新ゲーム自慢", c: 1, tg: "enemy", t: "敵1人を弱体化1" }] }
 });
+// 夜行狩り（5:5）：カインド・彩羽・響鬼・実優・ワタゲ。全滅すると覚醒した姿（_a）で復活する
+Object.assign(CH, {
+  hibiki: { name: "響鬼", short: "響鬼", rank: "S", hp: 13, ab: { n: "スペシャルゲージ", k: "passive", t: "夜行の誰かがダメージを受けるたびにゲージ+1（最大10）。10になると、次の響鬼の攻撃が2倍" },
+    sk: [{ n: "丑三つ鬼哭", c: 3, tg: "enemy", t: "敵1人に4ダメージ" }, { n: "月蝕の爪", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }, { n: "百鬼夜行", c: 2, tg: "none", t: "ランダムな敵に1ダメージを3回" }, { n: "夜の帳", c: 1, tg: "none", t: "自分に回避" }] },
+  iroha: { name: "彩羽", short: "彩羽", rank: "A", hp: 10, ab: { n: "月下の祈り", k: "start", t: "ターン開始時、HPの割合がいちばん低い仲間を1回復し、状態異常を1つ消す" },
+    sk: [{ n: "子守唄", c: 3, tg: "none", t: "仲間全員を2回復し、状態異常を1つずつ消す" }, { n: "月光の繭", c: 2, tg: "ally", t: "仲間1人に装甲2＋1回復" }, { n: "夜露", c: 1, tg: "ally", t: "仲間1人を2回復" }, { n: "眠り歌", c: 2, tg: "enemy", t: "敵1人を眠らせる" }] },
+  miyu: { name: "実優", short: "実優", rank: "A", hp: 9, ab: { n: "深夜配信", k: "start", t: "ターン開始時、投げ銭として相手の◆を1奪う" },
+    sk: [{ n: "炎上", c: 3, tg: "enemy", t: "敵1人に2ダメージ＋毒" }, { n: "切り抜き", c: 2, tg: "none", t: "敵全員に1ダメージ" }, { n: "ミュート", c: 2, tg: "enemy", t: "敵1人のskillを1ラウンド封印" }, { n: "枠閉じ", c: 1, tg: "none", t: "自分に回避" }] },
+  kind: { name: "カインド", short: "カインド", rank: "A", hp: 12, ab: { n: "カレーを作ります。", k: "start", t: "ターン開始時、鍋+1。鍋が3になると夜食のカレーが完成し、敵全員に3ダメージ＋毒（鍋は0に戻る）" },
+    sk: [{ n: "隠し味はチョコ", c: 3, tg: "enemy", t: "敵1人に5ダメージ＋弱体化2" }, { n: "ルーが足りない", c: 2, tg: "enemy", t: "敵1人に3ダメージ＋拘束" }, { n: "福神漬けは別皿", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋毒。毒がある敵には+2" }, { n: "洗い物は明日", c: 1, tg: "enemy", t: "敵1人に2ダメージ" }] },
+  watage: { name: "ワタゲ", short: "ワタゲ", rank: "A", hp: 10, ab: { n: "夜更かしの綿毛", k: "start", t: "ターン開始時、ランダムな敵1人に1ダメージ（毒のある敵には+1）" },
+    sk: [{ n: "綿毛の夜", c: 3, tg: "none", t: "敵全員に1ダメージ＋毒" }, { n: "ねえ、起きてる？", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋混乱" }, { n: "笑う月", c: 2, tg: "enemy", t: "自分に2ダメージ、敵1人に4ダメージ" }, { n: "眠らない", c: 1, tg: "none", t: "自分に回避" }] },
+  hibiki_a: { name: "響鬼・覚醒", short: "響鬼", rank: "S", hp: 16, ab: { n: "不滅の神器", k: "start", t: "ターン開始時、ゲージ+3。10になると「UNDEAD」で敵全員に4ダメージ（ゲージは0に戻る）。1試合1回、HP1で耐える" },
+    sk: [{ n: "鬼哭・丑三つ", c: 3, tg: "enemy", t: "敵1人に6ダメージ" }, { n: "血月の爪", c: 2, tg: "enemy", t: "敵1人に3ダメージ＋弱体化2" }, { n: "百鬼夜行・極", c: 2, tg: "none", t: "ランダムな敵に1ダメージを5回" }, { n: "常夜の帳", c: 1, tg: "none", t: "自分に回避＋ゲージ+2" }] },
+  iroha_a: { name: "彩羽・覚醒", short: "彩羽", rank: "S", hp: 12, ab: { n: "明けない夜の祈り", k: "start", t: "ターン開始時、仲間全員を1回復。1試合1回、ロストした仲間1人をHP3で起こす" },
+    sk: [{ n: "永い子守唄", c: 3, tg: "none", t: "仲間全員を3回復し、状態異常を全部消す" }, { n: "紅月の繭", c: 2, tg: "ally", t: "仲間1人に装甲3＋2回復" }, { n: "夜露の雫", c: 1, tg: "ally", t: "仲間1人を3回復" }, { n: "眠り歌・深", c: 2, tg: "none", t: "ランダムな敵2人を眠らせる" }] },
+  miyu_a: { name: "実優・覚醒", short: "実優", rank: "S", hp: 11, ab: { n: "朝まで耐久配信", k: "start", t: "ターン開始時、相手の◆を2奪う。奪えなかった分だけ敵全員に1ダメージ" },
+    sk: [{ n: "大炎上", c: 3, tg: "none", t: "敵全員に2ダメージ＋毒" }, { n: "トレンド入り", c: 2, tg: "none", t: "敵全員に1ダメージを2回" }, { n: "垢BAN", c: 2, tg: "enemy", t: "敵1人のskillとabilityを2ラウンド封印" }, { n: "寝落ち配信", c: 1, tg: "none", t: "自分に回避＋1回復" }] },
+  kind_a: { name: "カインド・覚醒", short: "カインド", rank: "S", hp: 15, ab: { n: "カレーを作ります。", k: "start", t: "（二日目）ターン開始時、鍋+2。鍋が3以上で完成し、敵全員に4ダメージ＋毒＋弱体化1（鍋は0に戻る）" },
+    sk: [{ n: "隠し味は秘密", c: 3, tg: "enemy", t: "敵1人に7ダメージ＋弱体化2" }, { n: "辛口しかない", c: 2, tg: "none", t: "ランダムな敵2人に3ダメージ＋毒" }, { n: "鍋ごと", c: 2, tg: "none", t: "敵全員に2ダメージ＋拘束" }, { n: "おかわり", c: 1, tg: "none", t: "直前に使ったskillをもう一度使う" }] },
+  watage_a: { name: "ワタゲ・覚醒", short: "ワタゲ", rank: "S", hp: 12, ab: { n: "月に狂う", k: "start", t: "ターン開始時、自分を含む場の全員に1ダメージ（敵には毒も付く）。自分の失ったHP3ごとにパワー+1" },
+    sk: [{ n: "綿毛の嵐", c: 3, tg: "none", t: "敵全員に2ダメージ＋毒" }, { n: "ねえ、見てるよ", c: 2, tg: "none", t: "ランダムな敵2人に2ダメージ＋混乱" }, { n: "赤い月で笑う", c: 2, tg: "enemy", t: "自分に3ダメージ、敵1人に6ダメージ" }, { n: "ずっと起きてる", c: 1, tg: "none", t: "自分に回避＋パワー+1" }] }
+});
 /* スキル数のルール：普通のキャラは2つ、メモリーキャラは4つ。多い分は CH[id].spare（カスタムのスキル入れ替え用データ）へ */
 CH.wholo.sk.push({ n: "ミラーシールド", c: 1, tg: "none", t: "仲間全員に装甲1" }, { n: "スプーフィング", c: 2, tg: "enemy", t: "敵1人に1ダメージ＋弱体化1" });
 CH.usagi.sk.push({ n: "ハァ？", c: 2, tg: "none", t: "ランダムな敵1人に毒" });
@@ -2331,6 +2354,10 @@ const MEMORIES = {
     tag: "グランドゼロクラス ・ 3 vs 2 ・ 開発者モード ・ 通信障害",
     units: [{ bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wizr.webp" }, { bossName: "チャッピー", bossShort: "チャッピー", art: "img/f_chappy.webp" }],
     rules: ["HARDモード限定・グランドゼロクラス。3人 vs 2人（ウィザー・チャッピー）／ヘルプはあなただけ。あなたは3体ロストで負け", "最初のターン：開発者モード。あなたのキャラのability・装備・スーパーアーマーはバトル中ずっと破壊される", "ウィザーとチャッピーはターンごとに開発者ツールのskillを1つ実行する（検証・調整・能力・手札・蓄積・法則・演出・背景・提案・依頼・保存・反映・イベントコード）", "2体を倒すと世界が崩壊し、2体が復活（第2ラウンド）：2体で1つのHP、それぞれ1ラウンドに2回行動。もう一度倒せば勝利"] },
+  yako: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "夜行狩り", sub: "不滅の神器と夜行の5人", boss: "hibiki", enemy: ["kind", "iroha", "hibiki", "miyu", "watage"], bossName: "響鬼", noHelp: true, size: 5, loseAt: 99, bg: "bb_m_yako", bgm: "unholy", col: "#ff2d6a",
+    tag: "5 vs 5 ・ 全滅で覚醒 ・ 第2ラウンド",
+    units: [{ bossName: "カインド", bossShort: "カインド", art: "img/hb/card_kind.webp" }, { bossName: "彩羽", bossShort: "彩羽", art: "img/hb/card_iroha.webp" }, { bossName: "響鬼", bossShort: "響鬼", art: "img/hb/card_hibiki.webp" }, { bossName: "実優", bossShort: "実優", art: "img/hb/card_miyu.webp" }, { bossName: "ワタゲ", bossShort: "ワタゲ", art: "img/hb/card_watage.webp" }],
+    rules: ["5人 vs 5人（カインド・彩羽・響鬼・実優・ワタゲ）／ヘルプなし", "夜行の5人を全員倒すと、5人とも覚醒した姿でHP満タン・状態異常なしで復活し、第2ラウンドになる（あなた側のHPと状態はそのまま）", "勝利条件：覚醒した5人を全滅させること。あなたは5人全滅で負け"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -2633,7 +2660,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     for (const c of Object.values(S.c)) if (c.formStart && FORMS[c.id]) FORMS[c.id].f(c);
     if (opt.round > 1) { S.round = opt.round - 1; S.jump = true; log(`途中から開始：ラウンド${opt.round}`, "r"); }
   }
-  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "panda" ? "亡霊を破壊し、ぱんだろん本体を倒せば勝ち。全滅で負け。" : S.memory === "dora" ? "先に全滅した方の負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
+  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "panda" ? "亡霊を破壊し、ぱんだろん本体を倒せば勝ち。全滅で負け。" : S.memory === "dora" ? "先に全滅した方の負け。" : S.memory === "yako" ? "夜行の5人を倒すと覚醒して復活。覚醒した5人を倒せば勝ち。全滅で負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
 
@@ -2749,7 +2776,7 @@ function heal(c, n, src) {
     if (S.cwHealA.length >= 2) { if (S.cwHealW !== a) { S.cwHealW = a; cwDetect(["回復の連続使用を検知しました", "回復をダメージに反転します"]); } fx("word", { u: c.uid, t: "回復 反転", c: "#ff3a4a", so: true }); hurt(c, n, null, { pierce: true }); return 0; }
   }
   const before = c.hp; c.hp = Math.min(c.max, c.hp + n); if (c.cwLink) cwLinkHp(c);
-  if (c.abOff && c.hp >= c.max && !c.hacked && !c.wBanAb && !c.dlAb) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
+  if (c.abOff && c.hp >= c.max && !c.hacked && !c.wBanAb && !c.dlAb && !c.ykSeal) { c.abOff = false; log(`${nm(c)}のabilityが戻った`); }
   const got = c.hp - before;
   fx("heal", { u: c.uid, n, hp: c.hp, max: c.max });
   if (got > 0) ugAdd(c, "healed");
@@ -2771,6 +2798,8 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   if (src && src.side !== tgt.side && tgt.hirari && !opt.reflected && alive(src)) { fx("word", { u: tgt.uid, t: "ひらりマント：反射", c: "#7fd0ff", so: true }); if (drOn()) fx("snd", { s: "evade" }); log(`${nm(tgt)}のひらりマント：${nm(src)}に跳ね返した`, tgt.side === 0 ? "a" : "e"); damage(tgt, src, amount + (opt.raw ? 0 : power(src)), { raw: true, reflected: true, pierce: true }); return 0; }   // スネ夫：1R完全反射
   let n = amount;
   if (src && !opt.raw) n += power(src);
+  if (src && !opt.raw && src.id === "watage_a" && !src.abOff) n += Math.floor((src.max - Math.max(0, src.hp)) / 3);   // 月に狂う：失ったHP3ごとにパワー+1
+  if (src && src.id === "hibiki" && src.side !== tgt.side && (src.ykG || 0) >= 10 && !src.abOff) { n *= 2; src.ykG = 0; fx("word", { u: src.uid, t: "スペシャルゲージ：2倍", c: "#ff2d6a", so: true }); log(`${nm(src)}のスペシャルゲージ：攻撃が2倍`, src.side === 0 ? "a" : "e"); }
   if (src && S.memory === "chii" && src.side === 1 && tgt.side !== src.side && sideOf(1).hira) { sideOf(1).hira = false; n += 1; fx("word", { u: src.uid, t: "ひらめき！+1", c: "#7fd0ff" }); }
   n += downOf(tgt);
   n = Math.max(0, n);
@@ -2821,6 +2850,7 @@ function hurt(tgt, n, src, opt = {}) {
   if (tgt.s.restrain > 0 && tgt.s.sleep) { tgt.s.restrain = 0; tgt.s.sleep = false; fx("word", { u: tgt.uid, t: "起きた", c: "#ffe45c" }); }
   fx("dmg", { u: tgt.uid, n, hp: Math.max(0, tgt.hp), max: tgt.max, src: src && src.uid, via: opt.via });
   if (tgt.cwLink) cwLinkHp(tgt);   // 覚醒後：2体で1つのHP
+  for (const h of aliveOf(tgt.side)) if (h.id === "hibiki" && !h.abOff && (h.ykG || 0) < 10) { h.ykG = (h.ykG || 0) + 1; if (h.ykG === 5 || h.ykG === 10) fx("st", { u: h.uid, t: h.ykG === 10 ? "スペシャルゲージ MAX" : "ゲージ5/10", c: "#ff2d6a" }); }   // スペシャルゲージ
   log(`${src ? nm(src) + "→" : ""}${nm(tgt)}に${n}ダメージ`, tgt.side === 0 ? "e" : "a");
   const sd = sideOf(tgt.side); sd.dmgTaken += n;
   // first attack between a pair → their line
@@ -2852,6 +2882,7 @@ function meltArmor(c) {
   log(`${nm(c)}のスーパーアーマーが溶けた。状態異常が効くようになった`, "e");
 }
 function lethal(c, src) {
+  if (c.id === "hibiki_a" && !c.ykEndure && !c.abOff) { c.ykEndure = true; c.hp = 1; fx("heal", { u: c.uid, n: 0, hp: 1, max: c.max }); O({ type: "fx", fx: "endure", uid: c.uid }); fx("word", { u: c.uid, t: "不滅：HP1で耐えた", c: "#ff2d6a", so: true }); log(`${nm(c)}は不滅の神器でHP1で耐えた`, "e"); return; }
   if (c.id === "sid") { awaken(c); return; }
   if (S.memory === "chii" && CHII.includes(c.id)) { chiiKO(c); return; }
   if (c.id === "sato" && c.seiryoku && !c.abOff) {
@@ -2937,6 +2968,9 @@ function checkWin() {
   if (S.memory === "chappy") { const core = members(1).filter(cwCore), dead = core.length > 0 && core.every(x => x.lost), a = lostCount(0) >= lostNeed(0);
     if (dead && !S.cwPhase2 && !a) { cwAwaken(); return; }   // 2体撃破 → 世界が崩壊して第2ラウンド
     if (a && dead) S.winner = "draw"; else if (a) S.winner = 1; else if (dead) S.winner = 0; return; }
+  if (S.memory === "yako") { const a = members(0).every(x => x.lost), d = members(1).every(x => x.lost);
+    if (d && !S.ykAwake && !a) { S.ykAwake = true; ykAwaken(); return; }   // 夜行の5人が全滅 → 覚醒して第2ラウンド
+    if (a && d) S.winner = "draw"; else if (a) S.winner = 1; else if (d) S.winner = 0; return; }
   if (S.memory === "dora" && !S.drMixed && members(1).every(x => x.lost)) { S.drMixed = true; drUltraMix(); return; }   // 全滅した瞬間にウルトラミキサー
   if (S.memory === "dora") { const a = members(0).every(x => x.lost); if (a && l1) S.winner = "draw"; else if (a) S.winner = 1; else if (l1) S.winner = 0; return; }   // 先に全滅した方の負け
   if (l0 && l1) S.winner = "draw"; else if (l0) S.winner = 1; else if (l1) S.winner = 0;
@@ -2990,6 +3024,21 @@ function runAuto(c, abId) {
       if (r === 0) { cut(); addStatus(c, "evade", c); } else if (r === 1) { cut(); addStatus(c, "dash", c); } else if (r === 2) { const t = pick(al); cut(t.uid); addStatus(t, "powR", c, { n: 2 }); } else if (r === 3) { if (es.length) { const t = pick(es); cut(t.uid); addStatus(t, "down", c, { n: 2 }); } } else { const t = al.sort((a, b) => a.s.armor - b.s.armor)[0]; cut(t.uid); addStatus(t, "armor", c, { n: 2 }); }
       log(`${nm(c)}のひみつ道具：${G[r][0]}（${G[r][1]}）`, c.side === 0 ? "a" : "e"); break; }
     case "nobita": { cut(); addStatus(c, "powR", c, { n: 1 }); break; }
+    case "iroha": { const al = aliveOf(c.side).filter(x => x.hp < x.max || debuffCount(x)); if (al.length) { const t = al.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; cut(t.uid); heal(t, 1, c); ykCure1(t); } break; }
+    case "iroha_a": { cut(); for (const x of aliveOf(c.side)) heal(x, 1, c);
+      const L = members(c.side).filter(x => x.lost && !x.returned); if (L.length && !c.ykRev) { c.ykRev = true; const t = pick(L); t.lost = false; t.hp = Math.min(3, t.max); O({ type: "fx", fx: "revive", uid: t.uid, n: t.hp }); fx("snd", { s: "revive", so: true }); fx("heal", { u: t.uid, n: t.hp, hp: t.hp, max: t.max }); fx("word", { u: t.uid, t: "明けない夜：起きた", c: "#ff4fd8", so: true }); log(`${nm(c)}の祈り：${nm(t)}がHP${t.hp}で起きた`, c.side === 0 ? "a" : "e"); } break; }
+    case "miyu": case "miyu_a": { const n = abId === "miyu" ? 1 : 2, f = sideOf(foe(c.side)), got = Math.min(n, f.money || 0); cut();
+      if (got) { f.money -= got; sideOf(c.side).money += got; fx("st", { u: c.uid, t: `投げ銭：◆${got}を奪った`, c: "#ff3d9a" }); }
+      if (abId === "miyu_a" && got < n) for (let i = got; i < n; i++) for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 1, { aoe: true, raw: true });
+      break; }
+    case "kind": case "kind_a": { const A = abId === "kind_a"; c.ykPot = (c.ykPot || 0) + (A ? 2 : 1);
+      if (c.ykPot < 3) { fx("st", { u: c.uid, t: `鍋${c.ykPot}/3`, c: "#ffb347" }); break; }
+      c.ykPot = 0; cut(); fx("word", { u: c.uid, t: "夜食のカレー、完成", c: "#ffb347", so: true }); log(`${nm(c)}のカレーが完成した`, c.side === 0 ? "a" : "e");
+      for (const x of aliveOf(foe(c.side)).filter(targetable)) { damage(c, x, A ? 4 : 3, { aoe: true }); addStatus(x, "poison", c); if (A) addStatus(x, "down", c, { n: 1 }); } break; }
+    case "watage": { const es = aliveOf(foe(c.side)).filter(targetable); if (es.length) { const t = pick(es); cut(t.uid); damage(c, t, t.s.poison > 0 ? 2 : 1, { single: true }); } break; }
+    case "watage_a": { cut(); for (const x of allAlive().filter(y => y.s.home <= 0)) { if (x.side === c.side) hurt(x, 1, c, { pierce: true }); else { damage(c, x, 1, { aoe: true, raw: true }); addStatus(x, "poison", c); } } break; }
+    case "hibiki_a": { c.ykG = (c.ykG || 0) + 3; if (c.ykG < 10) { fx("st", { u: c.uid, t: `ゲージ${c.ykG}/10`, c: "#ff2d6a" }); break; }
+      c.ykG = 0; cut(); fx("word", { u: c.uid, t: "UNDEAD", c: "#ff2d6a", so: true }); log(`${nm(c)}の不滅の神器：UNDEAD`, c.side === 0 ? "a" : "e"); for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 4, { aoe: true }); break; }
     case "shizuka": { const al = aliveOf(c.side).filter(x => x.hp < x.max); if (al.length) { const t = al.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; cut(t.uid); heal(t, 1, c); } break; }
     case "suneo": { c.hirari = false; const f = sideOf(foe(c.side)); if (f.money > 0) { cut(); f.money--; sideOf(c.side).money++; fx("st", { u: c.uid, t: "自慢：◆1を奪った", c: "#7fd0ff" }); } break; }
     case "pandaron": { if (c.side !== 1 || !S.pd) { const ts = aliveOf(foe(c.side)).filter(x => targetable(x) && !(x.s.restrain > 0)); if (ts.length) { const t = pick(ts); cut(t.uid); addStatus(t, "restrain", c, { n: 1, sleep: true }); } break; } cut(); pdTurn(c); break; }
@@ -3174,6 +3223,7 @@ function useSkill(c, sk, tgtUid) {
   if (sk.via === "メモリー") c.memUsed = (c.memUsed || 0) + 1;
   S.skillAoe = !!c.skillAoe;
   try { SKILL[key](c, t); } finally { S.skillAoe = false; }
+  if (c.id === "kind_a" && key !== "kind_a:3") c.ykLast = key;   // おかわり用
   settle();
 }
 const SKILL = {
@@ -3479,6 +3529,59 @@ Object.assign(ALTSK, {   // メモリーファイターズ（裏コマンド：�
 });
 const MEM_CU = ["null", "pandaron", "sid", "chiikawa", "wither", "kuroichigo", "chou_m", "ohashi_m", "hirabayashi_m", "alpha", "beta", "usagi", "hachiware", "boku", "uru", "ghost_b", "ghost_r"];
 const IS001 = (() => { try { return JSON.parse(localStorage.getItem("selectearSlot")) === "001"; } catch { return false; } })();   // 初心者向けの新規skill（p1）は001だけ候補に出す
+// 夜行狩り：skill
+const ykCure1 = t => { const s = t.s; if (s.poison) s.poison = 0; else if (s.panic) s.panic = 0; else if (s.restrain) { s.restrain = 0; s.sleep = false; } else if (s.down.length) s.down.pop(); else return 0; fx("word", { u: t.uid, t: "状態異常を1つ消した", c: "#5dff9a" }); return 1; };
+const ykFoes = c => aliveOf(foe(c.side)).filter(targetable);
+const ykRand = (c, n) => shuffle(ykFoes(c)).slice(0, n);
+function ykSeal(src, t, r, ab) {
+  if (!t || !alive(t)) return; const ks = (CH[t.id].sk || []).map(d => d.k).filter(k => !t.skOff.includes(k)); t.skOff.push(...ks);
+  t.ykSeal = { until: S.round + r, ks, ab: !!ab && !t.abOff }; if (ab) t.abOff = true;
+  fx("st", { u: t.uid, t: ab ? `skill・ability封印（${r}ラウンド）` : `skill封印（${r}ラウンド）`, c: "#ff3d9a", snd: "chain", so: true }); log(`${nm(src)}：${nm(t)}の${ab ? "skillとability" : "skill"}を${r}ラウンド封印`, src.side === 0 ? "a" : "e");
+}
+Object.assign(SKILL, {
+  "hibiki:0": (c, t) => damage(c, t, 4, { single: true }),
+  "hibiki:1": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "down", c, { n: 1 }); },
+  "hibiki:2": c => { for (let i = 0; i < 3; i++) { const es = ykFoes(c); if (!es.length) break; damage(c, pick(es), 1); } },
+  "hibiki:3": c => addStatus(c, "evade", c),
+  "hibiki_a:0": (c, t) => damage(c, t, 6, { single: true }),
+  "hibiki_a:1": (c, t) => { damage(c, t, 3, { single: true }); addStatus(t, "down", c, { n: 2 }); },
+  "hibiki_a:2": c => { for (let i = 0; i < 5; i++) { const es = ykFoes(c); if (!es.length) break; damage(c, pick(es), 1); } },
+  "hibiki_a:3": c => { addStatus(c, "evade", c); c.ykG = Math.min(10, (c.ykG || 0) + 2); fx("st", { u: c.uid, t: `ゲージ${c.ykG}/10`, c: "#ff2d6a" }); },
+  "iroha:0": c => { for (const x of aliveOf(c.side)) { heal(x, 2, c); ykCure1(x); } },
+  "iroha:1": (c, t) => { addStatus(t, "armor", c, { n: 2 }); heal(t, 1, c); },
+  "iroha:2": (c, t) => heal(t, 2, c),
+  "iroha:3": (c, t) => addStatus(t, "restrain", c, { n: 1, sleep: true }),
+  "iroha_a:0": c => { for (const x of aliveOf(c.side)) { heal(x, 3, c); clearDebuffs(x); } },
+  "iroha_a:1": (c, t) => { addStatus(t, "armor", c, { n: 3 }); heal(t, 2, c); },
+  "iroha_a:2": (c, t) => heal(t, 3, c),
+  "iroha_a:3": c => { for (const t of ykRand(c, 2)) addStatus(t, "restrain", c, { n: 1, sleep: true }); },
+  "miyu:0": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "poison", c); },
+  "miyu:1": c => { for (const x of ykFoes(c)) damage(c, x, 1, { aoe: true }); },
+  "miyu:2": (c, t) => ykSeal(c, t, 1, false),
+  "miyu:3": c => addStatus(c, "evade", c),
+  "miyu_a:0": c => { for (const x of ykFoes(c)) { damage(c, x, 2, { aoe: true }); addStatus(x, "poison", c); } },
+  "miyu_a:1": c => { for (let i = 0; i < 2; i++) for (const x of ykFoes(c)) damage(c, x, 1, { aoe: true }); },
+  "miyu_a:2": (c, t) => ykSeal(c, t, 2, true),
+  "miyu_a:3": c => { addStatus(c, "evade", c); heal(c, 1, c); },
+  "kind:0": (c, t) => { damage(c, t, 5, { single: true }); addStatus(t, "down", c, { n: 2 }); },
+  "kind:1": (c, t) => { damage(c, t, 3, { single: true }); addStatus(t, "restrain", c, { n: 1 }); },
+  "kind:2": (c, t) => { const p = t.s.poison > 0; damage(c, t, p ? 4 : 2, { single: true }); addStatus(t, "poison", c); },
+  "kind:3": (c, t) => damage(c, t, 2, { single: true }),
+  "kind_a:0": (c, t) => { damage(c, t, 7, { single: true }); addStatus(t, "down", c, { n: 2 }); },
+  "kind_a:1": c => { for (const t of ykRand(c, 2)) { damage(c, t, 3); addStatus(t, "poison", c); } },
+  "kind_a:2": c => { for (const x of ykFoes(c)) { damage(c, x, 2, { aoe: true }); addStatus(x, "restrain", c, { n: 1 }); } },
+  "kind_a:3": c => { const k = c.ykLast; if (!k || !SKILL[k]) { fx("word", { u: c.uid, t: "おかわりはない", c: "#c9c6d6" }); return; }
+    const d = (CH.kind_a.sk || []).find(x => x.k === k); fx("word", { u: c.uid, t: `おかわり：${d ? d.n : ""}`, c: "#ffb347", so: true });
+    const t = d && d.tg === "enemy" ? pick(ykFoes(c)) : d && d.tg === "ally" ? pick(aliveOf(c.side)) : c; if (t) SKILL[k](c, t); },
+  "watage:0": c => { for (const x of ykFoes(c)) { damage(c, x, 1, { aoe: true }); addStatus(x, "poison", c); } },
+  "watage:1": (c, t) => { damage(c, t, 2, { single: true }); addStatus(t, "panic", c); },
+  "watage:2": (c, t) => { hurt(c, 2, c, { pierce: true }); if (alive(t)) damage(c, t, 4, { single: true }); },
+  "watage:3": c => addStatus(c, "evade", c),
+  "watage_a:0": c => { for (const x of ykFoes(c)) { damage(c, x, 2, { aoe: true }); addStatus(x, "poison", c); } },
+  "watage_a:1": c => { for (const t of ykRand(c, 2)) { damage(c, t, 2); addStatus(t, "panic", c); } },
+  "watage_a:2": (c, t) => { hurt(c, 3, c, { pierce: true }); if (alive(c) && alive(t)) damage(c, t, 6, { single: true }); },
+  "watage_a:3": c => { addStatus(c, "evade", c); addStatus(c, "powR", c, { n: 1 }); }
+});
 for (const [id, L] of Object.entries(ALTSK)) { if (!CH[id]) continue; CH[id].base = CH[id].sk.slice(); CH[id].alts = L.map((d, j) => { const k = id + ":x" + j; SKILL[k] = d.f; return d.p1 && !IS001 ? null : { n: d.n, c: d.c, tg: d.tg, t: d.t, k, alt: true, p1: d.p1 }; }).filter(Boolean); }
 /* ---------- スキル工房（開発者モード）：作ったスキルは全キャラのカスタム入れ替え候補になる ----------
    部品の組み合わせだけで動く（新しい仕組みのコードは使わない）ので、作ってすぐ安全に反映できる。発動中の失敗はログに出して止まらない */
@@ -4169,7 +4272,7 @@ function applyBg(force) {
   const key = force || (PREF.bg === "random" || !BGS.some(b => b[0] === PREF.bg) ? BGS[Math.floor(Math.random() * BGS.length)][0] : PREF.bg);   // the old レンガ choice falls back to random
   const l = $("bgl");
   l.style.backgroundImage = `url(img/${key}.webp)`; l.classList.add("on");
-  const WC = { bb_9: "#48e1ff", bb_7: "#ff9b3d", bb_8: "#f2c14e", bb_6: "#4ce39a", bb_5: "#ff6ec8", bb_4: "#ff4d5e", bb_3: "#a98bff", bb_1: "#e8e6f0", bb_2: "#9fd8ff", bb_m_anger: "#ff4d5e", bb_m_envy: "#4ce39a", bb_m_cw: "#b06bff", bb_m_cw2: "#ff2a3a", bb_m_rose: "#ff2f6a", bb_m_love: "#ff6ec8", bb_m_pride: "#a98bff", bb_sg: "#b05cff", bb_chii_bg: "#ff8ac8" };
+  const WC = { bb_9: "#48e1ff", bb_7: "#ff9b3d", bb_8: "#f2c14e", bb_6: "#4ce39a", bb_5: "#ff6ec8", bb_4: "#ff4d5e", bb_3: "#a98bff", bb_1: "#e8e6f0", bb_2: "#9fd8ff", bb_m_anger: "#ff4d5e", bb_m_envy: "#4ce39a", bb_m_cw: "#b06bff", bb_m_yako: "#ff2d6a", bb_m_cw2: "#ff2a3a", bb_m_rose: "#ff2f6a", bb_m_love: "#ff6ec8", bb_m_pride: "#a98bff", bb_sg: "#b05cff", bb_chii_bg: "#ff8ac8" };
   document.body.style.setProperty("--wc", WC[key] || "#b05cff");
 }
 function bgPickHTML() {
@@ -4200,7 +4303,9 @@ const TRACKS = [
   { id: "dev", name: "Hologram Dialogue", src: "bgm_dev.mp3", hidden: true },  // 開発者モード
   { id: "nichijou", name: "ドラえもんの開幕", src: "bgm_nichijou.mp3", hidden: true },  // ドラえもん（開幕）
   { id: "hoshi", name: "星の降る夜", src: "bgm_hoshi.mp3", hidden: true },  // ショップ
-  { id: "gambling", name: "gambling", src: "bgm_gambling.mp3", hidden: true }  // カジノ
+  { id: "gambling", name: "gambling", src: "bgm_gambling.mp3", hidden: true },  // カジノ
+  { id: "unholy", name: "unholy", src: "bgm_unholy.mp3", hidden: true },  // 夜行狩り（覚醒前）
+  { id: "hb_extra", name: "hb_extra", src: "bgm_hb_extra.mp3", hidden: true }  // 夜行狩り（覚醒後）
 ];
 const curTrack = () => (S && S.bgmLock) || PREF.track;
 PREF.bgm = PREF.bgm ?? 55; PREF.track = TRACKS[0].id;   // always starts from 01 until the soundtrack is touched PREF.bgmOn = PREF.bgmOn ?? true;
@@ -4319,6 +4424,7 @@ async function playFx() {
     else if (e.k === "sgturn") { sgTurn(e); await sleep(500); }
     else if (e.k === "drmix") { await sleep(drMixFx(e)); }
     else if (e.k === "drshow") { renderBoard(); await drMixShow(e); }
+    else if (e.k === "ykshow") { renderBoard(); await hbIntro("hbAwaken5"); bgmPlay(); }
     else if (e.k === "drtb") { await drTbShow(e); }
     else if (e.k === "cwawake") { renderBoard(); await cwAwakeShow(); }
     else if (e.k === "sgatom") { sgAtom(e); await sleep(900); }
@@ -5212,6 +5318,7 @@ async function runGame() {
         x.hacked = false; x.abOff = false; if (x.wSaved) { x.jobs = x.wSaved.jobs; x.perm = x.wSaved.perm; x.wSaved = null; }
         fx("word", { u: x.uid, t: "ハック解除", c: "#4ce39a" }); log(`${nm(x)}の完全ハックが解けた`, x.side === 0 ? "a" : "e");
       }
+      for (const x of Object.values(S.c)) if (x.ykSeal && S.round >= x.ykSeal.until) { x.skOff = x.skOff.filter(k => !x.ykSeal.ks.includes(k)); if (x.ykSeal.ab) x.abOff = false; x.ykSeal = null; fx("word", { u: x.uid, t: "封印が解けた", c: "#ff3d9a" }); log(`${nm(x)}の封印が解けた`, x.side === 0 ? "a" : "e"); }   // 夜行狩り：ミュート・垢BAN
       roundIncome(0); roundIncome(1); wpRound(); for (const x of Object.values(S.c)) if (alive(x)) ugAdd(x, "roundStart");   // interest once per round (the ◆ income comes every turn)
       if (!skipFx() && S.round > 1) fx("banner", { t: `ROUND ${S.round}`, s: "ラウンド", c: "#b05cff" });
       if (S.memory && MEMORIES[S.memory].fieldRule) {
@@ -5534,6 +5641,7 @@ function labShow(what) {
   if (what === "chiiIntro") return labRun(() => chiiIntro(), "");
   if (what === "drIntro") return labRun(async () => { await drIntro(); BGM.pause(); }, "");
   if (what === "hbIntro") return labRun(async () => { await hbIntro(); BGM.pause(); }, "");
+  if (what === "yakoBattle") { const pool = [...DEV.side[0], ...IDS].filter((x, i, a) => CH[x] && a.indexOf(x) === i).slice(0, 5); return start(pool, MEMORIES.yako.enemy, { dev: true, memory: "yako", cpu: DEV.cpu || "normal" }); }
   if (what === "hbAwaken" || what === "hbAwaken5") return labRun(async () => { await hbIntro(what); BGM.pause(); }, "");
   if (what === "mixer" || what === "belt") return labRun(async () => {
     const M = MEMORIES.dora; newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: "dora" });
@@ -5609,7 +5717,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 164, HOLD_EVERY = 3;
+const BUILD = 165, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5805,7 +5913,7 @@ function openDevSetup() {
     <section><h2>演出を単体で再生<small class="dim">その場面のBGMも一緒に流れます</small></h2>
       <div class="lbgrp"><small>メモリーの開幕</small><div class="row2">${Object.keys(MISSION).filter(k => MEMORIES[k]).map(k => `<button type="button" data-lshow="mo:${k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div></div>
       <div class="lbgrp"><small>コラボの開幕</small><div class="row2"><button type="button" data-lshow="shadowIntro">シャドウ</button><button type="button" data-lshow="chiiIntro">ちいかわ</button><button type="button" data-lshow="drIntro">ドラえもん</button></div></div>
-      <div class="lbgrp"><small>制作中のメモリー（バトルはまだ）</small><div class="row2"><button type="button" data-lshow="hbIntro">ナイトクルー（響鬼）</button><button type="button" data-lshow="hbAwaken">鬼退治 覚醒（3:3）</button><button type="button" data-lshow="hbAwaken5">夜行狩り 覚醒（5:5）</button></div></div>
+      <div class="lbgrp"><small>制作中のメモリー（バトルはまだ）</small><div class="row2"><button type="button" data-lshow="hbIntro">ナイトクルー（響鬼）</button><button type="button" data-lshow="hbAwaken">鬼退治 覚醒（3:3）</button><button type="button" data-lshow="hbAwaken5">夜行狩り 覚醒（5:5）</button><button type="button" data-lshow="yakoBattle">夜行狩り バトル（5:5）</button></div></div>
       <div class="lbgrp"><small>バトル中の演出</small><div class="row2"><button type="button" data-lshow="mixer">ウルトラミキサー</button><button type="button" data-lshow="belt">タイムベルト</button><button type="button" data-lshow="win">勝利画面</button><button type="button" data-lshow="lose">敗北画面</button></div></div></section>
     <section><h2>カットイン<small class="dim">${esc(CH[lc].name)}</small></h2>${charGrid(lc, "lch", true)}
       <div class="row2" style="margin-top:10px">${OWN_CUT[lc] ? '<button type="button" class="pri" data-lcut="ability">専用カットイン</button>' : '<button type="button" data-lcut="ability">アビリティ</button>'}<button type="button" data-lcut="skill">大技スキル</button>${OWN_CUT[lc] ? '<button type="button" data-lcut="combo">コンボ</button>' : ""}<button type="button" data-lcut="ko">撃破</button><button type="button" data-lcut="boss">ボス登場</button></div>
@@ -7142,6 +7250,20 @@ function drUltraMix() {
     fx("art", { u: c.uid, art });
     fx("heal", { u: c.uid, n: 0, hp: c.hp, max: c.max });
     log(`${CH[base].name}×${CH[mid].name}＝${name}（HP${c.hp}）`, "e");
+  }
+}
+// 夜行狩り：5人が全滅 → 覚醒アニメ → 覚醒した姿でHP満タン・状態異常なしで復活（あなた側はそのまま）
+function ykAwaken() {
+  fx("ykshow", {}); S.bgmLock = "hb_extra";
+  log("夜行の5人が覚醒した。第2ラウンド", "e");
+  for (const c of members(1)) {
+    const aid = c.id + "_a"; if (!CH[aid]) continue;
+    c.lost = false; c.returned = false; c.id = aid;
+    applyUnit(c, { bossName: CH[aid].name, bossShort: CH[aid].short, art: `img/hb/card_${aid === "kind_a" ? "kind" : aid.replace("_a", "")}_awk.webp` }, true);
+    clearDebuffs(c); c.used = {}; c.skOff = []; c.abOff = false; c.ykSeal = null; c.ykG = 0; c.ykPot = 0; c.s.armor = 0; c.s.evade = 0; c.s.pow = 0; c.s.powT = 0; c.s.powR = [];
+    c.hp = c.max; O({ type: "fx", fx: "revive", uid: c.uid, n: c.hp });
+    fx("art", { u: c.uid, art: c.art }); fx("heal", { u: c.uid, n: c.hp, hp: c.hp, max: c.max });
+    log(`${CH[aid].name}（HP${c.hp}）`, "e");
   }
 }
 function drTimeBelt(c) {   // 融合体がロスト → 通常の姿に戻って復活（1回）
