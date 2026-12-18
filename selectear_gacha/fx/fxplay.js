@@ -215,9 +215,10 @@
         se(s) { se(s.key, num(s.vol, 1)); },
         bgm(s) { if (!fast && o.bgm) o.bgm(s.file); },
         bgmStop(s) { if (!fast && o.bgmStop) o.bgmStop(num(s.sec, 0)); },
-        loop(s) { if (fast) return; const a = new Audio(s.file); a.loop = true; const v = vol() * num(s.vol, 1); a.volume = Math.min(1, v); a.dataset.base = v; loops.push(a); const p = a.play(); if (p && p.catch) p.catch(() => {}); },
+        loop(s) { if (fast) return; const a = new Audio(s.file); a.loop = true; const v = Math.min(1, vol() * num(s.vol, 1)), fi = num(s.fadeIn, 0) * 1000; a.volume = fi ? 0 : v; a.dataset.base = v; loops.push(a); const p = a.play(); if (p && p.catch) p.catch(() => {});
+          if (fi) { const t0 = performance.now(); const f = () => { if (a.paused || done) return; const k = Math.min(1, (performance.now() - t0) / fi); if (+a.dataset.base === v) a.volume = v * k; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } },
         loopStop(s) { const ms = num(s.sec, 2.6) * 1000, L = loops.splice(0); if (fast || !ms) { L.forEach(a => a.pause()); return; } const t0 = performance.now();
-          const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); L.forEach(a => a.volume = Math.max(0, a.dataset.base * (1 - k))); if (k < 1 && !done) requestAnimationFrame(f); else L.forEach(a => a.pause()); }; requestAnimationFrame(f); },
+          const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); L.forEach(a => { a.dataset.base = -1; a.volume = Math.max(0, (a.v0 ?? (a.v0 = a.volume)) * (1 - k)); }); if (k < 1 && !done) requestAnimationFrame(f); else L.forEach(a => a.pause()); }; requestAnimationFrame(f); },
         flash(s) { flash(s.color || "#ffffff", num(s.power, .85), num(s.sec, .5)); },
         shake(s) { shake(s.power === "l" ? "l" : "s"); },
         wait(s) { return sleep(num(s.sec, 1) * 1000); },
