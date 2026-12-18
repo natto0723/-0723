@@ -165,6 +165,11 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .draw::before { content: ""; position: absolute; inset: 0; transform: skewX(-18deg); border: 1.5px solid #fff; border-radius: 4px; background: linear-gradient(90deg, rgba(var(--k), .7), rgba(var(--k), .3) 60%, rgba(20, 8, 36, .85)); box-shadow: 0 0 24px rgba(var(--k), .9), inset 0 0 18px rgba(255, 255, 255, .2); animation: pulse 2s ease-in-out infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 38px rgba(var(--k), 1), inset 0 0 24px rgba(255, 255, 255, .3); } }
 .draw > * { position: relative; }
+@media (max-height: 500px) {   /* スマホ横：下のボタン帯を薄くして、上の内容を隠さない */
+  .drawbar { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 2px; }
+  .drawbar .draw { height: 44px; } .drawbar .note { font-size: 11px; }
+  .wrap { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
 .draw .en { font: 700 26px/1 var(--font-menu); letter-spacing: .08em; }
 .draw .jp { font: 700 12px/1 var(--font-body); color: rgba(255, 255, 255, .8); }
 .draw:disabled { opacity: .45; cursor: default; }
@@ -479,6 +484,11 @@ body.p005 [data-holo="dev"], body.p005 [data-g="dev"] { display: none !important
 @keyframes padPulse { 0%, 100% { opacity: .32; } 50% { opacity: .7; } }
 .holos.four { gap: clamp(8px, 3vw, 56px); }
 .holos.four .holo { width: min(21vw, 27vh, 230px); }
+@media (max-height: 500px) and (min-width: 601px) {   /* スマホ横：5つのラベルが重ならないように */
+  .holos.four .holo .lab { width: calc(100% + clamp(8px, 3vw, 56px)); white-space: normal; }
+  .holos.four .holo .lab b { font-size: 13px; letter-spacing: .1em; }
+  .holos.four .holo .lab small { font-size: 9.5px; letter-spacing: .04em; line-height: 1.3; }
+}
 @media (max-width: 600px) { .holos.four { flex-wrap: wrap; align-content: center; row-gap: 34px; } .holos.four .holo { width: min(40vw, 22vh); } .holos.four .holo .lab small { font-size: 9.5px; } .holos.four .holo .lab b { font-size: 13px; letter-spacing: .12em; } }
 
 /* ---------- MEMORY fighter select ---------- */
@@ -957,6 +967,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 @keyframes pgShineM { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
 .pg-pack.sel .pk-art.img { box-shadow: none; filter: drop-shadow(0 0 30px var(--pc)); }
 .pg-col { display: grid; gap: 8px; justify-items: center; }
+@media (max-height: 500px) {   /* スマホ横：パックとボタンが1画面に収まるように詰める */
+  .pg-gate { padding: 8px 16px; } .pg-in { gap: 6px; }
+  .pg-h small { font-size: 9px; } .pg-h h2 { margin: 2px 0; font-size: 20px; } .pg-h p { font-size: 11px; }
+  .pg-pack { gap: 4px; width: clamp(70px, calc((100dvh - 215px) * .667), 220px); }
+  .pk-cap b { font-size: 13px; } .pk-cap small { font-size: 11px; line-height: 1.35; }
+  .pg-card { width: clamp(64px, calc((100dvh - 190px) * .714), 170px); }
+  .pg-acts .pf-go { min-height: 0; padding-block: 8px; }
+}
 .pg-peek { display: flex; gap: 6px; justify-content: center; }
 .pg-mini { all: unset; cursor: pointer; width: clamp(34px, 9vw, 62px); border-radius: 4px; transition: transform .2s; }
 .pg-mini img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border-radius: 4px; box-shadow: 0 0 10px color-mix(in srgb, var(--pc) 50%, transparent); }
@@ -1365,7 +1383,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     .map(([id, name, short, tone, role, hp]) => ({ id, name, short, kana: "", ...TONES[tone], style: role, role: "MEMORY ・ " + role, hp, abil: "", line: "", img: { null: "img/f_null.webp", pandaron: "img/f_pandaron.webp", chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp" }[id] || `img/f_${id}.webp`, memx: true }));
   const teamId = (id, on) => on ? (URA[id].toId || id + "_m") : id;
   const ura = new Set();
-  const view = r => ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : URA[r.id].hp || r.hp } : r;
+  // 新カード絵（パックの絵）：開発者モードの［カード絵］切替がオンの時だけ、キャラ選択でも使う
+  const CARD_ART = { kazano: "img/pack/pc_kazano.webp", ohashi: "img/pack/pc_ohashi.webp", kobukuda: "img/pack/pc_kobukuda.webp", hirabayashi: "img/pack/pc_hirabayashi.webp", sato: "img/pack/pc_sato.webp", nishida: "img/pack/pc_nishida.webp" };
+  const artNew = () => { try { return localStorage.getItem("selectearArtNew") === "1"; } catch { return false; } };
+  const view = r => { const v = ura.has(r.id) ? { ...r, ...URA[r.id], ura: true, hp: r.id === "chou" ? r.hp * 3 : URA[r.id].hp || r.hp } : r; return !v.ura && artNew() && CARD_ART[v.id] ? { ...v, img: CARD_ART[v.id] } : v; };
+  // キャラの4分類（メモリーファイターズを コラボ／メモリー／ボス に分ける）
+  const FG_COLLAB = new Set(["sid", "shadow", "alpha", "beta", "chiikawa", "usagi", "hachiware", "dora", "nobita", "shizuka", "gian", "suneo"]);
+  const FG_BOSS = new Set(["kuroichigo", "null", "pandaron", "wither", "wizr", "chappy", "chou_m", "ohashi_m", "hirabayashi_m", "hibiki", "hibiki_a"]);
   let tapRun = { id: null, n: 0, t: 0 };
   function uraTap(id, mem) {   // mem: MEMORYの選択画面から（STANDARDは使用不可／HARDは全員5回タップで使える）
     if (isPlayer()) return false;   // 005：5回タップの裏仕様は出さない
@@ -2663,7 +2687,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("msVs").innerHTML = `<span class="v">VS</span><img src="${A(M.art)}" alt=""><span class="t"><small>${memHard ? "HARD ・ " : ""}${esc(M.name)} ・ ${esc(M.sub)}</small><b>${esc(M.boss)}</b></span>`;
     const PC = ["#ff3b4f", "#3f8cff", "#ffc93c", "#2fd47a", "#c06bff"];   // 1P〜5P の色
     const tile = r0 => { const r = view(r0), at = memTeam.indexOf(r.id); return `<button type="button" class="ms-tile${r.ura ? " ura" : ""}" data-pk="${r.id}" style="--tc:${r.c};--pc:${at >= 0 ? PC[at] : r.c}" aria-pressed="${at >= 0}" title="${esc(r.name)}"><img src="${A(r.img)}" alt="" loading="lazy"><span>${esc(r.short || r.name.split(" ")[0])}</span>${at >= 0 ? `<i>${at + 1}P</i>` : ""}</button>`; };
-    const secs = memM().memx ? [["FIGHTERS", "", ROSTER], ["MEMORY FIGHTERS", "mx", MEMX]] : [["FIGHTERS", "", ROSTER]];
+    const secs = [["FIGHTERS", "", ROSTER], ...(memM().memx ? [["COLLAB", "mx", MEMX.filter(r => FG_COLLAB.has(r.id))], ["MEMORY", "mx", MEMX.filter(r => !FG_COLLAB.has(r.id) && !FG_BOSS.has(r.id))], ["BOSS", "mx", MEMX.filter(r => FG_BOSS.has(r.id))]].filter(x => x[2].length) : [])];
     $("msGrid").innerHTML = secs.map(([t, k, L]) => `<div class="ms-sec ${k}"><h5>${t}<small>${L.length}</small></h5><div class="ms-g">${L.map(tile).join("")}</div></div>`).join("");
     fitRoster();
     $("msSlots").classList.toggle("n5", TS() === 5); $("msPlaceSub").textContent = `挑むメンバーを${TS()}人（もう一度タップで外す）`;
