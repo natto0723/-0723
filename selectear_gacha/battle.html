@@ -2053,7 +2053,9 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 .netwait { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); translate: -50% 0; z-index: 60; padding: 6px 14px; border-radius: 99px; background: rgba(20, 12, 30, .88); border: 1px solid #ff5fa8; color: #ffd2e6; font-size: 12px; pointer-events: none; animation: netPulse 1.6s ease-in-out infinite; }
 @keyframes netPulse { 50% { opacity: .55; } }
 .devset .lshead { margin: 10px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--pc); background: linear-gradient(120deg, var(--pc2), #0d0a18 70%); box-shadow: 0 0 18px color-mix(in srgb, var(--pc) 35%, transparent); } .devset .lshead b { display: block; font-size: 18px; letter-spacing: .12em; color: var(--pc); } .devset .lshead span { font-size: 13px; color: #eee; }
-.devset .lsgrid { display: grid; gap: 10px; } .devset .lscard { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--pc) 50%, #333); background: #120e1e; } .devset .lscard > img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 8px; }
+.devset .lsgrid { display: grid; gap: 10px; } .devset .lscard { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--pc) 50%, #333); background: #120e1e; } .devset .lscard > img { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border-radius: 6px; box-shadow: 0 0 14px color-mix(in srgb, var(--pc) 40%, transparent); }
+.devset .lshead { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; } .devset .lshead .lspk { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--pc) 55%, transparent)); }
+.devset .lshead span { display: block; } .devset .lshead button { margin: 10px 0 4px; } .devset .lshead small { display: block; font-size: 11px; }
 .devset .lscard h3 { margin: 0 0 6px; font-size: 16px; } .devset .lscard h3 small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--pc); }
 .devset .lsrow { padding: 6px 0; border-top: 1px dashed #ffffff1f; font-size: 13px; } .devset .lsrow b { margin: 0 4px; } .devset .lsrow p { margin: 3px 0 0; color: #ddd; line-height: 1.55; } .devset .lsrow .lab { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 99px; background: #ffffff1a; color: var(--silver); margin-right: 4px; } .devset .lsrow .lab.ab { background: color-mix(in srgb, var(--pc) 30%, transparent); color: #fff; } .devset .lsrow .auto { font-size: 10px; padding: 1px 6px; border-radius: 4px; border: 1px solid #888; }
 .devset .lsrow.nw { background: #5dff9a12; border: 1px solid #5dff9a55; border-radius: 8px; padding: 6px 8px; margin-top: 4px; } .devset .lsrow.nw .lab { background: #5dff9a33; color: #b8ffd2; } .devset .lsrow.nw small { display: block; margin-top: 3px; font-size: 11px; color: var(--silver); }
@@ -5523,9 +5525,10 @@ const SHEET_EXTRA = { null: { name: "ヌル" } }; // ファイター以外の人
 const shName = id => (CH[id] || SHEET_EXTRA[id]).name;
 /* 一覧：最初に選ぶ2つのパック（ダーク＝縛られない／ライト＝背負う）と、初心者向けのキャラページ。見るだけ */
 const PACKS = {
-  dark:  { name: "DARK PACK", jp: "ダークパック", head: "縛られずに、自分のやり方で勝つ", c: "#a46bff", c2: "#2a0d4a", ids: ["kazano", "ohashi", "kobukuda"] },
-  light: { name: "LIGHT PACK", jp: "ライトパック", head: "仲間を背負い、最後までやり切る", c: "#ffd45a", c2: "#5a4310", ids: ["hirabayashi", "sato", "nishida"] }
+  dark:  { name: "DARK PACK", jp: "ダークパック", head: "縛られずに、自分のやり方で勝つ", c: "#a46bff", c2: "#2a0d4a", ids: ["kazano", "ohashi", "kobukuda"], art: "img/pack/pk_dark.webp" },
+  light: { name: "LIGHT PACK", jp: "ライトパック", head: "仲間を背負い、最後までやり切る", c: "#ffd45a", c2: "#5a4310", ids: ["hirabayashi", "sato", "nishida"], art: "img/pack/pk_light.webp" }
 };
+const packCard = id => `img/pack/pc_${id}.webp`;   // パックで配られるカード絵
 const CPAGE = {
   kazano:      { one: "心のすき間を読んで、気の向くまま道を示す人", tip: "手札が多いのが強み。困ったらまずアイテムを使ってみよう。危なくなったら〈無敵の人〉で身を守る" },
   ohashi:      { one: "夜の街で笑い、つけは明日に回す男", tip: "借金はこわがらずに使ってOK。取り立てが来る前に〈夜逃〉で帳消しにできる" },
@@ -5539,7 +5542,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 149, HOLD_EVERY = 3;
+const BUILD = 150, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5767,9 +5770,10 @@ function openDevSetup() {
     const pk = PACKS[DEV.pk] ? DEV.pk : "dark", P = PACKS[pk];
     body = `<section class="lstsec"><h2>一覧<small class="dim">最初に選ぶパックと、初心者向けのキャラページ ・ 見るだけ</small></h2>
       <div class="seg" id="lsPk">${Object.entries(PACKS).map(([k, x]) => `<button type="button" data-lspk="${k}" aria-pressed="${k === pk}">${x.name}</button>`).join("")}</div>
-      <div class="lshead" style="--pc:${P.c};--pc2:${P.c2}"><b>${P.name}</b><span>${esc(P.head)}</span></div>
+      <div class="lshead" style="--pc:${P.c};--pc2:${P.c2}"><img class="lspk" src="${P.art}" alt="${esc(P.jp)}"><div><b>${P.name}</b><span>${esc(P.head)}</span>
+        <button type="button" class="pri" id="lsDemo">パック開封の演出を見る</button><small class="dim">何度でも見られます。手持ちのキャラは変わりません</small></div></div>
       <div class="lsgrid">${P.ids.map(id => { const d = CH[id], pg = CPAGE[id] || {}, ab = d.ab, sk = d.base || d.sk, nw = NEWSK(id);
-        return `<article class="lscard" style="--pc:${P.c}"><img src="${img(id)}" alt="" loading="lazy"><div class="lsbody">
+        return `<article class="lscard" style="--pc:${P.c}"><img src="${packCard(id)}" alt="" loading="lazy"><div class="lsbody">
           <h3>${esc(d.name)}<small>${esc(pg.one || "")}</small></h3>
           <div class="lsrow"><em class="lab ab">ability</em><b>〈${esc(ab.n)}〉</b><p>${rich(ab.t)}</p></div>
           ${sk.map(x => `<div class="lsrow"><em class="lab">skill</em>${x.c === "auto" ? '<span class="auto">自動</span>' : costTag(x.c)}<b>〈${esc(x.n)}〉</b><p>${rich(x.t)}</p></div>`).join("")}
@@ -5808,6 +5812,7 @@ function openDevSetup() {
   q("[data-tab]").forEach(b => b.onclick = () => { DEV.tab = b.dataset.tab; uDraft = null; cDraft = null; skPick = false; abReq = false; bgView = null; saveDev(); sfx("menu"); el.scrollTop = 0; re(); el.scrollTop = 0; });
   bindBgPick(el, () => { bgView = null; re(); });
   q("[data-lspk]").forEach(b => b.onclick = () => { DEV.pk = b.dataset.lspk; saveDev(); sfx("click"); re(); });
+  q("#lsDemo").forEach(b => b.onclick = () => { sfx("click"); if (parent !== window) parent.postMessage({ selectear: "pack:demo" }, "*"); else b.textContent = "ホログラムから開いた開発者モードで使えます"; });
   // 検証
   q("[data-slot]").forEach(b => b.onclick = () => { const [s, i] = b.dataset.slot.split(":").map(Number); DEV.sel = [s, i]; saveDev(); sfx("click"); re(); });
   q("[data-cnt]").forEach(b => b.onclick = () => { const [s, d] = b.dataset.cnt.split(":").map(Number); const L = DEV.side[s]; if (d > 0 && L.length < 17) { L.push(pick(IDS)); DEV.mods[s].push({}); } if (d < 0 && L.length > 1) { L.pop(); DEV.mods[s].pop(); } DEV.sel = [DEV.sel[0], Math.min(DEV.sel[1], DEV.side[DEV.sel[0]].length - 1)]; saveDev(); re(); });

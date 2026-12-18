@@ -956,13 +956,33 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .pk-art.img .shine { inset: 0; overflow: hidden; -webkit-mask: var(--mk) center / 100% 100% no-repeat; mask: var(--mk) center / 100% 100% no-repeat; background: linear-gradient(105deg, transparent 40%, #ffffff40 50%, transparent 60%) 0 0 / 300% 100%; animation: pgShineM 3.4s ease-in-out infinite; }
 @keyframes pgShineM { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
 .pg-pack.sel .pk-art.img { box-shadow: none; filter: drop-shadow(0 0 30px var(--pc)); }
+.pg-col { display: grid; gap: 8px; justify-items: center; }
+.pg-peek { display: flex; gap: 6px; justify-content: center; }
+.pg-mini { all: unset; cursor: pointer; width: clamp(34px, 9vw, 62px); border-radius: 4px; transition: transform .2s; }
+.pg-mini img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border-radius: 4px; box-shadow: 0 0 10px color-mix(in srgb, var(--pc) 50%, transparent); }
+.pg-mini:hover, .pg-mini:focus-visible { transform: translateY(-4px) scale(1.06); } .pg-mini:focus-visible { outline: 2px solid var(--pc); outline-offset: 2px; }
+.pg-cb { all: unset; cursor: pointer; display: block; } .pg-cb:focus-visible { outline: 2px solid var(--pc); outline-offset: 3px; border-radius: 6px; }
+@media (max-height: 520px) and (orientation: landscape) { .pg-col { grid-template-columns: auto auto; align-items: center; } .pg-peek { flex-direction: column; } .pg-mini { width: clamp(30px, 7.5dvh, 44px); } }
+.pg-x { position: fixed; top: 12px; right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #fff4; background: #0008; color: #fff; font-size: 22px; cursor: pointer; }
+.pg-x[hidden] { display: none; }
+.pg-det { position: fixed; inset: 0; z-index: 3; display: grid; place-items: safe center; padding: 16px; overflow: auto; background: #05020ccc; backdrop-filter: blur(6px); }
+.pg-det[hidden] { display: none; }
+.pgd-in { width: min(720px, 100%); display: grid; grid-template-columns: minmax(120px, 34%) 1fr; gap: clamp(12px, 3vw, 24px); align-items: start; text-align: left; padding: clamp(12px, 3vw, 22px); border-radius: 16px; border: 1px solid var(--pc); background: linear-gradient(150deg, color-mix(in srgb, var(--pc) 18%, #0c0818), #07040e 60%); box-shadow: 0 0 40px color-mix(in srgb, var(--pc) 35%, transparent); animation: pgDet .35s cubic-bezier(.2, .9, .3, 1.1); }
+@keyframes pgDet { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+.pgd-in > img { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border-radius: 8px; box-shadow: 0 0 24px color-mix(in srgb, var(--pc) 50%, transparent); }
+.pgd-tx { display: grid; gap: 8px; } .pgd-tx small { color: var(--pc); letter-spacing: .08em; font-size: 11px; } .pgd-tx h3 { margin: 0; font-size: clamp(18px, 4vw, 24px); } .pgd-tx .one { margin: 0; color: #d8d2ee; font-size: 13px; }
+.pgd-row { padding: 8px 10px; border-radius: 10px; background: #ffffff0d; border-left: 3px solid var(--pc); } .pgd-row em { font-style: normal; font-size: 10px; letter-spacing: .12em; color: #bbb; margin-right: 6px; } .pgd-row em.ab { color: var(--pc); }
+.pgd-row b { font-size: 14px; } .pgd-row p { margin: 4px 0 0; font-size: 12.5px; color: #e6e2f2; line-height: 1.55; }
+.pgd-row .pc { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: #ffffff1a; margin-right: 4px; } .pgd-row .pc.auto { background: color-mix(in srgb, var(--pc) 30%, transparent); }
+.pgd-tx .hp { font-size: 12px; color: #aaa; } .pgd-tx .pf-go { justify-self: start; min-width: 140px; }
+@media (max-width: 560px) { .pgd-in { grid-template-columns: 1fr; } .pgd-in > img { width: min(200px, 60%); justify-self: center; } }
 .pg-card.art { width: clamp(84px, min(26vw, calc((100dvh - 200px) * .667)), 170px); }
 .pg-card.art img { aspect-ratio: 2 / 3; object-fit: contain; border: 0; border-radius: 6px; box-shadow: 0 0 22px color-mix(in srgb, var(--pc, #a46bff) 55%, transparent); }
 @keyframes pgFloat { 50% { transform: translateY(-6px); } }
 @keyframes pgShine { 0%, 40% { transform: translateX(-60%); } 80%, 100% { transform: translateX(60%); } }
 @keyframes pgShake { 0% { transform: none; } 20% { transform: rotate(-3deg) scale(1.03); } 40% { transform: rotate(3deg) scale(1.06); } 60% { transform: rotate(-4deg) scale(1.1); } 80% { transform: scale(1.2); filter: brightness(2); } 100% { transform: scale(1.35); opacity: 0; filter: brightness(4); } }
 @keyframes pgDeal { from { opacity: 0; transform: translateY(40px) rotateY(90deg) scale(.8); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .pk-art, .pk-art .shine, .pg-card { animation: none !important; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pk-art, .pk-art .shine, .pg-card, .pgd-in { animation: none !important; opacity: 1; } }
 /* 初回ログイン（この端末で初めて開いたとき） */
 .lg-gate { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: radial-gradient(100% 80% at 50% 30%, #2a0d55, #07030f 70%); }
 .lg-gate[hidden] { display: none; }
@@ -1047,8 +1067,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 <div class="lg-gate" id="lgGate" hidden><div class="lg-box"><h2>LOGIN</h2><p>この端末では初めてです。ログイン番号を入力してください</p>
   <input id="lgIn" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="000" aria-label="ログイン番号"><button type="button" class="pf-go" id="lgGo">ログイン</button><small id="lgMsg"></small></div></div>
 <!-- 最初のパック選び（001以外・その番号で初めて遊ぶとき）。パックは画像なしでコードで描く -->
-<div class="pg-gate" id="pgGate" hidden><div class="pg-in">
-  <div class="pg-h"><small>WELCOME TO SELECTEAR</small><h2>最初のパックを選ぼう</h2><p>選んだパックの3人が、最初の仲間になります</p></div>
+<div class="pg-gate" id="pgGate" hidden><button type="button" class="pg-x" id="pgX" hidden aria-label="閉じる">×</button><div class="pg-det" id="pgDet" hidden></div><div class="pg-in">
+  <div class="pg-h"><small>WELCOME TO SELECTEAR</small><h2>最初のパックを選ぼう</h2><p>選んだパックの3人が、最初の仲間になります。カードをタップすると詳細が見られます</p></div>
   <div class="pg-packs" id="pgPacks"></div>
   <div class="pg-cards" id="pgCards" hidden></div>
   <div class="pg-acts"><button type="button" class="pf-go" id="pgGo" disabled>パックを選んでください</button></div>
@@ -2384,16 +2404,34 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     light: { name: "LIGHT", jp: "ライトパック", head: "仲間を背負い、最後までやり切る", c: "#ffd45a", c2: "#5a4310", ids: ["hirabayashi", "sato", "nishida"],
       art: "img/pack/pk_light.webp", cards: { hirabayashi: "img/pack/pc_hirabayashi.webp", sato: "img/pack/pc_sato.webp", nishida: "img/pack/pc_nishida.webp" } }
   };
-  let pgSel = null, pgDone = false;
-  function packCheck() {
-    if (firstLoginOpen || curSlot() === "001" || ownRec()) { $("pgGate").hidden = true; return; }
-    if (!$("pgGate").hidden) return;
+  /* パックの中身（開ける前から見られる詳細。battle.html の CH と同じ内容） */
+  const PDET = {"kazano":{"ab":{"n":"乞食","t":"アイテムを2枚引く（HP3以下なら3枚）。手札の上限+2"},"sk":[{"c":2,"n":"イカサマルーレット","t":"罪の重い敵に1〜3ダメージ。1/3で自分にも同じダメージ"},{"c":3,"n":"無敵の人","t":"1ラウンド、ダメージとデバフを70%で防ぐ"}],"hp":11,"one":"心のすき間を読んで、気の向くまま道を示す人"},"ohashi":{"ab":{"n":"夜逃","t":"借金+1でこのターン◆+2。取り立ての直前に飛んで借金0、1ラウンド狙われない（1試合1回）"},"sk":[{"c":1,"n":"連行監禁","t":"敵1人に2ダメージし、一緒に拘束される"},{"c":3,"n":"色恋営業","t":"借金のある敵のskillを、このターン使える"}],"hp":10,"one":"夜の街で笑い、つけは明日に回す男"},"kobukuda":{"ab":{"n":"脱獄","t":"敵1人のabilityとジョブをこのターンだけ盗む（abilityはその場で発動）。データ+1"},"sk":[{"c":2,"n":"ハッキング","t":"仲間1人のabilityを使う"},{"c":"auto","n":"陰の実力者","t":"データ3で正体を現し、次の脱獄で盗んだabilityをずっと使える"}],"hp":8,"one":"影からシステムに潜りこむ男"},"hirabayashi":{"ab":{"n":"計画","t":"3枚のジョブから1枚選び、グループの誰かに付ける（ジョブ＝そのキャラのskill）"},"sk":[{"c":"auto","n":"報復","t":"同じ敵の2回目の攻撃に2倍返し"},{"c":2,"n":"段取り","t":"仲間1人を次のターンに動かす（その仲間はパワー+1、本来の番は飛ばす）"}],"hp":10,"one":"甘えを許さない、チームの司令塔"},"sato":{"ab":{"n":"聖力","t":"ロストしそうなとき、50%でHP1で耐える（1試合1回）"},"sk":[{"c":2,"n":"報い","t":"自分が受けているダメージの分、敵1人に攻撃"},{"c":2,"n":"キャリー","t":"仲間1人を1ラウンドかばう（50%で反射）"}],"hp":11,"one":"一度決めたら折れない、勝負の職人"},"nishida":{"ab":{"n":"賭狂","t":"1〜9のルーレット。7なら◆+7（このターンのみ）、外れたら借金+1"},"sk":[{"c":0,"n":"タイミー","t":"仲間1人をかばい、自分の借金を返す（次の自分のターンは動けない）"},{"c":2,"n":"ルッキズムルーレット","t":"ランダムな敵にランクで決まるダメージ（C5・B3・A2・S1）"}],"hp":13,"one":"大きく賭けても、一線だけは越えない勝負師"}};
+  let pgSel = null, pgDone = false, pgDemo = false;
+  const pgPeek = (k, P) => `<div class="pg-peek" style="--pc:${P.c}">${P.ids.map(id => { const r = ROSTER.find(x => x.id === id);
+    return `<button type="button" class="pg-mini" data-pgd="${k}:${id}" aria-label="${escH(r.name)}の詳細"><img src="${A(P.cards?.[id] || r.img)}" alt="" draggable="false"></button>`; }).join("")}</div>`;
+  function pgDetail(k, id) {
+    const P = SPACKS[k], r = ROSTER.find(x => x.id === id), D = PDET[id]; if (!P || !r || !D) return; se("tap");
+    const cost = c => c === "auto" ? `<i class="pc auto">自動</i>` : `<i class="pc">◆${c}</i>`;
+    $("pgDet").innerHTML = `<div class="pgd-in" style="--pc:${P.c}"><img src="${A(P.cards?.[id] || r.img)}" alt="">
+      <div class="pgd-tx"><small>${escH(P.jp)} ・ ${escH(r.role || "")}</small><h3>${escH(r.name)}</h3><p class="one">${escH(D.one)}</p>
+        <div class="pgd-row"><em class="ab">ability</em><b>〈${escH(D.ab.n)}〉</b><p>${escH(D.ab.t)}</p></div>
+        ${D.sk.map(x => `<div class="pgd-row"><em>skill</em>${cost(x.c)}<b>〈${escH(x.n)}〉</b><p>${escH(x.t)}</p></div>`).join("")}
+        <span class="hp">HP ${D.hp}</span><button type="button" class="pf-go" id="pgDetX">閉じる</button></div></div>`;
+    $("pgDet").hidden = false; $("pgDetX").onclick = () => { se("tap"); $("pgDet").hidden = true; }; $("pgDetX").focus();
+  }
+  $("pgDet").addEventListener("click", e => { if (e.target === $("pgDet")) $("pgDet").hidden = true; });
+  $("pgGate").addEventListener("click", e => { const b = e.target.closest("[data-pgd]"); if (b) { const [k, id] = b.dataset.pgd.split(":"); pgDetail(k, id); } });
+  $("pgX").addEventListener("click", () => { se("tap"); $("pgGate").hidden = true; $("pgDet").hidden = true; pgDemo = false; });
+  addEventListener("message", e => { const f = $("battleFrame"); if (e.data && e.data.selectear === "pack:demo" && f && e.source === f.contentWindow) packCheck(true); });
+  function packCheck(demo) {
+    if (demo !== true) { if (firstLoginOpen || curSlot() === "001" || ownRec()) { if (!pgDemo) $("pgGate").hidden = true; return; } if (!$("pgGate").hidden) return; }
+    pgDemo = demo === true; $("pgX").hidden = !pgDemo; $("pgDet").hidden = true; $("pgPacks").classList.remove("picked");
     pgSel = null; pgDone = false; $("pgCards").hidden = true; $("pgCards").innerHTML = ""; $("pgPacks").hidden = false;
-    $("pgPacks").innerHTML = Object.entries(SPACKS).map(([k, P]) => `<button type="button" class="pg-pack ${k}" data-pg="${k}" style="--pc:${P.c};--pc2:${P.c2}">
+    $("pgPacks").innerHTML = Object.entries(SPACKS).map(([k, P]) => `<div class="pg-col"><button type="button" class="pg-pack ${k}" data-pg="${k}" style="--pc:${P.c};--pc2:${P.c2}">
       ${P.art ? `<span class="pk-art img"><img src="${A(P.art)}" alt="${escH(P.jp)}" draggable="false"><i class="shine" style="--mk:url('${A(P.art)}')"></i></span>`
         : `<span class="pk-art"><i class="crimp t"></i><i class="crimp b"></i><i class="sym"></i><i class="shine"></i>
         <small class="brand">SELECTEAR</small><b class="pn">${P.name}</b><small class="pp">PACK</small><em class="cnt">3 CARDS</em></span>`}
-      <span class="pk-cap"><b>${escH(P.jp)}</b><small>${escH(P.head)}</small></span></button>`).join("");
+      <span class="pk-cap"><b>${escH(P.jp)}</b><small>${escH(P.head)}</small></span></button>${pgPeek(k, P)}</div>`).join("");
     $("pgGo").disabled = true; $("pgGo").textContent = "パックを選んでください";
     $("pgPacks").querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { pgSel = b.dataset.pg; se("switch");
       $("pgPacks").querySelectorAll("[data-pg]").forEach(x => x.classList.toggle("sel", x === b)); $("pgPacks").classList.add("picked");
@@ -2401,15 +2439,15 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     $("pgGate").hidden = false;
   }
   $("pgGo").addEventListener("click", () => {
-    if (pgDone) { $("pgGate").hidden = true; se("decide"); paintRoster(); paintDraw(); try { pfBtns(); } catch {} toast("最初の仲間が加わりました"); return; }
+    if (pgDone) { $("pgGate").hidden = true; se("decide"); if (pgDemo) { pgDemo = false; toast("演出の確認なので、手持ちは変わりません"); return; } paintRoster(); paintDraw(); try { pfBtns(); } catch {} toast("最初の仲間が加わりました"); return; }
     if (!pgSel) return;
     const P = SPACKS[pgSel], b = $("pgPacks").querySelector(".sel"); $("pgGo").disabled = true;
     se("confirm"); b.classList.add("tear");
     setTimeout(() => { flash(); se("open");
-      ownAdd(P.ids, pgSel); pgDone = true; $("pgPacks").hidden = true;
+      if (!pgDemo) ownAdd(P.ids, pgSel); pgDone = true; $("pgPacks").hidden = true;
       const rs = P.ids.map(id => ROSTER.find(r => r.id === id));
-      $("pgCards").innerHTML = rs.map((r, i) => `<div class="pg-card${P.cards?.[r.id] ? " art" : ""}" style="--tc:${r.c};--pc:${P.c};--d:${i * .28}s"><img src="${A(P.cards?.[r.id] || r.img)}" alt=""><span><small>${escH(r.role || "")}</small><b>${escH(r.name)}</b></span></div>`).join("");
-      $("pgCards").hidden = false; setTimeout(() => { se("reveal"); $("pgGo").disabled = false; $("pgGo").textContent = "この3人ではじめる"; }, 1100);
+      $("pgCards").innerHTML = rs.map((r, i) => `<div class="pg-card${P.cards?.[r.id] ? " art" : ""}" style="--tc:${r.c};--pc:${P.c};--d:${i * .28}s"><button type="button" class="pg-cb" data-pgd="${pgSel}:${r.id}" aria-label="${escH(r.name)}の詳細"><img src="${A(P.cards?.[r.id] || r.img)}" alt=""></button><span><small>${escH(r.role || "")}</small><b>${escH(r.name)}</b></span></div>`).join("");
+      $("pgCards").hidden = false; setTimeout(() => { se("reveal"); $("pgGo").disabled = false; $("pgGo").textContent = pgDemo ? "閉じる" : "この3人ではじめる"; }, 1100);
     }, 900);
   });
   /* ONLINE：ルームマッチの部屋（rooms/<4桁>）と選択（rooms/<4桁>/acts）をバトル画面に中継する */
