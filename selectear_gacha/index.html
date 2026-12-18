@@ -2500,6 +2500,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       rules: ["3人 vs 3人（ボク・null-ヌル-・ウル）／ヘルプなし・復活あり。全滅させた方の勝ち", "ステージ効果［幻惑］：あなたが引いたカードは使うまで分からない（コストだけ見える）。ヌル側の攻撃はすべて吸収か最大HPごと削る", "ヌル［調整］：パワーハラスメント（最大HPを削ってパワーに）・平均化（全員の最大HP・HP・パワーを平均に）", "ヌル［天使］：天使の代償（与えたダメージ分の最大HPを吸収）・天使の一撃（チャージ式：ヌル側が吸収した量が30で使える。自分の最大HPを1にして1人を確実にロスト）", "ボク：気弱なサポーター／ウル：強気なアタッカー"] },
     { id: "panda", world: "sloth", name: "ぱんだろん", sub: "月と怠惰の墓所", boss: "ぱんだろん（ネクロマンサー）・青の亡霊・赤の亡霊", art: "img/f_pandaron.webp", bg: "img/bb_m_grave.webp", bgm: "Luna Witch Parade", hard: true, secret: true,
       rules: ["3人 vs 3人（青の亡霊・ぱんだろん・赤の亡霊）／ヘルプはあなただけ・蘇生あり。全滅で負け", "勝利条件：ぱんだろん本体を倒すこと。亡霊が1体でも残っている間、本体にはダメージが入らない", "亡霊はロストすると場から消え、ぱんだろんのターンに新しく2体呼ばれる。ジョブは17人からランダム（HPは低め）", "ロストゲージ：場でロストが3回起こるたび亡霊が1体増える（最大 青2・赤2）", "青の亡霊［巻き戻し］HPをラウンド開始時に戻す／赤の亡霊［早送り］毎ターン2回動く", "ぱんだろん：攻撃は装甲・バリア・スーパーアーマーを貫通。毎ターン、眠っている子がいなければ1人を眠らせる。相手は全員、ロストしたあなたのキャラのability・skillを使ってくる"] },
+    // スリープ・ベッドの1枚：STANDARD＝鬼退治（3:3）／HARD＝夜行狩り（5:5）。モードで中身が切り替わる
+    { id: "yako", world: "sloth", bg: "img/bb_m_yako.webp", hard: true, secret: true,
+      get name() { return memHard ? "夜行狩り" : "鬼退治"; }, get sub() { return memHard ? "不滅の神器と夜行の5人" : "不滅の神器と夜行の3人"; },
+      get boss() { return memHard ? "カインド・彩羽・響鬼・実優・ワタゲ" : "彩羽・響鬼・実優"; }, get art() { return memHard ? "img/hb/card_hibiki_awk.webp" : "img/hb/card_hibiki.webp"; },
+      get bgm() { return "unholy → hb_extra"; }, get size() { return memHard ? 5 : 3; },
+      get rules() { return memHard
+        ? ["HARDモード：5人 vs 5人（カインド・彩羽・響鬼・実優・ワタゲ）／ヘルプなし", "夜行の5人を全員倒すと、5人とも覚醒した姿でHP満タン・状態異常なしで復活し、第2ラウンドになる（あなた側のHPと状態はそのまま）", "勝利条件：覚醒した5人を全滅させること。あなたは5人全滅で負け", "STANDARDでは鬼退治（3人 vs 3人）になる"]
+        : ["STANDARD：3人 vs 3人（彩羽・響鬼・実優）／ヘルプなし", "3人を全員倒すと、3人とも覚醒した姿でHP満タン・状態異常なしで復活し、第2ラウンドになる（あなた側のHPと状態はそのまま）", "勝利条件：覚醒した3人を全滅させること。あなたは全滅で負け", "HARDでは夜行狩り（5人 vs 5人）になる"]; } },
     { id: "kuro", world: "wrath", name: "黒苺", sub: "わがまま王女の薔薇園", boss: "黒苺・藤倉・鹿島", art: "img/f_kuroichigo.webp", bg: "img/bb_m_rose.webp", bgm: "Graceful Ordeal", hard: true, secret: true,
       rules: ["3人 vs 3人（藤倉・黒苺・鹿島）／ヘルプなし。先に2体倒した方の勝ち", "黒苺側は受けたダメージ1につき共有パーセント+5%、仲間がロストすると+100%（最大999%）。全員が攻撃にそのパーセントを上乗せ", "サイド（藤倉・鹿島）が1人ロストするまで、黒苺は狙えない", "黒苺はわがまま：味方を巻き込んで戦う"] },
     { id: "love", world: "lust", name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "キングホスト[大橋 央玲]・小川・藤倉", art: "img/f_ohashi_memory.webp", bg: "img/bb_m_love.webp", bgm: "月影の囁き", secret: true,

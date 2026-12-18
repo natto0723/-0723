@@ -2140,8 +2140,8 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
   <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>音量は ⚙ 設定で</span></div>
 </div>
 
-<script src="fx/fxplay.js?v=165"></script>
-<script src="fx/hb_script.js?v=165"></script>
+<script src="fx/fxplay.js?v=166"></script>
+<script src="fx/hb_script.js?v=166"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2354,10 +2354,14 @@ const MEMORIES = {
     tag: "グランドゼロクラス ・ 3 vs 2 ・ 開発者モード ・ 通信障害",
     units: [{ bossName: "ウィザー", bossShort: "ウィザー", art: "img/f_wizr.webp" }, { bossName: "チャッピー", bossShort: "チャッピー", art: "img/f_chappy.webp" }],
     rules: ["HARDモード限定・グランドゼロクラス。3人 vs 2人（ウィザー・チャッピー）／ヘルプはあなただけ。あなたは3体ロストで負け", "最初のターン：開発者モード。あなたのキャラのability・装備・スーパーアーマーはバトル中ずっと破壊される", "ウィザーとチャッピーはターンごとに開発者ツールのskillを1つ実行する（検証・調整・能力・手札・蓄積・法則・演出・背景・提案・依頼・保存・反映・イベントコード）", "2体を倒すと世界が崩壊し、2体が復活（第2ラウンド）：2体で1つのHP、それぞれ1ラウンドに2回行動。もう一度倒せば勝利"] },
-  yako: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "夜行狩り", sub: "不滅の神器と夜行の5人", boss: "hibiki", enemy: ["kind", "iroha", "hibiki", "miyu", "watage"], bossName: "響鬼", noHelp: true, size: 5, loseAt: 99, bg: "bb_m_yako", bgm: "unholy", col: "#ff2d6a",
+  yako: { hardOnly: true, hardHp: 1, hardDmg: 1, name: "夜行狩り", sub: "不滅の神器と夜行の5人", boss: "hibiki", enemy: ["kind", "iroha", "hibiki", "miyu", "watage"], bossName: "響鬼", noHelp: true, size: 5, loseAt: 99, bg: "bb_m_yako", bgm: "unholy", intro: "hb", col: "#ff2d6a",
     tag: "5 vs 5 ・ 全滅で覚醒 ・ 第2ラウンド",
     units: [{ bossName: "カインド", bossShort: "カインド", art: "img/hb/card_kind.webp" }, { bossName: "彩羽", bossShort: "彩羽", art: "img/hb/card_iroha.webp" }, { bossName: "響鬼", bossShort: "響鬼", art: "img/hb/card_hibiki.webp" }, { bossName: "実優", bossShort: "実優", art: "img/hb/card_miyu.webp" }, { bossName: "ワタゲ", bossShort: "ワタゲ", art: "img/hb/card_watage.webp" }],
     rules: ["5人 vs 5人（カインド・彩羽・響鬼・実優・ワタゲ）／ヘルプなし", "夜行の5人を全員倒すと、5人とも覚醒した姿でHP満タン・状態異常なしで復活し、第2ラウンドになる（あなた側のHPと状態はそのまま）", "勝利条件：覚醒した5人を全滅させること。あなたは5人全滅で負け"] },
+  oni: { enemyHp: 0.85, enemyDmg: 0.75, hardHp: 1, hardDmg: 1, name: "鬼退治", sub: "不滅の神器と夜行の3人", boss: "hibiki", enemy: ["iroha", "hibiki", "miyu"], bossName: "響鬼", noHelp: true, loseAt: 99, bg: "bb_m_yako", bgm: "unholy", intro: "hb", col: "#ff2d6a",
+    tag: "3 vs 3 ・ 全滅で覚醒 ・ 第2ラウンド",
+    units: [{ bossName: "彩羽", bossShort: "彩羽", art: "img/hb/card_iroha.webp" }, { bossName: "響鬼", bossShort: "響鬼", art: "img/hb/card_hibiki.webp" }, { bossName: "実優", bossShort: "実優", art: "img/hb/card_miyu.webp" }],
+    rules: ["3人 vs 3人（彩羽・響鬼・実優）／ヘルプなし", "3人を全員倒すと、3人とも覚醒した姿でHP満タン・状態異常なしで復活し、第2ラウンドになる（あなた側のHPと状態はそのまま）", "勝利条件：覚醒した3人を全滅させること。あなたは全滅で負け"] },
   shadow: { name: "シャドウガーデン", sub: "陰の実力者の城", boss: "sid", enemy: ["alpha", "sid", "beta"], bossName: "シド", noHelp: true, bg: "bb_sg", bgm: "saigo", intro: true, col: "#b05cff",
     tag: "MOB & SHADOW ・ 影の刻印 ・ SHADOW DOMINION", allyLoseAt: 3,
     deckAdd: [["mobken", 2], ["hisomi", 1], ["kokuin", 2], ["kourin", 1], ["bunshin", 1], ["atomic", 2]],
@@ -2404,7 +2408,11 @@ const MISSION = {
   chappy: { who: "チャッピー＆ウィザー", img: "img/cw_duo.webp", order: "無慈悲なAiを打ち倒せ", win: "2体を撃破 → 復活した2体（共有HP）を撃破で勝利", lose: "あなたの3体がロストで敗北",
     hint: ["最初のターンに開発者モードが走り、abilityと装備・スーパーアーマーは最後まで使えない。カードとskillで戦おう", "［保存］されたskillやカードは［反映］で使い返される。強いカードは早めに使ってしまうのも手", "2体を倒すと第2ラウンド：HPは2体で共有、それぞれ2回行動。どちらを殴っても同じHPが減る"] },
   dora: { who: "ドラえもん", img: "img/dora_intro2.webp", order: "全力で戦え", win: "敵5体を全滅させて勝利", lose: "あなたが先に全滅で敗北",
-    hint: ["R2の開始時にウルトラミキサー：倒れた敵も全員復活し、メモリーと融合する", "融合体はロストしても、タイムベルトで通常の姿に戻って1回だけ復活する", "R1のうちにジャイアンを落とすと、その後がかなり楽になる"] }
+    hint: ["R2の開始時にウルトラミキサー：倒れた敵も全員復活し、メモリーと融合する", "融合体はロストしても、タイムベルトで通常の姿に戻って1回だけ復活する", "R1のうちにジャイアンを落とすと、その後がかなり楽になる"] },
+  yako: { who: "響鬼", img: "img/hb/bg_hall.webp", order: "夜行狩り", win: "覚醒した夜行の5人を全滅させて勝利", lose: "あなたが全滅で敗北",
+    hint: ["5人を倒すと全員が覚醒して復活する。あなた側のHPはそのまま引き継ぐ", "響鬼は攻撃を受けるたびに力を溜める"] },
+  oni: { who: "響鬼", img: "img/hb/bg_hall.webp", order: "鬼退治", win: "覚醒した3人を全滅させて勝利", lose: "あなたが全滅で敗北",
+    hint: ["3人を倒すと全員が覚醒して復活する。あなた側のHPはそのまま引き継ぐ", "響鬼は攻撃を受けるたびに力を溜める"] }
 };
 
 // the three memory forms, also choosable on your own side (裏仕様: tap the same character 5 times)
@@ -2660,7 +2668,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     for (const c of Object.values(S.c)) if (c.formStart && FORMS[c.id]) FORMS[c.id].f(c);
     if (opt.round > 1) { S.round = opt.round - 1; S.jump = true; log(`途中から開始：ラウンド${opt.round}`, "r"); }
   }
-  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "panda" ? "亡霊を破壊し、ぱんだろん本体を倒せば勝ち。全滅で負け。" : S.memory === "dora" ? "先に全滅した方の負け。" : S.memory === "yako" ? "夜行の5人を倒すと覚醒して復活。覚醒した5人を倒せば勝ち。全滅で負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
+  log(`${S.sides[S.firstSide].name}が先攻（HPの低い順に動く）。${S.memory === "shadow" ? "覚醒したシャドウを倒せば勝ち。全滅で負け。" : S.memory === "wither" ? "ウィザー本体を倒せば勝ち。全滅で負け。" : S.memory === "kuro" ? "先に2体倒した方の勝ち。" : S.memory === "null" ? "相手を全滅させた方の勝ち。" : S.memory === "panda" ? "亡霊を破壊し、ぱんだろん本体を倒せば勝ち。全滅で負け。" : S.memory === "dora" ? "先に全滅した方の負け。" : S.memory === "yako" ? "夜行の5人を倒すと覚醒して復活。覚醒した5人を倒せば勝ち。全滅で負け。" : S.memory === "oni" ? "3人を倒すと覚醒して復活。覚醒した3人を倒せば勝ち。全滅で負け。" : S.memory === "chii" ? "同じラウンドのうちに3体ともスタンさせれば勝ち。全滅で負け。" : "相手の半分（切り上げ）をロストさせたら勝ち。"}`);
   return S;
 }
 
@@ -2968,7 +2976,7 @@ function checkWin() {
   if (S.memory === "chappy") { const core = members(1).filter(cwCore), dead = core.length > 0 && core.every(x => x.lost), a = lostCount(0) >= lostNeed(0);
     if (dead && !S.cwPhase2 && !a) { cwAwaken(); return; }   // 2体撃破 → 世界が崩壊して第2ラウンド
     if (a && dead) S.winner = "draw"; else if (a) S.winner = 1; else if (dead) S.winner = 0; return; }
-  if (S.memory === "yako") { const a = members(0).every(x => x.lost), d = members(1).every(x => x.lost);
+  if (S.memory === "yako" || S.memory === "oni") { const a = members(0).every(x => x.lost), d = members(1).every(x => x.lost);
     if (d && !S.ykAwake && !a) { S.ykAwake = true; ykAwaken(); return; }   // 夜行の5人が全滅 → 覚醒して第2ラウンド
     if (a && d) S.winner = "draw"; else if (a) S.winner = 1; else if (d) S.winner = 0; return; }
   if (S.memory === "dora" && !S.drMixed && members(1).every(x => x.lost)) { S.drMixed = true; drUltraMix(); return; }   // 全滅した瞬間にウルトラミキサー
@@ -4424,7 +4432,7 @@ async function playFx() {
     else if (e.k === "sgturn") { sgTurn(e); await sleep(500); }
     else if (e.k === "drmix") { await sleep(drMixFx(e)); }
     else if (e.k === "drshow") { renderBoard(); await drMixShow(e); }
-    else if (e.k === "ykshow") { renderBoard(); await hbIntro("hbAwaken5"); bgmPlay(); }
+    else if (e.k === "ykshow") { renderBoard(); await hbIntro(e.id || "hbAwaken5"); bgmPlay(); }
     else if (e.k === "drtb") { await drTbShow(e); }
     else if (e.k === "cwawake") { renderBoard(); await cwAwakeShow(); }
     else if (e.k === "sgatom") { sgAtom(e); await sleep(900); }
@@ -5349,9 +5357,10 @@ function chipReward() {
 }
 function showResult() {
   if (S.memory === "chappy" && !S.dev && !S.cwEnded) { S.cwEnded = true; cwEnd(S.winner).then(showResult); return; }   // 敗北・降参＝データベース強制削除／勝利＝復元
-  if (S.memory && S.winner === 0 && !S.dev && S.hard) { try { const k = "selectearMemClearHard", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }
-  if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemOpen", v = JSON.parse(localStorage.getItem(k) || "null"); if (v && !v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // クリアで詳細開示
-  if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemClear", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(S.memory)) { v.push(S.memory); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // MEMORY cleared (unlocks: 黒苺 → 牛田5連打)
+  const memKey = S.memory === "oni" ? "yako" : S.memory;   // スリープ・ベッドの1枚（鬼退治／夜行狩り）は同じ扱い
+  if (S.memory && S.winner === 0 && !S.dev && S.hard) { try { const k = "selectearMemClearHard", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(memKey)) { v.push(memKey); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }
+  if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemOpen", v = JSON.parse(localStorage.getItem(k) || "null"); if (v && !v.includes(memKey)) { v.push(memKey); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // クリアで詳細開示
+  if (S.memory && S.winner === 0 && !S.dev) { try { const k = "selectearMemClear", v = JSON.parse(localStorage.getItem(k) || "[]"); if (!v.includes(memKey)) { v.push(memKey); localStorage.setItem(k, JSON.stringify(v)); } } catch {} }   // MEMORY cleared (unlocks: 黒苺 → 牛田5連打)
   const w = S.winner, me = NET.on ? NET.me : 0;
   const cls = w === "draw" ? "draw" : (S.auto ? (w === 0 ? "win" : "lose") : w === me ? "win" : "lose");
   sfx(cls === "win" ? "victory" : "lose"); if (cls !== "win" && !sgOn() && !ckOn()) setTimeout(() => sfx("defeat"), 250);
@@ -5413,6 +5422,7 @@ async function start(ally, enemy, opt = {}) {
   else if (IK === "dora") { if (await drIntro() === "no") { BGM.pause(); BGM.src = ""; drSetup(false); goTitle(); return; } BGM.pause(); BGM.src = ""; }
   else if (IK === "chappy") { if (await cwIntro() === "no") { BGM.pause(); BGM.src = ""; cwSetup(false); goTitle(); return; } }
   else if (IK === true) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
+  else if (IK === "hb") { const X = MISSION[opt.memory], sc = JSON.parse(JSON.stringify(FX_SCRIPTS.hbIntro)); for (const st of sc.steps) { if (st.t === "order") st.text = X.order; if (st.t === "win") st.text = X.win; } await hbIntro(sc); }   // 鬼退治／夜行狩り：開幕（不滅の神器）
   else if (IK) { BGM.src = ""; bgmPlay(); await memOpening(opt.memory); }
   if (IK && !short) try { localStorage.setItem("selectearIntroSeen", JSON.stringify([...seenL, opt.memory])); } catch {}   // 2回目からは短縮版（ボスカードと勝利条件だけ）
   bootCover(false);
@@ -5717,7 +5727,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 165, HOLD_EVERY = 3;
+const BUILD = 166, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -7254,13 +7264,15 @@ function drUltraMix() {
 }
 // 夜行狩り：5人が全滅 → 覚醒アニメ → 覚醒した姿でHP満タン・状態異常なしで復活（あなた側はそのまま）
 function ykAwaken() {
-  fx("ykshow", {}); S.bgmLock = "hb_extra";
-  log("夜行の5人が覚醒した。第2ラウンド", "e");
+  fx("ykshow", { id: S.memory === "oni" ? "hbAwaken" : "hbAwaken5" }); S.bgmLock = "hb_extra";
+  log(S.memory === "oni" ? "3人が覚醒した。第2ラウンド" : "夜行の5人が覚醒した。第2ラウンド", "e");
+  const M = MEMORIES[S.memory], hpMul = !S.hard && M.enemyHp ? M.enemyHp : S.hard && M.hardHp ? M.hardHp : 1;
   for (const c of members(1)) {
     const aid = c.id + "_a"; if (!CH[aid]) continue;
     c.lost = false; c.returned = false; c.id = aid;
     applyUnit(c, { bossName: CH[aid].name, bossShort: CH[aid].short, art: `img/hb/card_${aid === "kind_a" ? "kind" : aid.replace("_a", "")}_awk.webp` }, true);
     clearDebuffs(c); c.used = {}; c.skOff = []; c.abOff = false; c.ykSeal = null; c.ykG = 0; c.ykPot = 0; c.s.armor = 0; c.s.evade = 0; c.s.pow = 0; c.s.powT = 0; c.s.powR = [];
+    if (hpMul !== 1) c.max = c.maxBase = Math.max(1, Math.round(c.max * hpMul));
     c.hp = c.max; O({ type: "fx", fx: "revive", uid: c.uid, n: c.hp });
     fx("art", { u: c.uid, art: c.art }); fx("heal", { u: c.uid, n: c.hp, hp: c.hp, max: c.max });
     log(`${CH[aid].name}（HP${c.hp}）`, "e");
@@ -7362,7 +7374,7 @@ function hbIntro(id) {
   for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
   BGM.pause(); bgmVolume();
   const host = document.createElement("div"); host.style.cssText = "position:fixed;inset:0;z-index:300"; document.body.append(host);
-  return FX.play(FX_SCRIPTS[id || "hbIntro"], { root: host, vars: { player: hbPlayer() },
+  return FX.play(typeof id === "object" ? id : FX_SCRIPTS[id || "hbIntro"], { root: host, vars: { player: hbPlayer() },
     se: (k, v) => { if (k.startsWith("sg:")) sgSe(k.slice(3), v); else sfx(k); },
     bgm: src => { BGM.pause(); BGM.src = src; BGM.loop = true; bgmWanted = true; bgmVolume(); if (PREF.bgmOn) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } },
     bgmStop: () => BGM.pause(),
@@ -8073,6 +8085,7 @@ function onlRender() {
   const m = h.match(/^memory=(\w+)&team=([\w,]+)(&hard=1)?/);
   if (m && MEMORIES[m[1]]) {
     const raw = m[2].split(",").filter(id => CH[id.replace(/_m$/, "")]).slice(0, MEMORIES[m[1]].size || 3), team = raw.map(id => id.replace(/_m$/, ""));
+    if (m[1] === "yako" && !m[3]) m[1] = "oni";   // スリープ・ベッドの1枚：STANDARD＝鬼退治（3:3）／HARD＝夜行狩り（5:5）
     if (team.length) { const M = MEMORIES[m[1]]; start(team, M.enemy || [M.boss], { memory: m[1], cpu: "normal", ura: raw.map(id => id.endsWith("_m")), hard: !!m[3] }); return; }
   }
   const b = h.match(/^battle=([\w,]+)(?:&cpu=(\w+))?/);
