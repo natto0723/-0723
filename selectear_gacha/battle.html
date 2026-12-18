@@ -1319,7 +1319,7 @@ body.dr.sh-s #app { animation: sgShakeS .32s linear; } body.dr.sh-l #app { anima
 .hbi.kz .hbi-kz { animation: hbPop .45s cubic-bezier(.2, 1.5, .4, 1) forwards, hbJolt .5s .45s ease-out; }
 .hbi.kzout .hbi-kz { opacity: 0; transition: opacity .6s; animation: none; }
 @keyframes hbPop { from { opacity: 0; transform: translateY(40px) scale(.9); } to { opacity: 1; transform: none; } }
-@keyframes hbJolt { 0%, 100% { translate: 0 0; } 20% { translate: -8px -6px; } 40% { translate: 7px 3px; } 60% { translate: -4px 2px; } }
+@keyframes hbJolt { 0%, 100% { translate: -50% 0; } 20% { translate: calc(-50% - 8px) -6px; } 40% { translate: calc(-50% + 7px) 3px; } 60% { translate: calc(-50% - 4px) 2px; } }
 .hbi-logo { position: absolute; left: 50%; top: 46%; width: min(82vw, 900px); aspect-ratio: 2 / 1; translate: -50% -50%; background: url(img/hb/logo.webp) center / contain no-repeat; opacity: 0; scale: 1.6; filter: blur(14px) brightness(2); pointer-events: none; z-index: 3; }
 .hbi.logo .hbi-logo { opacity: 1; scale: 1; filter: drop-shadow(0 0 26px #5a7dff) brightness(1); transition: opacity .5s, scale .7s cubic-bezier(.2, .9, .3, 1.1), filter .9s; }
 .hbi.logout .hbi-logo { opacity: 0; scale: .92; transition: opacity .6s, scale .6s; }
