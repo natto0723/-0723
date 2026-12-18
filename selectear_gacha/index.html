@@ -568,6 +568,11 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .chipbal b { font: 900 17px var(--font-sf); letter-spacing: .06em; color: #fff; text-shadow: 0 0 10px rgba(95, 243, 255, .8); min-width: 48px; text-align: right; }
 .chipbal small { font: 700 10px var(--font-sf); letter-spacing: .2em; color: var(--cy); }
 .chipbal.bump b { animation: chipBump .5s ease; }
+.chipbal.pcbal { top: calc(104px + env(safe-area-inset-top, 0px)); height: 32px; padding: 0 12px 0 8px; }
+.chipbal.pcbal b { font-size: 15px; text-shadow: 0 0 10px rgba(255, 120, 220, .8); } .chipbal.pcbal small { color: #ff8ad8; }
+.chipbal.pcbal.inf b { font-size: 19px; background: linear-gradient(90deg, #ff7ad9, #ffe066, #6effc1, #6ec8ff, #c69bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ic-pc { display: inline-block; width: .9em; height: .9em; margin-right: 4px; vertical-align: -.08em; transform: rotate(45deg) scale(.82); border-radius: 2px; background: linear-gradient(135deg, #fff 0%, #ff8ad8 30%, #9b5cff 70%, #3a1670 100%); box-shadow: 0 0 6px #ff7ad9; }
+.ic-pc.big { width: 18px; height: 18px; margin: 0 2px 0 4px; }
 .chipbal.inf b { font-size: 22px; background: linear-gradient(90deg, #ff7ad9, #ffe066, #6effc1, #6ec8ff, #c69bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes chipSpin { 0%, 70%, 100% { transform: rotateY(0); } 85% { transform: rotateY(180deg); } }
 @keyframes chipBump { 30% { transform: scale(1.25); color: #ff8fa3; } }
@@ -1063,6 +1068,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     <span style="width:74px"></span>
   </div>
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
+  <div class="chipbal pcbal" data-piecebal title="メモリーピース"><i class="ic-pc big"></i><b>0</b><small>PIECE</small></div>
   <div class="town-row">
     <button class="fac" type="button" id="facShop" style="--fc:#5ff3ff"><span class="glass"></span><img class="ico" src="img/chip_l.webp" alt=""><span class="base"><span><b>ELIX</b><small>ショップ ・ エリクス</small></span></span></button>
     <button class="fac" type="button" id="facAjito" style="--fc:#ff7ab8"><span class="glass"></span><img class="ico" src="img/null_chibi.webp" alt="" style="width:auto;height:58%;top:14%"><span class="base"><span><b>AJITO</b><small>アジト ・ 仲間の部屋</small></span></span></button>
@@ -1114,6 +1120,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     <span style="width:74px"></span>
   </div>
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
+  <div class="chipbal pcbal" data-piecebal title="メモリーピース"><i class="ic-pc big"></i><b>0</b><small>PIECE</small></div>
   <div class="sh-wrap"><nav class="sh-rail" id="shRail" aria-label="カテゴリー"></nav><div class="sh-main" id="shMain"></div></div>
   <aside class="nlm" id="nl" aria-label="店員ヌル"><div class="nl-bub" id="nlBub" aria-live="polite" hidden><span class="who">NULL ・ ヌル</span><span id="nlTx"></span></div>
     <div class="row"><button type="button" class="nl-talk" id="nlTalk">💬 話す</button><button type="button" class="nlm-pic" id="nlPic" aria-label="ヌルをタップ"><img src="img/null_chibi.webp" alt="店員ヌル"></button></div></aside>
@@ -1856,6 +1863,28 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const chips = () => slot === CHIP_INF ? Infinity : (store.get("selectearChips", {})[slot] ?? CHIP_START);
   const setChips = n => { if (slot === CHIP_INF) return; const m = store.get("selectearChips", {}); m[slot] = Math.max(0, Math.floor(n)); store.set("selectearChips", m); };
   const fmtChip = n => n === Infinity ? "∞" : Math.floor(n).toLocaleString();
+  /* メモリーピース（2つ目の通貨・希少）：メモリーの初回クリアでもらう（HARD 5個／STANDARD 1個・battle.html で加算）。チップでは買えない。001 は無限
+     selectearPieces = { "000": 6, ... }／selectearPieceGot = { "000": { s: [クリアしたメモリー], h: [HARDでクリアしたメモリー] } } */
+  const pieces = () => slot === CHIP_INF ? Infinity : (store.get("selectearPieces", {})[slot] ?? 0);
+  const setPieces = n => { if (slot === CHIP_INF) return; const m = store.get("selectearPieces", {}); m[slot] = Math.max(0, Math.floor(n)); store.set("selectearPieces", m); };
+  const memCleared = id => { if (slot === CHIP_INF) return true; const g = store.get("selectearPieceGot", {})[slot] || {}; return (g.s || []).includes(id) || (g.h || []).includes(id); };
+  // ピースの交換品（ボス系はクリアしたメモリーの分だけ交換リストに出る。交換するまで使えない）。ボスのキャラはガチャだけなので、ここには並べない
+  const PIECE_FIG = { f01: "null", f02: "wither", f03: "panda", f04: "anger" };
+  const PIECE_ICO = { i03: "anger", i04: "panda", i05: "kuro", i06: "null", i07: "wither", i08: "panda", i10: "panda", i11: "love" };
+  const PIECE_RING = { gold: "金", rainbow: "虹" };
+  const exOwn = pid => slot === CHIP_INF || !!invGet().own[pid];
+  const ringArt = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0b0716"/><circle cx="50" cy="50" r="30" fill="none" stroke="${c}" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>`);
+  function exProducts() {
+    const L = [], X = (id, jp, name, kind, price, art, desc, more) => L.push({ product_id: id, jp, name, category: "EXCHANGE", kind, price, currency: "PIECE", rarity: price >= 8 ? "EPIC" : price >= 4 ? "RARE" : "NORMAL", stock: -1, enabled: true, art, desc, ...more });
+    X("ex_pack_piece", "ピースパック", "PIECE PACK", "pack", 4, "img/pack/pk_dark.webp", "ファイターズ17人からキャラカード3枚。まだ持っていないキャラが出やすい", { count: 3, weighted: true });
+    for (const r of ROSTER) X("ex_chara_" + r.id, r.name, "CHARACTER", "once", 8, r.img, `${r.name}を仲間にする（1人確定）`, { chara: r.id });
+    for (const F of PF_FIGS) if (PIECE_FIG[F.id] && memCleared(PIECE_FIG[F.id])) X("ex_fig_" + F.id, "フィギュア：" + F.n, "FIGURE", "once", 5, F.img, "プロフィールのフィギュアに飾れる");
+    for (const I of PF_ICONS) if (PIECE_ICO[I.id] && memCleared(PIECE_ICO[I.id])) X("ex_ico_" + I.id, "アイコン：" + I.n, "ICON", "once", 2, I.img, "プロフィールのアイコンに使える");
+    for (const [k, n] of Object.entries(PIECE_RING)) X("ex_ring_" + k, "ネオンフレーム：" + n, "FRAME", "once", 3, ringArt((PF_RINGS.find(x => x[0] === k) || [])[2] || "#fff"), "プロフィールのフレームに使える");
+    return L;
+  }
+  const allProducts = () => PRODUCTS.concat(exProducts());
+  const pFind = id => allProducts().find(x => x.product_id === id);
   const invGet = () => { const a = store.get("selectearInv", {}), v = a[slot] || {}; return { own: v.own || {}, cards: v.cards || {}, packs: v.packs || {}, bought: v.bought || {}, hist: v.hist || [] }; };
   const invSet = v => { const a = store.get("selectearInv", {}); a[slot] = v; store.set("selectearInv", a); };
   const PRODUCTS = (window.SHOP_PRODUCTS || []), CATS = (window.SHOP_CATS || [{ id: "ALL", jp: "すべて" }]);
@@ -1871,19 +1900,21 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
     }
     shownChip = n;
+    const pn = pieces(); for (const el of document.querySelectorAll("[data-piecebal]")) { el.classList.toggle("inf", pn === Infinity); el.querySelector("b").textContent = fmtChip(pn); if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); } }
   }
   // 商品が今どういう状態か（購入できるか）
   function pState(p) {
     const iv = invGet();
     if (!p.enabled) return { ng: "準備中", tag: "準備中" };
-    if (p.kind === "once" && iv.own[p.product_id]) return { ng: "所持済み（再購入できません）", tag: "所持済み", own: true };
+    if (p.kind === "once" && (iv.own[p.product_id] || (p.chara && owns(p.chara)))) return { ng: "所持済み（再購入できません）", tag: "所持済み", own: true };
     if (p.stock >= 0 && (iv.bought[p.product_id] || 0) >= p.stock) return { ng: "売り切れ", tag: "SOLD OUT" };
+    if (p.currency === "PIECE") return pieces() < p.price ? { ng: "メモリーピースが足りません", short: true, tag: "" } : { tag: "" };
     if (p.currency !== "CHIP") return { ng: "交換ポイントが足りません", tag: "準備中" };
     const left = p.stock >= 0 ? p.stock - (iv.bought[p.product_id] || 0) : -1;
     if (chips() < p.price) return { ng: "チップが足りません", short: true, tag: left >= 0 ? `残り${left}` : "" };
     return { tag: left >= 0 ? `残り${left}` : p.kind === "consumable" && iv.own[p.product_id] ? `所持 ${iv.own[p.product_id]}` : "" };
   }
-  const priceHtml = p => p.currency === "CHIP" ? `<i class="ic-chip"></i>${p.price.toLocaleString()}` : `${p.price.toLocaleString()} pt`;
+  const priceHtml = p => p.currency === "CHIP" ? `<i class="ic-chip"></i>${p.price.toLocaleString()}` : p.currency === "PIECE" ? `<i class="ic-pc"></i>${p.price.toLocaleString()}` : `${p.price.toLocaleString()} pt`;
   /* ── 店員ヌル（セリフは shop_null.js） ── */
   const NL = window.NULL_LINES || {}, NT = window.NULL_TALKS || [];
   const nl = { last: {}, timer: 0, idle: 0, hide: 0, endT: 0, pokes: [], streak: 0, topics: [], after: null, cur: null, typing: false, full: () => {} };
@@ -2005,7 +2036,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
       + `<button type="button" class="inv" data-cat="INV" aria-pressed="${shInv}"><b>INVENTORY</b><small>所持品</small>${packN ? `<i>${packN}</i>` : ""}</button>`;
     for (const b of $("shRail").querySelectorAll("[data-cat]")) b.onclick = () => { se("tap"); if (b.dataset.cat === "INV") shInv = true; else { shInv = false; shCat = b.dataset.cat; } paintShop(); $("shMain").scrollTop = 0; nlCat(); };
     if (shInv) return paintInv(iv);
-    const cat = CATS.find(c => c.id === shCat) || CATS[0], list = PRODUCTS.filter(p => shCat === "ALL" || p.category === shCat);
+    const cat = CATS.find(c => c.id === shCat) || CATS[0], list = allProducts().filter(p => shCat === "ALL" || p.category === shCat);
     const n = shelfCols(), cells = list.map((p, i) => {
       const st = pState(p);
       return `<button type="button" class="pd${!p.enabled || st.tag === "SOLD OUT" ? " off" : ""}${st.own ? " own" : ""}" data-pid="${p.product_id}" style="--rc:${RCOL[p.rarity] || "#7fa8ff"};--i:${i}">
@@ -2013,7 +2044,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
         <span class="tx"><small>${p.category} ・ ${escH(p.name)}</small><b>${escH(p.jp)}</b><span class="pr${st.short ? " short" : ""}">${st.own ? "✓ 所持済み" : priceHtml(p)}</span></span></button>`; });
     let rows = ""; for (let i = 0; i < cells.length; i += n) rows += `<div class="shelf" style="--n:${n}">${cells.slice(i, i + n).join("")}</div>`;
     $("shMain").innerHTML = `<div class="sh-head"><b>${cat.id}</b><small>${cat.jp} ・ ${list.length}点</small></div><div class="sh-grid">${rows}</div>`; shelfN = n;
-    for (const b of $("shMain").querySelectorAll("[data-pid]")) b.onclick = () => { const p = PRODUCTS.find(x => x.product_id === b.dataset.pid); if (!p.enabled) { se("tap"); nlSay("pick_soon"); return toast("準備中の商品です"); } se("decide"); confirmBuy(p, nlPickLine(p)); };
+    for (const b of $("shMain").querySelectorAll("[data-pid]")) b.onclick = () => { const p = pFind(b.dataset.pid); if (!p.enabled) { se("tap"); nlSay("pick_soon"); return toast("準備中の商品です"); } se("decide"); confirmBuy(p, nlPickLine(p)); };
   }
   // 棚1段に並べる数（画面の幅で決める）。幅が変わって数が変わったら並べ直す
   let shelfN = 0;
@@ -2036,25 +2067,25 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("shDlg").addEventListener("click", e => { if (e.target === $("shDlg") && !$("shDlg").querySelector(".pk-c:not(.open)")) { se("tap"); if ($("shDlg").querySelector('[data-a="buy"]')) nlSay("cancel"); dlgClose(); } });
   // ②購入確認：商品名・価格・所持チップ・購入後
   function confirmBuy(p, line) {
-    const st = pState(p), have = chips(), after = have === Infinity ? Infinity : have - p.price;
+    const pc = p.currency === "PIECE", st = pState(p), have = pc ? pieces() : chips(), after = have === Infinity ? Infinity : have - p.price, ic = pc ? '<i class="ic-pc"></i>' : '<i class="ic-chip"></i>';
     const box = dlg(`<div class="stp"><i class="on"></i><i class="on"></i><i></i><i></i></div>
       <div class="top" style="--rc:${RCOL[p.rarity] || "#7fa8ff"}"><div class="art"><img src="${A(p.art)}" alt=""></div><div><h3>${escH(p.jp)}</h3><small>${p.category} ・ ${escH(p.name)} ・ ${p.rarity}</small><p>${escH(p.desc || "")}</p></div></div>
-      <div class="bill"><div><span>価格</span><b>${priceHtml(p)}</b></div><div><span>所持チップ</span><b><i class="ic-chip"></i>${fmtChip(have)}</b></div><hr><div class="${st.short ? "ng" : "after"}"><span>購入後</span><b><i class="ic-chip"></i>${st.short ? "不足 " + fmtChip(p.price - have) : fmtChip(after)}</b></div></div>
+      <div class="bill"><div><span>価格</span><b>${priceHtml(p)}</b></div><div><span>${pc ? "所持ピース" : "所持チップ"}</span><b>${ic}${fmtChip(have)}</b></div><hr><div class="${st.short ? "ng" : "after"}"><span>${pc ? "交換後" : "購入後"}</span><b>${ic}${st.short ? "不足 " + fmtChip(p.price - have) : fmtChip(after)}</b></div></div>
       ${st.ng ? `<div class="warn">${st.ng}</div>` : ""}${nlMini(line)}
-      <div class="acts"><button type="button" data-a="no">やめる</button><button type="button" class="pri" data-a="buy" ${st.ng ? "disabled" : ""}>購入する</button></div>`);
+      <div class="acts"><button type="button" data-a="no">やめる</button><button type="button" class="pri" data-a="buy" ${st.ng ? "disabled" : ""}>${pc ? "交換する" : "購入する"}</button></div>`);
     box.querySelector('[data-a="no"]').onclick = () => { se("tap"); nlSay("cancel"); dlgClose(); };
     box.querySelector('[data-a="buy"]').onclick = () => buy(p);
   }
   // ③チップを消費（残高チェック・購入処理）→ ④獲得（所持品へ）
   function buy(p) {
     if (pState(p).ng) return;   // 念のため、もう一度チェック
-    setChips(chips() - p.price);
+    if (p.currency === "PIECE") setPieces(pieces() - p.price); else setChips(chips() - p.price);
     const iv = invGet(), id = p.product_id;
     iv.bought[id] = (iv.bought[id] || 0) + 1;
     if (p.kind === "pack") iv.packs[id] = (iv.packs[id] || 0) + 1; else iv.own[id] = (iv.own[id] || 0) + 1;
     iv.hist.unshift({ id, price: p.price, at: Date.now() }); iv.hist = iv.hist.slice(0, 100); nl.streak++;
     const bv = { item: p.jp, price: p.price.toLocaleString() }, bline = nlSay(chips() === Infinity ? "buy_inf" : p.stock >= 0 && iv.bought[id] >= p.stock ? "buy_last" : p.price >= 5000 ? "buy_big" : nl.streak >= 3 ? "buy_streak" : "buy", bv);
-    invSet(iv); se("money_drop"); setTimeout(() => se("coin_scatter3"), 180); buzz([20, 40, 20]); paintChips(true); paintShop();
+    invSet(iv); if (p.chara) ownAdd([p.chara]); se("money_drop"); setTimeout(() => se("coin_scatter3"), 180); buzz([20, 40, 20]); paintChips(true); paintShop();
     const box = dlg(`<div class="stp"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="badge">PURCHASE COMPLETE</span>
       <div class="art" style="--rc:${RCOL[p.rarity] || "#7fa8ff"}"><img src="${A(p.art)}" alt=""></div><h3>${escH(p.jp)}</h3><small>${escH(p.name)}</small>
       <p>${p.kind === "pack" ? "未開封パックとして所持品に入りました。" : "所持品に入りました。"}</p>${nlMini(bline)}
@@ -2066,10 +2097,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   // パック開封：中身はキャラクターカード（重複あり）。カードをタップしてめくる
   function openPack(id) {
-    const p = PRODUCTS.find(x => x.product_id === id), iv = invGet();
+    const p = pFind(id), iv = invGet();
     if (!p || !(iv.packs[id] > 0)) return;
     iv.packs[id]--; if (!iv.packs[id]) delete iv.packs[id];
-    const got = [...Array(p.count || 3)].map(() => ROSTER[Math.floor(Math.random() * ROSTER.length)]);
+    const W = ROSTER.map(r => p.weighted && !owns(r.id) ? 3 : 1), wsum = W.reduce((a, b) => a + b, 0);   // ピースパック：持っていないキャラは3倍出やすい
+    const roll = () => { let x = Math.random() * wsum; for (let i = 0; i < ROSTER.length; i++) { x -= W[i]; if (x < 0) return ROSTER[i]; } return ROSTER[ROSTER.length - 1]; };
+    const got = [...Array(p.count || 3)].map(roll);
     const isNew = got.map((r, i) => !iv.cards[r.id] && got.findIndex(x => x.id === r.id) === i);
     for (const r of got) iv.cards[r.id] = (iv.cards[r.id] || 0) + 1;
     invSet(iv); ownAdd(got.map(r => r.id)); se("open");
@@ -2086,7 +2119,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     paintShop();
   }
   function paintInv(iv) {
-    const P = id => PRODUCTS.find(x => x.product_id === id);
+    const P = id => pFind(id);
     const packs = Object.entries(iv.packs).filter(([id, n]) => n > 0 && P(id));
     const owns = Object.entries(iv.own).filter(([id, n]) => n > 0 && P(id));
     const cards = ROSTER.filter(r => iv.cards[r.id]);
@@ -2261,7 +2294,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const pfRingName = k => { const I = PF_IRINGS.find(x => x.id === k), R = PF_RINGS.find(x => x[0] === k); return I ? I.n : R ? "ネオン・" + R[1] : "なし"; };
   const PF_ICONS = ["無慈悲な2人", "警察官", "超ヤン", "ぱんだろん", "黒苺", "ヌル", "ウィザー", "青の亡霊", "エリクスチップス", "赤の亡霊", "キングホスト", ["漫画:案内人", 1]]
     .map((n, i) => ({ id: "i" + String(i + 1).padStart(2, "0"), n: [].concat(n)[0], op01: !!(Array.isArray(n) && n[1]), img: `img/icon_${String(i + 1).padStart(2, "0")}.webp` }));   // 最初から全部使える（op01：000・001だけ／OP限定）
-  const pfIcons = () => PF_ICONS.filter(I => !I.op01 || ["000", "001"].includes(slot));
+  const pfIcons = () => PF_ICONS.filter(I => (!I.op01 || ["000", "001"].includes(slot)) && (!PIECE_ICO[I.id] || exOwn("ex_ico_" + I.id)));   // ボス系アイコンはピース交換で使えるようになる
   const pfIco = p => pfIcons().find(x => x.id === p.ava);
   const pfIconIn = p => { const I = pfIco(p); return I ? `<img src="${A(I.img)}" alt="">` : "✦"; };
   const pfIcon = p => pfRingHTML(p.ring, pfIconIn(p));
@@ -2286,7 +2319,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (pfTab === "frame") {   // フレーム一覧（反映するのはフレームだけ）
       M.innerHTML = `<div class="pf-box"><h3 class="pf-h">フレーム</h3><p class="pf-tip">タップで拡大 → もう1回タップで反映（外側で戻る）</p>${pfRingGrid(p, 1)}</div>`;
       M.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const k = b.dataset.rp;
-        if (b.classList.contains("lock")) { se("tap"); return toast(PF_IRINGS.find(x => x.id === k).cond + "で手に入ります"); }
+        if (b.classList.contains("lock")) { se("tap"); return toast(((PF_IRINGS.find(x => x.id === k) || { cond: "ショップのポイント交換（メモリーピース）" }).cond) + "で手に入ります"); }
         pfPreview(pfRingHTML(k, "", " pf-zr bare"), pfRingName(k), () => { const v = pfGet(); v.ring = k; pfSet(v); }); });
       return;
     }
@@ -2350,7 +2383,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   function pfRingGrid(p, bare) {   // bare：フレームタブ。中にアイコンを入れず、フレームだけで並べる
     const item = (k, name, sub, ok, rk) => `<button type="button" class="pf-ri${ok ? "" : " lock"}${bare ? " bare" : ""}" data-rp="${k}" aria-pressed="${p.ring === k}"${ok ? "" : " aria-disabled=\"true\""}>${pfRingHTML(k, ok ? (bare ? "" : pfIconIn(p)) : "🔒")}${rk ? `<em class="rk rk-${rk}">${rk}</em>` : ""}<b>${escH(name)}</b><small>${escH(sub)}</small></button>`;
     return `<h4 class="pf-rh">報酬フレーム</h4><div class="pf-rgrid">${PF_IRINGS.filter(pfRingVis).map(R => item(R.id, R.n, pfRingOk(R) ? (R.dev ? "OP限定" : "入手済み") : R.cond, pfRingOk(R), R.rk)).join("")}</div>
-      <h4 class="pf-rh">ネオンフレーム</h4><div class="pf-rgrid">${item("", "なし", "フレームを付けない", true)}${PF_RINGS.map(([k, n]) => item(k, "ネオン・" + n, "最初から使える", true)).join("")}</div>`;
+      <h4 class="pf-rh">ネオンフレーム</h4><div class="pf-rgrid">${item("", "なし", "フレームを付けない", true)}${PF_RINGS.map(([k, n]) => { const ok = !PIECE_RING[k] || exOwn("ex_ring_" + k); return item(k, "ネオン・" + n, PIECE_RING[k] ? (ok ? "交換済み" : "ピースで交換") : "最初から使える", ok); }).join("")}</div>`;
   }
   // 一覧から：1回目のタップで拡大 → 拡大した絵をもう1回タップで反映、外側のタップで戻る
   function pfPreview(html, name, apply) {
@@ -2364,12 +2397,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     P.innerHTML = `<div><header><b>フレーム</b><button type="button" class="btn-s" id="pfPx">閉じる</button></header>
       ${pfRingGrid(p)}</div>`;
     $("pfPx").onclick = () => { se("tap"); P.hidden = true; }; P.onclick = e => { if (e.target === P) P.hidden = true; };
-    P.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { if (b.classList.contains("lock")) { se("tap"); return toast(PF_IRINGS.find(x => x.id === b.dataset.rp).cond + "で手に入ります"); }
+    P.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { if (b.classList.contains("lock")) { se("tap"); return toast(((PF_IRINGS.find(x => x.id === b.dataset.rp) || { cond: "ショップのポイント交換（メモリーピース）" }).cond) + "で手に入ります"); }
       const v = pfGet(); v.ring = b.dataset.rp; pfSet(v); se("decide"); P.hidden = true; paintProfile(); pfBtns(); });
   }
   /* フィギュア：手に入れたフィギュアを見る（今は全部持っている扱い。未入手はシルエットで出せる） */
   const PF_FIGS = [["f01", "ヌル［エリクス店員］"], ["f02", "ウィザー"], ["f03", "ぱんだろん"], ["f04", "超ヤン"]].map(([id, n], i) => ({ id, n, img: `img/fig_${String(i + 1).padStart(2, "0")}.webp` }));
-  const pfFigOwned = F => true;
+  const pfFigOwned = F => !PIECE_FIG[F.id] || exOwn("ex_fig_" + F.id);   // ボス系はピースで交換するまで飾れない
   function pfFigTab(M) {
     M.innerHTML = `<div class="pf-box"><h3 class="pf-h">フィギュア（${PF_FIGS.filter(pfFigOwned).length} / ${PF_FIGS.length}）</h3><p class="pf-tip">タップで飾って見る（ドラッグで回す・ホイール／ピンチで拡大）</p>
       <div class="pf-figs">${PF_FIGS.map(F => `<button type="button" class="pf-fig${pfFigOwned(F) ? "" : " lock"}" data-fg="${F.id}"><span><img src="${A(F.img)}" alt="" loading="lazy"></span><b>${pfFigOwned(F) ? escH(F.n) : "？？？"}</b></button>`).join("")}</div></div>`;
