@@ -684,6 +684,54 @@ window.FX_CATALOG = {
    "響鬼 カード",
    "card",
    0.714
+  ],
+  [
+   "img/hb/gauge_1.webp",
+   "スペシャルゲージ（途中）",
+   "pic",
+   3
+  ],
+  [
+   "img/hb/gauge_2.webp",
+   "スペシャルゲージ（MAX!!）",
+   "pic",
+   3
+  ],
+  [
+   "img/hb/gauge_3.webp",
+   "スペシャルゲージ（壊れた）",
+   "pic",
+   3
+  ],
+  [
+   "img/hb/card_hibiki_awk.webp",
+   "響鬼 カード（覚醒）",
+   "card",
+   0.717
+  ],
+  [
+   "img/hb/card_iroha.webp",
+   "彩羽 カード",
+   "card",
+   0.714
+  ],
+  [
+   "img/hb/card_iroha_awk.webp",
+   "彩羽 カード（覚醒）",
+   "card",
+   0.714
+  ],
+  [
+   "img/hb/card_miyu.webp",
+   "実優 カード",
+   "card",
+   0.714
+  ],
+  [
+   "img/hb/card_miyu_awk.webp",
+   "実優 カード（覚醒）",
+   "card",
+   0.714
   ]
  ]
 };

@@ -51,7 +51,7 @@
 .fx-title .tt-s i { font-style: normal; display: inline-block; opacity: 0; filter: blur(8px); transform: translateY(8px); }
 .fx-title .tt-s::before, .fx-title .tt-s::after { content: ""; width: 18cqw; height: 1px; background: linear-gradient(90deg, transparent, #9fb4ff, #fff); transform: scaleX(0); transform-origin: right; }
 .fx-title .tt-s::after { background: linear-gradient(90deg, #fff, #9fb4ff, transparent); transform-origin: left; }
-.fx-title .tt-b { position: relative; display: inline-block; font: 900 clamp(40px, 11cqw, 132px)/1 "Cinzel", var(--font-display); letter-spacing: .16em; padding-left: .16em; }
+.fx-title .tt-b { position: relative; display: inline-block; font: 900 clamp(40px, 11cqw, 132px)/1 "Cinzel", "Shippori Mincho B1", var(--font-display); letter-spacing: .16em; padding-left: .16em; }
 .fx-title .tt-b i { font-style: normal; display: inline-block; background: linear-gradient(180deg, #ffffff 0%, #ffffff 38%, #b8c4ff 58%, #6d5cff 82%, #2b1d8f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0; transform: scale(2.8) translateY(-6%); filter: blur(14px); }
 .fx-title .tt-b::after { content: ""; position: absolute; inset: -10% -4%; background: linear-gradient(105deg, transparent 40%, #ffffffcc 50%, transparent 60%); background-size: 250% 100%; background-position: 130% 0; mix-blend-mode: overlay; opacity: 0; }
 .fx-title .tt-ring { position: absolute; left: 50%; top: 62%; width: 30cqw; aspect-ratio: 3 / 1; translate: -50% -50%; border-radius: 50%; border: 2px solid #b8c4ff; box-shadow: 0 0 30px #6d5cff, inset 0 0 30px #6d5cff; opacity: 0; scale: .2; }
@@ -132,6 +132,60 @@
 .fx-mo .mo-cond p { margin: 6px 0; display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 clamp(15px, 4.6cqw, 22px) var(--font-body); color: #fff; }
 .fx-mo .mo-cond p i { font: 900 11px var(--font-num); font-style: normal; letter-spacing: .14em; padding: 2px 8px; border-radius: 6px; color: #0a0810; background: #7dffb0; }
 .fx-mo .mo-cond > small { font: 700 11px var(--font-body); color: #bdb3d6; letter-spacing: .1em; }
+/* スペシャルゲージ（溜まる→MAX!!→ぶち抜いて壊れる） */
+.fx-gg { position: absolute; left: 50%; top: 47%; width: min(88cqw, 210cqh); aspect-ratio: 3 / 1; translate: -50% -50%; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.fx-gg.on { opacity: 1; }
+.fx-gg .g { position: absolute; inset: 0; background: center / contain no-repeat; opacity: 0; }
+.fx-gg .glow { position: absolute; inset: -20% -10%; background: radial-gradient(ellipse at 30% 50%, #b04dff66, transparent 55%), radial-gradient(ellipse at 62% 50%, #3df2ff44, transparent 60%); opacity: 0; filter: blur(10px); }
+.fx-gg.p-in .g1 { animation: ggIn .55s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.fx-gg.p-in .glow { animation: ggPulse 1.2s ease-in-out infinite; }
+.fx-gg.p-chg .g1 { opacity: 1; animation: ggChg .09s linear infinite, ggHot 1.6s ease-in forwards; }
+.fx-gg.p-chg .glow { opacity: 1; animation: ggPulse .35s ease-in-out infinite; }
+.fx-gg.p-max .g2 { animation: ggCrack .5s ease-out forwards, ggChg .07s linear .1s infinite; }
+.fx-gg.p-max .glow { opacity: 1; animation: ggPulse .2s ease-in-out infinite; }
+.fx-gg.p-break .g3 { animation: ggMax .7s cubic-bezier(.15, .9, .3, 1.2) forwards; }
+.fx-gg.p-break .glow { opacity: 1; animation: ggPulse 1.4s ease-in-out infinite; }
+.fx-gg.p-out { opacity: 0; scale: 1.25; filter: blur(8px); transition: opacity .5s, scale .5s, filter .5s; }
+.fx-gg.p-out .g3 { opacity: 1; }
+@keyframes ggIn { from { opacity: 0; scale: .55; filter: blur(12px) brightness(2); } to { opacity: 1; scale: 1; filter: none; } }
+@keyframes ggChg { 0%, 100% { translate: 0 0; } 25% { translate: -3px 2px; } 50% { translate: 3px -2px; } 75% { translate: -2px -1px; } }
+@keyframes ggHot { to { filter: brightness(1.6) saturate(1.4) drop-shadow(0 0 18px #3df2ff); } }
+@keyframes ggPulse { 50% { opacity: .45; } }
+@keyframes ggCrack { 0% { opacity: 1; filter: brightness(3); scale: 1.06; } 100% { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 14px #fff); scale: 1; } }
+@keyframes ggMax { 0% { opacity: 0; scale: 1.7; filter: brightness(4) blur(6px); } 55% { opacity: 1; scale: .94; filter: brightness(1.5); } 100% { opacity: 1; scale: 1; filter: drop-shadow(0 0 24px #b04dff) drop-shadow(0 0 40px #3df2ff); } }
+.fx-shards { position: absolute; left: 50%; top: 47%; width: 0; height: 0; z-index: 6; pointer-events: none; }
+.fx-shards i { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.8); background: linear-gradient(160deg, #ffffff, var(--sc) 60%, transparent); clip-path: polygon(50% 0, 100% 70%, 30% 100%, 0 40%); opacity: 0; filter: drop-shadow(0 0 6px var(--sc)); animation: fxShard var(--d) cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes fxShard { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1); } }
+.fx-shards b { position: absolute; left: 0; top: 0; width: 20cqh; height: 20cqh; translate: -50% -50%; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 30px var(--sc), inset 0 0 30px var(--sc); animation: fxRing .8s ease-out forwards; }
+@keyframes fxRing { from { opacity: 1; scale: .2; } to { opacity: 0; scale: 5; } }
+/* 3枚のカード（覚醒） */
+.fx-cards { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 3.5cqw; padding-bottom: 6cqh; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.fx-cards.on { opacity: 1; }
+.fx-cd { position: relative; height: min(60cqh, 40cqw); aspect-ratio: 760 / 1062; opacity: 0; transform: translateY(40px) scale(.9); --ac: #ff2d6a; }
+.fx-cd.c { height: min(68cqh, 45cqw); z-index: 2; }
+.fx-cards.on .fx-cd { animation: cdIn .6s calc(var(--k) * .18s) cubic-bezier(.2, 1.2, .4, 1) forwards; }
+@keyframes cdIn { to { opacity: 1; transform: none; } }
+.fx-cd .a, .fx-cd .b { position: absolute; inset: 0; border-radius: 1.4cqh; background: center / cover no-repeat; box-shadow: 0 10px 40px #000c, 0 0 0 1px #ffffff40; }
+.fx-cd .b { opacity: 0; }
+.fx-cd .fl { position: absolute; inset: -6%; border-radius: 2cqh; background: radial-gradient(circle, #fff, var(--ac) 45%, transparent 70%); opacity: 0; mix-blend-mode: screen; }
+.fx-cd span { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 1.4cqh; white-space: nowrap; font: 800 clamp(13px, 2.6cqh, 26px) "Shippori Mincho B1", var(--font-display); letter-spacing: .3em; color: #fff; text-shadow: 0 0 10px #000, 0 0 16px var(--mc), 2px 2px 0 #000; }
+.fx-cd span em { display: block; font: 900 clamp(9px, 1.5cqh, 14px) var(--font-num); font-style: normal; letter-spacing: .4em; text-align: center; color: var(--ac); text-shadow: 0 0 8px var(--ac); opacity: 0; }
+.fx-cd.awk { animation: cdShk .5s linear; opacity: 1; transform: none; }
+.fx-cd.awk .b { animation: cdB .9s .18s ease-out forwards; }
+.fx-cd.awk .fl { animation: cdFl .9s ease-out forwards; }
+.fx-cd.awk span em { opacity: 1; transition: opacity .4s .5s; }
+.fx-cd.awk .b { box-shadow: 0 10px 40px #000c, 0 0 0 2px var(--ac), 0 0 34px var(--ac); }
+@keyframes cdShk { 0%, 100% { translate: 0 0; } 15% { translate: -7px 3px; } 30% { translate: 6px -4px; } 45% { translate: -5px 2px; } 60% { translate: 4px -2px; } 80% { translate: -2px 1px; } }
+@keyframes cdB { 0% { opacity: 0; filter: brightness(4); scale: 1.12; } 100% { opacity: 1; filter: none; scale: 1; } }
+@keyframes cdFl { 0% { opacity: 0; scale: .6; } 25% { opacity: 1; } 100% { opacity: 0; scale: 1.3; } }
+.fx-cards.gone { opacity: 0; transition: opacity .6s; }
+/* タイトルの色：深紅 */
+.fx-title.crimson .tt-b i { background-image: linear-gradient(180deg, #ffffff 0%, #ffe3ec 34%, #ff6f9d 58%, #d4004f 82%, #4a0020 100%); }
+.fx-title.crimson .tt-s { text-shadow: 0 0 3px #000, 0 0 12px #000, 0 0 18px #ff2d6a, 2px 2px 0 #000; }
+.fx-title.crimson .tt-s::before { background: linear-gradient(90deg, transparent, #ff6f9d, #fff); } .fx-title.crimson .tt-s::after { background: linear-gradient(90deg, #fff, #ff6f9d, transparent); }
+.fx-title.crimson.on .tt-b i { animation-name: ttSlamR; }
+.fx-title.crimson .tt-ring { border-color: #ff9dbb; box-shadow: 0 0 30px #ff2d6a, inset 0 0 30px #ff2d6a; }
+@keyframes ttSlamR { 60% { opacity: 1; transform: scale(.92); filter: blur(0) drop-shadow(0 0 30px #fff); } 100% { opacity: 1; transform: none; filter: drop-shadow(0 0 14px #ff4f86) drop-shadow(0 0 40px #d4004f) drop-shadow(3px 4px 0 #000); } }
 .fx-fast * { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }
 @media (prefers-reduced-motion: reduce) { .fx-rain i { display: none; } }
 `;
@@ -164,6 +218,10 @@
     loopStop:  { name: "環境音をフェードで消す", icon: "🔉" },
     flash:     { name: "フラッシュ",          icon: "⚪" },
     shake:     { name: "画面を揺らす",        icon: "〰" },
+    gauge:     { name: "スペシャルゲージ",    icon: "🔋" },
+    shards:    { name: "破片が飛び散る",      icon: "💠" },
+    cards:     { name: "3枚のカード",         icon: "🎴" },
+    awaken:    { name: "カードを覚醒させる",  icon: "🔥" },
     wait:      { name: "待つ（秒）",          icon: "⏱" },
     click:     { name: "クリックを待つ",      icon: "👆" }
   };
@@ -186,6 +244,8 @@
           <div class="mo-cap"><small></small><b></b><span></span></div></div>
           <p class="mo-order"><small>MISSION</small><span></span></p>
           <div class="mo-cond"><h4>勝利条件</h4><p><i>WIN</i><span></span></p><small></small></div></div></div>
+        <div class="fx-gg"><i class="glow"></i><i class="g g1"></i><i class="g g2"></i><i class="g g3"></i></div>
+        <div class="fx-cards"></div>
         ${o.skip === false ? "" : `<button type="button" class="fx-skip">スキップ ›</button>`}`;
       root.append(d);
       const q = s => d.querySelector(s), shk = q(".fx-shk"), bgs = [...d.querySelectorAll(".fx-bg")], imgs = q(".fx-imgs"), mo = q(".fx-mo");
@@ -219,7 +279,7 @@
         place(s) { q(".fx-place small").textContent = fill(s.small); q(".fx-place b").textContent = fill(s.main); q(".fx-place").classList.add("on"); },
         nar(s) { q(".fx-nar").textContent = fill(s.text); q(".fx-nar").classList.add("on"); },
         title(s) { const t = q(".fx-title"); t.classList.remove("on", "gone"); const sp = (el, txt) => { el.innerHTML = [...fill(txt)].map((c, k) => `<i style="--i:${k}">${esc(c)}</i>`).join(""); };
-          sp(q(".fx-title .tt-s"), s.small); q(".fx-title .tt-s").innerHTML = `<span>${q(".fx-title .tt-s").innerHTML}</span>`; sp(q(".fx-title .tt-b"), s.main); void t.offsetWidth; t.classList.add("on"); },
+          sp(q(".fx-title .tt-s"), s.small); q(".fx-title .tt-s").innerHTML = `<span>${q(".fx-title .tt-s").innerHTML}</span>`; sp(q(".fx-title .tt-b"), s.main); t.classList.toggle("crimson", s.tone === "crimson"); void t.offsetWidth; t.classList.add("on"); },
         textHide(s) { const w = s.which || "all"; if (w === "all" || w === "place") q(".fx-place").classList.remove("on"); if (w === "all" || w === "nar") q(".fx-nar").classList.remove("on"); if (w === "all" || w === "title") q(".fx-title").classList.add("gone"); },
         async talk(s) { q(".fx-talk").classList.add("on"); who.textContent = fill(s.who); who.style.setProperty("--wc", s.color || script.color || "#8d7dff"); line.classList.toggle("mono", !!s.mono); await type(fill(s.text)); await tap(); },
         talkHide() { q(".fx-talk").classList.remove("on"); },
@@ -240,6 +300,17 @@
           const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); L.forEach(a => { a.dataset.base = -1; a.volume = Math.max(0, (a.v0 ?? (a.v0 = a.volume)) * (1 - k)); }); if (k < 1 && !done) requestAnimationFrame(f); else L.forEach(a => a.pause()); }; requestAnimationFrame(f); },
         flash(s) { flash(s.color || "#ffffff", num(s.power, .85), num(s.sec, .5)); },
         shake(s) { shake(s.power === "l" ? "l" : "s"); },
+        gauge(s) { const g = q(".fx-gg"), ph = s.phase || "in"; ["g1", "g2", "g3"].forEach((k, j) => { q(".fx-gg ." + k).style.backgroundImage = `url(${s["img" + (j + 1)] || `img/hb/gauge_${j + 1}.webp`})`; });
+          if (ph === "hide") { g.className = "fx-gg"; return; } g.className = "fx-gg"; void g.offsetWidth; g.className = "fx-gg on p-" + ph; },
+        shards(s) { if (fast) return; const w = document.createElement("div"); w.className = "fx-shards"; w.style.setProperty("--sc", s.color || "#3df2ff");
+          const n = Math.round(num(s.count, 28)); let h = "<b></b>"; for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 45;
+            h += `<i style="--w:${(1 + Math.random() * 3.2).toFixed(1)}cqh;--x:${(Math.cos(a) * r * 1.6).toFixed(1)}cqh;--y:${(Math.sin(a) * r).toFixed(1)}cqh;--r:${Math.round(Math.random() * 720 - 360)}deg;--d:${(.7 + Math.random() * .6).toFixed(2)}s"></i>`; }
+          w.innerHTML = h; shk.append(w); T.push(setTimeout(() => w.remove(), 1600)); },
+        cards(s) { const c = q(".fx-cards"); if (s.phase === "out") { c.classList.add("gone"); return; }
+          c.className = "fx-cards"; c.innerHTML = ["L", "C", "R"].map((p, k) => s[p + "img"] ? `<div class="fx-cd ${p.toLowerCase()}" data-p="${p}" style="--k:${[1, 0, 2][k]}"><i class="a" style="background-image:url(${esc(s[p + "img"])})"></i><i class="b"></i><i class="fl"></i><span><em>AWAKENED</em>${esc(fill(s[p + "name"]))}</span></div>` : "").join("");
+          void c.offsetWidth; c.classList.add("on"); },
+        awaken(s) { const L = s.pos === "all" ? [...d.querySelectorAll(".fx-cd")] : [q(`.fx-cd[data-p="${s.pos || "C"}"]`)];
+          L.forEach(e => { if (!e) return; if (s.img) e.querySelector(".b").style.backgroundImage = `url(${s.img})`; if (s.color) e.style.setProperty("--ac", s.color); e.classList.remove("awk"); void e.offsetWidth; e.classList.add("awk"); }); },
         wait(s) { return sleep(num(s.sec, 1) * 1000); },
         click() { return tap(); }
       };

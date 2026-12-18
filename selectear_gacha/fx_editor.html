@@ -67,11 +67,14 @@ button{cursor:pointer}
 .help{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);font-size:13px;color:var(--dim)}
 .help summary{cursor:pointer;color:var(--ink);font-weight:700}
 .help ul{margin:8px 0 0;padding-left:1.2em}
+.pick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+.pick select{min-height:36px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:0 8px;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 
 <header class="top">
   <h1><small>SELECTEAR · FX EDITOR</small>演出エディタ</h1>
+  <label class="pick">演出 <select id="pick"><option value="hbIntro">響鬼 開幕アニメーション</option><option value="hbAwaken">夜行狩り 覚醒アニメーション</option></select></label>
   <span class="st" id="st">読み込み中…</span>
   <button class="btn" id="undo" type="button" disabled>↶ 元に戻す</button>
   <button class="btn main" id="save" type="button" disabled>保存</button>
@@ -105,23 +108,25 @@ button{cursor:pointer}
   </section>
 </main>
 
-<script src="fx/fxplay.js?v=160"></script>
-<script src="fx/hb_script.js?v=160"></script>
-<script src="fx/catalog.js?v=160"></script>
+<script src="fx/fxplay.js?v=161"></script>
+<script src="fx/hb_script.js?v=161"></script>
+<script src="fx/catalog.js?v=161"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const C = window.FX_CATALOG, T = FX.TYPES, DOC = "scripts/hbIntro";
-const DEFAULT = JSON.parse(JSON.stringify(FX_SCRIPTS.hbIntro));
+const C = window.FX_CATALOG, T = FX.TYPES;
+let cur = "hbIntro"; try { const h = new URLSearchParams(location.search).get("s") || localStorage.getItem("fxed.cur"); if (h && FX_SCRIPTS[h]) cur = h; } catch {}
+const DOC = () => "scripts/" + cur;
+let DEFAULT = JSON.parse(JSON.stringify(FX_SCRIPTS[cur]));
 let script = JSON.parse(JSON.stringify(DEFAULT)), sel = -1, open = -1, palAt = -1, dirty = false, hist = [], db = null, canSave = false, player = null;
 
 const SEMAP = {}; C.se.forEach(([, rows]) => rows.forEach(r => SEMAP[r[0]] = r));
 const IMGMAP = {}; C.img.forEach(r => IMGMAP[r[0]] = r);
 const CAT = { bg: "scr", bgLook: "scr", rain: "scr", image: "scr", imageJolt: "scr", imageHide: "scr", place: "txt", nar: "txt", title: "txt", textHide: "txt", talk: "talk", talkHide: "talk",
-  cutin: "fx", boss: "fx", glint: "fx", order: "fx", win: "fx", flash: "fx", shake: "fx", se: "snd", bgm: "snd", bgmStop: "snd", loop: "snd", loopStop: "snd", wait: "time", click: "time" };
+  cutin: "fx", boss: "fx", gauge: "fx", shards: "fx", cards: "fx", awaken: "fx", glint: "fx", order: "fx", win: "fx", flash: "fx", shake: "fx", se: "snd", bgm: "snd", bgmStop: "snd", loop: "snd", loopStop: "snd", wait: "time", click: "time" };
 const GROUPS = [["画面", ["bg", "bgLook", "rain", "image", "imageJolt", "imageHide"]], ["文字", ["place", "nar", "title", "textHide"]], ["会話", ["talk", "talkHide"]],
-  ["演出", ["flash", "shake", "cutin", "boss", "glint", "order", "win"]], ["音", ["se", "bgm", "bgmStop", "loop", "loopStop"]], ["タイミング", ["wait", "click"]]];
+  ["演出", ["flash", "shake", "cutin", "boss", "glint", "order", "win", "gauge", "shards", "cards", "awaken"]], ["音", ["se", "bgm", "bgmStop", "loop", "loopStop"]], ["タイミング", ["wait", "click"]]];
 const NEW = {
   bg: { img: "img/hb/bg_hall.webp", bright: .75, blur: 0, fx: "fade" }, bgLook: { bright: .4, blur: 2 }, rain: { on: true },
   image: { slot: "A", img: "img/hb/hibiki_chibi.webp", size: 84, pos: "center", y: "bottom", enter: "pop" }, imageJolt: { slot: "A" }, imageHide: { slot: "A" },
@@ -131,7 +136,10 @@ const NEW = {
   boss: { img: "img/hb/card_hibiki.webp", name: "不滅の王 響鬼", rank: "EX", capSmall: "MEMORY BOSS", capMain: "響鬼", capSub: "" }, glint: {}, order: { text: "号令" }, win: { text: "勝利条件", foot: "" },
   flash: { color: "#ffffff", power: .85, sec: .5 }, shake: { power: "s" },
   se: { key: "heavy", vol: 1 }, bgm: { file: "bgm_unholy.mp3" }, bgmStop: {}, loop: { file: "se_rain.mp3", vol: 1 }, loopStop: { sec: 2.6 },
-  wait: { sec: 1 }, click: {}
+  wait: { sec: 1 }, click: {},
+  gauge: { phase: "in" }, shards: { color: "#3df2ff", count: 28 },
+  cards: { phase: "in", Limg: "img/hb/card_iroha.webp", Lname: "彩羽", Cimg: "img/hb/card_hibiki.webp", Cname: "響鬼", Rimg: "img/hb/card_miyu.webp", Rname: "実優" },
+  awaken: { pos: "C", img: "img/hb/card_hibiki_awk.webp", color: "#ff2d6a" }
 };
 const opt = (L, v) => L.map(([k, n]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(n)}</option>`).join("");
 const imgOpts = (kinds, v) => opt(C.img.filter(r => kinds.includes(r[2])).map(r => [r[0], r[1]]), v);
@@ -149,7 +157,7 @@ const F = {
   imageHide: s => [sel_("slot", "枠", opt([...SLOTS, ["all", "すべて"]], s.slot))],
   place: s => [txt("small", "小さい文字（上）", s.small), txt("main", "大きい文字", s.main)],
   nar: s => [txt("text", "文", s.text, true)],
-  title: s => [txt("small", "小さい文字（上）", s.small), txt("main", "大きい文字", s.main)],
+  title: s => [txt("small", "小さい文字（上）", s.small), txt("main", "大きい文字", s.main), sel_("tone", "色", opt([["", "青紫"], ["crimson", "深紅"]], s.tone || ""))],
   textHide: s => [sel_("which", "消す文字", opt([["all", "すべて"], ["place", "場所の文字"], ["nar", "ナレーション"], ["title", "大きなタイトル"]], s.which))],
   talk: s => [txt("who", "話す人（{player} でプレイヤー名）", s.who), col("color", "名札の色", s.color), area("text", "セリフ", s.text), chk("mono", "心の声（斜めの文字）", s.mono)],
   talkHide: () => [],
@@ -161,8 +169,16 @@ const F = {
   se: s => [seSel(s.key), rng("vol", "音量", s.vol, .1, 1, .05)],
   bgm: s => [sel_("file", "曲", opt(C.bgm, s.file), true)], bgmStop: () => [],
   loop: s => [sel_("file", "音", opt(C.loop, s.file)), rng("vol", "音量", s.vol, .1, 1, .05)], loopStop: s => [rng("sec", "消えるまでの秒数", s.sec, 0, 8, .1)],
-  wait: s => [rng("sec", "秒数", s.sec, .1, 10, .1)], click: () => []
+  wait: s => [rng("sec", "秒数", s.sec, .1, 10, .1)], click: () => [],
+  gauge: s => [sel_("phase", "段階", opt(GPH, s.phase), true)],
+  shards: s => [col("color", "色", s.color), rng("count", "数", s.count, 6, 60, 1)],
+  cards: s => [sel_("phase", "出す／消す", opt([["in", "出す"], ["out", "消す"]], s.phase)),
+    sel_("Limg", "左のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.Limg), true), txt("Lname", "左の名前", s.Lname),
+    sel_("Cimg", "中央のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.Cimg), true), txt("Cname", "中央の名前", s.Cname),
+    sel_("Rimg", "右のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.Rimg), true), txt("Rname", "右の名前", s.Rname)],
+  awaken: s => [sel_("pos", "どのカード", opt([["L", "左"], ["C", "中央"], ["R", "右"], ["all", "すべて"]], s.pos)), sel_("img", "覚醒後のカード", imgOpts(["card"], s.img), true), col("color", "光の色", s.color)]
 };
+const GPH = [["in", "出す（途中まで溜まった状態）"], ["chg", "溜まる（震えて光る）"], ["max", "MAX!!"], ["break", "ぶち抜いて壊れる"], ["out", "消す（広がって消える）"], ["hide", "すぐ消す"]];
 function sel_(k, l, o, w) { return `<label class="f${w ? " wide" : ""}">${l}<select data-k="${k}">${o}</select></label>`; }
 function txt(k, l, v, w) { return `<label class="f${w ? " wide" : ""}">${l}<input type="text" data-k="${k}" value="${esc(v)}"></label>`; }
 function area(k, l, v) { return `<label class="f wide">${l}<textarea data-k="${k}">${esc(v)}</textarea></label>`; }
@@ -193,6 +209,10 @@ function summary(s) {
     case "flash": return `強さ ${s.power} ・ ${s.sec} 秒`;
     case "shake": return s.power === "l" ? "大きく" : "小さく";
     case "wait": return `${s.sec} 秒`;
+    case "gauge": return (GPH.find(r => r[0] === s.phase) || [, ""])[1];
+    case "shards": return `${s.count} 個`;
+    case "cards": return s.phase === "out" ? "消す" : [s.Lname, s.Cname, s.Rname].filter(Boolean).join("・");
+    case "awaken": return ({ L: "左", C: "中央", R: "右", all: "すべて" }[s.pos] || "") + "：" + (IMGMAP[s.img] || [, s.img])[1];
     default: return "";
   }
 }
@@ -273,7 +293,7 @@ $("stop").onclick = () => { stopPlay(); endPlay(); };
 // 保存（このエディタのデータベース）
 $("save").onclick = async () => {
   if (!db) return; $("save").disabled = true; status("保存中…");
-  try { await db.doc(DOC).set({ name: script.name || "響鬼 開幕アニメーション", color: script.color || "#8d7dff", steps: JSON.stringify(script.steps), savedAt: new Date().toLocaleString("ja-JP") });
+  try { await db.doc(DOC()).set({ name: script.name || FX_SCRIPTS[cur].name, color: script.color || FX_SCRIPTS[cur].color, steps: JSON.stringify(script.steps), savedAt: new Date().toLocaleString("ja-JP") });
     dirty = false; status(); status("保存しました。ゲームに入れるときは Claude に「反映して」と伝えてください", "ok"); }
   catch (e) { status("保存できませんでした（" + (e && e.code || "エラー") + "）", "err"); $("save").disabled = false; }
 };
@@ -285,10 +305,23 @@ render(); status("読み込み中…");
   try { db = window.claude && await window.claude.use("db"); } catch { db = null; }
   clearTimeout(timer);
   if (!db) { status("保存先につながりません。編集と再生はできます", "err"); return; }
-  try { const snapD = await db.doc(DOC).get();
+  await load();
+})();
+async function load() {
+  if (!db) return;
+  canSave = false; status("読み込み中…");
+  try { const want = cur, snapD = await db.doc(DOC()).get(); if (want !== cur) return;
     if (snapD.exists) { const d = snapD.data(); const steps = JSON.parse(d.steps || "[]"); if (Array.isArray(steps) && steps.length && !dirty) { script = { name: d.name, color: d.color, steps: JSON.parse(JSON.stringify(steps)) }; render(); } }
     canSave = true; dirty ? status() : status(snapD.exists ? "保存済みの版を読み込みました" : "まだ保存していません（ゲームの今の版を表示中）", "ok");
   } catch (e) { status("読み込めませんでした（" + (e && e.code || "エラー") + "）", "err"); }
-})();
+}
+$("pick").value = cur;
+$("pick").onchange = e => {
+  if (dirty && !confirm("保存していない変更があります。捨てて切り替えますか？")) { e.target.value = cur; return; }
+  stopPlay(); endPlay(); cur = e.target.value; try { localStorage.setItem("fxed.cur", cur); } catch {}
+  DEFAULT = JSON.parse(JSON.stringify(FX_SCRIPTS[cur])); script = JSON.parse(JSON.stringify(DEFAULT)); sel = open = palAt = -1; hist = []; $("undo").disabled = true; dirty = false;
+  $("sname").textContent = DEFAULT.name; render(); if (db) load(); else status("保存先につながりません。編集と再生はできます", "err");
+};
+$("sname").textContent = DEFAULT.name;
 }
 </script>

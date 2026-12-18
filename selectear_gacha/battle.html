@@ -2140,8 +2140,8 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
   <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>音量は ⚙ 設定で</span></div>
 </div>
 
-<script src="fx/fxplay.js?v=160"></script>
-<script src="fx/hb_script.js?v=160"></script>
+<script src="fx/fxplay.js?v=161"></script>
+<script src="fx/hb_script.js?v=161"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -5534,6 +5534,7 @@ function labShow(what) {
   if (what === "chiiIntro") return labRun(() => chiiIntro(), "");
   if (what === "drIntro") return labRun(async () => { await drIntro(); BGM.pause(); }, "");
   if (what === "hbIntro") return labRun(async () => { await hbIntro(); BGM.pause(); }, "");
+  if (what === "hbAwaken") return labRun(async () => { await hbIntro("hbAwaken"); BGM.pause(); }, "");
   if (what === "mixer" || what === "belt") return labRun(async () => {
     const M = MEMORIES.dora; newMatch(labTeam(), M.enemy || [M.boss], { dev: true, memory: "dora" });
     drUltraMix(); let e = S.fx.find(x => x.k === "drshow"); S.fx = []; S.bgmLock = null;
@@ -5608,7 +5609,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 160, HOLD_EVERY = 3;
+const BUILD = 161, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5804,7 +5805,7 @@ function openDevSetup() {
     <section><h2>演出を単体で再生<small class="dim">その場面のBGMも一緒に流れます</small></h2>
       <div class="lbgrp"><small>メモリーの開幕</small><div class="row2">${Object.keys(MISSION).filter(k => MEMORIES[k]).map(k => `<button type="button" data-lshow="mo:${k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div></div>
       <div class="lbgrp"><small>コラボの開幕</small><div class="row2"><button type="button" data-lshow="shadowIntro">シャドウ</button><button type="button" data-lshow="chiiIntro">ちいかわ</button><button type="button" data-lshow="drIntro">ドラえもん</button></div></div>
-      <div class="lbgrp"><small>制作中のメモリー（バトルはまだ）</small><div class="row2"><button type="button" data-lshow="hbIntro">ナイトクルー（響鬼）</button></div></div>
+      <div class="lbgrp"><small>制作中のメモリー（バトルはまだ）</small><div class="row2"><button type="button" data-lshow="hbIntro">ナイトクルー（響鬼）</button><button type="button" data-lshow="hbAwaken">夜行狩り 覚醒</button></div></div>
       <div class="lbgrp"><small>バトル中の演出</small><div class="row2"><button type="button" data-lshow="mixer">ウルトラミキサー</button><button type="button" data-lshow="belt">タイムベルト</button><button type="button" data-lshow="win">勝利画面</button><button type="button" data-lshow="lose">敗北画面</button></div></div></section>
     <section><h2>カットイン<small class="dim">${esc(CH[lc].name)}</small></h2>${charGrid(lc, "lch", true)}
       <div class="row2" style="margin-top:10px">${OWN_CUT[lc] ? '<button type="button" class="pri" data-lcut="ability">専用カットイン</button>' : '<button type="button" data-lcut="ability">アビリティ</button>'}<button type="button" data-lcut="skill">大技スキル</button>${OWN_CUT[lc] ? '<button type="button" data-lcut="combo">コンボ</button>' : ""}<button type="button" data-lcut="ko">撃破</button><button type="button" data-lcut="boss">ボス登場</button></div>
@@ -7234,12 +7235,12 @@ function drMixFx(e) {   // 2枚のカードが重なって1枚になる
 /* ナイトクルー（響鬼）の開幕。バトルはまだ無いので、開発者モードの［演出］から確認する */
 const HB = { bgm: "bgm_unholy.mp3", rain: "se_rain.mp3", card: "img/hb/card_hibiki.webp", order: "鬼退治", win: "響鬼を撃破で勝利（仮）", col: "#8d7dff" };
 const hbPlayer = () => { try { const n = JSON.parse(localStorage.getItem("selectearSlot") || "null") || "001"; return ((JSON.parse(localStorage.getItem("selectearProfile") || "{}") || {})[n] || {}).name?.trim() || "あなた"; } catch { return "あなた"; } };
-function hbIntro() {
-  // 演出エンジン（fx/fxplay.js）でブロックの並び（fx/hb_script.js）を再生する
+function hbIntro(id) {
+  // 演出エンジン（fx/fxplay.js）でブロックの並び（fx/hb_script.js）を再生する。id: hbIntro（開幕）/ hbAwaken（夜行狩りの覚醒）
   for (const [k, f] of Object.entries(SGSE)) if (!SGBUF[k]) { const a = mkAudio(); a.preload = "auto"; a.src = f; SGBUF[k] = a; }
   BGM.pause(); bgmVolume();
   const host = document.createElement("div"); host.style.cssText = "position:fixed;inset:0;z-index:300"; document.body.append(host);
-  return FX.play(FX_SCRIPTS.hbIntro, { root: host, vars: { player: hbPlayer() },
+  return FX.play(FX_SCRIPTS[id || "hbIntro"], { root: host, vars: { player: hbPlayer() },
     se: (k, v) => { if (k.startsWith("sg:")) sgSe(k.slice(3), v); else sfx(k); },
     bgm: src => { BGM.pause(); BGM.src = src; BGM.loop = true; bgmWanted = true; bgmVolume(); if (PREF.bgmOn) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } },
     bgmStop: () => BGM.pause(),
