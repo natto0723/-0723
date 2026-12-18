@@ -1,0 +1,245 @@
+/* SELECTEAR 演出エンジン（ブロック再生）
+   ゲーム（battle.html）と演出エディタで同じものを使う。
+   FX.play(script, opts) → Promise（最後まで再生、またはスキップで終わる）
+   script = { color, steps: [ { t: "種類", ...設定 } ] }
+   opts = { root, vars: { player }, se(key, vol), bgm(file), bgmStop(sec), vol() 0..1, from, onStep(i), skip: true } */
+(function () {
+  const CSS = `
+.fx { position: absolute; inset: 0; overflow: hidden; background: #02030a; container-type: size; cursor: pointer; user-select: none; -webkit-user-select: none; transition: opacity .5s;
+  --font-display: "Zen Antique", serif; --font-body: "Zen Kaku Gothic New", system-ui, sans-serif; --font-num: "Chakra Petch", sans-serif; --mc: #8d7dff; }
+.fx.out { opacity: 0; }
+.fx * { box-sizing: border-box; }
+.fx-shk { position: absolute; inset: 0; }
+.fx-shk.sh-s { animation: fxShS .32s linear; } .fx-shk.sh-l { animation: fxShL .75s linear; }
+@keyframes fxShS { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 3px); } 45% { transform: translate(5px, -3px); } 70% { transform: translate(-3px, 2px); } }
+@keyframes fxShL { 0%, 100% { transform: none; } 10% { transform: translate(-14px, 6px) rotate(-.6deg); } 25% { transform: translate(12px, -8px) rotate(.5deg); } 40% { transform: translate(-10px, 5px); } 55% { transform: translate(8px, -4px) rotate(-.3deg); } 70% { transform: translate(-5px, 3px); } 85% { transform: translate(3px, -1px); } }
+.fx-bg { position: absolute; inset: -3%; background: center / cover no-repeat; opacity: 0; transform: scale(1.12); transition: opacity 1.4s, transform 14s linear, filter 1s; }
+.fx-bg.on { opacity: 1; transform: scale(1.02); }
+.fx-bg.cut { transition: opacity .3s, transform 14s linear, filter 1s; }
+.fx-rain { position: absolute; inset: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 1s; }
+.fx-rain.on { opacity: 1; }
+.fx-rain i { position: absolute; top: -20%; width: 1px; height: var(--h); background: linear-gradient(transparent, #bcd3ff99); transform: rotate(12deg); animation: fxRain var(--d) linear infinite; animation-delay: var(--dl); }
+@keyframes fxRain { to { translate: -18cqh 140cqh; } }
+.fx-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 35%, #000c 100%); }
+.fx-img { position: absolute; background: center / contain no-repeat; opacity: 0; pointer-events: none; z-index: 2; translate: var(--tx, -50%) var(--ty, 0); }
+.fx-img.p-center { left: 50%; } .fx-img.p-left { left: 24%; } .fx-img.p-right { left: 76%; }
+.fx-img.y-bottom { bottom: 0; background-position: bottom; } .fx-img.y-middle { top: 46%; --ty: -50%; }
+.fx-img.screen { mix-blend-mode: screen; }
+.fx-img.glow { animation: fxGlow 2.4s ease-in-out infinite; }
+.fx-img.in-pop { animation: fxPop .5s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+.fx-img.in-fade { opacity: 1; transition: opacity 1s; }
+.fx-img.in-zoom { opacity: 1; scale: 1.08; transition: opacity 1s, scale 7s ease-out; }
+.fx-img.in-slam { animation: fxSlam .7s cubic-bezier(.2, .9, .3, 1.1) forwards; }
+.fx-img.in-zoom.glow, .fx-img.in-fade.glow { animation: fxGlow 2.4s ease-in-out infinite; }
+.fx-img.jolt { animation: fxPop .01s forwards, fxJolt .45s ease-out 2; opacity: 1; }
+.fx-img.gone { opacity: 0 !important; transition: opacity .5s; animation: none; }
+@keyframes fxPop { from { opacity: 0; transform: translateY(40px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes fxSlam { from { opacity: 0; scale: 1.6; filter: blur(14px) brightness(2); } to { opacity: 1; scale: 1; filter: drop-shadow(0 0 26px var(--mc)) brightness(1); } }
+@keyframes fxGlow { 50% { filter: brightness(1.35); } }
+@keyframes fxJolt { 0%, 100% { translate: var(--tx, -50%) var(--ty, 0); } 20% { translate: calc(var(--tx, -50%) - 8px) calc(var(--ty, 0px) - 6px); } 40% { translate: calc(var(--tx, -50%) + 7px) calc(var(--ty, 0px) + 3px); } 60% { translate: calc(var(--tx, -50%) - 4px) calc(var(--ty, 0px) + 2px); } }
+.fx-place { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; transition: opacity 1s; pointer-events: none; z-index: 3; }
+.fx-place small { font: 800 clamp(11px, 1.8cqw, 16px) var(--font-num); letter-spacing: .7em; color: #9fb4ff; text-shadow: 0 0 12px #3b5bff; }
+.fx-place b { font: 400 clamp(30px, 8cqw, 84px)/1.1 var(--font-display); letter-spacing: .2em; color: #fff; text-shadow: 0 0 24px #6b7cff, 0 4px 0 #000; }
+.fx-place.on { opacity: 1; }
+.fx-nar { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; margin: 0; text-align: center; font: 700 clamp(18px, 4.6cqw, 36px) var(--font-body); letter-spacing: .3em; color: #e8ecff; text-shadow: 0 0 18px #6b7cff, 0 3px 0 #000; opacity: 0; transition: opacity 1.2s; pointer-events: none; z-index: 3; }
+.fx-nar.on { opacity: 1; }
+.fx-title { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; text-align: center; pointer-events: none; z-index: 3; transition: opacity .6s; }
+.fx-title small { display: block; font: 800 clamp(12px, 2.6cqw, 24px) var(--font-display); letter-spacing: .8em; color: #fff; text-shadow: 0 0 4px #000, 0 0 14px #4a5cff, 2px 2px 0 #000, -1px -1px 0 #000; opacity: 0; transform: translateY(10px); margin-bottom: 8px; }
+.fx-title span { display: block; font: 400 clamp(36px, 10cqw, 112px)/1 var(--font-num, var(--font-display)); letter-spacing: .22em; color: #fff; -webkit-text-stroke: 2px #1a1a5a; paint-order: stroke fill; text-shadow: 4px 4px 0 #000, 0 0 30px #7d6bff, 0 0 80px #ff4fa8; opacity: 0; transform: scale(1.6); filter: blur(12px); }
+.fx-title.on small { opacity: 1; transform: none; transition: all .8s; }
+.fx-title.on span { opacity: 1; transform: none; filter: none; transition: all .6s .5s cubic-bezier(.2, .8, .2, 1); }
+.fx-title.gone { opacity: 0; }
+.fx-talk { position: absolute; left: 50%; bottom: max(28px, 8cqh); width: min(760px, calc(100cqw - 32px)); transform: translate(-50%, 24px); opacity: 0; padding: 24px 22px 18px; border-radius: 14px; background: linear-gradient(180deg, #0c0a1ed9, #05040ce6); border: 1px solid #8d7dff66; box-shadow: 0 10px 40px #000a, 0 0 24px #5a4dff33; transition: opacity .45s, transform .45s cubic-bezier(.2, .8, .2, 1); z-index: 4; }
+.fx-talk.on { opacity: 1; transform: translate(-50%, 0); }
+.fx-who { position: absolute; left: 16px; top: -16px; padding: 4px 16px; border-radius: 8px; background: var(--wc, #8d7dff); color: #07050f; font: 900 15px var(--font-body); letter-spacing: .06em; transform: skewX(-8deg); box-shadow: 0 4px 14px #0008; }
+.fx-who:empty { display: none; }
+.fx-line { margin: 0; min-height: 2.4em; font: 700 clamp(15px, 4cqw, 25px)/1.5 var(--font-body); color: #fff; letter-spacing: .05em; text-shadow: 0 2px 6px #000; }
+.fx-line.mono { color: #cfd6ff; font-style: italic; }
+.fx-next { position: absolute; right: 18px; bottom: 8px; font-style: normal; font-size: 13px; color: var(--mc); opacity: 0; }
+.fx.wait .fx-next { opacity: 1; animation: fxDot 1s infinite; }
+@keyframes fxDot { 50% { opacity: .2; transform: translateY(-3px); } }
+.fx-cut { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; --cc: #ff3d9a; }
+.fx-cut .band { position: absolute; left: -10%; right: -10%; top: 50%; height: min(46cqh, 300px); translate: 0 -50%; rotate: -6deg; background: linear-gradient(90deg, #1b1060, var(--cc) 50%, #2238ff); clip-path: inset(0 100% 0 0); box-shadow: 0 0 40px color-mix(in srgb, var(--cc) 55%, transparent); }
+.fx-cut .band::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(110deg, #fff1 0 2px, transparent 2px 22px); }
+.fx-cut .art { position: absolute; left: 50%; top: 50%; height: min(96cqh, 720px); aspect-ratio: 760 / 1058; translate: -50% -50%; background: center / contain no-repeat; opacity: 0; transform: translateX(60cqw); filter: drop-shadow(0 0 22px var(--cc)); }
+.fx-cut b { position: absolute; left: 8cqw; top: 50%; translate: 0 -50%; font: 400 clamp(32px, 9cqw, 96px)/1 var(--font-display); letter-spacing: .14em; color: #fff; text-shadow: 0 0 20px var(--cc), 4px 4px 0 #000; opacity: 0; transform: translateX(-40px); writing-mode: vertical-rl; }
+.fx-cut b em { font-style: normal; font-size: .36em; letter-spacing: .5em; margin-left: .3em; color: #ffd0ec; text-shadow: 0 0 10px var(--cc), 2px 2px 0 #000; }
+.fx-cut small { position: absolute; right: 8cqw; top: 50%; translate: 0 -50%; font: 800 clamp(11px, 2cqw, 18px) var(--font-num); letter-spacing: .5em; color: #fff; writing-mode: vertical-rl; opacity: 0; }
+.fx-cut.on .band { clip-path: inset(0 0 0 0); transition: clip-path .35s cubic-bezier(.6, 0, .2, 1); }
+.fx-cut.on .art { opacity: 1; transform: none; transition: opacity .2s .2s, transform .45s .2s cubic-bezier(.2, .9, .3, 1); }
+.fx-cut.on b, .fx-cut.on small { opacity: 1; transform: none; transition: all .4s .45s; }
+.fx-cut.gone { opacity: 0; transform: scale(1.06); transition: opacity .45s, transform .45s; }
+.fx-flash { position: absolute; inset: 0; background: var(--c, #fff); animation: fxFlash var(--d, .5s) ease-out forwards; mix-blend-mode: screen; pointer-events: none; z-index: 8; }
+@keyframes fxFlash { from { opacity: var(--a, .6); } to { opacity: 0; } }
+.fx-skip { position: absolute; right: 16px; bottom: 16px; z-index: 9; border: 1px solid rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .5); color: #ccc; border-radius: 99px; padding: 6px 14px; font: 700 12px var(--font-body); cursor: pointer; }
+/* ボスカード・号令・勝利条件 */
+.fx-mo { position: absolute; inset: 0; z-index: 6; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.fx-mo.on { opacity: 1; }
+.fx-mo .mo-vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(0, 0, 0, .85) 100%), linear-gradient(180deg, color-mix(in srgb, var(--mc) 18%, transparent), transparent 40%, rgba(0, 0, 0, .6)); }
+.fx-mo .mo-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(16px, 4cqw, 56px); opacity: 0; transition: opacity .5s; }
+.fx-mo.s2 .mo-stage { opacity: 1; }
+.fx-mo.s3 .mo-stage { opacity: .18; filter: blur(3px); transition: opacity .4s, filter .4s; }
+.fx-mo.s4 .mo-stage { opacity: .12; }
+.fx-mo .mo-rays { position: absolute; left: 50%; top: 50%; width: 180cqmax; height: 180cqmax; margin: -90cqmax 0 0 -90cqmax; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--mc) 26%, transparent) 0 4deg, transparent 4deg 14deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); mask-image: radial-gradient(circle, #000 0, transparent 55%); animation: fxSpin 18s linear infinite; }
+@keyframes fxSpin { to { transform: rotate(360deg); } }
+.fx-mo .mo-card { position: relative; flex: none; width: min(26cqw, 300px, 50cqh); aspect-ratio: 3 / 4.2; border-radius: 18px; overflow: hidden; background: #120d1e; border: 3px solid var(--mc); box-shadow: 0 0 0 2px rgba(255, 255, 255, .25), 0 0 40px var(--mc), 0 30px 60px rgba(0, 0, 0, .7); transform: perspective(900px) rotateY(-100deg) scale(.6); opacity: 0; }
+.fx-mo.s2 .mo-card { animation: fxCard 1.1s cubic-bezier(.15, .9, .25, 1.15) forwards, fxFloat 3s 1.2s ease-in-out infinite; }
+@keyframes fxCard { 0% { transform: perspective(900px) rotateY(-100deg) scale(.6); opacity: 0; } 60% { opacity: 1; } 100% { transform: perspective(900px) rotateY(-8deg) scale(1); opacity: 1; } }
+@keyframes fxFloat { 0%, 100% { transform: perspective(900px) rotateY(-8deg) translateY(0); opacity: 1; } 50% { transform: perspective(900px) rotateY(6deg) translateY(-8px); opacity: 1; } }
+.fx-mo .mo-art { position: absolute; inset: 0; background: center 18% / cover no-repeat; }
+.fx-mo .mo-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(5, 3, 10, .95)); }
+.fx-mo .mo-glint { position: absolute; z-index: 2; top: -20%; left: -60%; width: 40%; height: 140%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent); transform: skewX(-20deg); opacity: 0; }
+.fx-mo.glint .mo-glint { animation: fxGlint .9s ease-out; }
+@keyframes fxGlint { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 1; } }
+.fx-mo .mo-rank { position: absolute; z-index: 3; left: 10px; top: 10px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; font: 900 17px var(--font-num); color: #0a0810; background: radial-gradient(circle at 35% 30%, #fff, var(--mc)); box-shadow: 0 0 14px var(--mc); }
+.fx-mo .mo-plate { position: absolute; z-index: 3; left: 0; right: 0; bottom: 34px; text-align: center; color: #fff; }
+.fx-mo .mo-plate small { display: block; font: 700 10px var(--font-num); letter-spacing: .4em; color: var(--mc); }
+.fx-mo .mo-plate b { font: 900 clamp(13px, 2cqw, 20px)/1.2 var(--font-body); text-shadow: 0 0 10px var(--mc), 0 2px 0 #000; }
+.fx-mo .mo-hp { position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 2px 12px; border-radius: 99px; font: 800 12px var(--font-num); letter-spacing: .1em; color: #fff; background: rgba(0, 0, 0, .6); border: 1px solid var(--mc); }
+.fx-mo .mo-cap { position: relative; display: flex; flex-direction: column; gap: 6px; max-width: 38cqw; opacity: 0; transform: translateX(40px); }
+.fx-mo.s2 .mo-cap { animation: fxCap .7s .7s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes fxCap { to { opacity: 1; transform: none; } }
+.fx-mo .mo-cap small { font: 800 12px var(--font-num); letter-spacing: .4em; color: var(--mc); text-shadow: 0 0 8px var(--mc); }
+.fx-mo .mo-cap b { font: 400 clamp(22px, 6cqw, 58px)/1.1 var(--font-display); color: #fff; text-shadow: 0 0 18px var(--mc), 0 4px 0 #000; }
+.fx-mo .mo-cap span { font: 700 13px var(--font-body); color: #e7defa; padding-top: 6px; border-top: 2px solid var(--mc); }
+.fx-mo .mo-order { position: absolute; left: 0; right: 0; top: 50%; margin: 0; transform: translateY(-50%) scale(2.4); opacity: 0; text-align: center; }
+.fx-mo .mo-order small { display: block; font: 800 13px var(--font-num); letter-spacing: .6em; color: var(--mc); }
+.fx-mo .mo-order span { font: 400 clamp(30px, 10cqw, 88px)/1.15 var(--font-display); color: #fff; letter-spacing: .08em; text-shadow: 0 0 20px var(--mc), 0 0 50px var(--mc), 0 5px 0 #000; }
+.fx-mo.s3 .mo-order { animation: fxOrder .5s cubic-bezier(.2, .9, .3, 1.3) forwards; }
+@keyframes fxOrder { to { transform: translateY(-50%) scale(1); opacity: 1; } }
+.fx-mo.s4 .mo-order { animation: none; opacity: 1; transform: translateY(-50%) scale(.55); top: 22%; transition: top .5s, transform .5s; }
+.fx-mo .mo-cond { position: absolute; left: 50%; top: 56%; width: min(520px, calc(100cqw - 32px)); transform: translate(-50%, -50%) scaleY(0); opacity: 0; padding: 18px 20px 14px; border-radius: 14px; text-align: center; background: rgba(8, 6, 14, .92); border: 1px solid var(--mc); box-shadow: 0 0 30px color-mix(in srgb, var(--mc) 40%, transparent); }
+.fx-mo.s4 .mo-cond { animation: fxCond .45s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes fxCond { to { transform: translate(-50%, -50%) scaleY(1); opacity: 1; } }
+.fx-mo .mo-cond h4 { margin: 0 0 10px; font: 900 13px var(--font-body); letter-spacing: .4em; color: var(--mc); }
+.fx-mo .mo-cond p { margin: 6px 0; display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 clamp(15px, 4.6cqw, 22px) var(--font-body); color: #fff; }
+.fx-mo .mo-cond p i { font: 900 11px var(--font-num); font-style: normal; letter-spacing: .14em; padding: 2px 8px; border-radius: 6px; color: #0a0810; background: #7dffb0; }
+.fx-mo .mo-cond > small { font: 700 11px var(--font-body); color: #bdb3d6; letter-spacing: .1em; }
+.fx-fast * { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .fx-rain i { display: none; } }
+`;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+
+  // 種類ごとの説明（エディタの表示にも使う）
+  const TYPES = {
+    bg:        { name: "背景を変える",        icon: "🖼" },
+    bgLook:    { name: "背景を暗く・ぼかす",  icon: "🌫" },
+    rain:      { name: "雨（見た目）",        icon: "🌧" },
+    image:     { name: "画像を出す",          icon: "🧍" },
+    imageJolt: { name: "画像をビクッと揺らす", icon: "💥" },
+    imageHide: { name: "画像を消す",          icon: "🚫" },
+    place:     { name: "場所の文字",          icon: "📍" },
+    nar:       { name: "ナレーション",        icon: "💬" },
+    title:     { name: "大きなタイトル",      icon: "🔠" },
+    textHide:  { name: "文字を消す",          icon: "🧹" },
+    talk:      { name: "セリフ（クリックで次へ）", icon: "🗨" },
+    talkHide:  { name: "セリフ枠を消す",      icon: "🗯" },
+    cutin:     { name: "カットイン",          icon: "⚡" },
+    boss:      { name: "ボスカード登場",      icon: "🃏" },
+    glint:     { name: "カードを光らせる",    icon: "✨" },
+    order:     { name: "号令",                icon: "📣" },
+    win:       { name: "勝利条件",            icon: "🏁" },
+    se:        { name: "効果音（SE）",        icon: "🔊" },
+    bgm:       { name: "BGMを流す",           icon: "🎵" },
+    bgmStop:   { name: "BGMを止める",         icon: "🔇" },
+    loop:      { name: "環境音を流す（雨音など）", icon: "🔁" },
+    loopStop:  { name: "環境音をフェードで消す", icon: "🔉" },
+    flash:     { name: "フラッシュ",          icon: "⚪" },
+    shake:     { name: "画面を揺らす",        icon: "〰" },
+    wait:      { name: "待つ（秒）",          icon: "⏱" },
+    click:     { name: "クリックを待つ",      icon: "👆" }
+  };
+
+  function play(script, o) {
+    o = o || {};
+    const root = o.root || document.body, steps = (script && script.steps) || [], vars = o.vars || {};
+    const fill = s => String(s ?? "").replace(/\{player\}/g, vars.player || "あなた");
+    if (!document.getElementById("fx-css")) { const st = document.createElement("style"); st.id = "fx-css"; st.textContent = CSS; document.head.append(st); }
+    return new Promise(res => {
+      const d = document.createElement("div"); d.className = "fx";
+      if (script.color) d.style.setProperty("--mc", script.color);
+      d.innerHTML = `<div class="fx-shk"><div class="fx-bg"></div><div class="fx-bg"></div><div class="fx-rain"></div><div class="fx-vig"></div>
+        <div class="fx-imgs"></div>
+        <div class="fx-place"><small></small><b></b></div><p class="fx-nar"></p><p class="fx-title"><small></small><span></span></p>
+        <div class="fx-talk"><span class="fx-who"></span><p class="fx-line"></p><i class="fx-next">▼</i></div>
+        <div class="fx-cut"><i class="band"></i><i class="art"></i><b></b><small></small></div>
+        <div class="fx-mo"><div class="mo-vig"></div><div class="mo-stage"><div class="mo-rays"></div><div class="mo-card"><div class="mo-art"></div><i class="mo-glint"></i><span class="mo-rank">EX</span><div class="mo-plate"><small>BOSS</small><b></b></div><span class="mo-hp">HP ???</span></div>
+          <div class="mo-cap"><small></small><b></b><span></span></div></div>
+          <p class="mo-order"><small>MISSION</small><span></span></p>
+          <div class="mo-cond"><h4>勝利条件</h4><p><i>WIN</i><span></span></p><small></small></div></div></div>
+        ${o.skip === false ? "" : `<button type="button" class="fx-skip">スキップ ›</button>`}`;
+      root.append(d);
+      const q = s => d.querySelector(s), shk = q(".fx-shk"), bgs = [...d.querySelectorAll(".fx-bg")], imgs = q(".fx-imgs"), mo = q(".fx-mo");
+      const rainEl = q(".fx-rain");
+      for (let i = 0; i < 70; i++) { const r = document.createElement("i"); r.style.left = Math.random() * 130 + "%"; r.style.setProperty("--h", (40 + Math.random() * 70) + "px"); r.style.setProperty("--d", (.45 + Math.random() * .4) + "s"); r.style.setProperty("--dl", (-Math.random() * 2) + "s"); rainEl.append(r); }
+      let done = false, wait = null, typing = null, fast = false, bgI = 0; const T = [], loops = [];
+      const sleep = ms => new Promise(r => { if (done) return; if (fast) return r(); T.push(setTimeout(r, ms)); });
+      const tap = () => new Promise(r => { if (done) return; if (fast) return r(); wait = r; d.classList.add("wait"); });
+      const next = () => { if (done) return; if (typing) { typing(); return; } if (wait) { const r = wait; wait = null; d.classList.remove("wait"); o.se && o.se("click", 1); r(); } };
+      const line = q(".fx-line"), who = q(".fx-who");
+      const type = text => new Promise(r => { line.textContent = ""; const A = [...text]; if (fast || !A.length) { line.textContent = text; return r(); } let j = 0;
+        const iv = setInterval(() => { line.textContent += A[j++]; if (j >= A.length) f1(); }, 55);
+        const f1 = () => { clearInterval(iv); line.textContent = text; typing = null; r(); }; typing = f1; T.push(iv); });
+      const se = (k, v) => { if (!fast && k && o.se) o.se(k, v); };
+      const flash = (c, a, s) => { if (fast) return; const f = document.createElement("i"); f.className = "fx-flash"; f.style.setProperty("--c", c); f.style.setProperty("--a", a); f.style.setProperty("--d", s + "s"); shk.append(f); T.push(setTimeout(() => f.remove(), s * 1000 + 60)); };
+      const shake = k => { if (fast) return; shk.classList.remove("sh-s", "sh-l"); void shk.offsetWidth; shk.classList.add("sh-" + k); T.push(setTimeout(() => shk.classList.remove("sh-" + k), k === "l" ? 780 : 340)); };
+      const vol = () => (o.vol ? o.vol() : .5);
+      const stopLoops = () => loops.splice(0).forEach(a => { try { a.pause(); } catch {} });
+      const IMG = {};
+      const run = {
+        bg(s) { const n = bgs[bgI = 1 - bgI], old = bgs[1 - bgI]; n.style.backgroundImage = `url(${s.img})`; n.style.filter = `brightness(${num(s.bright, .6)}) blur(${num(s.blur, 0)}px)`; n.classList.toggle("cut", s.fx === "cut"); old.classList.toggle("cut", s.fx === "cut"); n.classList.add("on"); old.classList.remove("on"); },
+        bgLook(s) { bgs[bgI].style.filter = `brightness(${num(s.bright, .4)}) blur(${num(s.blur, 2)}px)`; },
+        rain(s) { rainEl.classList.toggle("on", s.on !== false && s.on !== "off"); },
+        image(s) { const id = s.slot || "A"; let e = IMG[id]; if (e) e.remove(); e = IMG[id] = document.createElement("i");
+          const h = num(s.size, 80), asp = num(s.aspect, 1);
+          e.className = `fx-img p-${s.pos || "center"} y-${s.y || "bottom"}${s.blend === "screen" ? " screen" : ""}${s.glow ? " glow" : ""}`;
+          e.style.backgroundImage = `url(${s.img})`; e.style.height = h + "cqh"; e.style.aspectRatio = asp;
+          imgs.append(e); void e.offsetWidth; e.classList.add("in-" + (s.enter || "pop")); },
+        imageJolt(s) { const e = IMG[s.slot || "A"]; if (!e) return; e.classList.remove("jolt"); void e.offsetWidth; e.classList.add("jolt"); },
+        imageHide(s) { const ids = s.slot === "all" ? Object.keys(IMG) : [s.slot || "A"]; ids.forEach(id => { const e = IMG[id]; if (!e) return; e.classList.add("gone"); delete IMG[id]; T.push(setTimeout(() => e.remove(), 600)); }); },
+        place(s) { q(".fx-place small").textContent = fill(s.small); q(".fx-place b").textContent = fill(s.main); q(".fx-place").classList.add("on"); },
+        nar(s) { q(".fx-nar").textContent = fill(s.text); q(".fx-nar").classList.add("on"); },
+        title(s) { const t = q(".fx-title"); t.classList.remove("on", "gone"); q(".fx-title small").textContent = fill(s.small); q(".fx-title span").textContent = fill(s.main); void t.offsetWidth; t.classList.add("on"); },
+        textHide(s) { const w = s.which || "all"; if (w === "all" || w === "place") q(".fx-place").classList.remove("on"); if (w === "all" || w === "nar") q(".fx-nar").classList.remove("on"); if (w === "all" || w === "title") q(".fx-title").classList.add("gone"); },
+        async talk(s) { q(".fx-talk").classList.add("on"); who.textContent = fill(s.who); who.style.setProperty("--wc", s.color || script.color || "#8d7dff"); line.classList.toggle("mono", !!s.mono); await type(fill(s.text)); await tap(); },
+        talkHide() { q(".fx-talk").classList.remove("on"); },
+        async cutin(s) { const c = q(".fx-cut"); c.classList.remove("on", "gone"); c.style.setProperty("--cc", s.color || "#ff3d9a"); q(".fx-cut .art").style.backgroundImage = `url(${s.img})`;
+          q(".fx-cut b").innerHTML = (s.sub ? `<em>${esc(fill(s.sub))}</em>` : "") + esc(fill(s.main)); q(".fx-cut small").textContent = fill(s.side);
+          void c.offsetWidth; c.classList.add("on"); await sleep(num(s.sec, 2.4) * 1000); c.classList.add("gone"); },
+        boss(s) { mo.className = "fx-mo on"; void mo.offsetWidth; q(".mo-art").style.backgroundImage = `url(${s.img})`; q(".mo-plate b").textContent = fill(s.name); q(".mo-rank").textContent = s.rank || "EX";
+          q(".mo-cap small").textContent = fill(s.capSmall || "MEMORY BOSS"); q(".mo-cap b").textContent = fill(s.capMain); q(".mo-cap span").textContent = fill(s.capSub); q(".mo-cap span").hidden = !s.capSub; mo.classList.add("s2"); },
+        glint() { mo.classList.remove("glint"); void mo.offsetWidth; mo.classList.add("glint"); },
+        order(s) { q(".mo-order span").textContent = fill(s.text); mo.classList.add("on", "s3"); },
+        win(s) { q(".mo-cond p span").textContent = fill(s.text); q(".mo-cond > small").textContent = fill(s.foot); mo.classList.add("on", "s4"); },
+        se(s) { se(s.key, num(s.vol, 1)); },
+        bgm(s) { if (!fast && o.bgm) o.bgm(s.file); },
+        bgmStop(s) { if (!fast && o.bgmStop) o.bgmStop(num(s.sec, 0)); },
+        loop(s) { if (fast) return; const a = new Audio(s.file); a.loop = true; const v = vol() * num(s.vol, 1); a.volume = Math.min(1, v); a.dataset.base = v; loops.push(a); const p = a.play(); if (p && p.catch) p.catch(() => {}); },
+        loopStop(s) { const ms = num(s.sec, 2.6) * 1000, L = loops.splice(0); if (fast || !ms) { L.forEach(a => a.pause()); return; } const t0 = performance.now();
+          const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); L.forEach(a => a.volume = Math.max(0, a.dataset.base * (1 - k))); if (k < 1 && !done) requestAnimationFrame(f); else L.forEach(a => a.pause()); }; requestAnimationFrame(f); },
+        flash(s) { flash(s.color || "#ffffff", num(s.power, .85), num(s.sec, .5)); },
+        shake(s) { shake(s.power === "l" ? "l" : "s"); },
+        wait(s) { return sleep(num(s.sec, 1) * 1000); },
+        click() { return tap(); }
+      };
+      const fin = now => { if (done) return; done = true; stopLoops(); T.forEach(t => { clearTimeout(t); clearInterval(t); }); removeEventListener("keydown", key); const end = () => { d.remove(); res(); }; if (now) return end(); d.classList.add("out"); setTimeout(end, 500); };
+      const key = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } };
+      d.addEventListener("click", e => { if (e.target.closest(".fx-skip")) fin(true); else next(); });
+      addEventListener("keydown", key);
+      d.fxStop = () => fin(true);
+      (async () => {
+        await new Promise(r => setTimeout(r, 120));
+        const from = Math.max(0, Math.min(steps.length, o.from | 0));
+        for (let i = 0; i < steps.length && !done; i++) {
+          fast = i < from; d.classList.toggle("fx-fast", fast);
+          if (!fast && o.onStep) o.onStep(i);
+          const s = steps[i], f = run[s.t]; if (!f) continue;
+          try { await f(s); } catch (e) { console.warn("fx step", i, e); }
+        }
+        if (!done) { o.onStep && o.onStep(-1); await sleep(num(o.tail, .4) * 1000); fin(); }
+      })();
+    });
+  }
+  window.FX = { play, TYPES };
+})();
