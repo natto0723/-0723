@@ -164,6 +164,9 @@
 .fx-cards.on { opacity: 1; }
 .fx-cd { position: relative; height: min(60cqh, 40cqw); aspect-ratio: 760 / 1062; opacity: 0; transform: translateY(40px) scale(.9); --ac: #ff2d6a; }
 .fx-cd.c { height: min(68cqh, 45cqw); z-index: 2; }
+.fx-cards.five { gap: 1.6cqw; }
+.fx-cards.five .fx-cd { height: min(56cqh, 23cqw); }
+.fx-cards.five .fx-cd.c { height: min(64cqh, 26cqw); }
 .fx-cards.on .fx-cd { animation: cdIn .6s calc(var(--k) * .18s) cubic-bezier(.2, 1.2, .4, 1) forwards; }
 @keyframes cdIn { to { opacity: 1; transform: none; } }
 .fx-cd .a, .fx-cd .b { position: absolute; inset: 0; border-radius: 1.4cqh; background: center / cover no-repeat; box-shadow: 0 10px 40px #000c, 0 0 0 1px #ffffff40; }
@@ -308,7 +311,8 @@
             h += `<i style="--w:${(1 + Math.random() * 3.2).toFixed(1)}cqh;--x:${(Math.cos(a) * r * 1.6).toFixed(1)}cqh;--y:${(Math.sin(a) * r).toFixed(1)}cqh;--r:${Math.round(Math.random() * 720 - 360)}deg;--d:${(.7 + Math.random() * .6).toFixed(2)}s"></i>`; }
           w.innerHTML = h; shk.append(w); T.push(setTimeout(() => w.remove(), 1600)); },
         cards(s) { const c = q(".fx-cards"); if (s.phase === "out") { c.classList.add("gone"); return; }
-          c.className = "fx-cards"; c.innerHTML = ["L", "C", "R"].map((p, k) => s[p + "img"] ? `<div class="fx-cd ${p.toLowerCase()}" data-p="${p}" style="--k:${[1, 0, 2][k]}"><i class="a" style="background-image:url(${esc(s[p + "img"])})"></i><i class="b"></i><i class="fl"></i><span><em>AWAKENED</em>${esc(fill(s[p + "name"]))}</span></div>` : "").join("");
+          c.className = "fx-cards"; const P = ["LL", "L", "C", "R", "RR"], K = { LL: 4, L: 2, C: 0, R: 1, RR: 3 }; c.classList.toggle("five", !!(s.LLimg || s.RRimg));
+          c.innerHTML = P.map(p => s[p + "img"] ? `<div class="fx-cd ${p.toLowerCase()}" data-p="${p}" style="--k:${K[p]}"><i class="a" style="background-image:url(${esc(s[p + "img"])})"></i><i class="b"></i><i class="fl"></i><span><em>AWAKENED</em>${esc(fill(s[p + "name"]))}</span></div>` : "").join("");
           void c.offsetWidth; c.classList.add("on"); },
         awaken(s) { const L = s.pos === "all" ? [...d.querySelectorAll(".fx-cd")] : [q(`.fx-cd[data-p="${s.pos || "C"}"]`)];
           L.forEach(e => { if (!e) return; if (s.img) e.querySelector(".b").style.backgroundImage = `url(${s.img})`; if (s.color) e.style.setProperty("--ac", s.color); e.classList.remove("awk"); void e.offsetWidth; e.classList.add("awk"); }); },

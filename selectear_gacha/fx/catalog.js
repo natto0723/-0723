@@ -732,6 +732,30 @@ window.FX_CATALOG = {
    "実優 カード（覚醒）",
    "card",
    0.714
+  ],
+  [
+   "img/hb/card_kind.webp",
+   "カインド カード",
+   "card",
+   0.714
+  ],
+  [
+   "img/hb/card_kind_awk.webp",
+   "カインド カード（覚醒）",
+   "card",
+   0.714
+  ],
+  [
+   "img/hb/card_watage.webp",
+   "ワタゲ カード",
+   "card",
+   0.714
+  ],
+  [
+   "img/hb/card_watage_awk.webp",
+   "ワタゲ カード（覚醒）",
+   "card",
+   0.714
   ]
  ]
 };

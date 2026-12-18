@@ -74,7 +74,7 @@ button{cursor:pointer}
 
 <header class="top">
   <h1><small>SELECTEAR · FX EDITOR</small>演出エディタ</h1>
-  <label class="pick">演出 <select id="pick"><option value="hbIntro">響鬼 開幕アニメーション</option><option value="hbAwaken">夜行狩り 覚醒アニメーション</option></select></label>
+  <label class="pick">演出 <select id="pick"><option value="hbIntro">響鬼 開幕アニメーション</option><option value="hbAwaken">鬼退治 覚醒アニメーション（3:3）</option><option value="hbAwaken5">夜行狩り 覚醒アニメーション（5:5）</option></select></label>
   <span class="st" id="st">読み込み中…</span>
   <button class="btn" id="undo" type="button" disabled>↶ 元に戻す</button>
   <button class="btn main" id="save" type="button" disabled>保存</button>
@@ -108,9 +108,9 @@ button{cursor:pointer}
   </section>
 </main>
 
-<script src="fx/fxplay.js?v=162"></script>
-<script src="fx/hb_script.js?v=162"></script>
-<script src="fx/catalog.js?v=162"></script>
+<script src="fx/fxplay.js?v=163"></script>
+<script src="fx/hb_script.js?v=163"></script>
+<script src="fx/catalog.js?v=163"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -173,10 +173,12 @@ const F = {
   gauge: s => [sel_("phase", "段階", opt(GPH, s.phase), true)],
   shards: s => [col("color", "色", s.color), rng("count", "数", s.count, 6, 60, 1)],
   cards: s => [sel_("phase", "出す／消す", opt([["in", "出す"], ["out", "消す"]], s.phase)),
+    sel_("LLimg", "いちばん左のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.LLimg), true), txt("LLname", "いちばん左の名前", s.LLname),
     sel_("Limg", "左のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.Limg), true), txt("Lname", "左の名前", s.Lname),
     sel_("Cimg", "中央のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.Cimg), true), txt("Cname", "中央の名前", s.Cname),
-    sel_("Rimg", "右のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.Rimg), true), txt("Rname", "右の名前", s.Rname)],
-  awaken: s => [sel_("pos", "どのカード", opt([["L", "左"], ["C", "中央"], ["R", "右"], ["all", "すべて"]], s.pos)), sel_("img", "覚醒後のカード", imgOpts(["card"], s.img), true), col("color", "光の色", s.color)]
+    sel_("Rimg", "右のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.Rimg), true), txt("Rname", "右の名前", s.Rname),
+    sel_("RRimg", "いちばん右のカード", opt([["", "なし"], ...C.img.filter(r => r[2] === "card").map(r => [r[0], r[1]])], s.RRimg), true), txt("RRname", "いちばん右の名前", s.RRname)],
+  awaken: s => [sel_("pos", "どのカード", opt([["LL", "いちばん左"], ["L", "左"], ["C", "中央"], ["R", "右"], ["RR", "いちばん右"], ["all", "すべて"]], s.pos)), sel_("img", "覚醒後のカード", imgOpts(["card"], s.img), true), col("color", "光の色", s.color)]
 };
 const GPH = [["in", "出す（途中まで溜まった状態）"], ["chg", "溜まる（震えて光る）"], ["max", "MAX!!"], ["break", "ぶち抜いて壊れる"], ["out", "消す（広がって消える）"], ["hide", "すぐ消す"]];
 function sel_(k, l, o, w) { return `<label class="f${w ? " wide" : ""}">${l}<select data-k="${k}">${o}</select></label>`; }
@@ -211,8 +213,8 @@ function summary(s) {
     case "wait": return `${s.sec} 秒`;
     case "gauge": return (GPH.find(r => r[0] === s.phase) || [, ""])[1];
     case "shards": return `${s.count} 個`;
-    case "cards": return s.phase === "out" ? "消す" : [s.Lname, s.Cname, s.Rname].filter(Boolean).join("・");
-    case "awaken": return ({ L: "左", C: "中央", R: "右", all: "すべて" }[s.pos] || "") + "：" + (IMGMAP[s.img] || [, s.img])[1];
+    case "cards": return s.phase === "out" ? "消す" : [s.LLname, s.Lname, s.Cname, s.Rname, s.RRname].filter(Boolean).join("・");
+    case "awaken": return ({ LL: "いちばん左", L: "左", C: "中央", R: "右", RR: "いちばん右", all: "すべて" }[s.pos] || "") + "：" + (IMGMAP[s.img] || [, s.img])[1];
     default: return "";
   }
 }
