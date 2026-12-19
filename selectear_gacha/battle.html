@@ -2194,7 +2194,7 @@ const CH = {
   hirabayashi: { name: "平林 頼生", short: "平林", rank: "B", hp: 10, ab: { n: "計画", k: "choose", tg: "job", t: "3枚のジョブから1枚選び、グループの誰かに付ける（ジョブ＝そのキャラのskill）" },
     sk: [{ n: "報復", c: "auto", tg: "none", t: "同じ敵の2回目の攻撃に2倍返し" }, { n: "段取り", c: 2, tg: "allyOther", t: "仲間1人を次のターンに動かす（その仲間はパワー+1、本来の番は飛ばす）" }] },
   fujikura: { name: "藤倉 琉海", short: "藤倉", rank: "B", hp: 8, ab: { n: "動物園", k: "start", t: "ターン開始時、自分以外の仲間全員を1回復" },
-    sk: [{ n: "召喚", c: 0, tg: "none", t: "1試合1回。黒狐-ｸﾛｺ-と白琥-ﾁﾛｺ-（HP2）を場に呼び、自分は帰宅する（2体ともロストすると帰ってくる）" }, { n: "ひっかき", c: 2, tg: "enemy", t: "敵1人に1か2ダメージ。自分に装甲1" },
+    sk: [{ n: "召喚", c: 0, tg: "none", t: "1試合1回。黒狐-ｸﾛｺ-と白琥-ﾁﾛｺ-（HP2）を場に呼び、自分は帰宅する（1体でもロストすると帰ってくる）" }, { n: "ひっかき", c: 2, tg: "enemy", t: "敵1人に1か2ダメージ。自分に装甲1" },
       { n: "飼い主の怒り", c: "auto", tg: "none", t: "黒狐・白琥がロストするたび、ロストさせた相手に6ダメージ" }] },
   ogawa: { name: "小川 結菜", short: "小川", rank: "B", hp: 9, ab: { n: "蝶の加護", k: "start", t: "HPが半分以下の仲間がいれば、いちばん低い人を2回復" },
     sk: [{ n: "小悪魔のきまぐれ", c: 1, tg: "allyAny", t: "ロストした仲間は1/3でHP1蘇生、状態異常があれば1つ消す、それ以外は2回復" }, { n: "推し活", c: 2, tg: "allyOther", t: "仲間を推しに。受けるダメージの半分を小川が肩代わり、推しはパワー+1" }] },
@@ -3006,7 +3006,8 @@ function fkLost(k) {
   const o = ch(k.fkOwner); if (!o) return;
   const by = S.lastHit && ch(S.lastHit);
   if (!o.lost && by && alive(by) && by.side !== k.side) { fx("cut", { u: o.uid, t: "飼い主の怒り", s: "skill", c: "#ff2f5b", so: true }); log(`${nm(o)}の飼い主の怒り → ${nm(by)}`, o.side === 0 ? "a" : "e"); damage(o, by, 6, { raw: true, pierce: true }); }
-  if (o.fkAway && (o.fkPets || []).every(u => { const p = ch(u); return !p || p.lost; })) { o.fkAway = false; o.s.home = 0; if (!o.lost) { fx("word", { u: o.uid, t: "帰ってきた", c: "#ffe45c", so: true }); log(`${nm(o)}が帰ってきた`, o.side === 0 ? "a" : "e"); } }
+  if (o.fkAway) {   // 1体でもロストしたら帰ってくる
+    o.fkAway = false; o.s.home = 0; if (!o.lost) { fx("word", { u: o.uid, t: "帰ってきた", c: "#ffe45c", so: true }); log(`${nm(o)}が帰ってきた`, o.side === 0 ? "a" : "e"); } }
 }
 function lostCount(s) { return members(s).filter(c => c.lost && !c.fkSummon).length; }   // 召喚獣のロストは数えない
 function checkWin() {
@@ -4637,7 +4638,7 @@ function statusList(c) {
   if (s.drunk) add("酔", N, `酔い${s.drunk}`, s.drunk, "", "", "酔っている");
   if (s.patience) add("我", N, `我慢${s.patience}`, s.patience, "", "", "我慢がたまっている");
   if (c.id === "kobukuda" || s.data) add("D", N, `データ${s.data}`, s.data, "", "", "集めたデータの数");
-  if (s.home) add("帰", N, c.id === "ohashi" ? "夜逃中" : "帰宅中", "", c.fkAway ? "黒狐・白琥がいる間" : `あと${s.home}R`, "", "場から離れている");
+  if (s.home) add("帰", N, c.id === "ohashi" ? "夜逃中" : "帰宅中", "", c.fkAway ? "黒狐・白琥がロストするまで" : `あと${s.home}R`, "", "場から離れている");
   if (c.lie) add("京", N, "HP1京", "", "最初のターンの終わりまで", "", "大嘘吐き。バレるとロスト");
   if (c.jobs && c.jobs.length) add("職", N, `ジョブ${c.jobs.length}`, c.jobs.length, "", "", "ほかのキャラのskillを使える");
   if (c.shadowMode) add("影", "#8a3fd6", "SHADOW MODE", "", "", "", "覚醒したシャドウ");
@@ -5829,7 +5830,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 178, HOLD_EVERY = 3;
+const BUILD = 179, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
