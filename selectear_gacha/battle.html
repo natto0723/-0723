@@ -2193,8 +2193,9 @@ const CH = {
     sp: "イカサマルーレット（ロスト時）：罪のいちばん重い敵のabilityを、HPが全回復するまで封じる" },
   hirabayashi: { name: "平林 頼生", short: "平林", rank: "B", hp: 10, ab: { n: "計画", k: "choose", tg: "job", t: "3枚のジョブから1枚選び、グループの誰かに付ける（ジョブ＝そのキャラのskill）" },
     sk: [{ n: "報復", c: "auto", tg: "none", t: "同じ敵の2回目の攻撃に2倍返し" }, { n: "段取り", c: 2, tg: "allyOther", t: "仲間1人を次のターンに動かす（その仲間はパワー+1、本来の番は飛ばす）" }] },
-  fujikura: { name: "藤倉 琉海", short: "藤倉", rank: "B", hp: 8, ab: { n: "我慢", k: "passive", t: "グループが3回ダメージを受けるか、誰かがロストすると、ランダムな敵に4ダメージ" },
-    sk: [{ n: "パキるみ", c: 1, tg: "self", t: "我慢+1。1/2で自分も混乱" }, { n: "動物園", c: 2, tg: "none", t: "自分以外の味方全員を1回復" }] },
+  fujikura: { name: "藤倉 琉海", short: "藤倉", rank: "B", hp: 8, ab: { n: "動物園", k: "start", t: "ターン開始時、自分以外の仲間全員を1回復" },
+    sk: [{ n: "召喚", c: 0, tg: "none", t: "1試合1回。黒狐-ｸﾛｺ-と白琥-ﾁﾛｺ-（HP2）を場に呼び、自分は帰宅する（2体ともロストすると帰ってくる）" }, { n: "ひっかき", c: 2, tg: "enemy", t: "敵1人に1か2ダメージ。自分に装甲1" },
+      { n: "飼い主の怒り", c: "auto", tg: "none", t: "黒狐・白琥がロストするたび、ロストさせた相手に6ダメージ" }] },
   ogawa: { name: "小川 結菜", short: "小川", rank: "B", hp: 9, ab: { n: "蝶の加護", k: "start", t: "HPが半分以下の仲間がいれば、いちばん低い人を2回復" },
     sk: [{ n: "小悪魔のきまぐれ", c: 1, tg: "allyAny", t: "ロストした仲間は1/3でHP1蘇生、状態異常があれば1つ消す、それ以外は2回復" }, { n: "推し活", c: 2, tg: "allyOther", t: "仲間を推しに。受けるダメージの半分を小川が肩代わり、推しはパワー+1" }] },
   endo: { name: "遠藤 龍", short: "遠藤", rank: "B", hp: 10, ab: { n: "フルカスタム", k: "choose", tg: "endo", t: "破壊→台パン、改造→エナドリのカードを手札に" },
@@ -2217,6 +2218,11 @@ const CH = {
     sk: [{ n: "致し方ない…", c: 2, tg: "enemy", t: "敵1人を拘束（次のターン動けない）" }, { n: "俺はネコ", c: 2, tg: "ally", t: "仲間1人に1ラウンド、受けたダメージをラウンドの終わりにすべて回復する" }] }
 };
 const IDS = Object.keys(CH);
+// 藤倉の召喚獣（ファイターズには出ない）：ドロー・収入なし、abilityだけで動く
+Object.assign(CH, {
+  kuroko: { name: "黒狐-ｸﾛｺ-", short: "黒狐", rank: "B", hp: 2, summon: true, ab: { n: "黒い牙", k: "choose", tg: "enemy", t: "選んだ敵1人に2ダメージ（ドロー・収入・skillなし）" }, sk: [] },
+  chiroko: { name: "白琥-ﾁﾛｺ-", short: "白琥", rank: "B", hp: 2, summon: true, ab: { n: "白い盾", k: "start", t: "ランダムな仲間1人を、このラウンドかばう（ドロー・収入・skillなし）" }, sk: [] }
+});
 // MEMORY シャドウガーデン: シド (MOB MODE) → シャドウ (SHADOW MODE, his second form after MOB HP 0), アルファ, ベータ
 Object.assign(CH, {
   sid: { name: "シド", short: "シド", rank: "S", hp: 9, ab: { n: "モブの擬態", k: "passive", t: "単体攻撃を1/6で見逃される。1回で受けるダメージは最大5。狙われた・トラップ・味方の補助・ターン終了で陰の実力者ゲージ+1（最大5）。HP0で第2形態シャドウに覚醒" },
@@ -2331,7 +2337,7 @@ Object.assign(CH, {
   hirabayashi_m: { name: "警視庁長官", short: "警視庁長官", rank: "S", hp: 10, ab: null, sk: [{ n: "全能", c: 0, tg: "none", t: "このターン、全キャラのskillから選んで使えるようになる（開くのはコスト0、使うskillはそれぞれのコスト）" }, { n: "検挙", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] }
 });
 for (const id of Object.keys(CH)) (CH[id].sk || []).forEach((d, i) => { d.k = d.k || id + ":" + i; });   // skillの固定キー（入れ替えても効果がずれない）
-for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? 2 : 4; if (/_m$/.test(id)) continue; if (CH[id].sk.length > lim) CH[id].spare = CH[id].sk.splice(lim); }
+for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? (id === "fujikura" ? 3 : 2) : 4; if (/_m$/.test(id)) continue; if (CH[id].sk.length > lim) CH[id].spare = CH[id].sk.splice(lim); }
 const memSk = c => (c.ura || c.boss) && CH[c.id + "_m"] ? c.id + "_m" : null;   // a memory form's extra skills
 const CHII = ["usagi", "chiikawa", "hachiware"];
 const FEMALE = ["ushida", "yanai", "fujikura", "kashima", "ogawa", "alpha", "beta"];
@@ -2568,7 +2574,7 @@ const targetable = c => alive(c) && c.s.home <= 0 && !wGuarded(c);
 const kuroSide = s => !!S && members(s).some(x => x.id === "kuroichigo" && !x.lost);   // 黒苺がロストすると、共有パーセントは共有されなくなる
 const kpOf = s => ((S.kps = S.kps || [0, 0])[s]) || 0;
 const wGuarded = c => !!(S && ((S.memory === "wither" && c.id === "wither" && c.side === 1 && aliveOf(1).some(x => x.uid !== c.uid))
-  || (S.memory === "kuro" && c.id === "kuroichigo" && c.side === 1 && !members(1).some(x => x.uid !== c.uid && x.lost))
+  || (S.memory === "kuro" && c.id === "kuroichigo" && c.side === 1 && !members(1).some(x => x.uid !== c.uid && x.lost && !x.fkSummon))
   || (S.memory === "panda" && c.id === "pandaron" && c.side === 1 && aliveOf(1).some(x => x.pdGhost))));   // ぱんだろん：亡霊が残っている間は狙えない・ダメージが入らない   // 黒苺：サイドが1人ロストするまで狙えない
 const allAlive = () => Object.values(S.c).filter(alive);
 
@@ -2895,7 +2901,6 @@ function hurt(tgt, n, src, opt = {}) {
     if (cb && !S.saidHit[key]) { S.saidHit[key] = 1; fx("combo", { a: src.uid, b: tgt.uid, n: cb[2], l1: cb[3], l2: cb[4] }); }
   }
   // 我慢 (藤倉): group took damage
-  if (!(src && src.noCounter)) for (const f of aliveOf(tgt.side)) if (f.id === "fujikura" && !f.abOff) f.s.patience++;
   // 蜜の味 (柳井)
   for (const y of aliveOf(foe(tgt.side))) if (y.s.mitsu > 0 && y.uid !== tgt.uid) heal(y, 1);
   // 報復 (平林)
@@ -2942,8 +2947,7 @@ function lose(c, opt = {}) {
   if (S.pd && c.id !== "pandaron") pdLost(c);
   if (kuroSide(c.side) && S.winner === null) { const was = kpOf(c.side); S.kps[c.side] = Math.min(999, was + 100); const k = members(c.side).find(x => x.id === "kuroichigo" && alive(x)) || c; fx("st", { u: k.uid, t: `仲間ロスト +${S.kps[c.side] - was}%（${S.kps[c.side]}%）`, c: "#ff2f6a" }); log(`わがまま：仲間のロストでパーセント+100%（${S.kps[c.side]}%）`, c.side === 0 ? "a" : "e"); }
   for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
-  // 我慢: a member of the group was lost
-  if (!(opt.src && opt.src.noCounter)) for (const f of aliveOf(c.side)) if (f.id === "fujikura" && !f.abOff) f.s.patience = Math.max(f.s.patience, 3);
+  if (c.fkSummon) fkLost(c);   // 藤倉の召喚獣：飼い主の怒り・2体ともロストで藤倉が帰ってくる
   if (opt.noSpecial) return;
   // specials
   if (c.id === "kazano") {
@@ -2991,7 +2995,20 @@ function settle() {
   checkWin();
 }
 function lostNeed(s) { return sideOf(s).loseAt || Math.ceil(sideOf(s).size / 2); }
-function lostCount(s) { return members(s).filter(c => c.lost).length; }
+function fkCall(c) {   // 藤倉［召喚］：黒狐と白琥を呼んで帰宅
+  c.fkCalled = true; const out = [];
+  for (const id of ["kuroko", "chiroko"]) { const k = newChar(id, c.side); k.fkSummon = true; k.fkOwner = c.uid; out.push(k); O({ type: "fx", fx: "revive", uid: k.uid, n: k.hp }); fx("heal", { u: k.uid, n: k.hp, hp: k.hp, max: k.max }); fx("word", { u: k.uid, t: CH[id].short, c: id === "kuroko" ? "#3fd8ff" : "#ff5a7a", so: true }); }
+  c.fkPets = out.map(k => k.uid); c.fkAway = true; c.s.home = 99;
+  for (const x of Object.values(S.c)) if (x.s.cover && x.s.cover.by === c.uid) x.s.cover = null;
+  fx("word", { u: c.uid, t: "帰宅", c: "#c9c6d6", so: true }); log(`${nm(c)}は黒狐と白琥を呼び、帰宅した`, c.side === 0 ? "a" : "e");
+}
+function fkLost(k) {
+  const o = ch(k.fkOwner); if (!o) return;
+  const by = S.lastHit && ch(S.lastHit);
+  if (!o.lost && by && alive(by) && by.side !== k.side) { fx("cut", { u: o.uid, t: "飼い主の怒り", s: "skill", c: "#ff2f5b", so: true }); log(`${nm(o)}の飼い主の怒り → ${nm(by)}`, o.side === 0 ? "a" : "e"); damage(o, by, 6, { raw: true, pierce: true }); }
+  if (o.fkAway && (o.fkPets || []).every(u => { const p = ch(u); return !p || p.lost; })) { o.fkAway = false; o.s.home = 0; if (!o.lost) { fx("word", { u: o.uid, t: "帰ってきた", c: "#ffe45c", so: true }); log(`${nm(o)}が帰ってきた`, o.side === 0 ? "a" : "e"); } }
+}
+function lostCount(s) { return members(s).filter(c => c.lost && !c.fkSummon).length; }   // 召喚獣のロストは数えない
 function checkWin() {
   if (S.winner !== null) return;
   if (S.cwSub) { if (members(1).some(x => x.lost)) S.winner = 0; else if (!aliveOf(0).length) S.winner = 1; return; }   // ［背景2］のメモリーボス戦：1体でも倒せば勝ち
@@ -3090,6 +3107,8 @@ function runAuto(c, abId) {
       if (sd.hand.length >= 5) { gainMoney(c, 1); log("キムラの首席：手札が多いので◆+1"); } else { draw(c.side, 1); log("キムラの首席：カードを1枚引いた"); }
       break;
     }
+    case "fujikura": { const al = aliveOf(c.side).filter(x => x.uid !== c.uid && x.hp < x.max); if (al.length) { cut(); fx("snd", { s: "heal" }); for (const x of al) heal(x, 1, c); } break; }
+    case "chiroko": { const al = aliveOf(c.side).filter(x => x.uid !== c.uid && targetable(x)); if (al.length) { const t = pick(al); cut(t.uid); t.s.cover = { by: c.uid, r: 1 }; fx("shield", { u: t.uid, c: "#ff5a7a" }); fx("st", { u: t.uid, t: "白琥がかばう", c: "#ff8aa0" }); log(`白琥は${nm(t)}をかばう`, c.side === 0 ? "a" : "e"); } break; }
     case "saito": {
       const al = aliveOf(c.side).sort((a, b) => a.hp / a.max - b.hp / b.max), t = al[0]; if (!t) break;
       cut(t.uid); heal(t, 1, c); const ts = t.s;
@@ -3164,6 +3183,7 @@ function runChoose(c, abId, tgtUid, opt) {
   { const mc = memCut(c, "ab"); fx("cut", { u: c.uid, t: a.n, s: mc ? mc[0] : "ability", c: mc ? mc[1] : "#ff4d5e", so: true }); if (mc && mc[2]) sfx(mc[2]); } log(`${nm(c)}の[ability]${a.n}${t ? " → " + nm(t) : ""}`, c.side === 0 ? "a" : "e");
   if (abId !== "sakayori") O({ type: "fx", fx: "ability", uid: c.uid, pid: PID[abId], to: t ? t.uid : undefined });
   switch (abId) {
+    case "kuroko": { if (t) { fx("snd", { s: "hitL" }); damage(c, t, 2, { single: true }); } break; }
     case "sakayori": {
       const r = rand(6), list = ["毒", "拘束", "混乱", "装甲1", "回避", "パワー1"];
       fx("roul", { t: "亀甲", opts: list, res: r, so: true });
@@ -3236,6 +3256,7 @@ function canUseSkill(c, sk) {
   const used = c.used[key] || 0;
   if (used >= 1) return false;
   if (key === "shadow:1" && (c.healN || 0) >= 2) return false;
+  if (key === "fujikura:0" && c.fkCalled) return false;   // 召喚：1試合1回
   if (key === "null:3" && (c.nlCharge || 0) < NULL_CHARGE) return false;   // 天使の一撃：チャージ式（戦闘中に吸収した量が30で使える）
   const cost = costOf(c.side, sk.d.c, "sk:" + c.uid + ":" + key);
   if (!canPay(c.side, cost)) return false;
@@ -3371,8 +3392,8 @@ const SKILL = {
   "kazano:0": c => { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) return; const t = sinTarget(es), n = 1 + rand(3); fx("roul", { t: "イカサマルーレット", opts: ["1", "2", "3"], res: n - 1, so: true }); O({ type: "roulette", title: "イカサマの中身", choices: ["1", "2", "3", "4", "5", "毒"], result: n - 1 }); O({ type: "fx", fx: "ikasama", uid: c.uid, to: t.uid }); damage(c, t, n, { raw: false }); if (rand(3) === 0) { fx("word", { u: c.uid, t: "自爆", c: "#ff2f5b" }); hurt(c, n, null); } },
   "kazano:1": c => addStatus(c, "inv", c),
   "hirabayashi:1": (c, t) => { S.interrupt = t.uid; t.skipOnce = true; addStatus(t, "powR", c, { n: 1 }); fx("word", { u: t.uid, t: "次に動く", c: "#3fb6ff" }); },
-  "fujikura:0": c => { c.s.patience++; fx("st", { u: c.uid, t: `我慢${c.s.patience}`, c: "#ff2f5b", snd: "heartbeat" }); if (rand(2) === 0) addStatus(c, "panic", null); },
-  "fujikura:1": c => { fx("snd", { s: "heal" }); for (const x of aliveOf(c.side)) if (x.uid !== c.uid) heal(x, 1); },
+  "fujikura:0": c => fkCall(c),
+  "fujikura:1": (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, 1 + rand(2), { single: true }); addStatus(c, "armor", c, { n: 1 }); },
   "ogawa:0": (c, t) => {
     if (t.lost) { if (rand(3) === 0) { t.lost = false; t.hp = 1; O({ type: "fx", fx: "revive", uid: t.uid, n: 1 }); fx("snd", { s: "revive", so: true }); fx("heal", { u: t.uid, n: 1, hp: 1, max: t.max }); fx("word", { u: t.uid, t: "蘇生", c: "#fff" }); log(`${nm(t)}がHP1で蘇生`); } else fx("word", { u: t.uid, t: "失敗…", c: "#c9c6d6" }); return; }
     if (debuffCount(t)) { const s = t.s; if (s.poison) s.poison = 0; else if (s.restrain) { s.restrain = 0; s.sleep = false; } else if (s.panic) s.panic = 0; else s.down.shift(); O({ type: "fx", fx: "cleanse", uid: t.uid }); fx("snd", { s: "cleanse", so: true }); fx("word", { u: t.uid, t: "1つ解除", c: "#5dff9a", so: true }); return; }
@@ -3475,9 +3496,9 @@ const ALTSK = {
     { n: "圧力", c: 2, tg: "enemy", t: "敵1人に弱体化2", f: (c, t) => addStatus(t, "down", c, { n: 2 }) },
     { n: "会議招集", c: 2, tg: "none", t: "敵全員に弱体化1", f: c => { for (const t of aliveOf(foe(c.side)).filter(targetable)) addStatus(t, "down", c, { n: 1 }); } }],
   fujikura: [
-    { n: "キレ芸", c: 2, tg: "enemy", t: "敵1人に（我慢の数+1）ダメージ", f: (c, t) => damage(c, t, (c.s.patience || 0) + 1, { single: true }) },
+    { n: "キレ芸", c: 2, tg: "enemy", t: "敵1人に3ダメージ。1/2で自分も混乱", f: (c, t) => { damage(c, t, 3, { single: true }); if (rand(2) === 0) addStatus(c, "panic", null); } },
     { n: "なでなで", c: 1, tg: "allyOther", t: "仲間1人を2回復", f: (c, t) => heal(t, 2, c) },
-    { n: "威嚇", c: 1, tg: "enemy", t: "敵1人に弱体化1。自分の我慢+1", f: (c, t) => { addStatus(t, "down", c, { n: 1 }); c.s.patience = (c.s.patience || 0) + 1; fx("st", { u: c.uid, t: `我慢${c.s.patience}`, c: "#ff2f5b" }); } }],
+    { n: "威嚇", c: 1, tg: "enemy", t: "敵1人に弱体化1", f: (c, t) => addStatus(t, "down", c, { n: 1 }) }],
   ogawa: [
     { n: "応援うちわ", c: 1, tg: "allyOther", t: "仲間1人にパワー+1", f: (c, t) => addStatus(t, "powR", c, { n: 1 }) },
     { n: "蝶の鱗粉", c: 2, tg: "enemy", t: "敵1人を1ラウンド眠らせる", f: (c, t) => addStatus(t, "restrain", c, { n: 1, sleep: true }) },
@@ -4616,7 +4637,7 @@ function statusList(c) {
   if (s.drunk) add("酔", N, `酔い${s.drunk}`, s.drunk, "", "", "酔っている");
   if (s.patience) add("我", N, `我慢${s.patience}`, s.patience, "", "", "我慢がたまっている");
   if (c.id === "kobukuda" || s.data) add("D", N, `データ${s.data}`, s.data, "", "", "集めたデータの数");
-  if (s.home) add("帰", N, c.id === "ohashi" ? "夜逃中" : "帰宅中", "", `あと${s.home}R`, "", "場から離れている");
+  if (s.home) add("帰", N, c.id === "ohashi" ? "夜逃中" : "帰宅中", "", c.fkAway ? "黒狐・白琥がいる間" : `あと${s.home}R`, "", "場から離れている");
   if (c.lie) add("京", N, "HP1京", "", "最初のターンの終わりまで", "", "大嘘吐き。バレるとロスト");
   if (c.jobs && c.jobs.length) add("職", N, `ジョブ${c.jobs.length}`, c.jobs.length, "", "", "ほかのキャラのskillを使える");
   if (c.shadowMode) add("影", "#8a3fd6", "SHADOW MODE", "", "", "", "覚醒したシャドウ");
@@ -5266,7 +5287,7 @@ async function doTurn(uid, extra = false) {
   if (ckOn() && CHII.includes(c.id)) fx("ckturn", { u: uid }); if (trioOn(c) && nakaOf(c.side) >= NAKA_MAX) oosawagi(c);
   await playFx();
   // 1 income: ◆3 every turn, +1 per round
-  if (!extra) turnIncome(c);
+  if (!extra && !c.fkSummon) turnIncome(c);   // 召喚獣は収入なし
   if (moneyOf(c.side) < 1) sd.money = 1 - sd.temp;   // minimum: ◆1 is always usable
   // 2 statuses
   phaseStatus(c); await playFx(); if (S.winner !== null || !alive(c)) return endTurn(c);
@@ -5275,7 +5296,7 @@ async function doTurn(uid, extra = false) {
   if (c.skipOnce && !c.movedNow) { c.skipOnce = false; fx("word", { u: uid, t: "段取り済み", c: "#3fb6ff" }); log(`${nm(c)}は段取りで先に動いたので飛ばす`); await playFx(); return endTurn(c); }
   c.movedNow = false;
   // 4 draw
-  if (!extra) { if (draw(s, 1)) { sfx("whoosh"); } render(); await overflow(s); }
+  if (!extra && !c.fkSummon) { if (draw(s, 1)) { sfx("whoosh"); } render(); await overflow(s); }   // 召喚獣はドローなし
   // 5 can act?
   if (c.s.restrain > 0) { c.s.restrain--; if (c.s.restrain === 0) c.s.sleep = false; fx("word", { u: uid, t: "動けない", c: "#c9c6d6", so: true }); fx("snd", { s: "chain", so: true }); O({ type: "fx", fx: "stuck", uid }); log(`${nm(c)}は動けない`); await playFx(); return endTurn(c); }
   if (c.s.home > 0) { fx("word", { u: uid, t: "帰宅中", c: "#c9c6d6" }); await playFx(); return endTurn(c); }
@@ -5292,6 +5313,7 @@ async function doTurn(uid, extra = false) {
       if (S.winner !== null || !alive(c)) return endTurn(c);
     }
   }
+  if (c.fkSummon) return endTurn(c);   // 召喚獣：abilityだけ
   if (cwOn() && (cwCore(c) || c.cwExtra) && !NET.on) { await cwSkill(c); if (S.winner !== null || !alive(c)) return endTurn(c); }   // 開発者ツールのskill（1ターンに1つ・約5秒）
   // 8 main
   if (NET.on) await netMain(c);
@@ -5807,7 +5829,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 177, HOLD_EVERY = 3;
+const BUILD = 178, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
