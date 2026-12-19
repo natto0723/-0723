@@ -634,6 +634,10 @@ window.FX_CATALOG = {
   [
    "se_rain.mp3",
    "雨音"
+  ],
+  [
+   "se/walk_gym.mp3",
+   "足音（体育館で歩く）"
   ]
  ],
  "img": [
@@ -754,6 +758,60 @@ window.FX_CATALOG = {
   [
    "img/hb/card_watage_awk.webp",
    "ワタゲ カード（覚醒）",
+   "card",
+   0.714
+  ],
+  [
+   "img/pride/bg_corridor.webp",
+   "監獄エリア 廊下",
+   "bg",
+   1.778
+  ],
+  [
+   "img/pride/bg_hall.webp",
+   "監獄エリア ホール",
+   "bg",
+   1.778
+  ],
+  [
+   "img/pride/bg_alert.webp",
+   "監獄エリア ホール（赤い警報）",
+   "bg",
+   1.778
+  ],
+  [
+   "img/pride/relic_angel.webp",
+   "傲慢の神器 ANGEL",
+   "bg",
+   1.5
+  ],
+  [
+   "img/pride/guide_wave.webp",
+   "案内人（手を振る）",
+   "pic",
+   0.907
+  ],
+  [
+   "img/pride/null_angry.webp",
+   "ヌル（メイド・怒り）",
+   "pic",
+   1.091
+  ],
+  [
+   "img/pride/hira_bored.webp",
+   "平林（頬杖）",
+   "pic",
+   1.095
+  ],
+  [
+   "img/pride/chief.webp",
+   "警視庁長官",
+   "pic",
+   1.094
+  ],
+  [
+   "img/pride/card_chief.webp",
+   "警視庁長官 カード",
    "card",
    0.714
   ]
