@@ -4429,6 +4429,7 @@ const skipFx = () => true;   // the animation system is gone: banners and cut-in
 /* ---------- cut-ins (big skill / first ability of each character / KO / MEMORY boss) ---------- */
 const CUTSEEN = new Set(), CUTIN_ON = false;   // カットインは一旦停止
 async function cutin(e) {
+  if (MOBILE) return;   // スマホはカットイン演出なし（デスクトップのみ）
   if ((PREF.cutin === false && !e.force) || !S) return;
   const c = ch(e.u); if (!c) return;
   let kind = e.k === "cutko" ? "ko" : e.k === "cutboss" ? "boss" : e.kind === "combo" ? "combo" : e.kind === "skill" ? "skill" : e.s === "ability" ? "ability" : "special";
@@ -4503,13 +4504,14 @@ const humanTurn = () => S && S.winner === null && S.turnUid && isMine(ch(S.turnU
 
 function render() { if (SIMRUN) return; paintStVis(); paintHack(); if (!S) return; layoutStage(); renderTop(); cwBar(); renderStrip(); renderBoard(); renderBanks(); renderStPanel(); { const b = $("stListBtn"); if (b) b.classList.toggle("has", Object.values(S.c).some(c => !c.lost && statusList(c).length)); } renderDock(); renderHand(); renderBLog(); renderCStat(); sizeCards(); if ($("menu").classList.contains("on")) renderDrawer(); }
 function renderTop() {
-  $("round").innerHTML = `<small>ROUND</small>${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`;
+  { const rh = `<small>ROUND</small>${S.round}${S.rule ? `<span class="rule">${RULES[S.rule][0]}</span>` : ""}`, r = $("round"); if (r._h !== rh) { r._h = rh; r.innerHTML = rh; } }
   const now = S.turnUid; const rest = upcoming();
   const done = S.done;
   const first = done[0] || now;
   const face = (u, cls) => { const c = ch(u); if (!c) return ""; const sc = vs(c.side) === 0 ? "#3fb6ff" : "#ff2f5b"; return `<span class="o ${cls}${u === first && cls ? " first" : ""}" style="--c:${sc};background-image:url(${imgC(c)})" data-nm="${esc(fullName(c))}"><i>${vs(c.side) === 0 ? "味" : "敵"}</i></span>`; };
-  $("order").innerHTML = done.map(u => face(u, "done")).join("") + (now ? face(now, "now") : "") + rest.map(u => face(u, "")).join("");
-  const o = $("order"), nowEl = o.querySelector(".now"); if (nowEl) o.scrollLeft = nowEl.offsetLeft - o.clientWidth / 2 + nowEl.offsetWidth / 2;
+  const o = $("order"), oh = done.map(u => face(u, "done")).join("") + (now ? face(now, "now") : "") + rest.map(u => face(u, "")).join("");
+  if (o._h === oh) return; o._h = oh; o.innerHTML = oh;   // 変わった時だけ描き直してスクロール（毎回だと強制レイアウトで重い）
+  const nowEl = o.querySelector(".now"); if (nowEl) o.scrollLeft = nowEl.offsetLeft - o.clientWidth / 2 + nowEl.offsetWidth / 2;
 }
 // the mat's centre emblem sits in the gap between the two rows of slots and never overlaps a card
 // PC: the battle log never reaches below the mat's centre line
@@ -4533,8 +4535,15 @@ function placeEmblem() {
     Object.assign(pm.style, { top: `${e.top - bd.top - 10}px`, left: `${L}px`, width: `${R - L}px`, height: `${a.bottom - e.top + 20}px` }); }
   else pm.removeAttribute("style");
 }
+/* 盤面とボスバーの大きさは ResizeObserver で覚えておく（描くたびに測ると強制レイアウトで重い） */
+const BOX = { w: 0, h: 0, g: 0, ro: null };
 function sizeCards() {
-  const b = $("board"), W = b.clientWidth, gs = $("gstrip"), H = b.clientHeight - (gs && gs.classList.contains("on") && gs.parentNode === b ? gs.offsetHeight + 6 : 0);
+  const b = $("board"), gs = $("gstrip");
+  if (!BOX.ro && window.ResizeObserver) { BOX.ro = new ResizeObserver(() => { BOX.w = b.clientWidth; BOX.h = b.clientHeight; BOX.g = gs ? gs.offsetHeight : 0; sizeCards(); }); BOX.ro.observe(b); if (gs) BOX.ro.observe(gs); BOX.w = b.clientWidth; BOX.h = b.clientHeight; BOX.g = gs ? gs.offsetHeight : 0; }
+  const gOn = !!(gs && gs.classList.contains("on") && gs.parentNode === b), W = BOX.ro ? BOX.w : b.clientWidth, H = (BOX.ro ? BOX.h : b.clientHeight) - (gOn ? (BOX.ro ? BOX.g : gs.offsetHeight) + 6 : 0);
+  const key = [W, H, gOn, members(0).length, members(1).length, ...["mat", "stage", "wide"].map(k => document.body.classList.contains(k))].join("|");   // 画面の大きさは盤面の ResizeObserver が拾う（innerWidth を読むと強制レイアウト）
+  if (sizeCards.k === key) return; sizeCards.k = key;   // 何も変わっていなければ測り直さない
+  SIZE_GEN++;
   let mw = 0; const sizes = [];
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
     const n = Math.max(1, members(vs(s)).length), perRow = Math.min(n, 6), rows = Math.ceil(n / 6);
@@ -4639,10 +4648,14 @@ function renderStPanel() {
 }
 /* card depth loop: follows the pointer while it is over the board, otherwise a slow idle sway */
 const TILT = { x: 0, y: 0, t: 0, on: false };
+/* スマホ・タブレット（指で操作する端末）：カットイン演出なし・カードの立体感なし・重い装飾を軽く（デスクトップはそのまま） */
+const MOBILE = (() => { try { return matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches || /iPhone|iPod|Android.+Mobile/.test(navigator.userAgent); } catch { return false; } })();
+document.body.classList.toggle("mob", MOBILE);
+let SIZE_GEN = 0;   // カードの大きさが変わるたびに+1（paintFighter が幅を測り直す目印）
 addEventListener("pointermove", e => { TILT.x = e.clientX; TILT.y = e.clientY; TILT.t = performance.now(); }, { passive: true });
 addEventListener("pointerdown", e => { TILT.x = e.clientX; TILT.y = e.clientY; TILT.t = performance.now(); }, { passive: true });
 (function tiltLoop() {
-  const flat = PREF.tilt === false || matchMedia("(prefers-reduced-motion: reduce)").matches || !S;
+  const flat = MOBILE || PREF.tilt === false || matchMedia("(prefers-reduced-motion: reduce)").matches || !S;
   document.body.classList.toggle("flat", flat);
   if (!flat && !document.hidden) {
     // follows the pointer only while it moves, then settles flat and stops touching the cards (the old idle sway re-drew every card ~30×/s)
@@ -4659,7 +4672,7 @@ addEventListener("pointerdown", e => { TILT.x = e.clientX; TILT.y = e.clientY; T
       if (ry !== k.ry) { k.ry = ry; a.style.setProperty("--ry", ry); } if (rx !== k.rx) { k.rx = rx; a.style.setProperty("--rx", rx); }
     });
   }
-  setTimeout(() => requestAnimationFrame(tiltLoop), 33);
+  setTimeout(() => requestAnimationFrame(tiltLoop), MOBILE ? 1000 : 33);
 })();
 function setArt(el, url) { const a = el.querySelector(".art"); if (a) a.style.backgroundImage = `url(${url})`; el.dataset.art = url; }
 function fighterEl(c) {
@@ -4679,7 +4692,7 @@ function fighterEl(c) {
 }
 function paintFighter(c, el) {
   const k = el.classList;
-  k.toggle("ally", vs(c.side) === 0); k.toggle("enemy", vs(c.side) === 1); k.toggle("bw", !!c.brainwashed); el.querySelector(".sd").textContent = vs(c.side) === 0 ? "味" : "敵";
+  k.toggle("ally", vs(c.side) === 0); k.toggle("enemy", vs(c.side) === 1); k.toggle("bw", !!c.brainwashed); { const sd = el.querySelector(".sd"), v = vs(c.side) === 0 ? "味" : "敵"; if (sd.textContent !== v) sd.textContent = v; }
   const d = UI.playing && UI.disp && UI.disp[c.uid];   // during an animation: the board as already shown, not the rules' result
   k.toggle("turn", c.uid === S.turnUid); k.toggle("lost", d ? (d.lost || k.contains("lost")) : c.lost); k.toggle("away", c.s.home > 0 || c.returned); k.toggle("ko", !!c.ko);
   const tg = !!(UI.targets && UI.targets.includes(c.uid));
@@ -4693,19 +4706,19 @@ function paintFighter(c, el) {
   k.toggle("pdgone", !!c.pdGhost && c.lost && !(d && !d.lost));   // ぱんだろん：ロストした亡霊は場から消える
   const hp = d ? d.hp : c.hp, mx = d ? d.max : c.max, lie = d ? d.lie : c.lie;
   const pct = lie ? 100 : Math.max(0, hp / mx * 100);
-  el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%";
-  el.querySelector(".hp span").textContent = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`;
+  if (el._pct !== pct) { el._pct = pct; el.querySelector(".bar").style.width = pct + "%"; el.querySelector(".trail").style.width = pct + "%"; }
+  { const hs = el.querySelector(".hp span"), v = lie ? "1京" : `${Math.max(0, hp)} / ${mx}`; if (hs.textContent !== v) hs.textContent = v; }
   el.querySelector(".kgauge")?.remove();   // the special gauges live in the boss bar at the top
   el.querySelector(".mgauge")?.remove();
   { let ub = el.querySelector(".ugbar"); const L = c.lost ? [] : Object.entries(c.ug || {}).filter(([g]) => OVR.gauges[g]);
     if (!L.length) ub?.remove(); else { if (!ub) { ub = document.createElement("div"); ub.className = "ugbar"; el.querySelector(".art").append(ub); }
-      ub.innerHTML = L.map(([g, v]) => { const G = OVR.gauges[g]; return `<div class="ugr${v >= G.max ? " full" : ""}" style="--gc:${G.col}"><b>${esc(G.name)}</b><span>${Array.from({ length: G.max }, (_, i) => `<i${i < v ? ' class="on"' : ""}></i>`).join("")}</span><em>${v}/${G.max}</em></div>`; }).join(""); } }
+      const uh = L.map(([g, v]) => { const G = OVR.gauges[g]; return `<div class="ugr${v >= G.max ? " full" : ""}" style="--gc:${G.col}"><b>${esc(G.name)}</b><span>${Array.from({ length: G.max }, (_, i) => `<i${i < v ? ' class="on"' : ""}></i>`).join("")}</span><em>${v}/${G.max}</em></div>`; }).join(""); if (ub._h !== uh) { ub._h = uh; ub.innerHTML = uh; } } }
 
   let si = el.querySelector(".sticons"); if (!si) { si = document.createElement("div"); si.className = "sticons"; el.querySelector(".art").after(si); }
-  const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE" && !x.gauge), fit = Math.max(2, Math.floor((parseFloat(getComputedStyle(el).width) || 100) / (document.body.classList.contains("wide") ? 24 : 17)));
-  si.innerHTML = (sl.length > fit ? sl.slice(0, fit - 1) : sl).map(stIcon).join("") + (sl.length > fit ? `<span class="sti more">+${sl.length - fit + 1}</span>` : "");
-  el.querySelector(".chips").innerHTML = chipsOf(c).map(([kk, v]) => `<span class="chip ${kk}">${v}</span>`).join("");
-  el.setAttribute("aria-label", `${fullName(c)} HP${c.hp}`);
+  const sl = c.lost ? [] : statusList(c).filter(x => x.l !== "SHADOW MODE" && !x.gauge), fit = !sl.length ? 2 : Math.max(2, Math.floor((el._wg === SIZE_GEN && el._w ? el._w : (el._wg = SIZE_GEN, el._w = el.offsetWidth || 100)) / (document.body.classList.contains("wide") ? 24 : 17)));   // 幅はサイズが変わった時だけ測る（毎回測ると強制レイアウトで重い）
+  { const h = (sl.length > fit ? sl.slice(0, fit - 1) : sl).map(stIcon).join("") + (sl.length > fit ? `<span class="sti more">+${sl.length - fit + 1}</span>` : ""); if (si._h !== h) { si._h = h; si.innerHTML = h; } }
+  { const cp = el.querySelector(".chips"), h = chipsOf(c).map(([kk, v]) => `<span class="chip ${kk}">${v}</span>`).join(""); if (cp._h !== h) { cp._h = h; cp.innerHTML = h; } }
+  { const al = `${fullName(c)} HP${c.hp}`; if (el._al !== al) { el._al = al; el.setAttribute("aria-label", al); } }
 }
 function renderBoard() {
   for (const [row, s] of [["rowE", 1], ["rowA", 0]]) {
@@ -4748,9 +4761,10 @@ function renderStrip() {
 /* 舞台レイアウト (stage): no row boxes, a floor with pedestals, the enemy further back, a glowing battle line in the middle;
    the ◆ / ロスト / 状態 move to the edges. 設定 → 演出 → 舞台レイアウト switches back to the old boxes. */
 const layoutOf = () => PREF.layout || (PREF.stage === false ? "box" : "mat");   // mat (default) / stage / box
+let VW = innerWidth; addEventListener("resize", () => { VW = innerWidth; }, { passive: true });   // 画面幅は resize の時だけ読む（毎回読むと強制レイアウト）
 function layoutStage() {
   const L = layoutOf(), on = L !== "box", b = document.body;
-  b.classList.toggle("wide", L === "mat" && innerWidth >= 900);   // PC: field across the centre, action bar + hand underneath
+  b.classList.toggle("wide", L === "mat" && VW >= 900);   // PC: field across the centre, action bar + hand underneath
   { const gs = $("gstrip"), bd = $("board"); if (gs && bd) { if (b.classList.contains("wide")) { if (gs.parentNode !== b) b.append(gs); } else if (gs.parentNode !== bd) bd.insertBefore(gs, $("bhudE")); } }   // PC: the boss bar floats at the top, so the mat never shrinks
   if (b.dataset.layout === L) return;
   b.dataset.layout = L; b.classList.toggle("stage", L === "stage"); b.classList.toggle("mat", L === "mat"); b.classList.toggle("edge", on);
@@ -4899,10 +4913,13 @@ function renderHand() {
   const s = viewSide(); const sd = sideOf(s);
   $("handTitle").textContent = S.auto ? `INVENTORY ・ ${s === 0 ? "味方" : "相手"}` : "INVENTORY";
   $("deckInfo").textContent = `${sd.hand.length}/${handLimit(s)}枚${isMine(s) && (sd.traps || []).length ? ` ・ 設置${sd.traps.length}` : ""} ・ 山札${sd.deck.length}${S.events.length ? " ・ EVENT " + S.events.map(e => `${e.name}(${e.left})`).join(" ") : ""}`;
-  const h = $("hand"), keep = h.scrollLeft;
+  const h = $("hand");
   const set = !isMine(s) ? [] : (sd.traps || []);   // your own set traps (the other side never sees them)
-  h.innerHTML = set.map(x => `<div class="card k-trap quick set" style="--kc:${KIND_C["トラップ"]}"><span class="q">SET</span><b>${esc(CARDS[x.cid].n)}</b><p>${rich(CARDS[x.cid].t)}</p></div>`).join("") + (sd.hand.length ? sd.hand.map((k, i) => cardHTML(k, s, i)).join("") : set.length ? "" : `<div class="empty">手札なし</div>`);
-  h.scrollLeft = keep; markFocus();
+  const hh = set.map(x => `<div class="card k-trap quick set" style="--kc:${KIND_C["トラップ"]}"><span class="q">SET</span><b>${esc(CARDS[x.cid].n)}</b><p>${rich(CARDS[x.cid].t)}</p></div>`).join("") + (sd.hand.length ? sd.hand.map((k, i) => cardHTML(k, s, i)).join("") : set.length ? "" : `<div class="empty">手札なし</div>`);
+  if (h._h === hh) return; h._h = hh;   // 手札が変わった時だけ描き直す
+  if (!h._slOn) { h._slOn = 1; h._sl = h.scrollLeft; h.addEventListener("scroll", () => { h._sl = h.scrollLeft; }, { passive: true }); }   // 位置は scroll の時だけ読む
+  const keep = h._sl || 0; h.innerHTML = hh;
+  if (keep) h.scrollLeft = keep; if (!h._mf) { h._mf = 1; requestAnimationFrame(() => { h._mf = 0; markFocus(); }); }   // 描画中に測らない（次フレームでまとめて）
   h.querySelectorAll(".card:not(.set)").forEach(b => { b.onclick = () => onCard(b.dataset.k, b); b.onmouseenter = () => showPeek(b); b.onmouseleave = hidePeek; });
 }
 const viewSide = () => S.auto ? (S.turnUid ? ch(S.turnUid).side : 0) : NET.on ? NET.me : 0;
@@ -5790,7 +5807,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 176, HOLD_EVERY = 3;
+const BUILD = 177, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
