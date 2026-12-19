@@ -638,6 +638,10 @@ window.FX_CATALOG = {
   [
    "se/walk_gym.mp3",
    "足音（体育館で歩く）"
+  ],
+  [
+   "se/siren_alert.mp3",
+   "警報サイレン（残響・速い）"
   ]
  ],
  "img": [
@@ -780,8 +784,8 @@ window.FX_CATALOG = {
    1.778
   ],
   [
-   "img/pride/relic_angel.webp",
-   "傲慢の神器 ANGEL",
+   "img/pride/angel_temple.webp",
+   "傲慢の神器 ANGEL（神殿）",
    "bg",
    1.5
   ],
@@ -800,6 +804,12 @@ window.FX_CATALOG = {
   [
    "img/pride/hira_bored.webp",
    "平林（頬杖）",
+   "pic",
+   1.095
+  ],
+  [
+   "img/pride/null_point.webp",
+   "ヌル（メイド・指差し）",
    "pic",
    1.095
   ],
