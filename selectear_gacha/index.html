@@ -1380,7 +1380,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ["ushida", "牛田 苺花", "うしだ いちか", "purple", "スケープゴート（巻き込み屋）", 9, "醒：自分以外の全員に1ダメージ", ""],
     ["chou", "チョウ・ヤン", "チョウ・ヤン", "red", "ドン（マフィアのボス）", 12, "龍炎：HPがいちばん低い敵に2ダメージ", ""],
     ["nishida", "西田 晃季", "にしだ こうき", "gold", "ギャンブラー（博打ち）", 13, "賭狂：1〜9のルーレット。7なら◆+7、外れたら借金+1", ""],
-    ["ogawa", "小川 結菜", "おがわ ゆうな", "purple", "ヒーラー（推し活）", 9, "蝶の加護：いちばん弱った仲間を2回復", ""]
+    ["ogawa", "小川 結菜", "おがわ ゆうな", "purple", "ヒーラー（推し活）", 9, "蝶の加護：いちばん弱った仲間を2回復", ""],
+    ["kimura", "キムラ", "きむら", "yellow", "ブレイン（参謀）", 10, "首席：カードを1枚引く。手札が5枚以上なら◆+1", ""],
+    ["saito", "サイトウ", "さいとう", "green", "メディック（衛生係）", 11, "応急処置：いちばん弱った仲間を1回復し、状態異常を1つ治す", ""],
+    ["reiji", "レイジ", "れいじ", "blue", "モブ（ふつうの人）", 9, "平凡：1/2で◆+1。外れたら何も起きない", ""]
   ].map(([id, name, kana, tone, style, hp, abil, line]) => ({ id, name, kana, ...TONES[tone], style, role: style.split("（")[0], hp, abil, line, img: `img/f_${id}.webp` }));
   // 裏仕様: tap 大橋 / ヤン / 平林 5 times in a row → their memory form (5 more taps → back)
   const URA = {
@@ -1894,7 +1897,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const ringArt = c => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0b0716"/><circle cx="50" cy="50" r="30" fill="none" stroke="${c}" stroke-width="7"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>`);
   function exProducts() {
     const L = [], X = (id, jp, name, kind, price, art, desc, more) => L.push({ product_id: id, jp, name, category: "EXCHANGE", kind, price, currency: "PIECE", rarity: price >= 8 ? "EPIC" : price >= 4 ? "RARE" : "NORMAL", stock: -1, enabled: true, art, desc, ...more });
-    X("ex_pack_piece", "ピースパック", "PIECE PACK", "pack", 4, "img/pack/pk_dark.webp", "ファイターズ17人からキャラカード3枚。まだ持っていないキャラが出やすい", { count: 3, weighted: true });
+    X("ex_pack_piece", "ピースパック", "PIECE PACK", "pack", 4, "img/pack/pk_dark.webp", `ファイターズ${ROSTER.length}人からキャラカード3枚。まだ持っていないキャラが出やすい`, { count: 3, weighted: true });
     for (const r of ROSTER) X("ex_chara_" + r.id, r.name, "CHARACTER", "once", 8, r.img, `${r.name}を仲間にする（1人確定）`, { chara: r.id });
     for (const F of PF_FIGS) if (PIECE_FIG[F.id] && memCleared(PIECE_FIG[F.id])) X("ex_fig_" + F.id, "フィギュア：" + F.n, "FIGURE", "once", 5, F.img, "プロフィールのフィギュアに飾れる");
     for (const I of PF_ICONS) if (PIECE_ICO[I.id] && memCleared(PIECE_ICO[I.id])) X("ex_ico_" + I.id, "アイコン：" + I.n, "ICON", "once", 2, I.img, "プロフィールのアイコンに使える");

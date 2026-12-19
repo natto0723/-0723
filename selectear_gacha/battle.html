@@ -1560,7 +1560,7 @@ body.wide .cmds { padding: 0 12px 0 10px; gap: 9px; }
 /* hand / inventory cards: neon frame per kind, cut corners, a kind icon watermark */
 .card { --ki: url(img/ui/i_cards.webp); border-radius: 6px; clip-path: polygon(0 10px, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); overflow: visible; background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--kc) 22%, transparent), transparent 60%), linear-gradient(165deg, color-mix(in srgb, var(--kc) 34%, #140c22), #08050f 75%); border: 2px solid var(--kc); box-shadow: inset 0 0 14px color-mix(in srgb, var(--kc) 40%, transparent); }
 .card::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; background: var(--kc); opacity: .55; -webkit-mask: var(--ki) center / contain no-repeat; mask: var(--ki) center / contain no-repeat; pointer-events: none; }
-.card.k-item { --ki: url(img/ui/i_flask.webp); } .card.k-spell { --ki: url(img/ui/i_spark.webp); } .card.k-act { --ki: url(img/ui/i_swords.webp); } .card.k-sp { --ki: url(img/ui/i_crown.webp); }
+.card.k-item, .card.k-heal { --ki: url(img/ui/i_flask.webp); } .card.k-spell { --ki: url(img/ui/i_spark.webp); } .card.k-act { --ki: url(img/ui/i_swords.webp); } .card.k-sp { --ki: url(img/ui/i_crown.webp); }
 .card .kind { font-style: italic; font-weight: 900; letter-spacing: .06em; }
 .card.quick { box-shadow: inset 0 0 14px rgba(255, 207, 58, .45), 0 0 10px rgba(255, 207, 58, .45); }
 .card .cd.cost { top: 2px; left: 2px; }
@@ -2208,7 +2208,13 @@ const CH = {
   ohashi: { name: "大橋 央玲", short: "大橋", rank: "C", hp: 10, ab: { n: "夜逃", k: "start", t: "借金+1でこのターン◆+2。取り立ての直前に飛んで借金0、1ラウンド狙われない（1試合1回）" },
     sk: [{ n: "連行監禁", c: 1, tg: "enemy", t: "敵1人に2ダメージし、一緒に拘束される" }, { n: "色恋営業", c: 3, tg: "enemyDebt", t: "借金のある敵のskillを、このターン使える" }] },
   kobukuda: { name: "小福田 彪流", short: "小福田", rank: "C", hp: 8, ab: { n: "脱獄", k: "choose", tg: "enemy", t: "敵1人のabilityとジョブをこのターンだけ盗む（abilityはその場で発動）。データ+1" },
-    sk: [{ n: "ハッキング", c: 2, tg: "allyAbility", t: "仲間1人のabilityを使う" }, { n: "陰の実力者", c: "auto", tg: "none", t: "データ3で正体を現し、次の脱獄で盗んだabilityをずっと使える" }] }
+    sk: [{ n: "ハッキング", c: 2, tg: "allyAbility", t: "仲間1人のabilityを使う" }, { n: "陰の実力者", c: "auto", tg: "none", t: "データ3で正体を現し、次の脱獄で盗んだabilityをずっと使える" }] },
+  kimura: { name: "キムラ", short: "キムラ", rank: "B", hp: 10, ab: { n: "首席", k: "start", t: "カードを1枚引く。手札が5枚以上なら、代わりに◆+1" },
+    sk: [{ n: "総まとめ講義", c: 3, tg: "none", t: "グループ全員を2回復" }, { n: "完全論破", c: 3, tg: "none", t: "敵全員に2ダメージ" }] },
+  saito: { name: "サイトウ", short: "サイトウ", rank: "B", hp: 11, ab: { n: "応急処置", k: "start", t: "HPがいちばん低い仲間を1回復し、状態異常を1つ治す" },
+    sk: [{ n: "サイトウの一撃", c: 2, tg: "enemy", t: "敵1人に3ダメージ" }, { n: "サイトウの護り", c: 2, tg: "ally", t: "仲間1人に装甲3" }] },
+  reiji: { name: "レイジ", short: "レイジ", rank: "B", hp: 9, ab: { n: "平凡", k: "start", t: "1/2で◆+1。外れたら何も起きない" },
+    sk: [{ n: "致し方ない…", c: 2, tg: "enemy", t: "敵1人を拘束（次のターン動けない）" }, { n: "俺はネコ", c: 2, tg: "ally", t: "仲間1人に1ラウンド、受けたダメージをラウンドの終わりにすべて回復する" }] }
 };
 const IDS = Object.keys(CH);
 // MEMORY シャドウガーデン: シド (MOB MODE) → シャドウ (SHADOW MODE, his second form after MOB HP 0), アルファ, ベータ
@@ -2449,37 +2455,37 @@ function applyUnit(b, u, boss) {
 /* ---------- cards (deck of 50 per group) ---------- */
 // tg: enemy / ally / allyLost / any / none / event / enemyDebt / enemyBuff / hand
 const CARDS = {
-  attack: { n: "攻撃", k: "アクション", c: 1, q: 4, tg: "enemy", t: "敵1人に2ダメージ" },
-  chop: { n: "手刀", k: "アクション", c: 0, q: 3, tg: "enemy", t: "敵1人に1ダメージ" },
-  heal: { n: "回復", k: "スペル", c: 1, q: 2, tg: "ally", t: "グループ1人を2回復" },
-  onsen: { n: "温泉の泉", k: "アクション", c: 2, q: 1, tg: "none", t: "グループ全員を1回復" },
+  attack: { n: "攻撃", k: "攻撃", c: 1, q: 4, tg: "enemy", t: "敵1人に2ダメージ" },
+  chop: { n: "手刀", k: "攻撃", c: 0, q: 3, tg: "enemy", t: "敵1人に1ダメージ" },
+  heal: { n: "回復", k: "回復", c: 1, q: 2, tg: "ally", t: "グループ1人を2回復" },
+  onsen: { n: "温泉の泉", k: "回復", c: 2, q: 1, tg: "none", t: "グループ全員を1回復" },
   kansatsu: { n: "監察", k: "スペル", c: 1, q: 2, tg: "ally", t: "グループ1人に分析2" },
-  tansaku: { n: "探索", k: "アクション", c: 1, q: 1, tg: "none", t: "カードを2枚引く" },
-  akaei: { n: "アカエイ", k: "アイテム", c: 1, q: 1, tg: "enemy", t: "敵1人を毒にする" },
-  date: { n: "デート", k: "アクション", c: 1, q: 1, tg: "ally", t: "グループ1人の状態異常を全て解く" },
-  revive: { n: "｢マジ蘇生します｣", k: "スペル", c: 5, q: 1, tg: "allyLost", t: "ロストしたグループの1人をHP4で復活" },
-  wabi: { n: "詫び石", k: "アイテム", c: 0, q: 1, tg: "none", t: "このターン◆+1" },
-  off25: { n: "25%OFF", k: "アイテム", c: 0, q: 2, tg: "none", t: "次に使う◆を25%減らす（最低1減る）" },
-  haikonbu: { n: "灰コンブ", k: "アイテム", c: 2, q: 1, tg: "enemy", t: "敵1人が3つから1つ食べる（毒・拘束・弱体化）" },
-  patocard: { n: "パトカード", k: "アイテム", c: 0, q: 1, tg: "never", t: "手札にあるだけで、相手からの借金の押し付け・奇行・大嘘吐を自動で止める" },
-  dubbing: { n: "ダビングカード", k: "アイテム", c: 1, q: 1, tg: "hand", t: "手札のカードを1枚複製" },
-  kaki: { n: "腐敗した牡蠣", k: "アイテム", c: 2, q: 1, tg: "enemy", t: "相手1人に毒と弱体化1" },
+  tansaku: { n: "探索", k: "スペル", c: 1, q: 1, tg: "none", t: "カードを2枚引く" },
+  akaei: { n: "アカエイ", k: "スペル", c: 1, q: 1, tg: "enemy", t: "敵1人を毒にする" },
+  date: { n: "デート", k: "回復", c: 1, q: 1, tg: "ally", t: "グループ1人の状態異常を全て解く" },
+  revive: { n: "｢マジ蘇生します｣", k: "回復", c: 5, q: 1, tg: "allyLost", t: "ロストしたグループの1人をHP4で復活" },
+  wabi: { n: "詫び石", k: "スペル", c: 0, q: 1, tg: "none", t: "このターン◆+1" },
+  off25: { n: "25%OFF", k: "スペル", c: 0, q: 2, tg: "none", t: "次に使う◆を25%減らす（最低1減る）" },
+  haikonbu: { n: "灰コンブ", k: "スペル", c: 2, q: 1, tg: "enemy", t: "敵1人が3つから1つ食べる（毒・拘束・弱体化）" },
+  patocard: { n: "パトカード", k: "スペル", c: 0, q: 1, tg: "never", t: "手札にあるだけで、相手からの借金の押し付け・奇行・大嘘吐を自動で止める" },
+  dubbing: { n: "ダビングカード", k: "スペル", c: 1, q: 1, tg: "hand", t: "手札のカードを1枚複製" },
+  kaki: { n: "腐敗した牡蠣", k: "スペル", c: 2, q: 1, tg: "enemy", t: "相手1人に毒と弱体化1" },
   parupunte: { n: "パルプンテ", k: "スペル", c: 0, q: 1, tg: "none", t: "1/2で毒になるか、ランダムなskillを1つ使う" },
-  skip: { n: "スキップ", k: "アイテム", c: 2, q: 1, tg: "none", t: "次の相手のターンを飛ばす" },
-  reverse: { n: "リバース", k: "アイテム", c: 1, q: 1, tg: "none", t: "自分のデバフをランダムな相手に押し付ける" },
-  credit: { n: "クレジット", k: "アイテム", c: 0, q: 1, tg: "none", t: "このターン◆が使い放題。超えた分は借金" },
-  chu: { n: "ちゅっちゅ", k: "アイテム", c: 2, q: 1, tg: "enemy", t: "相手1人を1ラウンド睡眠にする（ダメージで起きる）" },
-  chohatsu: { n: "挑発", k: "アクション", c: 1, q: 1, tg: "none", t: "このターン使ったskillをもう1回使えるようにする" },
+  skip: { n: "スキップ", k: "スペル", c: 2, q: 1, tg: "none", t: "次の相手のターンを飛ばす" },
+  reverse: { n: "リバース", k: "スペル", c: 1, q: 1, tg: "none", t: "自分のデバフをランダムな相手に押し付ける" },
+  credit: { n: "クレジット", k: "スペル", c: 0, q: 1, tg: "none", t: "このターン◆が使い放題。超えた分は借金" },
+  chu: { n: "ちゅっちゅ", k: "スペル", c: 2, q: 1, tg: "enemy", t: "相手1人を1ラウンド睡眠にする（ダメージで起きる）" },
+  chohatsu: { n: "挑発", k: "スペル", c: 1, q: 1, tg: "none", t: "このターン使ったskillをもう1回使えるようにする" },
   smoke: { n: "煙玉", k: "トラップ", c: 0, q: 0, tg: "none", quick: true, t: "伏せておく。味方が狙われたら、その人を回避状態にする" },
-  payday: { n: "給料日", k: "アクション", c: 0, q: 1, tg: "none", t: "◆を3得る" },
-  knife: { n: "中華包丁", k: "アイテム", c: 1, q: 1, tg: "none", t: "このターン、パワー+1" },
-  alcohol: { n: "アルコール", k: "アイテム", c: 1, q: 0, tg: "ally", t: "酔い+1" },
-  toritate: { n: "取り立て", k: "アクション", c: 3, q: 1, tg: "enemyDebt", t: "借金がある敵に強制的に取り立て" },
-  kusakari: { n: "草刈機", k: "アイテム", c: 1, q: 1, tg: "none", t: "2ラウンドのうちランダムなターンで相手に毒（イベント）" },
+  payday: { n: "給料日", k: "スペル", c: 0, q: 1, tg: "none", t: "◆を3得る" },
+  knife: { n: "中華包丁", k: "スペル", c: 1, q: 1, tg: "none", t: "このターン、パワー+1" },
+  alcohol: { n: "アルコール", k: "スペル", c: 1, q: 0, tg: "ally", t: "酔い+1" },
+  toritate: { n: "取り立て", k: "攻撃", c: 3, q: 1, tg: "enemyDebt", t: "借金がある敵に強制的に取り立て" },
+  kusakari: { n: "草刈機", k: "スペル", c: 1, q: 1, tg: "none", t: "2ラウンドのうちランダムなターンで相手に毒（イベント）" },
   gas: { n: "｢ガソリン代1000円な｣", k: "スペル", c: 1, q: 1, tg: "enemy", t: "相手に借金+1" },
   camp: { n: "｢此処をキャンプ地とする｣", k: "スペル", c: 2, q: 1, tg: "none", t: "1ラウンド、味方全員パワー+1" },
   kan: { n: "｢勘のいいガキは嫌いだよ｣", k: "スペル", c: 3, q: 1, tg: "none", t: "自分に疾走（ターンの直後にもう1回）" },
-  hori: { n: "堀大輔", k: "アイテム", c: 1, q: 1, tg: "enemy", t: "相手1人に混乱" },
+  hori: { n: "堀大輔", k: "スペル", c: 1, q: 1, tg: "enemy", t: "相手1人に混乱" },
   onna: { n: "｢これだから女は｣", k: "スペル", c: 1, q: 1, tg: "none", t: "場の女性キャラ全員に弱体化1" },
   death: { n: "｢お前のデスカウントだよ。残り2｣", k: "スペル", c: 2, q: 1, tg: "none", t: "2ターン後、相手のランダムな1人を1ターン拘束（イベント）" },
   family: { n: "｢さすが、それでこそファミリーや｣", k: "スペル", c: 2, q: 1, tg: "ally", t: "味方1人に装甲+1" },
@@ -2488,20 +2494,21 @@ const CARDS = {
   dachi: { n: "｢俺のダチ傷つけたヤツ誰だよ｣", k: "スペル", c: 1, q: 1, tg: "ally", t: "我慢+1（3でランダムな敵に4ダメージ）" },
   fusai: { n: "｢負債します｣", k: "スペル", c: 1, q: 0, tg: "none", t: "相手の◆を最大5まで貰い、同じだけ借金" },
   kikanai: { n: "｢全然効きません^^｣", k: "トラップ", c: 2, q: 1, tg: "none", quick: true, t: "伏せておく。味方が狙われたら、その相手からのダメージとデバフを受けない" },
-  gaki: { n: "｢ガキが…舐めてると潰すぞ｣", k: "スペル", c: 1, q: 1, tg: "enemyBuff", t: "バフを持っている相手に3ダメージ" },
-  hyena: { n: "ハイエナ", k: "アクション", c: 1, q: 1, tg: "none", t: "ランダムな相手のカードを1枚奪う" },
-  ginnan: { n: "銀杏爆弾", k: "アクション", c: 2, q: 1, tg: "none", t: "相手全体に1ダメージ" },
-  megante: { n: "メガンテ", k: "アクション", c: 0, q: 1, tg: "none", t: "自分はロストするが、場の全員に3ダメージ" },
+  gaki: { n: "｢ガキが…舐めてると潰すぞ｣", k: "攻撃", c: 1, q: 1, tg: "enemyBuff", t: "バフを持っている相手に3ダメージ" },
+  hyena: { n: "ハイエナ", k: "スペル", c: 1, q: 1, tg: "none", t: "ランダムな相手のカードを1枚奪う" },
+  ginnan: { n: "銀杏爆弾", k: "攻撃", c: 2, q: 1, tg: "none", t: "相手全体に1ダメージ" },
+  megante: { n: "メガンテ", k: "攻撃", c: 0, q: 1, tg: "none", t: "自分はロストするが、場の全員に3ダメージ" },
   wait3: { n: "｢3分間待ってやる｣", k: "スペル", c: 0, q: 1, tg: "none", t: "3ターン後に「さあ、答えを聞こう」（イベント）" },
-  barusu: { n: "バルス", k: "アクション", c: 1, q: 1, tg: "event", t: "イベントを壊す。「3分間待ってやる」なら使用者に2ダメージ、他は1ダメージ" },
-  daipan: { n: "台パン", k: "特別", c: 6, q: 0, tg: "enemy", t: "敵1人のskillを1つ壊す（遠藤の破壊）" },
-  enadori: { n: "エナドリ", k: "特別", c: 2, q: 0, tg: "ally", t: "グループ1人にバフをランダムで1つ（遠藤の改造）" },
-  skillcard: { n: "skillカード", k: "特別", c: 0, q: 0, tg: "x", t: "諸岡の偽造。そのskillを一度使える" }
+  barusu: { n: "バルス", k: "攻撃", c: 1, q: 1, tg: "event", t: "イベントを壊す。「3分間待ってやる」なら使用者に2ダメージ、他は1ダメージ" },
+  daipan: { n: "台パン", k: "スペル", c: 6, q: 0, tg: "enemy", t: "敵1人のskillを1つ壊す（遠藤の破壊）" },
+  enadori: { n: "エナドリ", k: "スペル", c: 2, q: 0, tg: "ally", t: "グループ1人にバフをランダムで1つ（遠藤の改造）" },
+  skillcard: { n: "skillカード", k: "スペル", c: 0, q: 0, tg: "x", t: "諸岡の偽造。そのskillを一度使える" }
 };
-const KIND_C = { "アクション": "#ff6b5a", "スペル": "#b05cff", "アイテム": "#f2c14e", "特別": "#3fd6ff", "トラップ": "#3dffb0" };
-const ITEMS = Object.keys(CARDS).filter(k => (CARDS[k].k === "アイテム" && k !== "patocard") || k === "smoke");   // 煙玉 became a trap but stays in the item pool
+const KIND_C = { "攻撃": "#ff6b5a", "回復": "#ff8ac8", "スペル": "#b05cff", "トラップ": "#3dffb0" };
+const KIND_OLD = { "アクション": "攻撃", "アイテム": "スペル", "特別": "スペル" };   // 旧分類（自作カードの保存データ）→ 新分類
+const ITEMS = ["akaei", "wabi", "off25", "haikonbu", "dubbing", "kaki", "skip", "reverse", "credit", "chu", "knife", "alcohol", "kusakari", "hori", "smoke"];   // 「アイテム」の山（案内人の乞食などが引く）。分類を 攻撃/回復/スペル/トラップ に変えた後も、元のアイテムの顔ぶれのまま
 Object.assign(CARDS, {   // シャドウガーデンの山札だけに入る
-  mobken: { n: "モブ式剣術", k: "アイテム", c: 1, q: 0, tg: "enemy", t: "敵1人に1ダメージ。シドの陰の実力者ゲージ+1" },
+  mobken: { n: "モブ式剣術", k: "攻撃", c: 1, q: 0, tg: "enemy", t: "敵1人に1ダメージ。シドの陰の実力者ゲージ+1" },
   hisomi: { n: "影潜み", k: "トラップ", c: 1, q: 0, tg: "none", quick: true, t: "伏せておく。味方が狙われたら、その人を回避状態にする" },
   kokuin: { n: "影の刻印", k: "スペル", c: 1, q: 0, tg: "enemy", t: "敵1人に影の刻印（2ラウンド）" },
   kourin: { n: "シャドウ降臨", k: "スペル", c: 2, q: 0, tg: "none", t: "陰の実力者ゲージを最大にする（SHADOW MODE中だけ）" },
@@ -2542,7 +2549,7 @@ let S = null;                 // current match state
 const fx = (k, d = {}) => { if (!S.sim) S.fx.push({ k, ...d }); };
 // raw event for the old SELECTEAR animation dispatcher (played only with full animations)
 const O = ev => fx("o", { ev });
-const PID = { kazano: "p01", ushida: "p02", sato: "p03", yanai: "p04", hirabayashi: "p05", fujikura: "p06", morooka: "p07", nishida: "p08", yamanaka: "p09", ohashi: "p10", kobukuda: "p11", utsugi: "p12", sakayori: "p13", kashima: "p14", ogawa: "p15", endo: "p16", chou: "p17" };
+const PID = { kazano: "p01", ushida: "p02", sato: "p03", yanai: "p04", hirabayashi: "p05", fujikura: "p06", morooka: "p07", nishida: "p08", yamanaka: "p09", ohashi: "p10", kobukuda: "p11", utsugi: "p12", sakayori: "p13", kashima: "p14", ogawa: "p15", endo: "p16", chou: "p17", kimura: "p18", saito: "p19", reiji: "p20" };
 const log = (t, cls = "") => { if (!S.sim) S.log.push({ t, cls, sd: S.turnUid && S.c[S.turnUid] ? S.c[S.turnUid].side : -1 }); };
 const ch = uid => S.c[uid];
 const def = c => CH[c.id];
@@ -2872,7 +2879,7 @@ function hurt(tgt, n, src, opt = {}) {
   if (src && src.side !== tgt.side) S.lastHit = src.uid;
   if (tgt.lie) { fx("dmg", { u: tgt.uid, n, hp: tgt.hp, max: tgt.max, lie: true, via: "lie", src: src && src.uid }); fx("word", { u: tgt.uid, t: "いてて笑", c: "#c9c6d6" }); log(`${nm(tgt)}は食らったフリをした（HP1京）`); return 0; }
   if (n <= 0) { fx("word", { u: tgt.uid, t: "0", c: "#c9c6d6" }); return 0; }
-  { const real = Math.min(n, Math.max(0, tgt.hp)); tgt.hp -= n; if (src && src.side !== tgt.side) stOf(src).dmg += real; stOf(tgt).taken += real;
+  { const real = Math.min(n, Math.max(0, tgt.hp)); tgt.hp -= n; if (src && src.side !== tgt.side) stOf(src).dmg += real; stOf(tgt).taken += real; if (tgt.s.neko > 0) tgt.s.nekoSum = (tgt.s.nekoSum || 0) + real;
     if ((S.memory === "null" || (S.memory === "dora" && src && src.mixed && src.id === "null")) && src && src.side === 1 && tgt.side === 0 && real > 0 && alive(src)) nlDrain(src, tgt, real); }   // ヌル側の攻撃は、すべて吸収か最大HPごと削る
   if (tgt.s.restrain > 0 && tgt.s.sleep) { tgt.s.restrain = 0; tgt.s.sleep = false; fx("word", { u: tgt.uid, t: "起きた", c: "#ffe45c" }); }
   fx("dmg", { u: tgt.uid, n, hp: Math.max(0, tgt.hp), max: tgt.max, src: src && src.uid, via: opt.via });
@@ -3076,6 +3083,22 @@ function runAuto(c, abId) {
     case "morooka": {
       const got = Object.values(S.c).filter(x => x.lost && !x.returned && x.side === c.side && x.id !== "morooka");
       if (got.length) { cut(got[0].uid); log(`諸岡は${got.map(nm).join("・")}の力を降ろした`); }
+      break;
+    }
+    case "kimura": {
+      cut(); const sd = sideOf(c.side);
+      if (sd.hand.length >= 5) { gainMoney(c, 1); log("キムラの首席：手札が多いので◆+1"); } else { draw(c.side, 1); log("キムラの首席：カードを1枚引いた"); }
+      break;
+    }
+    case "saito": {
+      const al = aliveOf(c.side).sort((a, b) => a.hp / a.max - b.hp / b.max), t = al[0]; if (!t) break;
+      cut(t.uid); heal(t, 1, c); const ts = t.s;
+      if (ts.restrain > 0) { ts.restrain = 0; ts.sleep = false; } else if (ts.poison > 0) ts.poison = 0; else if (ts.panic > 0) ts.panic = 0; else if (ts.down.length) ts.down.shift(); else break;
+      fx("word", { u: t.uid, t: "治療", c: "#3ddc84" }); log(`サイトウの応急処置：${nm(t)}の状態異常を1つ治した`);
+      break;
+    }
+    case "reiji": {
+      cut(); if (rand(2) === 0) { gainMoney(c, 1); log("レイジの平凡：◆+1"); } else { fx("word", { u: c.uid, t: "……特に何も", c: "#c9c6d6" }); log("レイジの平凡：何も起きなかった"); }
       break;
     }
     case "nishida": {
@@ -3327,6 +3350,12 @@ const SKILL = {
   "sakayori:1": (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, 4, { single: true }); damage(null, c, 3, { pierce: true, raw: true }); },
   "sato:0": (c, t) => { if (t.noCounter) { fx("word", { u: t.uid, t: "反撃無効", c: "#ff2f5b" }); log(`${nm(t)}には報いが効かない`); return; } damage(c, t, Math.max(0, c.max - c.hp), { single: true }); },
   "sato:1": (c, t) => { t.s.cover = { by: c.uid, r: 1, reflect: true }; fx("shield", { u: t.uid, c: "#ffe45c" }); fx("st", { u: t.uid, t: "キャリー", c: "#ffe45c" }); },
+  "kimura:0": c => { for (const x of aliveOf(c.side)) heal(x, 2, c); fx("word", { u: c.uid, t: "総まとめ講義", c: "#3ddc84" }); },
+  "kimura:1": c => { fx("snd", { s: "hitM" }); for (const x of aliveOf(foe(c.side)).filter(targetable)) damage(c, x, 2, { aoe: true }); },
+  "saito:0": (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, 3, { single: true }); },
+  "saito:1": (c, t) => addStatus(t, "armor", c, { n: 3 }),
+  "reiji:0": (c, t) => { fx("word", { u: c.uid, t: "致し方ない…", c: "#c9c6d6" }); addStatus(t, "restrain", c, { n: 1 }); },
+  "reiji:1": (c, t) => { t.s.neko = 1; t.s.nekoSum = 0; fx("st", { u: t.uid, t: "ネコ（被弾→回復）", c: "#ff8ac8", snd: "buff" }); log(`${nm(t)}はこのラウンド、受けたダメージをラウンドの終わりに回復する`); },
   "nishida:0": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "タイミー", c: "#3fb6ff" }); if (c.s.debt) { c.s.debt = 0; fx("snd", { s: "coins" }); fx("word", { u: c.uid, t: "借金返済", c: "#ffe45c" }); } c.s.restrain = Math.max(c.s.restrain, 1); },
   "nishida:1": c => { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) return; const t = pick(es); fx("roul", { t: "ルッキズムルーレット", opts: es.map(nm), res: es.indexOf(t), so: true }); O({ type: "fx", fx: "lookism", uid: c.uid, to: t.uid, text: CH[t.id].rank }); damage(c, t, RANKDMG[CH[t.id].rank]); },
   "utsugi:0": (c, t) => damage(c, t, 2, { single: true }),
@@ -3722,7 +3751,7 @@ function ugAdd(c, on) {
 /* ---------- ワールドエフェクト（開発者モード「ワールド」）：メモリーごとの部品 ---------- */
 const WP = { banAb: { l: "abilityを禁止" }, banSk: { l: "skillを禁止" }, poison: { l: "毎ラウンド毒" }, dmg: { l: "毎ラウンドダメージ", n: [1, 5, 1] }, heal: { l: "毎ラウンド回復", n: [1, 5, 1] }, income: { l: "収入◆±", n: [-3, 3, 1] }, banKind: { l: "カードの種類を禁止" } };
 const WP_SIDE = { ally: "あなた", enemy: "相手", both: "両方" };
-const wpText = p => { const W = WP[p.t]; if (!W) return ""; const who = WP_SIDE[p.side || "both"]; return p.t === "income" ? `${who}の収入 ◆${p.n >= 0 ? "+" : ""}${p.n}` : p.t === "banKind" ? `${who}は${p.k || "アイテム"}カードを使えない` : p.t === "dmg" ? `毎ラウンド、${who}に${p.n || 1}ダメージ` : p.t === "heal" ? `毎ラウンド、${who}のHP+${p.n || 1}` : `${who}：${W.l}`; };
+const wpText = p => { const W = WP[p.t]; if (!W) return ""; const who = WP_SIDE[p.side || "both"]; return p.t === "income" ? `${who}の収入 ◆${p.n >= 0 ? "+" : ""}${p.n}` : p.t === "banKind" ? `${who}は${KIND_OLD[p.k] || p.k || "スペル"}カードを使えない` : p.t === "dmg" ? `毎ラウンド、${who}に${p.n || 1}ダメージ` : p.t === "heal" ? `毎ラウンド、${who}のHP+${p.n || 1}` : `${who}：${W.l}`; };
 const wpOn = (p, s) => (p.side || "both") === "both" || (p.side === "ally") === (s === 0);
 const wpSum = (s, t) => ((S && S.wparts) || []).filter(p => p.t === t && wpOn(p, s)).reduce((a, p) => a + (p.n || 0), 0);
 function wpStart(opt) {
@@ -3733,7 +3762,7 @@ function wpStart(opt) {
   for (const p of L) for (const s of [0, 1]) { if (!wpOn(p, s)) continue;
     if (p.t === "banAb") for (const c of members(s)) { c.abOff = true; c.wBanAb = true; }
     if (p.t === "banSk") for (const c of members(s)) c.skOff.push(...skOf(c, c.id).map((d, i) => c.id + ":" + i));
-    if (p.t === "banKind") { const sd = sideOf(s), bad = cid => CARDS[cid] && CARDS[cid].k === (p.k || "アイテム"); sd.deck = sd.deck.filter(cid => !bad(cid)); const keep = sd.hand.filter(k => !bad(k.cid)); while (keep.length < sd.hand.length && sd.deck.length) keep.push(card(sd.deck.shift())); sd.hand = keep; }
+    if (p.t === "banKind") { const sd = sideOf(s), bad = cid => CARDS[cid] && CARDS[cid].k === (KIND_OLD[p.k] || p.k || "スペル"); sd.deck = sd.deck.filter(cid => !bad(cid)); const keep = sd.hand.filter(k => !bad(k.cid)); while (keep.length < sd.hand.length && sd.deck.length) keep.push(card(sd.deck.shift())); sd.hand = keep; }
   }
   log("ワールドエフェクト：" + L.map(wpText).join("／"), "r");
 }
@@ -4001,6 +4030,7 @@ function endTurnState(c) {
 function endRound() {
   for (const c of Object.values(S.c)) {
     const s = c.s;
+    if (s.neko > 0) { if (alive(c) && s.nekoSum > 0) { fx("word", { u: c.uid, t: "ネコ：回復", c: "#ff8ac8" }); heal(c, s.nekoSum, c); } s.neko = 0; s.nekoSum = 0; }
     s.powR = s.powR.map(x => ({ ...x, r: x.r - 1 })).filter(x => x.r > 0);
     s.down = s.down.map(x => ({ ...x, r: x.r - 1 })).filter(x => x.r > 0);
     if (s.inv > 0) s.inv--; if (s.poison > 0) s.poison--; if (s.panic > 0) s.panic--; if (s.home > 0) s.home--; if (s.mitsu > 0) s.mitsu--; if (s.notbad > 0) s.notbad--;
@@ -4860,7 +4890,7 @@ function cardHTML(k, s, i) {
   const cost = cardCost(s, k), base = sk ? sk.c : d.c;
   const ok = humanTurn() && c && c.side === s && canPlay(s, k, c);
   if (genwaku(s)) return `<button type="button" class="card k-hid${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:#8fb8ff">${costTag(cost, cost === 0 && base > 0, "cost")}<span class="kind">幻惑</span><b>？？？</b><p>使うまで何のカードか分からない</p></button>`;   // ステージ効果［幻惑と魅了］
-  return `<button type="button" class="card ${({ "アクション": "k-act", "スペル": "k-spell", "アイテム": "k-item", "特別": "k-sp", "トラップ": "k-trap" })[d.k] || ""}${d.quick ? " quick" : ""}${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
+  return `<button type="button" class="card ${({ "攻撃": "k-act", "回復": "k-heal", "スペル": "k-spell", "トラップ": "k-trap" })[d.k] || ""}${d.quick ? " quick" : ""}${ok ? "" : " no"}${UI.pendingCard === k.uid ? " pick" : ""}" data-k="${k.uid}" data-i="${i}" style="--kc:${KIND_C[d.k]}">
     ${costTag(cost, cost === 0 && base > 0, "cost")}<span class="kind">${d.k}</span>${d.quick ? '<span class="q">TRAP</span>' : ""}
     <b>${esc(sk ? sk.n + "（偽造）" : d.n)}</b><p>${rich(sk ? sk.t : d.t)}</p></button>`;
 }
@@ -5504,7 +5534,7 @@ function loadUserCards() {
     } else {
       if (!UCTG[u.tg]) continue;
       const run = uskFn({ ...u });
-      CARDS[cid] = { n: u.n, k: ["アクション", "スペル", "アイテム"].includes(u.k) ? u.k : "アクション", c: u.c, q: 0, tg: UCTG[u.tg][1], t: ucText(u), user: true };
+      CARDS[cid] = { n: u.n, k: (() => { const k = KIND_OLD[u.k] || u.k; return ["攻撃", "回復", "スペル"].includes(k) ? k : "攻撃"; })(), c: u.c, q: 0, tg: UCTG[u.tg][1], t: ucText(u), user: true };
       CARD_FX[cid] = (s, a, t) => run(a, u.tg === "self" ? a : t);
     }
   }
@@ -5750,6 +5780,9 @@ const CPAGE = {
   kobukuda:    { one: "影からシステムに潜りこむ男", tip: "毎ターン、いちばん強そうな敵のabilityを盗もう。データが3になったら本気モード" },
   hirabayashi: { one: "甘えを許さない、チームの司令塔", tip: "自分で戦うより、仲間に役割を配るのが仕事。強い仲間を〈段取り〉でもう一度動かそう" },
   sato:        { one: "一度決めたら折れない、勝負の職人", tip: "打たれ強いので前に立とう。ダメージを受けるほど〈報い〉が強くなる" },
+  kimura:      { one: "どんな問題も、筋道を立てて片づける秀才", tip: "〈総まとめ講義〉と〈完全論破〉はどちらも全体に効く。◆3を貯めてから使おう" },
+  saito:       { one: "黙って前に立ち、仲間の傷を手当てする人", tip: "毎ターン勝手に弱った仲間を手当てしてくれる。危ない仲間には〈サイトウの護り〉で装甲を" },
+  reiji:       { one: "目立たないけれど、なぜか場に残っている人", tip: "〈致し方ない…〉で厄介な敵を止め、〈俺はネコ〉で狙われそうな仲間を守ろう" },
   nishida:     { one: "大きく賭けても、一線だけは越えない勝負師", tip: "借金がたまったら〈タイミー〉で返しながら仲間を守る。ランクの低い敵には〈ルッキズムルーレット〉がよく効く" }
 };
 const NEWSK = id => (ALTSK[id] || []).filter(d => d.p1);   // 初心者向けの新規skill（001だけ入れ替え候補）
@@ -5757,7 +5790,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 173, HOLD_EVERY = 3;
+const BUILD = 176, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5786,7 +5819,7 @@ const worldMids = () => Object.keys(MEMORIES).filter(k => MISSION[k] || MEMORIES
 let uDraft = null, cDraft = null, cSel = null, cFilter = "all", labCh = null, dvChar = null, skPick = false, abReq = false, dvToast = "", bgView = null, stPlay = null;
 const uNew = base => base ? { id: "", n: "", c: 2, base, xt: uSingle(base) ? "same" : "enemyRand", fx: [] } : { id: "", n: "", c: 2, tg: "enemy", fx: [{ k: "dmg", n: 2 }] };
 const uSingle = k => { const b = origSk(k) || skByKey(k); return !!b && !["none", "self"].includes(b.tg); };
-const cNew = () => ({ id: "", n: "", k: "アクション", c: 1, tg: "enemy", trig: "target", fx: [{ k: "dmg", n: 2 }] });
+const cNew = () => ({ id: "", n: "", k: "攻撃", c: 1, tg: "enemy", trig: "target", fx: [{ k: "dmg", n: 2 }] });
 // 反映先：［依頼］（私に本番化を頼む・押しても設定は変わらない）［開発］（開発者モードの対戦だけ）［本番］（この端末の通常バトル・メモリー・カスタムにも）
 let scKeep = null;
 const scReqText = (key, label) => `${label || key} を本番に正式に入れてほしい`;
@@ -5903,7 +5936,7 @@ function openDevSetup() {
         const trap = C.k === "トラップ", prev = ucText(C);
         ed = `<div class="usked"><h3>${C.id ? "自作の手札を編集" : "新しい手札を作る"}<span class="sp"></span>${C.id ? scopeSeg("card:uc_" + C.id, o, "自作手札「" + (C.n || C.id) + "」") : ""}<button type="button" class="mini" id="cCancel">閉じる</button></h3><div class="uf">
           <label>名前<input type="text" id="cName" maxlength="14" value="${esc(C.n)}" placeholder="手札の名前（14文字まで）"></label>
-          <label>種類<span class="seg">${["アクション", "スペル", "アイテム", "トラップ"].map(k => `<button type="button" data-ck="${k}" aria-pressed="${C.k === k}" style="--kc:${KIND_C[k]}">${k}</button>`).join("")}</span></label>
+          <label>種類<span class="seg">${["攻撃", "回復", "スペル", "トラップ"].map(k => `<button type="button" data-ck="${k}" aria-pressed="${C.k === k}" style="--kc:${KIND_C[k]}">${k}</button>`).join("")}</span></label>
           <label>コスト<span class="seg">${[0, 1, 2, 3, 4, 5].map(n => `<button type="button" data-cc="${n}" aria-pressed="${C.c === n}">${n}</button>`).join("")}</span></label>
           <label>山札の枚数<span class="seg">${[0, 1, 2, 3, 4].map(n => `<button type="button" data-cq="${n}" aria-pressed="${(C.q ?? 2) === n}">${n}</button>`).join("")}</span></label>
           ${trap ? `<label>発動する時<span class="seg">${Object.entries(TRIG).map(([k, l]) => `<button type="button" data-ctr="${k}" aria-pressed="${C.trig === k}">${l}</button>`).join("")}</span></label>
@@ -5914,7 +5947,7 @@ function openDevSetup() {
           <div class="row2"><button type="button" class="pri" id="cSave">保存</button>${C.id ? '<button type="button" class="del" id="cDel">削除</button>' : ""}<button type="button" id="cMark">ここにない効果を依頼</button></div></div></div>`;
       }
     }
-    body = `<section><div class="cfil">${[["all", "全部"], ["アクション", "アクション"], ["スペル", "スペル"], ["アイテム", "アイテム"], ["トラップ", "トラップ"], ["user", "自作"]].map(([k, l]) => `<button type="button" data-cf="${k}" aria-pressed="${cFilter === k}" style="--kc:${KIND_C[k] || "#b05cff"}">${l}</button>`).join("")}<span class="sp"></span><button type="button" class="pri mini" id="cNew">＋ 新しく作る</button></div>
+    body = `<section><div class="cfil">${[["all", "全部"], ["攻撃", "攻撃"], ["回復", "回復"], ["スペル", "スペル"], ["トラップ", "トラップ"], ["user", "自作"]].map(([k, l]) => `<button type="button" data-cf="${k}" aria-pressed="${cFilter === k}" style="--kc:${KIND_C[k] || "#b05cff"}">${l}</button>`).join("")}<span class="sp"></span><button type="button" class="pri mini" id="cNew">＋ 新しく作る</button></div>
       ${ed}
       <div class="cgrid">${shown.map(([k, d2]) => { const o = OVR.cards[k]; return `<button type="button" class="mc${C && C.cid === k ? " on" : ""}" data-csel="${k}" style="--kc:${KIND_C[d2.k] || "#888"}">${costTag(d2.c)}<span class="kind">${d2.k}</span><b>${esc(d2.n)}</b><p>${rich(d2.t)}</p><i class="q">山札 ${d2.q}</i>${d2.user ? '<em class="t-u">自作</em>' : o ? '<em class="t-e">編集</em>' : ""}${o ? `<em class="sc">${o.scope === "live" ? "本番" : "開発"}</em>` : ""}</button>`; }).join("")}</div></section>`;
   } else if (tab === "gauge") {
@@ -5937,7 +5970,7 @@ function openDevSetup() {
   } else if (tab === "world") {
     const mids = worldMids(), mid = wSel && mids.includes(wSel) ? wSel : mids[0], M = MEMORIES[mid], O = OVR.world[mid];
     if (!wDraft || wDraft.mid !== mid) wDraft = { mid, scope: (O && O.scope) || "dev", nums: { ...((O && O.nums) || {}) }, parts: clone((O && O.parts) || []) };
-    const W = wDraft, KINDS = ["アクション", "スペル", "アイテム", "トラップ"];
+    const W = wDraft, KINDS = ["攻撃", "回復", "スペル", "トラップ"];
     body = `<section class="split"><div class="pickcol"><div class="wlist">${mids.map(k => `<button type="button" class="wt${k === mid ? " on" : ""}" data-wsel="${k}" style="--mc:${MEMORIES[k].col || "#b05cff"}"><b>${esc(MEMORIES[k].name)}</b><small>${esc(MEMORIES[k].sub || "")}</small>${OVR.world[k] ? '<em class="t-e">編集</em>' : ""}</button>`).join("")}</div></div>
       <div class="detcol"><div class="cdhead wh" style="--rc:${M.col || "#b05cff"}"><div class="art" style="background-image:url(${(MISSION[mid] && MISSION[mid].img) || ""})"></div><div><small>WORLD EFFECT</small><b>${esc(M.name)}</b><span class="dim">${esc(M.sub || "")}</span></div></div>
         <div class="blk"><h3>今のルール<small class="dim">（元からある仕組み。変えたい時は依頼）</small></h3>${(M.rules || []).map(r => `<p class="skl"><span>${esc(r)}</span></p>`).join("") || '<p class="dvhint">説明なし</p>'}</div>
@@ -6237,7 +6270,7 @@ function openDevSetup() {
     q("[data-wsel]").forEach(b => b.onclick = () => { wSel = b.dataset.wsel; wDraft = null; sfx("click"); re(); });
     scKeep = keepN;
     q("[data-wscope]").forEach(b => b.onclick = () => { keepN(); W.scope = b.dataset.wscope; re(); });
-    q("[data-wpt]").forEach(x => x.onchange = () => { keepN(); const p = W.parts[+x.dataset.wpt]; p.t = x.value; p.n = WP[p.t].n ? WP[p.t].n[2] : undefined; if (p.t === "banKind") p.k = p.k || "アイテム"; re(); });
+    q("[data-wpt]").forEach(x => x.onchange = () => { keepN(); const p = W.parts[+x.dataset.wpt]; p.t = x.value; p.n = WP[p.t].n ? WP[p.t].n[2] : undefined; if (p.t === "banKind") p.k = KIND_OLD[p.k] || p.k || "スペル"; re(); });
     q("[data-wps]").forEach(x => x.onchange = () => { keepN(); W.parts[+x.dataset.wps].side = x.value; re(); });
     q("[data-wpk]").forEach(x => x.onchange = () => { keepN(); W.parts[+x.dataset.wpk].k = x.value; re(); });
     q("[data-wpn]").forEach(b => b.onclick = () => { keepN(); const [i, d] = b.dataset.wpn.split(":").map(Number), p = W.parts[i], R = WP[p.t].n; p.n = Math.max(R[0], Math.min(R[1], (p.n ?? 1) + d)); if (p.t === "income" && p.n === 0) p.n += d; re(); });
@@ -6657,7 +6690,7 @@ const CW_MEMIDS = ["sid", "alpha", "beta", "usagi", "chiikawa", "hachiware", "wi
 const cwSkIds = (mem) => (mem ? CW_MEMIDS : [...IDS, ...CW_MEMIDS]).filter(id => CH[id] && (CH[id].sk || []).some(s => s.c !== "auto"));
 const cwFoes = () => aliveOf(0).filter(targetable);
 const cwCol = c => S && S.cwPhase2 ? "#ff2a3a" : c && c.id === "chappy" ? "#d77bff" : "#4fd8ff";
-CARDS.cw_bug = { n: "ギミック［容量圧迫］", k: "特別", c: 0, q: 0, tg: "never", stick: true, t: "ステージギミック。手札の容量を奪う（使えない・捨てられない）" };
+CARDS.cw_bug = { n: "ギミック［容量圧迫］", k: "スペル", c: 0, q: 0, tg: "never", stick: true, t: "ステージギミック。手札の容量を奪う（使えない・捨てられない）" };
 CARD_FX.cw_bug = () => {};
 /* ［法則］ランダムなメモリーのステージギミックを反映した、捨てられないカード（手札にある間だけ効果） */
 const CW_GIM = {
@@ -6668,7 +6701,7 @@ const CW_GIM = {
   pride: { l: "収入◆-1", t: "手札にある間、あなたの収入が◆1減る" },
   anger: { l: "毎ラウンド1ダメージ", t: "手札にある間、ラウンド開始時にあなたのキャラ全員に1ダメージ（貫通）" }
 };
-for (const [k, g] of Object.entries(CW_GIM)) { CARDS["cw_g_" + k] = { n: `${MEMORIES[k].name}［${g.l}］`, k: "特別", c: 0, q: 0, tg: "never", stick: true, t: `ステージギミック：${g.t}。この手札は捨てることが出来ません。` }; CARD_FX["cw_g_" + k] = () => {}; }
+for (const [k, g] of Object.entries(CW_GIM)) { CARDS["cw_g_" + k] = { n: `${MEMORIES[k].name}［${g.l}］`, k: "スペル", c: 0, q: 0, tg: "never", stick: true, t: `ステージギミック：${g.t}。この手札は捨てることが出来ません。` }; CARD_FX["cw_g_" + k] = () => {}; }
 const cwGimN = k => S && S.memory === "chappy" && S.sides && S.sides[0] ? S.sides[0].hand.filter(x => x.cid === "cw_g_" + k).length : 0;
 const cwStickN = () => sideOf(0).hand.filter(k => CARDS[k.cid].stick).length;
 function cwGimRound() {
@@ -8053,7 +8086,7 @@ function onlReady() {
   ONL.err = ""; sfx("decide");
   onlUpd({ [onlKey("Ready")]: true, [onlKey("Team")]: ONL.team.slice(), [onlKey("Set")]: sets, [onlKey("Eq")]: eqs });
 }
-function onlDraw() {   // ノーマルガチャ：17人から3人（ダブりあり）
+function onlDraw() {   // ノーマルガチャ：ファイターズから3人（ダブりあり）
   if (ONL.roll) return; ONL.roll = 1; ONL.gs = -1; ONL.team = [0, 1, 2].map(() => IDS[Math.floor(Math.random() * IDS.length)]);
   sfx("power"); onlUpd({ [onlKey("Team")]: ONL.team.slice(), [onlKey("Roll")]: 1 }); onlRender();
 }
@@ -8084,7 +8117,7 @@ function onlRender() {
     const slots = `<div class="onteam${ga ? " ga" : ""}">${[0, 1, 2].map(i => { const id = ONL.team[i]; return id ? `<button type="button" class="ot${ga && ONL.gs === i ? " sel" : ""}${ga && ONL.lastRe === i && ONL.roll === 2 ? " re" : ""}" data-ont="${i}"${pickable && (!ga || ONL.roll === 1) ? "" : " disabled"}><img src="${dImg(onlId(id))}" alt=""><span>${id.startsWith("h:") ? "HARD " : ""}${esc(nm(id))}</span></button>` : `<span class="ot empty">${ga ? "?" : i + 1}</span>`; }).join("")}</div>`;
     const modeRow = `<div class="onmode"><small>ルール${host ? "（ホストが決めます）" : ""}</small><div class="seg">${[["brawl", "大乱闘", "好きな3人を選ぶ"], ["gacha", "ガチャ", "3人を引く・1人だけ1回引き直し"]].map(([k, n, d]) => `<button type="button" data-onm="${k}" aria-pressed="${mode === k}"${lockMode ? " disabled" : ""}><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>`;
     let pick = "";
-    if (ga) pick = `<h3>ガチャ（ノーマル）<small class="dim">${ONL.roll === 0 ? "17人から3人・ダブりあり" : ONL.roll === 1 ? "引き直すなら1人タップ（1回だけ）" : "引き直し済み"}</small></h3>${slots}
+    if (ga) pick = `<h3>ガチャ（ノーマル）<small class="dim">${ONL.roll === 0 ? `${IDS.length}人から3人・ダブりあり` : ONL.roll === 1 ? "引き直すなら1人タップ（1回だけ）" : "引き直し済み"}</small></h3>${slots}
       <div class="onact">${ONL.roll === 0 ? `<button type="button" class="pri big" id="onDraw"${opIn ? "" : " disabled"}>ガチャを引く</button>` : ONL.roll === 1 && !myReady ? `<button type="button" id="onRe"${ONL.gs < 0 ? " disabled" : ""}>${ONL.gs < 0 ? "引き直す1人をタップ" : "この1人を引き直す"}</button>` : ""}</div>`;
     else pick = `<h3>チーム（3人）<small class="dim">${ONL.team.length}/3 ・ CUSTOMのスキル構成と装備で戦います</small></h3>${slots}
       <div class="onroster">${IDS.map(id => tile(id, "onp", ONL.team.includes(id), !pickable)).join("")}</div>
