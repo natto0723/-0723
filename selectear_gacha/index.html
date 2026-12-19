@@ -1863,6 +1863,16 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     } catch {}
   }
   let pushT = 0; addEventListener("storage", e => { if (slot === "001" && SLOT_KEYS.includes(e.key)) { clearTimeout(pushT); pushT = setTimeout(sharedPush, 800); } });
+  // 1回だけ：001［開発者共有データ］のCUSTOM（スキル構成と装備）を 000 に上書きで写す（共有データから取るので、どの端末でも同じ中身になる）
+  (async function copy001to000() {
+    if (store.get("selectearCopy001to000", false)) return;
+    const db = await getDb(); if (!db) return;
+    try { const sn = await db.doc("slots/001").get(); if (!sn.exists || (sn.metadata && sn.metadata.fromCache)) return;
+      const v = sn.data() || {}, o = Object.fromEntries(SLOT_KEYS.map(k => [k, typeof v[k] === "string" ? v[k] : ""]));
+      store.set("selectearSlotData:000", o); if (slot === "000") slotPut(o);
+      store.set("selectearCopy001to000", true);
+    } catch {}
+  })();
 
   /* ===== チップ（ゲーム内共通通貨）とショップ =====
      セーブデータ（ログイン番号）ごとに別々。001［開発者共有データ］だけはチップ無限で減らない。
