@@ -2144,8 +2144,9 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
   <div class="row3"><button type="button" id="stPlay">⏸ 止める</button><span>音量は ⚙ 設定で</span></div>
 </div>
 
-<script src="fx/fxplay.js?v=166"></script>
+<script src="fx/fxplay.js?v=170"></script>
 <script src="fx/hb_script.js?v=166"></script>
+<script src="fx/pride_script.js?v=170"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2317,11 +2318,11 @@ CH.wholo.sk.push({ n: "ミラーシールド", c: 1, tg: "none", t: "仲間全�
 CH.usagi.sk.push({ n: "ハァ？", c: 2, tg: "none", t: "ランダムな敵1人に毒" });
 CH.chiikawa.sk.push({ n: "討伐", c: 2, tg: "enemy", t: "敵1人に2ダメージ" });
 CH.hachiware.sk.push({ n: "ひらめきパンチ", c: 2, tg: "enemy", t: "敵1人に1ダメージ、カードを1枚引く" });
-// メモリー姿（超ヤン・キングホスト・警察庁長官）の追加skill：本来の2つ＋この2つ＝4つ
+// メモリー姿（超ヤン・キングホスト・警視庁長官）の追加skill：本来の2つ＋この2つ＝4つ
 Object.assign(CH, {
   chou_m: { name: "超ヤン", short: "超ヤン", rank: "S", hp: 12, ab: null, sk: [{ n: "龍炎爆砕", c: 3, tg: "enemy", t: "敵1人に2ダメージ＋毒" }, { n: "マフィアの掟", c: 1, tg: "none", t: "自分に装甲2" }] },
   ohashi_m: { name: "キングホスト", short: "キングホスト", rank: "S", hp: 10, ab: null, sk: [{ n: "シャンパンタワー", c: 2, tg: "none", t: "敵全員に1ダメージ、借金のある敵には+1" }, { n: "指名", c: 1, tg: "enemy", t: "敵1人に借金+1" }] },
-  hirabayashi_m: { name: "警察庁長官", short: "警察庁長官", rank: "S", hp: 10, ab: null, sk: [{ n: "全能", c: 0, tg: "none", t: "このターン、全キャラのskillから選んで使えるようになる（開くのはコスト0、使うskillはそれぞれのコスト）" }, { n: "検挙", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] }
+  hirabayashi_m: { name: "警視庁長官", short: "警視庁長官", rank: "S", hp: 10, ab: null, sk: [{ n: "全能", c: 0, tg: "none", t: "このターン、全キャラのskillから選んで使えるようになる（開くのはコスト0、使うskillはそれぞれのコスト）" }, { n: "検挙", c: 2, tg: "enemy", t: "敵1人に2ダメージ＋弱体化1" }] }
 });
 for (const id of Object.keys(CH)) (CH[id].sk || []).forEach((d, i) => { d.k = d.k || id + ":" + i; });   // skillの固定キー（入れ替えても効果がずれない）
 for (const id of Object.keys(CH)) { const lim = IDS.includes(id) ? 2 : 4; if (/_m$/.test(id)) continue; if (CH[id].sk.length > lim) CH[id].spare = CH[id].sk.splice(lim); }
@@ -2389,13 +2390,13 @@ const MEMORIES = {
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは22（メモリー用に強化）。skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
   love: { hardHp: 2.3, hardDmg: 1.3, hardArmor: true, enemyHp: 0.65, name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", intro: "love", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホスト[大橋 央玲]の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { hardHp: 1.6, hardDmg: 1.6, enemyHp: 0.52, enemyDmg: 0.33, name: "警察庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", intro: "pride", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警察庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警察庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
+  pride: { hardHp: 1.6, hardDmg: 1.6, enemyHp: 0.52, enemyDmg: 0.33, name: "警視庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", intro: "pride", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警視庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警視庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
     units: [
       { bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
-      { bossName: "警察庁長官[平林 頼生]", bossShort: "警察庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
+      { bossName: "警視庁長官[平林 頼生]", bossShort: "警視庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
       { bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }
     ],
-    rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警察庁長官[平林 頼生]・右：超ヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "警察庁長官：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "超ヤン：HP19。skillが全体攻撃。龍炎強化。反撃技とスーパーアーマー中の状態異常が効かない。HP13未満でアーマーが溶ける", "警察庁長官：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
+    rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警視庁長官[平林 頼生]・右：超ヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "警視庁長官：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "超ヤン：HP19。skillが全体攻撃。龍炎強化。反撃技とスーパーアーマー中の状態異常が効かない。HP13未満でアーマーが溶ける", "警視庁長官：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
 };
 
 // メモリーの開幕（トーク約10秒 → ボスカード約5秒 → 号令 → 勝利条件）と、☰メニューの攻略メモ
@@ -2410,8 +2411,8 @@ const MISSION = {
     hint: ["［幻惑］引いたカードは、使うまで何か分からない（コストだけ見える）", "ヌル側の攻撃は最大HPごと削る。回復より、先に数を減らすことを優先しよう"] },
   anger: { fx: "bolt", who: "超ヤン", img: "img/anger_intro.webp", say: ["ここはオレのシマだ", "迷い込んだ覚悟は、できてんだろうな", "ガキが舐めてると潰すぞ"], order: "中華マフィアのドンを倒せ", win: "超ヤンを撃破で勝利", lose: "あなたの2体がロストで敗北",
     hint: ["反撃技（報復・我慢・報い・反射）と状態異常は効かない", "HPが13を切るとスーパーアーマーが溶けて状態異常が通る。そこからが勝負"] },
-  pride: { fx: "stamp", who: "警察庁長官", img: "img/pride_intro.webp", say: ["経済も、法も、すべて私の掌の上だ", "君たちの動きは、最初から計算済みだよ", "完璧な計画は狂わない"], order: "逃げ切れ", win: "敵を残り1体にすれば勝利", lose: "あなたが残り1体で敗北",
-    hint: ["ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）がかかる。上のラウンド表示で確認しよう", "超ヤンは硬い。先にキングホストか警察庁長官を落とすと決着が早い"] },
+  pride: { fx: "stamp", who: "警視庁長官", img: "img/pride_intro.webp", say: ["経済も、法も、すべて私の掌の上だ", "君たちの動きは、最初から計算済みだよ", "完璧な計画は狂わない"], order: "警察の眼を掻い潜れ", win: "敵を残り1体にすれば勝利", lose: "あなたが残り1体で敗北",
+    hint: ["ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）がかかる。上のラウンド表示で確認しよう", "超ヤンは硬い。先にキングホストか警視庁長官を落とすと決着が早い"] },
   love: { fx: "neon", who: "キングホスト", img: "img/f_ohashi_memory.webp", say: ["いらっしゃい。ラヴネオンへようこそ", "今夜の主役は、きみだよ", "ほら……もう俺しか見えないでしょ？"], order: "洗脳を振りほどけ", win: "敵を残り1体にすれば勝利", lose: "あなたが残り1体で敗北",
     hint: ["キングホストはターンごとにあなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす", "洗脳されると味方を攻撃してくる。HPの少ない子を守る準備を"] },
   shadow: { who: "シド", img: "img/bb_shadow.webp", order: "覚醒したシャドウを倒せ", win: "覚醒したシャドウを撃破で勝利", lose: "あなたの3体がロストで敗北",
@@ -2431,7 +2432,7 @@ const MISSION = {
 // the three memory forms, also choosable on your own side (裏仕様: tap the same character 5 times)
 const URA = {
   ohashi: { bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
-  hirabayashi: { bossName: "警察庁長官[平林 頼生]", bossShort: "警察庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
+  hirabayashi: { bossName: "警視庁長官[平林 頼生]", bossShort: "警視庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
   chou: { bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }
 };
 function applyUnit(b, u, boss) {
@@ -2656,7 +2657,7 @@ function newMatch(allyIds, enemyIds, opt = {}) {
     if (opt.memory === "panda") { S.pd = { gauge: 0, lostSince: 0, total: 0, q: 0 }; for (const c of members(1)) if (c.id !== "pandaron") pdMake(c, c.id === "ghost_b" ? "b" : "r"); }
     if (M.allyHpPlus) for (const c of members(0)) { c.max += M.allyHpPlus; if (c.maxBase) c.maxBase += M.allyHpPlus; c.hp = c.max; }   // シャドウガーデン: 勝ちはシャドウを倒した時だけ
   }
-  // 裏仕様: your own キングホスト / 超ヤン / 警察庁長官 (ids ending in "_m")
+  // 裏仕様: your own キングホスト / 超ヤン / 警視庁長官 (ids ending in "_m")
   (opt.uraS || [opt.ura || [], []]).forEach((L, s) => (L || []).forEach((on, i) => { const b = members(s)[i]; if (on && b && URA[b.id]) applyUnit(b, URA[b.id], false); }));   // オンラインは両側
   (opt.hardS || []).forEach((L, s) => (L || []).forEach((on, i) => { const b = members(s)[i], M = on && b && MEMORIES[memHardKey(b.id)]; if (!M) return;   // 大乱闘［hard］：メモリーHARDのボスと同じ強さ（HP倍率＋状態異常無効）
     if (M.hardHp) b.max = b.maxBase = b.hp = Math.max(1, Math.round(b.max * M.hardHp)); if (M.hardArmor) b.superArmor = true; b.hardMem = true; }));
@@ -3192,7 +3193,7 @@ function skillList(c) {
   for (const j of c.jobs) add(j, "ジョブ");
   if (c.stolen) add(c.stolen, c.stolenVia || "盗んだ");
   { const m = memSk(c); if (m) add(m, "メモリー"); }
-  if (c.allSkills && c.omni) for (const id of IDS) add(id, "全能");   // 警察庁長官：［全能］を開いたターンだけ
+  if (c.allSkills && c.omni) for (const id of IDS) add(id, "全能");   // 警視庁長官：［全能］を開いたターンだけ
   if (c.iro) add(c.iro, "色恋");
   if (c.id === "morooka" && !c.abOff) for (const x of Object.values(S.c)) if (x.lost && !x.returned && x.side === c.side && x.id !== "morooka") add(x.id, "降霊");
   for (const id of pdNecro(c)) add(id, "ネクロマンス");
@@ -3202,7 +3203,7 @@ const sKey = x => x.key || skKey(x.id, x.i);
 const skKey = (id, i) => (CH[id] && CH[id].sk[i] && CH[id].sk[i].k) || id + ":" + i;
 function usesLeft(c, key) { return 1 - (c.used[key] || 0); }
 function canUseSkill(c, sk) {
-  if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // 警察庁長官[平林 頼生]: 2 borrowed skills per turn
+  if (sk.via === "メモリー" && (c.memUsed || 0) >= 2) return false;   // 警視庁長官[平林 頼生]: 2 borrowed skills per turn
   const key = sKey(sk);
   const used = c.used[key] || 0;
   if (used >= 1) return false;
@@ -5277,7 +5278,7 @@ function brainwash(c) {
   fx("line", { u: c.uid, t: "ねえ、こっちおいでよ。" });
   log(`${nm(c)}の[ability]洗脳 → ${nm(t)}`, "e");
 }
-// キングホスト[大橋 央玲]（警察庁長官）：洗脳したキャラのabilityとskillをこのターン使う
+// キングホスト[大橋 央玲]（警視庁長官）：洗脳したキャラのabilityとskillをこのターン使う
 async function brainwashUse(c) {
   const pool = aliveOf(1 - c.side).filter(x => targetable(x) && !(S.hard && x.boss));
   if (!pool.length) return;
@@ -5289,7 +5290,7 @@ async function brainwashUse(c) {
   const a = CH[t.id].ab;
   if (a.k === "start") { runAuto(c, t.id); await playFx(); } else if (a.k === "choose") await cpuChoose(c, t.id);
 }
-// 警察庁長官[平林 頼生]：毎ターン、好きなabilityを1つ追加で使う（いちばん効くものを選ぶ）
+// 警視庁長官[平林 頼生]：毎ターン、好きなabilityを1つ追加で使う（いちばん効くものを選ぶ）
 async function freeAbility(c) {
   let best = null, bv = -1e9;
   for (const id of IDS) {
@@ -5344,7 +5345,7 @@ async function runGame() {
       if (!skipFx() && S.round > 1) fx("banner", { t: `ROUND ${S.round}`, s: "ラウンド", c: "#b05cff" });
       if (S.memory && MEMORIES[S.memory].fieldRule) {
         S.rule = pick(Object.keys(RULES).filter(k => S.round > 1 || k !== "free")); const R = RULES[S.rule];
-        fx("banner", { t: R[0], s: "警察庁長官 ・ " + R[1], c: "#f2c14e" }); log(`警察庁長官：${R[0]}（${R[1]}）`, "r");
+        fx("banner", { t: R[0], s: "警視庁長官 ・ " + R[1], c: "#f2c14e" }); log(`警視庁長官：${R[0]}（${R[1]}）`, "r");
       }
       await playFx();
       if (S.memory === "chappy" && !S.cwDevDone) { for (const x of members(1).filter(cwCore)) x.cwMax0 = x.max; await cwDevStart(); }   // 最初のターン：開発者モード
@@ -5444,7 +5445,7 @@ async function start(ally, enemy, opt = {}) {
   else if (IK === "dora") { if (await drIntro() === "no") { BGM.pause(); BGM.src = ""; drSetup(false); goTitle(); return; } BGM.pause(); BGM.src = ""; }
   else if (IK === "chappy") { if (await cwIntro() === "no") { BGM.pause(); BGM.src = ""; cwSetup(false); goTitle(); return; } }
   else if (IK === true) { BGM.src = ""; bgmPlay(); await shadowIntro(); }
-  else if (IK === "hb") { const X = MISSION[opt.memory], sc = JSON.parse(JSON.stringify(FX_SCRIPTS.hbIntro)); for (const st of sc.steps) { if (st.t === "order") st.text = X.order; if (st.t === "win") st.text = X.win; } await hbIntro(sc); }   // 鬼退治／夜行狩り：開幕（不滅の神器）
+  else if (IK === "hb" || IK === "pride") { const X = MISSION[opt.memory], sc = JSON.parse(JSON.stringify(FX_SCRIPTS[IK + "Intro"])); for (const st of sc.steps) { if (st.t === "order") st.text = X.order; if (st.t === "win") st.text = X.win; } await hbIntro(sc); }   // 鬼退治／夜行狩り（不滅の神器）・警視庁長官（傲慢の神器）：演出エンジンの開幕
   else if (IK) { BGM.src = ""; bgmPlay(); await memOpening(opt.memory); }
   if (IK && !short) try { localStorage.setItem("selectearIntroSeen", JSON.stringify([...seenL, opt.memory])); } catch {}   // 2回目からは短縮版（ボスカードと勝利条件だけ）
   bootCover(false);
@@ -5673,6 +5674,7 @@ function labShow(what) {
   if (what === "chiiIntro") return labRun(() => chiiIntro(), "");
   if (what === "drIntro") return labRun(async () => { await drIntro(); BGM.pause(); }, "");
   if (what === "hbIntro") return labRun(async () => { await hbIntro(); BGM.pause(); }, "");
+  if (what === "prideIntro") return labRun(async () => { await hbIntro("prideIntro"); BGM.pause(); }, "");
   if (what === "yakoBattle") { const pool = [...DEV.side[0], ...IDS].filter((x, i, a) => CH[x] && a.indexOf(x) === i).slice(0, 5); return start(pool, MEMORIES.yako.enemy, { dev: true, memory: "yako", cpu: DEV.cpu || "normal" }); }
   if (what === "hbAwaken" || what === "hbAwaken5") return labRun(async () => { await hbIntro(what); BGM.pause(); }, "");
   if (what === "mixer" || what === "belt") return labRun(async () => {
@@ -5749,7 +5751,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 169, HOLD_EVERY = 3;
+const BUILD = 170, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -5945,7 +5947,7 @@ function openDevSetup() {
     <section><h2>演出を単体で再生<small class="dim">その場面のBGMも一緒に流れます</small></h2>
       <div class="lbgrp"><small>メモリーの開幕</small><div class="row2">${Object.keys(MISSION).filter(k => MEMORIES[k]).map(k => `<button type="button" data-lshow="mo:${k}">${esc(MEMORIES[k].name)}</button>`).join("")}</div></div>
       <div class="lbgrp"><small>コラボの開幕</small><div class="row2"><button type="button" data-lshow="shadowIntro">シャドウ</button><button type="button" data-lshow="chiiIntro">ちいかわ</button><button type="button" data-lshow="drIntro">ドラえもん</button></div></div>
-      <div class="lbgrp"><small>制作中のメモリー（バトルはまだ）</small><div class="row2"><button type="button" data-lshow="hbIntro">ナイトクルー（響鬼）</button><button type="button" data-lshow="hbAwaken">鬼退治 覚醒（3:3）</button><button type="button" data-lshow="hbAwaken5">夜行狩り 覚醒（5:5）</button><button type="button" data-lshow="yakoBattle">夜行狩り バトル（5:5）</button></div></div>
+      <div class="lbgrp"><small>制作中のメモリー（バトルはまだ）</small><div class="row2"><button type="button" data-lshow="hbIntro">ナイトクルー（響鬼）</button><button type="button" data-lshow="prideIntro">警視庁長官（監獄エリア）</button><button type="button" data-lshow="hbAwaken">鬼退治 覚醒（3:3）</button><button type="button" data-lshow="hbAwaken5">夜行狩り 覚醒（5:5）</button><button type="button" data-lshow="yakoBattle">夜行狩り バトル（5:5）</button></div></div>
       <div class="lbgrp"><small>バトル中の演出</small><div class="row2"><button type="button" data-lshow="mixer">ウルトラミキサー</button><button type="button" data-lshow="belt">タイムベルト</button><button type="button" data-lshow="win">勝利画面</button><button type="button" data-lshow="lose">敗北画面</button></div></div></section>
     <section><h2>カットイン<small class="dim">${esc(CH[lc].name)}</small></h2>${charGrid(lc, "lch", true)}
       <div class="row2" style="margin-top:10px">${OWN_CUT[lc] ? '<button type="button" class="pri" data-lcut="ability">専用カットイン</button>' : '<button type="button" data-lcut="ability">アビリティ</button>'}<button type="button" data-lcut="skill">大技スキル</button>${OWN_CUT[lc] ? '<button type="button" data-lcut="combo">コンボ</button>' : ""}<button type="button" data-lcut="ko">撃破</button><button type="button" data-lcut="boss">ボス登場</button></div>
@@ -7543,7 +7545,7 @@ function agHit(e) {
   if (mine && n >= 4) { sfx("heavy"); sgShake("l"); sgFlash("#ff1f2f", .5, .45); return 240; }
   sfx(n >= 3 ? "hitM" : "hitS"); if (mine) sgShake("s"); return 90;
 }
-/* 警察庁長官：サーチライト・監視スキャン・検挙スタンプ */
+/* 警視庁長官：サーチライト・監視スキャン・検挙スタンプ */
 const prOn = () => !!(S && S.memory === "pride");
 function prSetup(on) {
   document.body.classList.toggle("pr", on);
