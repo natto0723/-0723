@@ -48,6 +48,7 @@ window.FX_SCRIPTS.prideIntro = {
     { "t": "talkHide" },
     { "t": "imageHide", "slot": "A" },
     { "t": "loop", "file": "se/siren_alert.mp3", "vol": 0.9, "fadeIn": 0 },
+    { "t": "bgm", "file": "bgm_maiden.mp3" },
     { "t": "flash", "color": "#ff2d3d", "power": 0.7, "sec": 0.5 },
     { "t": "bg", "img": "img/pride/bg_alert.webp", "bright": 0.8, "blur": 0, "fx": "cut" },
     { "t": "se", "key": "olImpact19_4", "vol": 1 },

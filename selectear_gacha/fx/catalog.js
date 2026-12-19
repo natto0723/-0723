@@ -628,6 +628,10 @@ window.FX_CATALOG = {
   [
    "bgm_unholy.mp3",
    "unholy"
+  ],
+  [
+   "bgm_maiden.mp3",
+   "Maiden of Destruction"
   ]
  ],
  "loop": [
