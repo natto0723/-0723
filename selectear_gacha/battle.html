@@ -2392,15 +2392,18 @@ const MEMORIES = {
     rules: ["3人 vs チャイナマフィア[超（スーパー）ヤン]1人", "HPは22（メモリー用に強化）。skillは全体攻撃。受けたダメージ4につき龍炎+1", "反撃技（報復・我慢・報い・反射）が効かない", "スーパーアーマー：状態異常（拘束・毒・混乱・弱体化）が効かない", "HPが13を切るとスーパーアーマーが溶ける（状態異常が効くようになる）"] },
   love: { hardHp: 2.3, hardDmg: 1.3, hardArmor: true, enemyHp: 0.65, name: "ラヴネオン", sub: "嘘と色欲の都市", boss: "ohashi", enemy: ["ohashi", "ogawa", "fujikura"], bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", hpMul: 1, brainwash: "control", noHelp: true, loseAt: 2, bg: "bb_m_love", bgm: "tsukikage", intro: "love", tag: "第二ability［洗脳］", col: "#ff6ec8",
     rules: ["3人 vs 3人（キングホスト[大橋 央玲]・小川・藤倉）", "ヘルプなし。残り1人になったら負け", "キングホスト[大橋 央玲]の第二ability［洗脳］：ターンが来るたび、あなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす（そのターンだけ敵になる）"] },
-  pride: { hardHp: 1.6, hardDmg: 1.6, enemyHp: 0.52, enemyDmg: 0.33, name: "警視庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", intro: "pride", enemy: ["ohashi", "hirabayashi", "chou"], bossName: "警視庁長官[平林 頼生]", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "キングホスト[大橋 央玲]・警視庁長官[平林 頼生]・超ヤン", col: "#c9c6d6",
-    units: [
-      { bossName: "キングホスト[大橋 央玲]", bossShort: "キングホスト", art: "img/f_ohashi_memory.webp", brainwash: "use", renko2: true },
-      { bossName: "警視庁長官[平林 頼生]", bossShort: "警視庁長官", art: "img/f_hirabayashi_memory.webp", allSkills: true, freeAbility: true },
-      { bossName: "チャイナマフィア[超（スーパー）ヤン]", bossShort: "超ヤン", art: "img/f_chou_memory.webp", meltArt: "img/f_chou_memory_melt.webp", hpMul: 3, skillAoe: true, ryuenPlus: true, superArmor: true, noCounter: true }
-    ],
-    rules: ["3人 vs 3人（左：キングホスト[大橋 央玲]・中央：警視庁長官[平林 頼生]・右：超ヤン）", "ヘルプなし。どちらかが残り1人になったら決着", "大橋［洗脳］：毎ターン1人を洗脳し、そのキャラのabilityとskillを使う。連行監禁は2人を拘束", "警視庁長官：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "超ヤン：HP19。skillが全体攻撃。龍炎強化。反撃技とスーパーアーマー中の状態異常が効かない。HP13未満でアーマーが溶ける", "警視庁長官：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
+  pride: { hardHp: 1.6, hardDmg: 1.6, enemyHp: 0.52, enemyDmg: 0.33, name: "警視庁長官", sub: "経済と傲慢の城", boss: "hirabayashi", intro: "pride", get enemy() { return prRoll(); }, bossName: "正義の王 警視庁長官", noHelp: true, loseAt: 2, bg: "bb_m_pride", bgm: "404", fieldRule: true, tag: "正義の王 警視庁長官・ランダムなメモリーボス2体", col: "#c9c6d6",
+    // 中央：正義の王 警視庁長官（中身は平林のデータ）。左右：メモリーボスから重複なしで毎回2体（普通のキャラとして。各メモリー専用の仕組みは持ち込まない）
+    get units() { const [a, , b] = PR_PICK.length ? PR_PICK : prRoll(); return [prSubUnit(a), { bossName: "正義の王 警視庁長官", bossShort: "警視庁長官", art: "img/pride/card_chief.webp", allSkills: true, freeAbility: true }, prSubUnit(b)]; },
+    rules: ["3人 vs 3人（中央：正義の王 警視庁長官／左右：メモリーボスからランダムに2体）", "ヘルプなし。どちらかが残り1人になったら決着", "左右のメモリーボスは、それぞれのメモリー専用の仕組みを持たない（普通のキャラとして戦う）", "警視庁長官［全能］：全キャラのskillから自由に使う。毎ターン好きなabilityを1つ追加で使う", "警視庁長官：ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）"] }
 };
 
+/* 警視庁長官：左右のサブ（メモリーボス 7体から重複なしで2体）。enemy を読むたびに引き直し、units は直前の引きに合わせる */
+const PR_SUBS = { kuroichigo: "kuro", wither: "wither", null: "null", pandaron: "panda", chou: "anger", ohashi: "love", hibiki: "oni" };
+let PR_PICK = [];
+function prRoll() { const L = shuffle(Object.keys(PR_SUBS)); PR_PICK = [L[0], "hirabayashi", L[1]]; return [...PR_PICK]; }
+function prSubUnit(id) { const M = MEMORIES[PR_SUBS[id]]; if (!M) return {}; const i = (M.enemy || []).indexOf(id), u = (M.units && M.units[i]) || { bossName: M.bossName, art: M.art };
+  return { bossName: u.bossName || M.bossName, bossShort: u.bossShort || u.bossName || M.bossName, art: u.art || M.art }; }
 // メモリーの開幕（トーク約10秒 → ボスカード約5秒 → 号令 → 勝利条件）と、☰メニューの攻略メモ
 const MISSION = {
   wither: { who: "ウィザー", img: "img/f_wither.webp", say: ["welcome to SELECTEAR", { term: "/op ability clear" }, "不自由の街へようこそ笑", "開発者のルールに従えバカ共"], step: 2600, fx: "glitch", order: "ハッキングしろ", win: "ウィザー本体を撃破で勝利", lose: "あなたの3体がロストで敗北",
@@ -2413,8 +2416,8 @@ const MISSION = {
     hint: ["［幻惑］引いたカードは、使うまで何か分からない（コストだけ見える）", "ヌル側の攻撃は最大HPごと削る。回復より、先に数を減らすことを優先しよう"] },
   anger: { fx: "bolt", who: "超ヤン", img: "img/anger_intro.webp", say: ["ここはオレのシマだ", "迷い込んだ覚悟は、できてんだろうな", "ガキが舐めてると潰すぞ"], order: "中華マフィアのドンを倒せ", win: "超ヤンを撃破で勝利", lose: "あなたの2体がロストで敗北",
     hint: ["反撃技（報復・我慢・報い・反射）と状態異常は効かない", "HPが13を切るとスーパーアーマーが溶けて状態異常が通る。そこからが勝負"] },
-  pride: { fx: "stamp", who: "警視庁長官", img: "img/pride_intro.webp", say: ["経済も、法も、すべて私の掌の上だ", "君たちの動きは、最初から計算済みだよ", "完璧な計画は狂わない"], order: "警察の眼を掻い潜れ", win: "敵を残り1体にすれば勝利", lose: "あなたが残り1体で敗北",
-    hint: ["ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）がかかる。上のラウンド表示で確認しよう", "超ヤンは硬い。先にキングホストか警視庁長官を落とすと決着が早い"] },
+  pride: { fx: "stamp", who: "正義の王 警視庁長官", img: "img/pride/card_chief.webp", say: ["経済も、法も、すべて私の掌の上だ", "君たちの動きは、最初から計算済みだよ", "完璧な計画は狂わない"], order: "警察の眼を掻い潜れ", win: "敵を残り1体にすれば勝利", lose: "あなたが残り1体で敗北",
+    hint: ["ラウンドごとにランダムな縛り（回復禁止／ドロー禁止／コスト0）がかかる。上のラウンド表示で確認しよう", "左右のメモリーボスは毎回入れ替わる。どちらか1体を落とせば決着なので、狙いやすい方から集中しよう"] },
   love: { fx: "neon", who: "キングホスト", img: "img/f_ohashi_memory.webp", say: ["いらっしゃい。ラヴネオンへようこそ", "今夜の主役は、きみだよ", "ほら……もう俺しか見えないでしょ？"], order: "洗脳を振りほどけ", win: "敵を残り1体にすれば勝利", lose: "あなたが残り1体で敗北",
     hint: ["キングホストはターンごとにあなたのキャラを1人洗脳する。洗脳されたキャラのターンは相手が動かす", "洗脳されると味方を攻撃してくる。HPの少ない子を守る準備を"] },
   shadow: { who: "シド", img: "img/bb_shadow.webp", order: "覚醒したシャドウを倒せ", win: "覚醒したシャドウを撃破で勝利", lose: "あなたの3体がロストで敗北",
@@ -5754,7 +5757,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 172, HOLD_EVERY = 3;
+const BUILD = 173, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
