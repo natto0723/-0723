@@ -121,3 +121,15 @@ window.AJITO_ROOMS = [
     ]
   }
 ];
+/* 1F フロントロビー：案内人（中身は風野の部屋と同じ人。親密度も共通）
+   idle：話しかける前の立ち絵／pic：話している間の立ち絵（今は同じ絵） */
+(function () {
+  const k = (window.AJITO_ROOMS || []).find(r => r.id === "kazeno"); if (!k) return;
+  window.AJITO_LOBBY = Object.assign({}, k, {
+    name: "案内人", en: "GUIDE", bg: "img/ajito_lobby.webp", idle: "img/stand_annai.webp", pic: "img/stand_annai.webp", stand: true, leave: "マップへ戻る",
+    greet: ["お、来たな。ここが1Fのフロントロビー。……チュートリアルはスキップでいい？", "迷ったら俺に聞けよ。案内するのが仕事だからな", "ようこそアジトへ。ここはセーブポイントみたいなもん。ゆっくりしてけ"],
+    talks: [{ q: "1Fは共有エリア。まわりの部屋はまだ準備中なんだよな。……工事中の看板、立てとくか" },
+      { q: "真ん中の星のマーク、踏むとワープしそうだろ？ しない。俺も試した" },
+      { q: "仲間の部屋は右上から行ける。ノックはしなくていい。……たぶん" }].concat(k.talks || [])
+  });
+})();

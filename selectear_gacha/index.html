@@ -775,6 +775,25 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .hearts { display: flex; align-items: center; gap: 6px; margin-top: 6px; font: 900 12px var(--font-sf); color: #ff7ab8; }
 .hearts .bar { flex: 1; max-width: 140px; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; }
 .hearts .bar i { display: block; height: 100%; width: var(--p); background: linear-gradient(90deg, #ff7ab8, #ffd1e8); box-shadow: 0 0 8px #ff7ab8; transition: width .6s ease; }
+/* ── アジト：1F マップ（共有エリア） ── */
+.aj-map { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px 12px 40px; }
+.ajm-in { position: relative; width: min(96vw, calc((100vh - 112px) * 1.7768)); aspect-ratio: 1672 / 941; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 90, 220, .5), 0 0 40px rgba(220, 60, 255, .35); animation: sceneIn .35s ease; }
+.ajm-in > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
+.ajm-hot { position: absolute; padding: 0; border: 2px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s; }
+.ajm-hot:hover, .ajm-hot:focus-visible { border-color: #ff7ae6; background: rgba(255, 90, 220, .14); box-shadow: 0 0 18px rgba(255, 90, 220, .55); outline: none; }
+.ajm-hot span { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); white-space: nowrap; padding: 2px 8px; border-radius: 6px; background: rgba(12, 4, 24, .82); border: 1px solid rgba(255, 122, 230, .6); color: #fff; font: 800 clamp(8px, 1.1vw, 12px) var(--font-body); pointer-events: none; }
+.ajm-hot.main span { bottom: auto; top: 58%; font-size: clamp(10px, 1.5vw, 15px); padding: 4px 12px; border-color: #ff7ae6; box-shadow: 0 0 12px rgba(255, 90, 220, .6); animation: ajmPulse 1.6s ease-in-out infinite; }
+.ajm-hot.soon span { opacity: .75; }
+@keyframes ajmPulse { 50% { box-shadow: 0 0 22px rgba(255, 90, 220, .95); } }
+.ajm-tag { position: absolute; top: 8px; left: 10px; padding: 3px 10px; border-radius: 8px; background: rgba(12, 4, 24, .85); border: 1px solid #ff7ae6; color: #fff; font: 900 clamp(10px, 1.3vw, 13px) var(--font-sf); letter-spacing: .14em; pointer-events: none; }
+.ajm-rooms { position: absolute; top: 8px; right: 10px; padding: 5px 12px; border-radius: 10px; border: 1px solid #5ff3ff; background: rgba(8, 10, 30, .88); color: #fff; font: 800 12px var(--font-body); cursor: pointer; }
+.ajm-rooms:hover { box-shadow: 0 0 14px rgba(95, 243, 255, .6); }
+.rm-pic.stand { width: auto; height: min(94%, 1100px); left: 64%; bottom: 0; }
+.rm-pic.stand img { width: auto; height: 100%; -webkit-mask: none; mask: none; filter: drop-shadow(0 0 22px rgba(200, 80, 255, .55)); }
+.rm-pic.stand.idle img { animation: ajIdle 3.2s ease-in-out infinite; }
+@keyframes ajIdle { 50% { transform: translateY(-6px); } }
+.rm-hint { position: absolute; z-index: 2; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 8px 18px; border-radius: 12px; background: rgba(12, 4, 24, .85); border: 1px solid #ff7ae6; color: #fff; font: 800 13px var(--font-body); pointer-events: none; animation: ajmPulse 1.6s ease-in-out infinite; }
+@media (max-width: 700px), (max-height: 600px) { .aj-map { padding: 52px 8px 26px; } .ajm-in { width: min(96vw, calc((100vh - 84px) * 1.7768)); } .rm-pic.stand { left: 70%; } }
 /* ── アジト：部屋の中（ノベル風） ── */
 .rm-bg { position: absolute; inset: 0; background: center / cover no-repeat; }
 .rm-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 4, 14, .15), rgba(5, 4, 14, .5)); }
@@ -1111,8 +1130,17 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     <div class="place"><b>AJITO</b><small>アジト ・ 仲間の部屋</small></div>
     <span style="width:74px"></span>
   </div>
-  <div class="aj-list" id="ajList"></div>
-  <p class="town-hint">会いたい仲間の部屋をタップ</p>
+  <div class="aj-map" id="ajMap"><div class="ajm-in"><img src="img/ajito_map1f.webp" alt="アジト 1F 共有エリアのマップ" draggable="false">
+    <button type="button" class="ajm-hot main" data-aj="lobby" style="left:18%;top:1%;width:64%;height:72%"><span>1F フロントロビー</span></button>
+    <button type="button" class="ajm-hot soon" data-aj="monitor" style="left:1%;top:1%;width:20%;height:19%"><span>モニタールーム</span></button>
+    <button type="button" class="ajm-hot soon" data-aj="server" style="left:79%;top:1%;width:20%;height:19%"><span>サーバールーム</span></button>
+    <button type="button" class="ajm-hot soon" data-aj="locker" style="left:0;top:43%;width:11%;height:19%"><span>ロッカー</span></button>
+    <button type="button" class="ajm-hot soon" data-aj="lounge" style="left:89%;top:43%;width:11%;height:23%"><span>ラウンジ</span></button>
+    <button type="button" class="ajm-hot soon" data-aj="kitchen" style="left:13%;top:79%;width:21%;height:20%"><span>キッチン</span></button>
+    <button type="button" class="ajm-hot soon" data-aj="rest" style="left:64%;top:79%;width:23%;height:20%"><span>休憩室</span></button>
+    <span class="ajm-tag">1F ・ 共有エリア</span><button type="button" class="ajm-rooms" id="ajRooms">仲間の部屋 ›</button></div></div>
+  <div class="aj-list" id="ajList" hidden></div>
+  <p class="town-hint" id="ajHint">行きたい場所をタップ</p>
   <div class="nlr" id="rmRoom" hidden><div class="rm-bg" id="rmBg"></div>
     <button class="btn-s nlr-back" type="button" id="rmBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>部屋を出る</button>
     <div class="rm-top" id="rmTop"></div>
@@ -2195,7 +2223,13 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     b.pt += n; bondSet(id, b); rmFx(`<div class="gainf">♥ +${n}</div>`);
     paintRmTop(); return bondLv(b.pt) > before ? bondLv(b.pt) : false;
   }
-  function openAjito() { closePops(); paintAjito(); show("ajito"); $("rmRoom").hidden = true; }
+  const LOBBY = window.AJITO_LOBBY || null;
+  function ajView(v) { $("ajMap").hidden = v !== "map"; $("ajList").hidden = v !== "list"; $("ajHint").textContent = v === "map" ? "行きたい場所をタップ" : "会いたい仲間の部屋をタップ"; ajView.v = v; }
+  function openAjito() { closePops(); paintAjito(); ajView("map"); show("ajito"); $("rmRoom").hidden = true; }
+  $("ajMap").addEventListener("click", e => { const b = e.target.closest("[data-aj]"); if (!b) return;
+    if (b.dataset.aj === "lobby") { if (!LOBBY) return toast("準備中です"); se("decide"); return rmOpen(LOBBY); }
+    se("tap"); toast(`${b.textContent}は準備中です`); });
+  $("ajRooms").addEventListener("click", () => { se("decide"); paintAjito(); ajView("list"); });
   function paintAjito() {
     $("ajList").innerHTML = ROOMS.map((r, i) => `<button type="button" class="aj-card" data-room="${r.id}" style="--fc:${r.color};--i:${i}">
       ${r.pic ? `<img class="bgi" src="${A(r.bg)}" alt=""><img class="fig" src="${A(r.thumb)}" alt="">` : `<img class="bgi" src="${A(r.thumb)}" alt="" style="opacity:1">`}
@@ -2216,14 +2250,15 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     rm.timer = setInterval(() => { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(rm.timer); done(); } }, 30);
     rm.full = () => { clearInterval(rm.timer); tx.textContent = text; done(); };
   }
-  function rmTap() { if (!$("rmCh").hidden) return; if (rm.typing) return rm.full(); const f = rm.after; if (f) { rm.after = null; se("tap"); f(); } }
+  function rmTalkStart() { const r = rm.r; rm.waiting = false; const h = $("rmHint"); if (h) h.remove(); se("decide"); $("rmPic").classList.remove("idle"); if (r.pic) $("rmPicImg").src = A(r.pic); $("rmBox").hidden = false; rmSeq([rmPick(r.greet, "greet")], rmMenu); }
+  function rmTap() { if (rm.waiting) return rmTalkStart(); if (!$("rmCh").hidden) return; if (rm.typing) return rm.full(); const f = rm.after; if (f) { rm.after = null; se("tap"); f(); } }
   function rmSeq(lines, done) { const q = lines.filter(Boolean); if (!q.length) return done && done(); const step = () => { const t = q.shift(); if (q.length) rmLine(t, step); else rmLine(t, null, done); }; step(); }
   function rmChoices(list, cls) {
     rm.cur = list; const ch = $("rmCh"); ch.hidden = false; ch.className = "nlr-ch" + (cls ? " " + cls : "");
     ch.innerHTML = list.map((c, i) => `<button type="button" data-c="${i}" class="${c.sub ? "sub" : ""}${c.cls ? " " + c.cls : ""}" style="--i:${i}">${c.html || escH(c.t)}</button>`).join("");
     ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; rm.cur = null; list[+b.dataset.c].f(); });
   }
-  function rmMenu() { rmChoices([{ t: "💬 話す", f: rmTalk }, { t: "🎁 プレゼント", f: rmGift }, { t: "部屋を出る", sub: true, f: rmClose }]); }
+  function rmMenu() { rmChoices([{ t: "💬 話す", f: rmTalk }, { t: "🎁 プレゼント", f: rmGift }, { t: (rm.r && rm.r.leave) || "部屋を出る", sub: true, f: rmClose }]); }
   // レベルが上がったときの演出とセリフ
   function rmLvUp(lv, then) {
     se("fanfare"); buzz([30, 60, 30]);
@@ -2256,17 +2291,20 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     rmSeq([line], () => { const up = bondAdd(r.id, fav ? BGAIN.fav : BGAIN.normal, "gift"); if (up) rmLvUp(up, rmMenu); else rmMenu(); });
   }
   function rmOpen(id) {
-    const r = ROOMS.find(x => x.id === id); if (!r) return; rm.r = r;
-    $("rmBg").style.backgroundImage = `url(${A(r.bg)})`; $("rmPic").hidden = !r.pic; if (r.pic) $("rmPicImg").src = A(r.pic);
+    const r = typeof id === "object" ? id : ROOMS.find(x => x.id === id); if (!r) return; rm.r = r;
+    $("rmBg").style.backgroundImage = `url(${A(r.bg)})`; $("rmPic").hidden = !r.pic && !r.idle; $("rmPicImg").src = A(r.idle || r.pic || "");
+    $("rmPic").classList.toggle("stand", !!r.stand); $("rmPic").classList.toggle("idle", !!r.idle); $("rmBack").lastChild.textContent = r.leave || "部屋を出る";
+    rm.waiting = !!r.idle; const oh = $("rmHint"); if (oh) oh.remove(); $("rmBox").hidden = rm.waiting;
     $("rmWho").textContent = `${r.en} ・ ${r.name}`; $("rmCh").hidden = true; $("rmTx").textContent = ""; $("rmFx").innerHTML = "";
     $("rmRoom").hidden = false; paintRmTop();
+    if (rm.waiting) { $("rmRoom").insertAdjacentHTML("beforeend", `<div class="rm-hint" id="rmHint">${escH(r.name)}をタップして話しかける</div>`); return; }
     setTimeout(() => rmSeq([rmPick(r.greet, "greet")], rmMenu), 350);
   }
-  function rmClose(quiet) { clearInterval(rm.timer); clearTimeout(rm.endT); rm.after = null; rm.typing = false; $("rmRoom").hidden = true; $("rmCh").hidden = true; $("rmCh").innerHTML = ""; if (!quiet) se("tap"); paintAjito(); }
+  function rmClose(quiet) { clearInterval(rm.timer); clearTimeout(rm.endT); rm.after = null; rm.typing = false; $("rmRoom").hidden = true; $("rmCh").hidden = true; $("rmCh").innerHTML = ""; rm.waiting = false; $("rmBox").hidden = false; { const h = $("rmHint"); if (h) h.remove(); } if (!quiet) se("tap"); paintAjito(); }
   $("rmBox").addEventListener("click", rmTap);
   $("rmPic").addEventListener("click", () => rmTap());
   $("rmBack").addEventListener("click", () => rmClose());
-  $("ajBack").addEventListener("click", () => { se("tap"); rmClose(true); openTown(); });
+  $("ajBack").addEventListener("click", () => { se("tap"); if (!$("rmRoom").hidden) return rmClose(true); if (ajView.v === "list") return ajView("map"); rmClose(true); openTown(); });
   $("facAjito").addEventListener("click", () => { se("decide"); flash(); openAjito(); });
   $("facShop").addEventListener("click", () => { se("decide"); flash(); openShop(); });
   $("facGame").addEventListener("click", () => { se("tap"); toast("ゲームコーナーは準備中です"); });
