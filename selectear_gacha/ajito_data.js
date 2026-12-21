@@ -131,13 +131,14 @@ window.AJITO_FACES = { annai: { angry: "img/face_annai_angry.webp", cry: "img/fa
   window.AJITO_LOBBY = {
     id: "lobby", shared: true, name: "案内人", place: "1F フロントロビー", en: "GUIDE", faces: "annai",
     bg: "img/ajito_lobby.webp", idle: "img/stand_annai.webp", pic: "img/stand_annai.webp", stand: true, leave: "マップへ戻る",
+    bye: ["[happy]おう、またな。ロビーにはだいたいいるから", "[smug]また後でな。……悩みができたら呼ぶわ", "[trouble]もう行くのか？ ……まあいいや、またな"],
     greet: ["[happy]お、来たな。ここが1Fのフロントロビー。……チュートリアルはスキップでいい？", "迷ったら俺に聞けよ。案内するのが仕事だからな", "[smug]ようこそアジトへ。ちょうどいいとこに来た。頼みたいことがあってさ"],
     talks: [
       { q: "1Fは共有スペース。みんなの部屋は別にあって、ここはたまり場って感じ" },
       { q: "[smug]真ん中の星のマーク、踏むとワープしそうだろ？ しない。俺も試した" },
       { q: "[trouble]ここ、落とし物がめっちゃ多いんだよ。みんな自分の部屋みたいに散らかすから" },
       { q: "[angry]キッチンのカップ麺、また誰か俺のぶん食べたな……！" },
-      { q: "[happy]お願いを手伝ってくれたら、ちゃんとお礼するからな。チップで！" }
+      { q: "[happy]悩み聞いてくれたら、ちゃんとお礼するからな。チップで！" }
     ]
   };
 })();

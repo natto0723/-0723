@@ -792,7 +792,28 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .rm-pic.stand img { width: auto; height: 100%; -webkit-mask: none; mask: none; filter: drop-shadow(0 0 22px rgba(200, 80, 255, .55)); }
 .rm-pic.stand.idle img { animation: ajIdle 3.2s ease-in-out infinite; }
 @keyframes ajIdle { 50% { transform: translateY(-6px); } }
-.rm-face { position: absolute; z-index: 3; left: max(12px, calc(50% - min(440px, 47vw) - 10px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(200px, 30vh); height: auto; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); animation: faceIn .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.rm-face { position: absolute; z-index: 1; right: max(10px, 4vw); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); height: min(58vh, 470px); width: auto; max-width: 44vw; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 22px rgba(0, 0, 0, .65)) drop-shadow(0 0 26px rgba(200, 80, 255, .45)); animation: faceIn .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.rm-pic.stand { transition: opacity .5s ease, transform .5s ease; }
+#rmRoom.talking .rm-pic.stand { opacity: 0; transform: translateX(-50%) scale(.97); pointer-events: none; }
+/* 会話コマンド（ポップSF） */
+#rmRoom .nlr-ch { left: max(16px, 6vw); transform: none; width: min(400px, 56vw); gap: 10px; bottom: calc(132px + env(safe-area-inset-bottom, 0px)); counter-reset: cmd; }
+#rmRoom .nlr-ch button { counter-increment: cmd; position: relative; height: 50px; padding: 0 18px 0 58px; text-align: left; border: 0; border-radius: 0; color: #fff; font: 900 16px var(--font-body); letter-spacing: .08em;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  background: linear-gradient(100deg, rgba(255, 70, 210, .95) 0 46px, rgba(22, 8, 44, .94) 46px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 2px rgba(255, 122, 230, .9), inset 0 -10px 18px rgba(95, 243, 255, .12); text-shadow: 0 0 10px rgba(255, 122, 230, .8);
+  animation: cmdIn .38s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * 80ms); transition: transform .14s, filter .14s; }
+#rmRoom .nlr-ch button::before { content: counter(cmd, decimal-leading-zero); position: absolute; left: 0; top: 0; bottom: 0; width: 46px; display: grid; place-items: center; font: 900 15px var(--font-sf); color: #1a0730; text-shadow: none; letter-spacing: 0; }
+#rmRoom .nlr-ch button::after { content: "▶"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 11px; color: #5ff3ff; text-shadow: 0 0 8px #5ff3ff; opacity: .7; transition: right .14s, opacity .14s; }
+#rmRoom .nlr-ch button:hover, #rmRoom .nlr-ch button:focus-visible { transform: translateX(8px); filter: brightness(1.18) drop-shadow(0 0 12px rgba(255, 90, 220, .8)); outline: none; background: linear-gradient(100deg, #5ff3ff 0 46px, rgba(48, 12, 80, .96) 46px); }
+#rmRoom .nlr-ch button:hover::after, #rmRoom .nlr-ch button:focus-visible::after { right: 10px; opacity: 1; }
+#rmRoom .nlr-ch button:active { transform: translateX(4px) scale(.98); }
+#rmRoom .nlr-ch button.sub { background: linear-gradient(100deg, rgba(150, 140, 190, .9) 0 46px, rgba(18, 12, 34, .9) 46px); box-shadow: inset 0 0 0 2px rgba(200, 190, 240, .55); text-shadow: none; color: #d8d0f0; }
+#rmRoom .nlr-ch.rm-gift { left: 50%; transform: translateX(-50%); width: min(560px, 90vw); }
+#rmRoom .nlr-ch.rm-gift button { clip-path: none; padding: 4px; text-align: center; background: #fff; box-shadow: none; border: 2px solid #5ff3ff; border-radius: 12px; height: 84px; }
+#rmRoom .nlr-ch.rm-gift button::before, #rmRoom .nlr-ch.rm-gift button::after { content: none; }
+#rmRoom .nlr-ch.rm-gift button.back { height: 36px; background: rgba(232, 236, 248, .92); color: #3a4060; }
+@keyframes cmdIn { from { opacity: 0; transform: translateX(-40px) skewX(-12deg); } }
+@media (max-width: 700px), (max-height: 600px) { .rm-face { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); height: min(60vh, 300px); } #rmRoom .nlr-ch { bottom: calc(90px + env(safe-area-inset-bottom, 0px)); gap: 6px; } #rmRoom .nlr-ch button { height: 38px; font-size: 13.5px; padding-left: 50px; } #rmRoom .nlr-ch button::before { width: 38px; } }
 @keyframes faceIn { from { opacity: 0; transform: scale(.6) rotate(-8deg); } }
 .rm-top small { display: block; font: 800 11px var(--font-body); color: #ffd23f; margin-top: 2px; text-align: center; }
 .rm-ev { display: block; margin-top: 4px; font: 900 12px var(--font-sf); color: #ffd23f; text-align: center; }
@@ -2245,17 +2266,17 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const rm = { r: null, timer: 0, typing: false, full: () => {}, after: null, endT: 0, last: {}, cur: null };
   const rmPick = (arr, key) => { if (!arr || !arr.length) return ""; let i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && i === rm.last[key]) i = (i + 1) % arr.length; rm.last[key] = i; return arr[i]; };
   function rmFx(html) { const fx = $("rmFx"); fx.innerHTML = html; clearTimeout(rm.fxT); rm.fxT = setTimeout(() => { fx.innerHTML = ""; }, 2300); }
-  function paintRmTop() { if (!rm.r) return; if (rm.r.shared) { $("rmTop").innerHTML = `<b>${escH(rm.r.place || rm.r.name)}</b><span class="rm-ev">今日のお願い ${Math.min(evDone(), EVMAX)} / ${EVMAX}</span>`; return; } $("rmTop").innerHTML = `<b>${escH(rm.r.name)}</b>${heartsHtml(bondGet(rm.r.id).pt)}`; }
+  function paintRmTop() { if (!rm.r) return; if (rm.r.shared) { $("rmTop").innerHTML = `<b>${escH(rm.r.place || rm.r.name)}</b><span class="rm-ev">今日の悩み相談 ${Math.min(evDone(), EVMAX)} / ${EVMAX}</span>`; return; } $("rmTop").innerHTML = `<b>${escH(rm.r.name)}</b>${heartsHtml(bondGet(rm.r.id).pt)}`; }
   /* ── 共有スペースのお願い（小さなイベントとチップの報酬） ── */
   const EV = window.AJITO_EVENTS || null, EVMAX = window.AJITO_EVENT_MAX || 3;
   const evAll = () => store.get("selectearAjitoEv", {});
   const evDone = () => { const v = evAll()[slot] || {}; return v.day === new Date().toDateString() ? v.n || 0 : 0; };
   function evCount() { const a = evAll(), today = new Date().toDateString(), v = a[slot] && a[slot].day === today ? a[slot] : { day: today, n: 0 }; v.n++; a[slot] = v; store.set("selectearAjitoEv", a); paintRmTop(); }
-  function evReward(n) { if (n > 0) { setChips(chips() + n); paintChips(true); se("fanfare"); rmFx(`<div class="lvup">お礼 +${n} CHIP<small>お願いを手伝った</small></div>`); } evCount(); }
+  function evReward(n) { if (n > 0) { setChips(chips() + n); paintChips(true); se("fanfare"); rmFx(`<div class="lvup">お礼 +${n} CHIP<small>悩みを解決した</small></div>`); } evCount(); }
   const rosterName = id => { const r = ROSTER.find(x => x.id === id); return r ? r.name : id; };
   function rmEvent() {
     if (!EV) return rmMenu();
-    if (evDone() >= EVMAX) return rmSeq(["[happy]今日のお願いはもう終わり！ 助かったわ。また明日な"], rmMenu);
+    if (evDone() >= EVMAX) return rmSeq(["[happy]今日の悩みはもう全部聞いてもらった！ 助かったわ。また明日な"], rmMenu);
     const kinds = ["lost", "search"].filter(k => (EV[k] || []).length), kind = kinds[Math.floor(Math.random() * kinds.length)];
     const pickOne = L => { let i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === rm.lastEv) i = (i + 1) % L.length; rm.lastEv = i; return L[i]; };
     if (kind === "lost") {
@@ -2280,7 +2301,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   function rmFaceOf(text) {   // 行頭の [angry] などで表情差分を出す
     const m = /^\[(\w+)\]/.exec(text || ""), F = rm.r && rm.r.faces && (window.AJITO_FACES || {})[rm.r.faces], el = $("rmFace");
-    const src = m && F && F[m[1]]; if (src) { el.hidden = false; el.src = A(src); el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; } else el.hidden = true;
+    const src = F ? (m && F[m[1]]) || (el.hidden ? F.happy : null) : null;   // タグなしの行は直前の顔のまま（最初は笑顔）
+    if (src) { el.hidden = false; el.src = A(src); el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; } else if (!F) el.hidden = true;
     return m ? text.slice(m[0].length) : text;
   }
   function rmLine(text, next, end) {
@@ -2293,7 +2315,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     rm.timer = setInterval(() => { i += 2; tx.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(rm.timer); done(); } }, 30);
     rm.full = () => { clearInterval(rm.timer); tx.textContent = text; done(); };
   }
-  function rmTalkStart() { const r = rm.r; rm.waiting = false; const h = $("rmHint"); if (h) h.remove(); se("decide"); $("rmPic").classList.remove("idle"); if (r.pic) $("rmPicImg").src = A(r.pic); $("rmBox").hidden = false; rmSeq([rmPick(r.greet, "greet")], rmMenu); }
+  function rmTalkStart() { const r = rm.r; rm.waiting = false; const h = $("rmHint"); if (h) h.remove(); se("decide"); $("rmRoom").classList.add("talking"); $("rmBox").hidden = false; rmSeq([rmPick(r.greet, "greet")], rmMenu); }
+  function rmIdle() {   // 会話を終えて、立ち絵（タップで話しかける）に戻る
+    const r = rm.r; rm.waiting = true; $("rmRoom").classList.remove("talking"); $("rmBox").hidden = true; $("rmFace").hidden = true; $("rmCh").hidden = true;
+    $("rmPic").classList.add("idle"); if (!$("rmHint")) $("rmRoom").insertAdjacentHTML("beforeend", `<div class="rm-hint" id="rmHint">${escH(r.name)}をタップして話しかける</div>`);
+  }
+  function rmBye() { const r = rm.r; rmSeq([rmPick(r.bye || ["[happy]おう、またな"], "bye")], () => setTimeout(rmIdle, 500)); }
   function rmTap() { if (rm.waiting) return rmTalkStart(); if (!$("rmCh").hidden) return; if (rm.typing) return rm.full(); const f = rm.after; if (f) { rm.after = null; se("tap"); f(); } }
   function rmSeq(lines, done) { const q = lines.filter(Boolean); if (!q.length) return done && done(); const step = () => { const t = q.shift(); if (q.length) rmLine(t, step); else rmLine(t, null, done); }; step(); }
   function rmChoices(list, cls) {
@@ -2301,7 +2328,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ch.innerHTML = list.map((c, i) => `<button type="button" data-c="${i}" class="${c.sub ? "sub" : ""}${c.cls ? " " + c.cls : ""}" style="--i:${i}">${c.html || escH(c.t)}</button>`).join("");
     ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; rm.cur = null; list[+b.dataset.c].f(); });
   }
-  function rmMenu() { if (rm.r && rm.r.shared) return rmChoices([{ t: "💬 話す", f: rmTalk }, { t: `📦 お願いを聞く（${Math.max(0, EVMAX - evDone())}）`, f: rmEvent }, { t: rm.r.leave || "もどる", sub: true, f: rmClose }]);
+  function rmMenu() { if (rm.r && rm.r.shared) return rmChoices([{ t: "お話しよう", f: rmTalk }, { t: `悩み聞くよ（あと${Math.max(0, EVMAX - evDone())}回）`, f: rmEvent }, { t: "また後でね", sub: true, f: rmBye }]);
     rmChoices([{ t: "💬 話す", f: rmTalk }, { t: "🎁 プレゼント", f: rmGift }, { t: (rm.r && rm.r.leave) || "部屋を出る", sub: true, f: rmClose }]); }
   // レベルが上がったときの演出とセリフ
   function rmLvUp(lv, then) {
@@ -2344,7 +2371,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (rm.waiting) { $("rmRoom").insertAdjacentHTML("beforeend", `<div class="rm-hint" id="rmHint">${escH(r.name)}をタップして話しかける</div>`); return; }
     setTimeout(() => rmSeq([rmPick(r.greet, "greet")], rmMenu), 350);
   }
-  function rmClose(quiet) { clearInterval(rm.timer); clearTimeout(rm.endT); rm.after = null; rm.typing = false; $("rmRoom").hidden = true; $("rmCh").hidden = true; $("rmCh").innerHTML = ""; rm.waiting = false; $("rmBox").hidden = false; $("rmFace").hidden = true; { const h = $("rmHint"); if (h) h.remove(); } if (!quiet) se("tap"); paintAjito(); }
+  function rmClose(quiet) { clearInterval(rm.timer); clearTimeout(rm.endT); rm.after = null; rm.typing = false; $("rmRoom").hidden = true; $("rmCh").hidden = true; $("rmCh").innerHTML = ""; rm.waiting = false; $("rmBox").hidden = false; $("rmFace").hidden = true; $("rmRoom").classList.remove("talking"); { const h = $("rmHint"); if (h) h.remove(); } if (!quiet) se("tap"); paintAjito(); }
   $("rmBox").addEventListener("click", rmTap);
   $("rmPic").addEventListener("click", () => rmTap());
   $("rmBack").addEventListener("click", () => rmClose());
