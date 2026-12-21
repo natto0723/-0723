@@ -2019,7 +2019,9 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 .custom .skpick u { text-decoration: none; font: 700 10px var(--font-body); padding: 1px 6px; border-radius: 3px; border: 1px solid #ffcf3a; color: #ffcf3a; } .custom .skpick button:has(u:not(:empty)) u { white-space: nowrap; }
 .custom .skreset { margin: 0 0 10px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; background: rgba(0, 0, 0, .3); color: #ddd; font: 700 12px var(--font-body); cursor: pointer; }
 .custom .ceq h3 .eqclr { margin-left: auto; padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px; background: rgba(0, 0, 0, .3); color: #ddd; font: 700 11px var(--font-body); cursor: pointer; }
-.custom .eqslots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.custom .eqslots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 6px; }
+.custom .cart2 { --sc: #ff3fa4; } .custom .eqslot.art { align-items: flex-start; } .custom .eqslot.art b { white-space: normal; } .custom .eqslot.art .flav { color: #ff9fd2; font-style: italic; margin-top: 2px; } .custom .eqslot.art:not(.on) { opacity: .75; }
+.custom .clook small { width: 100%; font: 700 10px var(--font-body); color: #9fe9ff; letter-spacing: .1em; } .custom .clook .caup { display: inline-flex; align-items: center; padding: 4px 10px; border: 1px dashed #3fe0ff; border-radius: 6px; font: 700 11px var(--font-body); color: #3fe0ff; cursor: pointer; }
 .custom .eqslot, .custom .eqpick button { position: relative; display: flex; gap: 8px; align-items: center; padding: 8px 10px; text-align: left; border: 1.5px solid var(--rc); border-radius: 8px; background: linear-gradient(135deg, color-mix(in srgb, var(--rc) 16%, transparent), rgba(6, 8, 16, .85)); color: #fff; cursor: pointer; min-width: 0; }
 .custom .eqslot:not(.on) { border-style: dashed; }
 .custom .eqslot.open { box-shadow: 0 0 0 2px #fff, 0 0 16px var(--rc); }
@@ -2041,7 +2043,7 @@ body.wide.hasboss .top { max-width: calc(50vw - min(22vw, 340px) - 18px); paddin
 .custom .cartw { position: sticky; top: 0; display: grid; gap: 8px; }
 .custom .cartw .cart { position: static; }
 .custom .cart.stand { background-size: contain; background-position: center bottom; background-repeat: no-repeat; background-color: rgba(10, 4, 22, .85); }
-.custom .clook { display: flex; gap: 6px; justify-content: center; }
+.custom .clook { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .custom .clook button { padding: 5px 12px; border: 1.5px solid rgba(63, 224, 255, .45); border-radius: 4px; background: rgba(63, 224, 255, .08); color: #cfefff; font: 800 12px var(--font-body); transform: skewX(-10deg); cursor: pointer; }
 .custom .clook button[aria-pressed="true"] { border-color: #fff; background: rgba(63, 224, 255, .3); color: #fff; box-shadow: 0 0 10px #3fe0ff; }
 @media (max-width: 720px) { .custom .cartw { position: static; max-width: 200px; } }
@@ -2357,7 +2359,13 @@ const CARD_ART = { kazano: "img/pack/pc_kazano.webp", ohashi: "img/pack/pc_ohash
 const artNew = () => { try { return localStorage.getItem("selectearArtNew") === "1"; } catch { return false; } };
 // 夜行（響鬼たち）の絵は img/hb/ のカード絵を使う（img/f_〜 は無い）。_a は覚醒後
 const HB_ART = Object.fromEntries(["hibiki", "iroha", "kind", "miyu", "watage"].flatMap(k => [[k, `img/hb/card_${k}.webp`], [k + "_a", `img/hb/card_${k}_awk.webp`]]));
-const img = id => (artNew() && CARD_ART[id]) || HB_ART[id] || `img/f_${id}.webp`;
+/* カードイラストの変更（CUSTOM）：selectearCardArt = { id: "std" | "new" | "mem" | "back" | "up" }。"up" は読み込んだ画像（この端末だけ） */
+const CA_KEY = "selectearCardArt", CA_UP = "selectearCardArtUp";
+const caLoad = k => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch { return {}; } };
+const CA_MEM = { chou: "img/f_chou_memory.webp", ohashi: "img/f_ohashi_memory.webp", hirabayashi: "img/f_hirabayashi_memory.webp" };
+const caOpts = id => [["std", "標準", `img/f_${id}.webp`], CARD_ART[id] && ["new", "新カード絵", CARD_ART[id]], CA_MEM[id] && ["mem", "メモリー", CA_MEM[id]], id === "kazano" && ["back", "後ろ姿", "img/extra/back_kazano.webp"], caLoad(CA_UP)[id] && ["up", "読み込んだ画像", caLoad(CA_UP)[id]]].filter(Boolean);
+let CA_CACHE = null; const caPick = id => { if (!CA_CACHE) { const c = caLoad(CA_KEY), u = caLoad(CA_UP); CA_CACHE = {}; for (const [k, v] of Object.entries(c)) { const o = caOpts(k).find(x => x[0] === v); if (o) CA_CACHE[k] = o[2]; } void u; } return CA_CACHE[id]; };
+const img = id => caPick(id) || (artNew() && CARD_ART[id]) || HB_ART[id] || `img/f_${id}.webp`;
 // キャラの4分類（ファイターズ／コラボ／メモリー／ボス）：一覧を見やすく、探しやすくする
 const FG_COLLAB = new Set(["sid", "shadow", "alpha", "beta", "chiikawa", "usagi", "hachiware", "dora", "nobita", "shizuka", "gian", "suneo"]);
 const FG_BOSS = new Set(["kuroichigo", "null", "pandaron", "wither", "wizr", "chappy", "chou_m", "ohashi_m", "hirabayashi_m", "hibiki", "hibiki_a"]);
@@ -2618,7 +2626,14 @@ const card = cid => ({ uid: "k" + (S.seq++), cid });
 
 /* ---------- CUSTOM: equipment (3 slots per member: 武器 / 防具 / アクセ). Developer build: everything is unlocked.
    Effects are applied to your side at the start of a battle. Saved per member in localStorage "selectearEquip". ---------- */
-const EQ_SLOTS = [["w", "武器"], ["a", "防具"], ["x", "アクセ"]];
+const EQ_SLOTS = [["e", "装備"]];   // 装備は1枠（武器・防具・アクセの中から1つ）。古い3枠のデータは最初の1つを使う
+const eqPick1 = v => { v = v || {}; for (const k of ["e", "w", "a", "x"]) if (EQUIP[v[k]]) return v[k]; return null; };
+/* アーティファクト：キャラ専用。能力の底上げ（1人1つ） */
+const ARTIF = {
+  lookism: { who: "nishida", n: "Lookism -ルッキズム-", r: "X", t: "〈ルッキズムルーレット〉が牛田・鹿島・諸岡・山中に当たるとダメージ+3。西田の攻撃はすべて装甲を貫通。ルーレットで5以上当てると、1/2で相手は帰宅する",
+    flav: "見た目で人を測るほど、この力は強くなる", look: ["ushida", "kashima", "morooka", "yamanaka"] }
+};
+const artOf = (id, v) => { const a = (v || eqLoad()[id] || {}).art; return ARTIF[a] && ARTIF[a].who === id ? a : null; };
 const EQUIP = {
   w_knuckle: { s: "w", n: "ナックルダスター", r: "R", e: { pow: 1, hp: -1 }, t: "パワー+1・最大HP-1" },
   w_pipe: { s: "w", n: "鉄パイプ", r: "SR", e: { pow: 1 }, t: "パワー+1（与えるダメージ+1）" },
@@ -2636,13 +2651,14 @@ const EQUIP = {
 const EQ_KEY = "selectearEquip";
 function eqLoad() { try { return JSON.parse(localStorage.getItem(EQ_KEY)) || {}; } catch { return {}; } }
 function eqSave(v) { try { localStorage.setItem(EQ_KEY, JSON.stringify(v)); } catch {} }
-const eqOf = id => { const v = eqLoad()[id] || {}; return EQ_SLOTS.map(([k]) => EQUIP[v[k]] ? v[k] : null); };
+const eqOf = id => [eqPick1(eqLoad()[id])];
 function eqTotal(id) { const t = { hp: 0, pow: 0, armor: 0, ana: 0, evade: 0, money: 0, hand: 0 }; for (const e of eqOf(id)) if (e) for (const [k, n] of Object.entries(EQUIP[e].e)) t[k] += n; return t; }
 function eqSumText(t) { const o = []; if (t.hp) o.push(`最大HP${t.hp > 0 ? "+" : ""}${t.hp}`); if (t.pow) o.push(`パワー+${t.pow}`); if (t.armor) o.push(`装甲${t.armor}`); if (t.ana) o.push(`分析${t.ana}`); if (t.evade) o.push("回避"); if (t.money) o.push(`◆+${t.money}`); if (t.hand) o.push(`手札+${t.hand}`); return o.join("・"); }
 function applyEquip() {   // your side only, once at the start of a battle（オンライン対戦は両方の側に、それぞれのCUSTOMで）
   for (const sn of NET.on ? [0, 1] : [0]) { const sd = S.sides[sn], src = NET.on ? NET.eq[sn] || {} : null;
   for (const c of members(sn)) {
-    const ids = (src ? EQ_SLOTS.map(([k]) => { const v = (src[c.id] || {})[k]; return EQUIP[v] ? v : null; }) : eqOf(c.id)).filter(Boolean); if (!ids.length) continue;
+    const art = artOf(c.id, src ? src[c.id] || {} : null); if (art) { c.artf = art; log(`${nm(c)}のアーティファクト：${ARTIF[art].n}`, sn === 0 ? "a" : "e"); }
+    const ids = (src ? [eqPick1(src[c.id])] : eqOf(c.id)).filter(Boolean); if (!ids.length) continue;
     const t = { hp: 0, pow: 0, armor: 0, ana: 0, evade: 0, money: 0, hand: 0 }; for (const e of ids) for (const [k, n] of Object.entries(EQUIP[e].e)) t[k] += n;
     if (t.hp) { c.max = Math.max(1, c.max + t.hp); c.maxBase = Math.max(1, (c.maxBase || c.max) + t.hp); c.hp = c.max; }
     c.eqT = t; c.s.pow += t.pow; c.s.armor = Math.min(ARMOR_MAX, c.s.armor + t.armor); c.s.ana += t.ana; if (t.evade) c.s.evade = 1;
@@ -2839,7 +2855,7 @@ function damage(src, tgt, amount, opt = {}) {   // opt.via goes through to hurt(
   }
   if (src && tgt.side !== src.side && amount > 0 && kuroSide(src.side) && kpOf(src.side) > 0) amount = Math.round(amount * (1 + kpOf(src.side) / 100));   // 黒苺のいるグループ：共有パーセントを上乗せ
   if (src && src.side !== tgt.side) {
-    if (src.shadowMode || src.id === "pandaron") opt = { ...opt, pierce: true };   // SHADOW MODE / ぱんだろん［貫通］: 防御突破
+    if (src.shadowMode || src.id === "pandaron" || src.artf === "lookism") opt = { ...opt, pierce: true };   // Lookism：西田の攻撃は装甲を貫通   // SHADOW MODE / ぱんだろん［貫通］: 防御突破
     if (isKage(tgt)) gauge(tgt, 1);                       // 狙われた → ゲージ
     if (tgt.id === "sid" && opt.single && RNG() < 1 / 6) { fx("word", { u: tgt.uid, t: "モブなので見逃された", c: "#c9c6d6" }); log(`${nm(tgt)}はモブなので見逃された`); return 0; }
     if (tgt.s.bunshin) { tgt.s.bunshin = 0; fx("word", { u: tgt.uid, t: "影の分身", c: "#b05cff" }); log(`${nm(tgt)}の分身が受けた`); return 0; }
@@ -3388,7 +3404,10 @@ const SKILL = {
   "reiji:0": (c, t) => { fx("word", { u: c.uid, t: "致し方ない…", c: "#c9c6d6" }); addStatus(t, "restrain", c, { n: 1 }); },
   "reiji:1": (c, t) => { t.s.neko = 1; t.s.nekoSum = 0; fx("st", { u: t.uid, t: "ネコ（被弾→回復）", c: "#ff8ac8", snd: "buff" }); log(`${nm(t)}はこのラウンド、受けたダメージをラウンドの終わりに回復する`); },
   "nishida:0": (c, t) => { t.s.cover = { by: c.uid, r: 1 }; fx("st", { u: t.uid, t: "タイミー", c: "#3fb6ff" }); if (c.s.debt) { c.s.debt = 0; fx("snd", { s: "coins" }); fx("word", { u: c.uid, t: "借金返済", c: "#ffe45c" }); } c.s.restrain = Math.max(c.s.restrain, 1); },
-  "nishida:1": c => { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) return; const t = pick(es); fx("roul", { t: "ルッキズムルーレット", opts: es.map(nm), res: es.indexOf(t), so: true }); O({ type: "fx", fx: "lookism", uid: c.uid, to: t.uid, text: CH[t.id].rank }); damage(c, t, RANKDMG[CH[t.id].rank]); },
+  "nishida:1": c => { const es = aliveOf(foe(c.side)).filter(targetable); if (!es.length) return; const t = pick(es); fx("roul", { t: "ルッキズムルーレット", opts: es.map(nm), res: es.indexOf(t), so: true }); O({ type: "fx", fx: "lookism", uid: c.uid, to: t.uid, text: CH[t.id].rank }); const lk = c.artf === "lookism" && !c.abOff ? ARTIF.lookism : null, plus = lk && lk.look.includes(t.id) ? 3 : 0;
+    if (plus) fx("word", { u: t.uid, t: "Lookism +3", c: "#ff3fa4", so: true });
+    const dealt = damage(c, t, RANKDMG[CH[t.id].rank] + plus);
+    if (lk && dealt >= 5 && alive(t) && t.s.home <= 0 && RNG() < .5) { t.s.home = 1; fx("word", { u: t.uid, t: "ノックバック→帰宅", c: "#ff3fa4", so: true }); log(`Lookism：${nm(t)}はノックバックで帰宅した`, c.side === 0 ? "a" : "e"); } },
   "utsugi:0": (c, t) => damage(c, t, 2, { single: true }),
   "utsugi:1": (c, t) => { t.s.poison = 0; t.s.restrain = 0; t.s.sleep = false; O({ type: "fx", fx: "cleanse", uid: t.uid }); fx("snd", { s: "cleanse", so: true }); fx("word", { u: t.uid, t: "スッキリ", c: "#5dff9a" }); },
   "kashima:0": (c, t) => { fx("snd", { s: "hitL" }); damage(c, t, Math.ceil(c.hp / 3), { single: true }); },
@@ -5851,7 +5870,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 182, HOLD_EVERY = 3;
+const BUILD = 183, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -8006,7 +8025,7 @@ const EQ_SVG = {
   x: '<path d="M12 7a6 6 0 110 12 6 6 0 010-12zm0 2.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM9 2h6l-1.5 4h-3z"/>'
 };
 const eqIcon = (slot, r) => `<i class="eqi" style="--rc:${r ? EQ_RC[r] : "rgba(255,255,255,.35)"}"><svg viewBox="0 0 24 24">${EQ_SVG[slot]}</svg></i>`;
-const LOOKS = { kazano: [["カード", null], ["立ち絵", "img/stand_kazano.webp"], ["後ろ姿", "img/extra/back_kazano.webp"]] };
+
 let cuLook = 0, cuSwap = null, cuMem = false, cuTap = { n: 0, t: 0 };
 function openCustom(sel, pick) {
   bootCover(false); applyOverrides(false); applySkillSets();
@@ -8014,21 +8033,24 @@ function openCustom(sel, pick) {
   let el = $("custom"); if (!el) { el = document.createElement("div"); el.id = "custom"; el.className = "custom"; document.body.append(el); }
   const ids = cuMem ? MEM_CU : (() => { const all = IDS.filter(id => CH[id].rank), o = all.filter(ownsId); return o.length ? o : all; })(), cur = sel && ids.includes(sel) ? sel : ids[0], d = CH[cur], SL = SKSETS[cur] || d.sk;
   const abK = d.ab ? { start: "ターン開始時", passive: "常時", choose: "選んで発動" }[d.ab.k] || "" : "";
-  const cImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp" })[id] || CARD_ART[id] || img(id);   // カスタムは新カード絵
+  const cImg = id => ({ chou_m: "img/f_chou_memory.webp", ohashi_m: "img/f_ohashi_memory.webp", hirabayashi_m: "img/f_hirabayashi_memory.webp" })[id] || caPick(id) || CARD_ART[id] || img(id);   // カスタムは新カード絵
   const eq = eqOf(cur), tot = eqTotal(cur), sum = eqSumText(tot), hpNow = Math.max(1, d.hp + tot.hp);
   const slots = EQ_SLOTS.map(([k, l], i) => { const e = eq[i] && EQUIP[eq[i]];
-    return `<button type="button" class="eqslot${pick === k ? " open" : ""}${e ? " on" : ""}" data-slot="${k}" style="--rc:${e ? EQ_RC[e.r] : "rgba(63,224,255,.4)"}">${eqIcon(k, e && e.r)}<span><small>${l}</small><b>${e ? esc(e.n) : "なし"}</b>${e ? `<em>${esc(e.t)}</em>` : "<em>タップで装備</em>"}</span>${e ? `<u>${e.r}</u>` : ""}</button>`; }).join("");
-  const picker = pick ? `<div class="eqpick">${Object.entries(EQUIP).filter(([, e]) => e.s === pick).map(([id, e]) =>
+    return `<button type="button" class="eqslot${pick === k ? " open" : ""}${e ? " on" : ""}" data-slot="${k}" style="--rc:${e ? EQ_RC[e.r] : "rgba(63,224,255,.4)"}">${eqIcon(e ? e.s : "w", e && e.r)}<span><small>${l}</small><b>${e ? esc(e.n) : "なし"}</b>${e ? `<em>${esc(e.t)}</em>` : "<em>タップで装備</em>"}</span>${e ? `<u>${e.r}</u>` : ""}</button>`; }).join("");
+  const picker = pick ? `<div class="eqpick">${Object.entries(EQUIP).filter(([, e]) => pick === "e" || e.s === pick).map(([id, e]) =>
       `<button type="button" data-eq="${id}" aria-pressed="${eq.includes(id)}" style="--rc:${EQ_RC[e.r]}">${eqIcon(e.s, e.r)}<span><b>${esc(e.n)}</b><em>${esc(e.t)}</em></span><u>${e.r}</u></button>`).join("")}
       <button type="button" class="eqoff" data-eq="">外す</button></div>` : "";
-  const cnt = id => eqOf(id).filter(Boolean).length;
+  const cnt = id => eqOf(id).filter(Boolean).length + (artOf(id) ? 1 : 0);
+  const arts = Object.entries(ARTIF).filter(([, a]) => a.who === cur), artNow = artOf(cur);
+  const artSec = cuMem ? "" : `<section class="ceq cart2"><h3><i>ARTIFACT</i>アーティファクト<small>能力の底上げ ・ キャラ専用</small></h3>
+        ${arts.length ? `<div class="eqslots">${arts.map(([k, a]) => `<button type="button" class="eqslot art${artNow === k ? " on" : ""}" data-art="${k}" style="--rc:#ff3fa4"><i class="eqi" style="--rc:#ff3fa4"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7.5L12 17l-6.5 4.5 2-7.5L2 9.5 9 9z"/></svg></i><span><small>${artNow === k ? "装着中 ・ タップで外す" : "タップで装着"}</small><b>${esc(a.n)}</b><em>${esc(a.t)}</em><em class="flav">${esc(a.flav)}</em></span><u>${a.r}</u></button>`).join("")}</div>` : '<p class="eqsum">このキャラのアーティファクトはまだありません</p>'}</section>`;
   el.innerHTML = `<header><span class="cbl"><button type="button" class="cback" id="cuBack">◀ 戻る</button>${cuMem ? '<button type="button" class="cuback2" id="cuNormal">通常へ ▶</button>' : ""}</span><h1${cuMem ? ' class="mem"' : ""}><span>${cuMem ? "MEMORY CUSTOM" : "CUSTOM"}</span><small>${cuMem ? "メモリーファイターズのスキル" : "キャラの装備・アビリティ・スキル"}</small></h1><i></i></header>
     <div class="cbody"><nav class="clist">${(cuMem ? fSplit(ids).flatMap(([, en, jp, L]) => [`<small class="cgrp">${en}<b>${jp}</b></small>`, ...L]) : ids).map(id => id.startsWith("<") ? id : `<button type="button" data-cu="${id}" aria-pressed="${id === cur}"><img src="${cImg(id)}" alt=""><span>${esc(CH[id].short || CH[id].name)}</span><em>${CH[id].rank || "M"}</em>${cnt(id) ? `<s>装備${cnt(id)}</s>` : ""}</button>`).join("")}</nav>
-    <article class="cdet"><div class="cartw">${(() => { const L = LOOKS[cur], i = L ? Math.min(cuLook, L.length - 1) : 0, u = L && L[i][1];
-      return `<div class="cart${u ? " stand" : ""}" style="background-image:url(${u || cImg(cur)})"></div>${L ? `<div class="clook">${L.map(([l], j) => `<button type="button" data-look="${j}" aria-pressed="${j === i}">${l}</button>`).join("")}</div>` : ""}`; })()}</div><div class="cinfo">
+    <article class="cdet"><div class="cartw">${(() => { const O = cuMem ? [] : caOpts(cur), sel = caLoad(CA_KEY)[cur] || (CARD_ART[cur] ? "new" : "std"), on = O.some(o => o[0] === sel) ? sel : "std";
+      return `<div class="cart" style="background-image:url(${cImg(cur)})"></div>${cuMem ? "" : `<div class="clook"><small>カードイラスト</small>${O.map(([k, l]) => `<button type="button" data-ca="${k}" aria-pressed="${k === on}">${l}</button>`).join("")}<label class="caup">画像を読み込む<input type="file" accept="image/*" id="caFile" hidden></label></div>`}`; })()}</div><div class="cinfo">
       <div class="cname"><em>${cuMem ? "MEMORY ・ " : ""}RANK ${d.rank || "S"}</em><h2>${esc(d.name)}</h2><span>HP ${hpNow}${tot.hp ? `<small>（${d.hp}${tot.hp > 0 ? "+" : ""}${tot.hp}）</small>` : ""}</span></div>
       ${cuMem ? "" : `<section class="ceq"><h3><i>EQUIPMENT</i>装備<small>バトル開始時に反映 ・ 開発中は全部使える</small>${eq.some(Boolean) ? '<button type="button" class="eqclr" id="eqClr">全部外す</button>' : ""}</h3>
-        <div class="eqslots">${slots}</div>${picker}<p class="eqsum">${sum ? "合計：" + esc(sum) : "まだ何も装備していません"}</p></section>`}
+        <div class="eqslots">${slots}</div>${picker}<p class="eqsum">${sum ? "合計：" + esc(sum) : "まだ何も装備していません"}</p></section>${artSec}`}
       ${d.ab ? `<section class="cab"><h3><i>ABILITY</i>アビリティ<b>${esc(d.ab.n)}</b>${abK ? `<small>${abK}</small>` : ""}</h3><p>${rich(d.ab.t)}</p></section>` : `<section class="cab"><h3><i>MEMORY</i>メモリーの追加skill</h3><p>${esc(CH[cur.replace(/_m$/, "")].name)}の本来のability・skill（通常カスタムで変更）に、この2つが加わります</p></section>`}
       ${SL.map((k, i) => `<section class="csk${cuSwap === i ? " open" : ""}"><h3><i>SKILL ${i + 1}</i>${k.c === "auto" ? '<span class="auto">自動</span>' : costTag(k.c)}<b>${esc(k.n)}</b>${k.user ? '<span class="skalt mine">自作</span>' : k.alt ? '<span class="skalt">入れ替え中</span>' : ""}${k.c === "auto" ? '<small class="sklock">固定</small>' : (d.alts || USKO.length) ? `<button type="button" class="skswap" data-sw="${i}">${cuSwap === i ? "閉じる" : "⇄ 入れ替え"}</button>` : ""}</h3><p>${rich(k.t)}</p></section>${cuSwap === i ? `<div class="skpick">${skPool(cur).filter(x => x.c !== "auto" && !SL.some(y => y.k === x.k)).map(x => `<button type="button" data-skp="${x.k}"><span class="skc">${costTag(x.c)}</span><span><b>${esc(x.n)}</b><em>${rich(x.t)}</em></span><u${x.user ? ' class="mine"' : ""}>${x.user ? "自作" : x.alt ? "候補" : "初期"}</u></button>`).join("")}</div>` : ""}`).join("")}
       ${d.base && SL.some((x, i) => d.base[i] && x.k !== d.base[i].k) ? '<button type="button" class="skreset" id="skReset">初期スキルに戻す</button>' : ""}
@@ -8046,13 +8068,21 @@ function openCustom(sel, pick) {
     skSetSave(all); applySkillSets(); sfx("decide"); cuSwap = null; keep(() => openCustom(cur, pick));
   });
   { const r = $("skReset"); if (r) r.onclick = () => { const all = skSetLoad(); delete all[cur]; skSetSave(all); applySkillSets(); sfx("click"); cuSwap = null; keep(() => openCustom(cur, pick)); }; }
-  el.querySelectorAll("[data-look]").forEach(b => b.onclick = () => { sfx("menu"); cuLook = +b.dataset.look; keep(() => openCustom(cur, pick)); });
+  el.querySelectorAll("[data-ca]").forEach(b => b.onclick = () => { const c = caLoad(CA_KEY); c[cur] = b.dataset.ca; try { localStorage.setItem(CA_KEY, JSON.stringify(c)); } catch {} CA_CACHE = null; sfx("decide"); keep(() => openCustom(cur, pick)); });
+  { const f = $("caFile"); if (f) f.onchange = () => { const file = f.files && f.files[0]; if (!file) return; const im = new Image(), url = URL.createObjectURL(file);
+    im.onload = () => { const W = 420, H = 588, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+      cv.getContext("2d").drawImage(im, (W - w) / 2, (H - h) * .2, w, h); URL.revokeObjectURL(url); let d = cv.toDataURL("image/webp", .82); if (!d.startsWith("data:image/webp")) d = cv.toDataURL("image/jpeg", .82);
+      const u = caLoad(CA_UP), c = caLoad(CA_KEY); u[cur] = d; c[cur] = "up";
+      try { localStorage.setItem(CA_UP, JSON.stringify(u)); localStorage.setItem(CA_KEY, JSON.stringify(c)); } catch { sfx("defeat"); alert("画像が大きすぎて保存できませんでした"); return; }
+      CA_CACHE = null; sfx("decide"); keep(() => openCustom(cur, pick)); };
+    im.onerror = () => { URL.revokeObjectURL(url); sfx("defeat"); }; im.src = url; }; }
+  el.querySelectorAll("[data-art]").forEach(b => b.onclick = () => { const all = eqLoad(), v = all[cur] || {}; if (v.art === b.dataset.art) delete v.art; else v.art = b.dataset.art; all[cur] = v; eqSave(all); sfx(v.art ? "decide" : "click"); keep(() => openCustom(cur, null)); });
   el.querySelectorAll("[data-slot]").forEach(b => b.onclick = () => { sfx("menu"); keep(() => openCustom(cur, pick === b.dataset.slot ? null : b.dataset.slot)); });
   el.querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
-    const all = eqLoad(), v = all[cur] || {}; if (b.dataset.eq) v[pick] = b.dataset.eq; else delete v[pick];
+    const all = eqLoad(), v = all[cur] || {}; delete v.w; delete v.a; delete v.x; if (b.dataset.eq) v[pick] = b.dataset.eq; else delete v[pick];
     all[cur] = v; eqSave(all); sfx(b.dataset.eq ? "decide" : "click"); keep(() => openCustom(cur, null));
   });
-  const clr = $("eqClr"); if (clr) clr.onclick = () => { const all = eqLoad(); delete all[cur]; eqSave(all); sfx("click"); keep(() => openCustom(cur, null)); };
+  const clr = $("eqClr"); if (clr) clr.onclick = () => { const all = eqLoad(), a = (all[cur] || {}).art; if (a) all[cur] = { art: a }; else delete all[cur]; eqSave(all); sfx("click"); keep(() => openCustom(cur, null)); };
   { const nb = $("cuNormal"); if (nb) nb.onclick = () => { sfx("click"); cuMem = false; cuSwap = null; openCustom("kazano"); }; }
   $("cuBack").onclick = () => { sfx("click"); goTitle(); };
 }

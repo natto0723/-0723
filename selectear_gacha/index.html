@@ -1917,7 +1917,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   /* ログイン番号（セーブデータ）：000 きりたん／001 開発者共有データ（どの端末でも同じ）／002 かず／003 ふぎお／004 自由に命名／005 プレイヤーデータ
      この端末で初めて開いたときは、最初にログイン番号の入力画面（#lgGate）を出す
      中身はCUSTOM（スキル構成と装備）。005 では開発者・イベントの裏コード・5回タップを出さない（実際のプレイヤーと同じ見え方） */
-  const SLOT_KEYS = ["selectearSkillSet", "selectearEquip"], SLOTS = ["000", "001", "002", "003", "004", "005"];
+  const SLOT_KEYS = ["selectearSkillSet", "selectearEquip", "selectearCardArt"], SLOTS = ["000", "001", "002", "003", "004", "005"];
   const SLOT_FIX = { "000": "きりたん", "001": "開発者共有データ", "002": "かず", "003": "ふぎお", "005": "プレイヤーデータ" };
   const firstLogin = !SLOTS.includes(store.get("selectearSlot", ""));   // この端末で初めて開いた（番号の記録が無い）
   let slot = SLOTS.includes(store.get("selectearSlot", "")) ? store.get("selectearSlot", "") : "001";
