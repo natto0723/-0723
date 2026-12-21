@@ -1820,7 +1820,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   let netUnsubAll = () => {};
   function closeBattle() { try { netUnsubAll(); } catch {} if (bgmShared) { bgmShared = false; BGM.pause(); BGM.loop = true; BGM.src = A(trackOf(gb.track)[2]); bgmVol(); } const L = $("battleLayer"); L.hidden = true; document.body.classList.remove("inbattle"); $("battleFrame").src = "about:blank"; inBattle = false; $("ghud").hidden = false; show(backTo); bgmPlay(); }
-  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; if (!bgmShared) BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && (k.startsWith("req:") || k.startsWith("prop:"))) reqBridge(e.data); if (k === "dl:save") dlBridge(e.data); });
+  addEventListener("message", e => { if (!e.data) return; if (e.data.selectear === "battleBack") closeBattle(); if (e.data.selectear === "battleHome") { closeBattle(); show("holo"); } if (e.data.selectear === "bgm") { inBattle = true; if (!bgmShared) BGM.pause(); } if (e.data.selectear === "devMusicOff") { inBattle = false; bgmPlay(); } if (e.data.selectear === "ready") $("battleLayer").classList.remove("wait"); const k = e.data.selectear; if (typeof k === "string" && (k.startsWith("req:") || k.startsWith("prop:"))) reqBridge(e.data); if (k === "mem:sub" || k === "mem:set") memBridge(e.data); if (k === "dl:save") dlBridge(e.data); });
   /* 依頼：開発者モードの依頼を共有データベースに置く（Claude が直接読める） */
   const RQ = { db: null, ready: false, items: [], props: [], want: false, unsub: null };
   function rqPost() { const f = $("battleFrame"); if (!RQ.want || !f || !f.contentWindow) return; try { f.contentWindow.postMessage({ selectear: "req:data", online: !!RQ.db, items: RQ.items }, "*"); f.contentWindow.postMessage({ selectear: "prop:data", online: !!RQ.db, items: RQ.props }, "*"); } catch {} }
@@ -1843,6 +1843,23 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
         }, () => {});
       } catch { RQ.db = null; rqPost(); }
     })();
+  }
+  /* 記憶：人物ごとの情報（共有データ memories/<id>） */
+  const MM = { db: null, ready: false, items: {}, want: false };
+  function mmPost() { const f = $("battleFrame"); if (!MM.want || !f || !f.contentWindow) return; try { f.contentWindow.postMessage({ selectear: "mem:data", online: !!MM.db, items: MM.items }, "*"); } catch {} }
+  const MM_KEYS = ["age", "bday", "height", "first", "like", "dislike", "persona", "tone", "story", "rel", "note"];
+  async function memBridge(d) {
+    if (d.selectear === "mem:sub") {
+      MM.want = true; if (MM.ready) return mmPost(); MM.ready = true;
+      try { const c = window.claude; MM.db = c && c.use ? await c.use("db") : null; } catch { MM.db = null; }
+      if (!MM.db) return mmPost();
+      try { MM.db.collection("memories").onSnapshot(snap => { const o = {}; snap.docs.forEach(x => { const v = x.data() || {}, r = { at: +v.at || 0 }; MM_KEYS.forEach(k => { if (typeof v[k] === "string") r[k] = v[k]; }); o[x.id] = r; }); MM.items = o; mmPost(); }, () => { MM.db = null; mmPost(); }); } catch { MM.db = null; mmPost(); }
+      return;
+    }
+    if (d.selectear === "mem:set" && MM.db && /^[a-z0-9_]{1,40}$/.test(String(d.id || ""))) {
+      const r = { at: Date.now() }; MM_KEYS.forEach(k => { const v = d.data && d.data[k]; if (typeof v === "string" && v.trim()) r[k] = v.slice(0, 2000); });
+      try { await MM.db.doc("memories/" + d.id).set(r); } catch (err) { console.warn("記憶の保存に失敗", err); }
+    }
   }
   /* 開発データの書き出し：ファイル保存は親ページ（ダウンロードの許可）から */
   async function dlBridge(d) {

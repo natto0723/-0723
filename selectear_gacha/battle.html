@@ -509,6 +509,15 @@ body:has(#devset:not([hidden])) #bgmBtn, body:has(#devset:not([hidden])) #stPop 
 body:has(.sheetv) #hud, body:has(.sheetv) .hud { display: none !important; }
 .devset .sheetv { position: fixed; inset: 0; z-index: 400; background: rgba(6, 4, 12, .96); display: flex; flex-direction: column; } .devset .sheetv .sv-h { display: flex; gap: 8px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left)); } .devset .sheetv .sv-h b { flex: 1; font-size: 14px; }
 .devset .sheetv .sv-b { flex: 1; overflow: auto; display: grid; place-items: center; padding: 0 8px 12px; } .devset .sheetv .sv-b img { max-width: 100%; max-height: calc(100vh - 70px); object-fit: contain; cursor: zoom-in; }
+.devset .sheetv .sv-b { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); align-items: start; gap: 12px; } .devset .sheetv .sv-b > img { justify-self: center; }
+.devset .sheetv .svnone { display: grid; gap: 6px; justify-items: center; color: var(--silver); } .devset .sheetv .svnone img { width: min(260px, 60vw); max-height: 60vh; object-fit: contain; filter: grayscale(.6); border-radius: 10px; }
+.devset .memf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border: 1px solid #b05cff; border-radius: 12px; background: rgba(20, 10, 36, .85); box-shadow: 0 0 18px rgba(176, 92, 255, .25); max-height: calc(100vh - 80px); overflow: auto; }
+.devset .memf .mf-h { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; } .devset .memf .mf-h small { color: var(--silver); font-size: 11px; }
+.devset .memf label { display: grid; gap: 3px; font-size: 11px; color: var(--silver); } .devset .memf label.big { grid-column: 1 / -1; }
+.devset .memf input, .devset .memf textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; color: #fff; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .18); border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.devset .memf .mf-f { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; } .devset .memf .mf-f em { color: #5dff9a; font-style: normal; font-size: 12px; }
+@media (max-width: 760px) { .devset .sheetv .sv-b { grid-template-columns: 1fr; } }
+.devset .sheetv.zoom .memf { display: none; } .devset .sheetv.zoom .sv-b { grid-template-columns: 1fr; }
 .devset .sheetv.zoom .sv-b { place-items: start center; } .devset .sheetv.zoom .sv-b img { max-width: none; max-height: none; width: min(1024px, 200vw); cursor: zoom-out; }
 .devset .glist { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; margin-bottom: 10px; }
 .devset .gitem { display: grid; grid-template-columns: 14px 1fr; column-gap: 8px; text-align: left; padding: 9px 10px; } .devset .gitem i { grid-row: 1 / 3; width: 12px; height: 100%; min-height: 28px; border-radius: 4px; background: var(--gc, #444); box-shadow: 0 0 8px var(--gc, transparent); }
@@ -5807,8 +5816,19 @@ function dvSure() {
   return false;
 }
 const SHEETS = { kazano: "img/sheet_kazano.webp", sato: "img/sheet_sato.webp", nishida: "img/sheet_nishida.webp", hibiki: "img/sheet_hibiki.webp", null: "img/sheet_null.webp" };
-const SHEET_EXTRA = { null: { name: "ヌル" } }; // ファイター以外の人物（並びの後ろに足す）
-const shName = id => (CH[id] || SHEET_EXTRA[id]).name;
+const SHEET_EXTRA = { null: { name: "ヌル" }, hibiki: { name: "響鬼" }, pandaron: { name: "ぱんだろん" } }; // ファイター以外の人物（並びの後ろに足す）
+const shName = id => (SHEET_EXTRA[id] || CH[id]).name;
+/* 記憶：人物ごとの情報（公開ページの共有データ memories/<id> に保存。共有できない時はこの端末） */
+const MEMO_F = [["age", "年齢"], ["bday", "誕生日"], ["height", "身長"], ["first", "一人称"], ["like", "好きなもの"], ["dislike", "苦手なもの"], ["persona", "性格", 1], ["tone", "口調・口ぐせ", 1], ["story", "設定・過去", 1], ["rel", "関係性", 1], ["note", "メモ", 1]];
+const MEMO = { online: false, items: {}, asked: false };
+const memoLocal = () => { try { return JSON.parse(localStorage.getItem("selectearMemo") || "{}") || {}; } catch { return {}; } };
+const memoGet = id => (MEMO.online ? MEMO.items[id] : memoLocal()[id]) || {};
+function memoAsk() { if (MEMO.asked) return; MEMO.asked = true; if (window.parent === window) return; try { parent.postMessage({ selectear: "mem:sub" }, "*"); } catch {} }
+function memoSet(id, data) {
+  if (MEMO.online) { MEMO.items[id] = data; try { parent.postMessage({ selectear: "mem:set", id, data }, "*"); } catch {} return; }
+  const L = memoLocal(); L[id] = data; try { localStorage.setItem("selectearMemo", JSON.stringify(L)); } catch {}
+}
+addEventListener("message", e => { const d = e.data; if (!d || d.selectear !== "mem:data") return; MEMO.online = !!d.online; MEMO.items = d.items && typeof d.items === "object" ? d.items : {}; if ($("devset") && DEV.tab === "mem" && !document.activeElement.closest?.(".memf")) openDevSetup(); });
 /* 一覧：最初に選ぶ2つのパック（ダーク＝縛られない／ライト＝背負う）と、初心者向けのキャラページ。見るだけ */
 const PACKS = {
   dark:  { name: "DARK PACK", jp: "ダークパック", head: "縛られずに、自分のやり方で勝つ", c: "#a46bff", c2: "#2a0d4a", ids: ["kazano", "ohashi", "kobukuda"], art: "img/pack/pk_dark.webp" },
@@ -5831,7 +5851,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 181, HOLD_EVERY = 3;
+const BUILD = 182, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
@@ -6073,9 +6093,13 @@ function openDevSetup() {
   } else if (tab === "mem") {
     body = `<section class="memsec"><h2>記憶<small class="dim">ストーリーとキャラクターデザイン ・ ホログラムに戻ると閉じます</small></h2>
       <div class="lbgrp"><small>キャラクターシート</small></div>
-      <div class="sheets">${[...[...IDS].sort((a, b) => !!SHEETS[b] - !!SHEETS[a]), ...Object.keys(SHEET_EXTRA)].map(id => `<button type="button" class="sh${SHEETS[id] ? "" : " none"}" data-sheet="${id}"${SHEETS[id] ? "" : " disabled"}><img src="${SHEETS[id] || dImg(id)}" alt="" loading="lazy"><b>${esc(CH[id] ? CH[id].short || CH[id].name : SHEET_EXTRA[id].name)}</b><small>${SHEETS[id] ? "閲覧できます" : "準備中"}</small></button>`).join("")}</div>
+      <div class="sheets">${[...Object.keys(SHEET_EXTRA), ...IDS.filter(i => !SHEET_EXTRA[i])].sort((a, b) => !!SHEETS[b] - !!SHEETS[a]).map(id => { const n = MEMO_F.filter(([k]) => (memoGet(id)[k] || "").trim()).length; return `<button type="button" class="sh${SHEETS[id] ? "" : " none"}" data-sheet="${id}"><img src="${SHEETS[id] || dImg(id)}" alt="" loading="lazy"><b>${esc(SHEET_EXTRA[id] ? SHEET_EXTRA[id].name : CH[id].short || CH[id].name)}</b><small>${SHEETS[id] ? "シートあり" : "シート準備中"}${n ? ` ・ 情報 ${n}` : ""}</small></button>`; }).join("")}</div>
       <p class="dvhint">ストーリーやデザインを作る機能は、形を相談してからここに足していきます。</p></section>
-      ${sheetView && SHEETS[sheetView] ? `<div class="sheetv" id="sheetV"><div class="sv-h"><b>${esc(shName(sheetView))} ・ キャラクターシート</b><button type="button" id="sheetZ">拡大</button><button type="button" id="sheetX">閉じる</button></div><div class="sv-b"><img src="${SHEETS[sheetView]}" alt="${esc(shName(sheetView))}のキャラクターシート"></div></div>` : ""}`;
+      ${sheetView ? (() => { const v = memoGet(sheetView), sh = SHEETS[sheetView]; return `<div class="sheetv" id="sheetV"><div class="sv-h"><b>${esc(shName(sheetView))} ・ 記憶</b>${sh ? '<button type="button" id="sheetZ">拡大</button>' : ""}<button type="button" id="sheetX">閉じる</button></div>
+        <div class="sv-b${sh ? "" : " nosheet"}">${sh ? `<img src="${sh}" alt="${esc(shName(sheetView))}のキャラクターシート">` : `<div class="svnone"><img src="${dImg(sheetView)}" alt=""><small>キャラクターシートは準備中</small></div>`}
+        <form class="memf" id="memF" autocomplete="off"><div class="mf-h"><b>人物の情報</b><small>${MEMO.online ? "共有中：Claudeも読めます" : "この端末に保存"}${v.at ? " ・ 更新 " + new Date(v.at).toLocaleDateString("ja-JP") : ""}</small></div>
+          ${MEMO_F.map(([k, l, big]) => `<label class="${big ? "big" : ""}"><span>${l}</span>${big ? `<textarea name="${k}" rows="3" maxlength="2000">${esc(v[k] || "")}</textarea>` : `<input name="${k}" maxlength="80" value="${esc(v[k] || "")}">`}</label>`).join("")}
+          <div class="mf-f"><button type="submit" class="pri">保存</button><em id="memSaved"></em></div></form></div></div>`; })() : ""}`;
   } else if (tab === "req") {
     const items = REQ.online ? REQ.items.slice().sort((a, b) => (!!b.pin - !!a.pin) || (b.at || 0) - (a.at || 0)) : markLoad().map((x, i) => ({ ...x, id: String(i), status: x.status || (x.done ? "done" : "new") })).reverse(), local = REQ.online ? markLoad().filter(x => !x.done) : [];
     body = `<section><h2>依頼<small class="dim">${REQ.online ? "あなたから私へ ・ 共有中：Claudeが直接読みます" : "この端末だけに保存中（共有が使えない環境）"}</small></h2>
@@ -6257,8 +6281,10 @@ function openDevSetup() {
     if (x) { x.onkeydown = e => { if (e.key === "Enter") go2(); }; on("#dvCodeGo", go2); } }
   q("[data-sheet]").forEach(b => b.onclick = () => { sheetView = b.dataset.sheet; sfx("decide"); re(); });
   on("#sheetX", () => { sheetView = null; re(); });
+  if (tab === "mem") memoAsk();
+  { const f = el.querySelector("#memF"); if (f) f.onsubmit = ev => { ev.preventDefault(); const d = { at: Date.now() }; MEMO_F.forEach(([k]) => { const x = f.elements[k]; if (x && x.value.trim()) d[k] = x.value.trim().slice(0, k.length && x.tagName === "TEXTAREA" ? 2000 : 80); }); memoSet(sheetView, d); sfx("decide"); const m = el.querySelector("#memSaved"); if (m) m.textContent = "保存しました"; }; }
   on("#sheetZ", () => { const v = el.querySelector("#sheetV"); v.classList.toggle("zoom"); el.querySelector("#sheetZ").textContent = v.classList.contains("zoom") ? "画面に合わせる" : "拡大"; });
-  { const im = el.querySelector("#sheetV .sv-b img"); if (im) im.onclick = () => el.querySelector("#sheetZ").click(); }
+  { const im = el.querySelector("#sheetV .sv-b > img"); if (im) im.onclick = () => el.querySelector("#sheetZ").click(); }
   // 提案
   if (tab === "prop") { if (!PROP.got) { reqAsk(); try { parent.postMessage({ selectear: "req:sub" }, "*"); } catch {} if (window.parent === window) PROP.got = true; } }
   q("[data-pf]").forEach(b => b.onclick = () => { propFilter = b.dataset.pf; re(); });
