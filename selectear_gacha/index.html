@@ -792,6 +792,10 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .rm-pic.stand img { width: auto; height: 100%; -webkit-mask: none; mask: none; filter: drop-shadow(0 0 22px rgba(200, 80, 255, .55)); }
 .rm-pic.stand.idle img { animation: ajIdle 3.2s ease-in-out infinite; }
 @keyframes ajIdle { 50% { transform: translateY(-6px); } }
+.rm-face { position: absolute; z-index: 3; left: max(12px, calc(50% - min(440px, 47vw) - 10px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: min(200px, 30vh); height: auto; pointer-events: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)); animation: faceIn .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes faceIn { from { opacity: 0; transform: scale(.6) rotate(-8deg); } }
+.rm-top small { display: block; font: 800 11px var(--font-body); color: #ffd23f; margin-top: 2px; text-align: center; }
+.rm-ev { display: block; margin-top: 4px; font: 900 12px var(--font-sf); color: #ffd23f; text-align: center; }
 .rm-hint { position: absolute; z-index: 2; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 8px 18px; border-radius: 12px; background: rgba(12, 4, 24, .85); border: 1px solid #ff7ae6; color: #fff; font: 800 13px var(--font-body); pointer-events: none; animation: ajmPulse 1.6s ease-in-out infinite; }
 @media (max-width: 700px), (max-height: 600px) { .aj-map { padding: 52px 8px 26px; } .ajm-in { width: min(96vw, calc((100vh - 84px) * 1.7768)); } .rm-pic.stand { left: 70%; } }
 /* ── アジト：部屋の中（ノベル風） ── */
@@ -1145,7 +1149,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     <button class="btn-s nlr-back" type="button" id="rmBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>部屋を出る</button>
     <div class="rm-top" id="rmTop"></div>
     <button type="button" class="nlr-pic rm-pic" id="rmPic" aria-label="タップ"><img id="rmPicImg" src="" alt=""></button>
-    <div class="nlr-ch" id="rmCh" hidden></div><div class="nlr-box" id="rmBox" aria-live="polite"><span class="who" id="rmWho"></span><span id="rmTx"></span></div><div id="rmFx"></div></div>
+    <img class="rm-face" id="rmFace" alt="" hidden><div class="nlr-ch" id="rmCh" hidden></div><div class="nlr-box" id="rmBox" aria-live="polite"><span class="who" id="rmWho"></span><span id="rmTx"></span></div><div id="rmFx"></div></div>
 </section>
 
 <!-- SHOP -->
@@ -1469,7 +1473,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const RAINBOW = ["chou", "ogawa"]; // these two turn rainbow on the second tap
   const isRainbow = m => RAINBOW.includes(m.id);
   const backOf = m => A(isRainbow(m) ? "img/back_oshi.webp" : m.back);
-  function show(id) { for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop", "ajito", "profile"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} try { if (id !== "shop") shopBgm(false); } catch {} }
+  function show(id) { if (id !== "shop" && id !== "ajito") try { placeBgm(null); } catch {} for (const s of ["holo", "menu", "door", "summon", "result", "memory", "memsel", "town", "shop", "ajito", "profile"]) $(s).classList.toggle("on", s === id); try { $("gStBtn").hidden = id === "memory" || id === "memsel"; if (id === "memory" || id === "memsel") closePops(); } catch {} if (id === "holo") { se("open"); holoReset(); } if (id !== "summon") holoSE(false); try { duck = id === "door"; bgmVol(); } catch {} try { if (id !== "shop") shopBgm(false); } catch {} }
 
   /* =========================================================
      MENU
@@ -2082,11 +2086,12 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("nlBack").addEventListener("click", () => { se("tap"); nlRoomClose(); });
   $("shop").addEventListener("pointerdown", () => nlIdle());
   // ショップのBGM『星の降る夜』：店に入ると切り替え、出ると元の曲へ
-  let shopBgmOn = false;
-  function shopBgm(on) {
-    if (on === shopBgmOn) return; shopBgmOn = on;
-    BGM.src = A(on ? "bgm_hoshi.mp3" : trackOf(gb.track)[2]); BGM.loop = true; bgmVol(); bgmPlay();
+  let placeTrack = null;   // ショップ・アジトなど、場所ごとの曲（null＝いつもの曲）
+  function placeBgm(file) {
+    if (file === placeTrack) return; placeTrack = file;
+    BGM.src = A(file || trackOf(gb.track)[2]); BGM.loop = true; bgmVol(); bgmPlay();
   }
+  const shopBgm = on => placeBgm(on ? "bgm_hoshi.mp3" : null);
   function openTown() { closePops(); paintChips(); show("town"); }
   function openShop() { shInv = false; nl.streak = 0; paintShop(); paintChips(); show("shop"); shopBgm(true); nlEnter(); }
   function paintShop() {
@@ -2225,7 +2230,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   }
   const LOBBY = window.AJITO_LOBBY || null;
   function ajView(v) { $("ajMap").hidden = v !== "map"; $("ajList").hidden = v !== "list"; $("ajHint").textContent = v === "map" ? "行きたい場所をタップ" : "会いたい仲間の部屋をタップ"; ajView.v = v; }
-  function openAjito() { closePops(); paintAjito(); ajView("map"); show("ajito"); $("rmRoom").hidden = true; }
+  function openAjito() { closePops(); paintAjito(); ajView("map"); show("ajito"); placeBgm("bgm_ajito.mp3"); $("rmRoom").hidden = true; }
   $("ajMap").addEventListener("click", e => { const b = e.target.closest("[data-aj]"); if (!b) return;
     if (b.dataset.aj === "lobby") { if (!LOBBY) return toast("準備中です"); se("decide"); return rmOpen(LOBBY); }
     se("tap"); toast(`${b.textContent}は準備中です`); });
@@ -2240,8 +2245,46 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const rm = { r: null, timer: 0, typing: false, full: () => {}, after: null, endT: 0, last: {}, cur: null };
   const rmPick = (arr, key) => { if (!arr || !arr.length) return ""; let i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && i === rm.last[key]) i = (i + 1) % arr.length; rm.last[key] = i; return arr[i]; };
   function rmFx(html) { const fx = $("rmFx"); fx.innerHTML = html; clearTimeout(rm.fxT); rm.fxT = setTimeout(() => { fx.innerHTML = ""; }, 2300); }
-  function paintRmTop() { if (!rm.r) return; $("rmTop").innerHTML = `<b>${escH(rm.r.name)}</b>${heartsHtml(bondGet(rm.r.id).pt)}`; }
+  function paintRmTop() { if (!rm.r) return; if (rm.r.shared) { $("rmTop").innerHTML = `<b>${escH(rm.r.place || rm.r.name)}</b><span class="rm-ev">今日のお願い ${Math.min(evDone(), EVMAX)} / ${EVMAX}</span>`; return; } $("rmTop").innerHTML = `<b>${escH(rm.r.name)}</b>${heartsHtml(bondGet(rm.r.id).pt)}`; }
+  /* ── 共有スペースのお願い（小さなイベントとチップの報酬） ── */
+  const EV = window.AJITO_EVENTS || null, EVMAX = window.AJITO_EVENT_MAX || 3;
+  const evAll = () => store.get("selectearAjitoEv", {});
+  const evDone = () => { const v = evAll()[slot] || {}; return v.day === new Date().toDateString() ? v.n || 0 : 0; };
+  function evCount() { const a = evAll(), today = new Date().toDateString(), v = a[slot] && a[slot].day === today ? a[slot] : { day: today, n: 0 }; v.n++; a[slot] = v; store.set("selectearAjitoEv", a); paintRmTop(); }
+  function evReward(n) { if (n > 0) { setChips(chips() + n); paintChips(true); se("fanfare"); rmFx(`<div class="lvup">お礼 +${n} CHIP<small>お願いを手伝った</small></div>`); } evCount(); }
+  const rosterName = id => { const r = ROSTER.find(x => x.id === id); return r ? r.name : id; };
+  function rmEvent() {
+    if (!EV) return rmMenu();
+    if (evDone() >= EVMAX) return rmSeq(["[happy]今日のお願いはもう終わり！ 助かったわ。また明日な"], rmMenu);
+    const kinds = ["lost", "search"].filter(k => (EV[k] || []).length), kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const pickOne = L => { let i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === rm.lastEv) i = (i + 1) % L.length; rm.lastEv = i; return L[i]; };
+    if (kind === "lost") {
+      const e = pickOne(EV.lost), others = EV.lost.filter(x => x.owner !== e.owner).map(x => x.owner).sort(() => Math.random() - .5).slice(0, 3);
+      const opts = [e.owner, ...others].sort(() => Math.random() - .5);
+      let miss = 0;
+      const ask = () => rmChoices(opts.map(id => ({ t: rosterName(id), f: () => {
+        if (id === e.owner) return rmSeq([`${rosterName(id)}に「${e.item}」を届けた。`, `${rosterName(id)}「${e.thanks}」`, "[happy]やっぱりな！ 持ち主見つけてくれてありがとな"], () => { evReward(EV.reward[miss] || 0); setTimeout(rmMenu, 900); });
+        miss++; opts.splice(opts.indexOf(id), 1);
+        if (miss >= 2) return rmSeq([`${rosterName(id)}「それ、自分のじゃないよ」`, `[cry]……持ち主、${rosterName(e.owner)}だったらしい。俺が届けとくわ……`], () => { evCount(); rmMenu(); });
+        rmSeq([`${rosterName(id)}「それ、自分のじゃないよ」`, "[trouble]違ったか……。もう1回だけ考えてみてくれ"], ask); } })));
+      return rmSeq([`[smug]落とし物見つけたんだよね。「${e.item}」。誰のものなのか探してきてくれない？`, `[trouble]ヒントは……${e.hint}`], ask);
+    }
+    const e = pickOne(EV.search), names = EV.rooms, ans = e.rooms[Math.floor(Math.random() * e.rooms.length)];
+    let miss = 0; const left = Object.keys(names);
+    const ask = () => rmChoices(left.map(k => ({ t: names[k], f: () => {
+      if (k === ans) return rmSeq([`${names[k]}を探したら……「${e.item}」があった！`, "[happy]それそれ！ マジで助かった！"], () => { evReward(EV.reward[miss] || 0); setTimeout(rmMenu, 900); });
+      miss++; left.splice(left.indexOf(k), 1);
+      if (miss >= 2) return rmSeq([`${names[k]}には見当たらなかった。`, `[cry]……あ、${names[ans]}にあったわ。自分で見つけた。ごめん、ありがとな`], () => { evCount(); rmMenu(); });
+      rmSeq([`${names[k]}には見当たらなかった。`, "[trouble]そっちじゃなかったか……。もう1か所だけ頼む"], ask); } })));
+    return rmSeq([`[trouble]ちょっと頼みがあってさ。「${e.item}」をなくしたんだよ`, ...e.lines, "どこを探す？"], ask);
+  }
+  function rmFaceOf(text) {   // 行頭の [angry] などで表情差分を出す
+    const m = /^\[(\w+)\]/.exec(text || ""), F = rm.r && rm.r.faces && (window.AJITO_FACES || {})[rm.r.faces], el = $("rmFace");
+    const src = m && F && F[m[1]]; if (src) { el.hidden = false; el.src = A(src); el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; } else el.hidden = true;
+    return m ? text.slice(m[0].length) : text;
+  }
   function rmLine(text, next, end) {
+    text = rmFaceOf(text);
     const box = $("rmBox"), old = box.querySelector(".nx"); if (old) old.remove();
     const pic = $("rmPic"); pic.classList.remove("talk", "poke"); void pic.offsetWidth; pic.classList.add("talk");
     rm.after = next || null; clearTimeout(rm.endT); clearInterval(rm.timer);
@@ -2258,7 +2301,8 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ch.innerHTML = list.map((c, i) => `<button type="button" data-c="${i}" class="${c.sub ? "sub" : ""}${c.cls ? " " + c.cls : ""}" style="--i:${i}">${c.html || escH(c.t)}</button>`).join("");
     ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; rm.cur = null; list[+b.dataset.c].f(); });
   }
-  function rmMenu() { rmChoices([{ t: "💬 話す", f: rmTalk }, { t: "🎁 プレゼント", f: rmGift }, { t: (rm.r && rm.r.leave) || "部屋を出る", sub: true, f: rmClose }]); }
+  function rmMenu() { if (rm.r && rm.r.shared) return rmChoices([{ t: "💬 話す", f: rmTalk }, { t: `📦 お願いを聞く（${Math.max(0, EVMAX - evDone())}）`, f: rmEvent }, { t: rm.r.leave || "もどる", sub: true, f: rmClose }]);
+    rmChoices([{ t: "💬 話す", f: rmTalk }, { t: "🎁 プレゼント", f: rmGift }, { t: (rm.r && rm.r.leave) || "部屋を出る", sub: true, f: rmClose }]); }
   // レベルが上がったときの演出とセリフ
   function rmLvUp(lv, then) {
     se("fanfare"); buzz([30, 60, 30]);
@@ -2273,7 +2317,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const pool = fresh.length ? fresh : base.concat(opened);
     let tp = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && tp.id === rm.lastTopic) tp = pool[(pool.indexOf(tp) + 1) % pool.length]; rm.lastTopic = tp.id;
     if (fresh.length) { b.seen.push(tp.id); bondSet(r.id, b); }
-    const after = () => { const up = bondAdd(r.id, BGAIN.talk, "talk"); if (up) rmLvUp(up, rmMenu); else rmMenu(); };
+    const after = () => { if (r.shared) return rmMenu(); const up = bondAdd(r.id, BGAIN.talk, "talk"); if (up) rmLvUp(up, rmMenu); else rmMenu(); };
     if (!tp.c || !tp.c.length) return rmSeq([tp.q], after);
     rmSeq([tp.q], () => rmChoices(tp.c.map(c => ({ t: c.t, f: () => rmSeq(c.a, after) }))));
   }
@@ -2300,7 +2344,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     if (rm.waiting) { $("rmRoom").insertAdjacentHTML("beforeend", `<div class="rm-hint" id="rmHint">${escH(r.name)}をタップして話しかける</div>`); return; }
     setTimeout(() => rmSeq([rmPick(r.greet, "greet")], rmMenu), 350);
   }
-  function rmClose(quiet) { clearInterval(rm.timer); clearTimeout(rm.endT); rm.after = null; rm.typing = false; $("rmRoom").hidden = true; $("rmCh").hidden = true; $("rmCh").innerHTML = ""; rm.waiting = false; $("rmBox").hidden = false; { const h = $("rmHint"); if (h) h.remove(); } if (!quiet) se("tap"); paintAjito(); }
+  function rmClose(quiet) { clearInterval(rm.timer); clearTimeout(rm.endT); rm.after = null; rm.typing = false; $("rmRoom").hidden = true; $("rmCh").hidden = true; $("rmCh").innerHTML = ""; rm.waiting = false; $("rmBox").hidden = false; $("rmFace").hidden = true; { const h = $("rmHint"); if (h) h.remove(); } if (!quiet) se("tap"); paintAjito(); }
   $("rmBox").addEventListener("click", rmTap);
   $("rmPic").addEventListener("click", () => rmTap());
   $("rmBack").addEventListener("click", () => rmClose());
