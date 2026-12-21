@@ -2234,7 +2234,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
      ========================================================= */
   const ROOMS = window.AJITO_ROOMS || [], BLV = window.AJITO_LV || [0, 50, 150, 300, 500], BGAIN = window.AJITO_GAIN || { talk: 5, talkPerDay: 3, fav: 30, normal: 10 };
   const bondAll = () => store.get("selectearBond", {});
-  function bondGet(id) { const a = bondAll(), v = (a[slot] || {})[id] || {}; return { pt: v.pt || 0, day: v.day || "", n: v.n || 0, seen: v.seen || [] }; }
+  function bondGet(id) { const a = bondAll(), v = (a[slot] || {})[id] || {}; return { pt: v.pt || 0, day: v.day || "", n: v.n || 0, seen: v.seen || [], w: v.w || 0, wd: v.wd || "" }; }
   function bondSet(id, v) { const a = bondAll(); a[slot] = a[slot] || {}; a[slot][id] = v; store.set("selectearBond", a); }
   const bondLv = pt => { let l = 1; BLV.forEach((t, i) => { if (pt >= t) l = i + 1; }); return l; };
   function heartsHtml(pt) {
@@ -2320,7 +2320,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     const r = rm.r; rm.waiting = true; $("rmRoom").classList.remove("talking"); $("rmBox").hidden = true; $("rmFace").hidden = true; $("rmCh").hidden = true;
     $("rmPic").classList.add("idle"); if (!$("rmHint")) $("rmRoom").insertAdjacentHTML("beforeend", `<div class="rm-hint" id="rmHint">${escH(r.name)}をタップして話しかける</div>`);
   }
-  function rmBye() { const r = rm.r; rmSeq([rmPick(r.bye || ["[happy]おう、またな"], "bye")], () => setTimeout(rmIdle, 500)); }
+  function rmBye() { const r = rm.r; rmSeq([rmPick(r.bye || ["[happy]おう、またな"], "bye")], () => setTimeout(() => r.idle ? rmIdle() : rmClose(), 500)); }
   function rmTap() { if (rm.waiting) return rmTalkStart(); if (!$("rmCh").hidden) return; if (rm.typing) return rm.full(); const f = rm.after; if (f) { rm.after = null; se("tap"); f(); } }
   function rmSeq(lines, done) { const q = lines.filter(Boolean); if (!q.length) return done && done(); const step = () => { const t = q.shift(); if (q.length) rmLine(t, step); else rmLine(t, null, done); }; step(); }
   function rmChoices(list, cls) {
@@ -2329,7 +2329,22 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
     ch.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { se("tap"); ch.hidden = true; ch.innerHTML = ""; rm.cur = null; list[+b.dataset.c].f(); });
   }
   function rmMenu() { if (rm.r && rm.r.shared) return rmChoices([{ t: "お話しよう", f: rmTalk }, { t: `悩み聞くよ（あと${Math.max(0, EVMAX - evDone())}回）`, f: rmEvent }, { t: "また後でね", sub: true, f: rmBye }]);
-    rmChoices([{ t: "💬 話す", f: rmTalk }, { t: "🎁 プレゼント", f: rmGift }, { t: (rm.r && rm.r.leave) || "部屋を出る", sub: true, f: rmClose }]); }
+    const w = worryNext(); rmChoices([{ t: "お話しよう", f: rmTalk }, { t: w.t, f: rmWorry }, { t: "プレゼント", f: rmGift }, { t: "また後でね", sub: true, f: rmBye }]); }
+  // 部屋の「悩み聞くよ」：その人だけの悩み。1日1回、親密度Lvで次の悩みが解放される
+  function worryNext() {
+    const r = rm.r, b = bondGet(r.id), L = r.worries || [], today = new Date().toDateString(), lv = bondLv(b.pt), i = b.w || 0;
+    if (!L.length) return { t: "悩み聞くよ", none: "今は特に悩みないかな。ありがとな" };
+    if (b.wd === today) return { t: "悩み聞くよ（また明日）", none: rm.r.worryDone || "[happy]今日はもう聞いてもらったから大丈夫。ありがとな" };
+    if (i >= L.length) return { t: "悩み聞くよ", none: rm.r.worryAll || "[happy]もう悩みは全部聞いてもらった。……今は、すっきりしてる" };
+    if (L[i].lv > lv) return { t: "悩み聞くよ（親密度Lv" + L[i].lv + "）", none: "[trouble]うーん……もうちょっと仲良くなったら話すわ" };
+    return { t: "悩み聞くよ", w: L[i], i };
+  }
+  function rmWorry() {
+    const r = rm.r, n = worryNext(); if (!n.w) return rmSeq([n.none], rmMenu);
+    rmSeq([n.w.q], () => rmChoices(n.w.c.map(c => ({ t: c.t, f: () => rmSeq(c.a, () => {
+      const b = bondGet(r.id); b.w = n.i + 1; b.wd = new Date().toDateString(); bondSet(r.id, b);
+      const up = bondAdd(r.id, c.good ? (BGAIN.worryGood || 20) : (BGAIN.worry || 8), "worry"); if (up) rmLvUp(up, rmMenu); else rmMenu(); }) }))));
+  }
   // レベルが上がったときの演出とセリフ
   function rmLvUp(lv, then) {
     se("fanfare"); buzz([30, 60, 30]);

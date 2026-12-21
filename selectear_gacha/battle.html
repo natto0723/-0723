@@ -5806,7 +5806,7 @@ function dvSure() {
   setTimeout(() => { if (b.isConnected && b.dataset.armed === "1") { delete b.dataset.armed; b.classList.remove("armed"); b.innerHTML = was; } }, 3500);
   return false;
 }
-const SHEETS = { kazano: "img/sheet_kazano.webp", null: "img/sheet_null.webp" };
+const SHEETS = { kazano: "img/sheet_kazano.webp", sato: "img/sheet_sato.webp", nishida: "img/sheet_nishida.webp", hibiki: "img/sheet_hibiki.webp", null: "img/sheet_null.webp" };
 const SHEET_EXTRA = { null: { name: "ヌル" } }; // ファイター以外の人物（並びの後ろに足す）
 const shName = id => (CH[id] || SHEET_EXTRA[id]).name;
 /* 一覧：最初に選ぶ2つのパック（ダーク＝縛られない／ライト＝背負う）と、初心者向けのキャラページ。見るだけ */
@@ -5831,7 +5831,7 @@ const dvTabs = () => memOn ? [...DVTABS, ["mem", "記憶", "記憶"]] : DVTABS;
 /* 提案：Claude が書いた違和感リスト（共有データ proposals）。ここではチェックとメモだけ */
 const PROP = { online: false, items: [], got: false };
 // 公開するたびに1つ上げる（保留の通知はこの数で「何回アップデートを越えたか」を数える）
-const BUILD = 180, HOLD_EVERY = 3;
+const BUILD = 181, HOLD_EVERY = 3;
 // 保留：アップデートを HOLD_EVERY 回越えるたびに依頼へ通知（「以前の保留を忘れていませんか？」用）
 function holdCheck() {
   if (!PROP.online) return;
