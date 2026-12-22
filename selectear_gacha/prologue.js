@@ -1,0 +1,248 @@
+/* SELECTEAR — ANIME（タウン）：プロローグ「ZERO DAY」
+   絵：pro_wake（目覚め）、pro_city（街の全景）。他はコードで描く。
+   公開API：window.openAnime()  一覧を開く ／ window.playPrologue() 直接再生 */
+(() => {
+  const css = `
+#anime{position:fixed;inset:0;z-index:9000;background:#05030b;display:grid;place-items:center;font-family:var(--font-body,system-ui)}
+#anime[hidden]{display:none}
+.an-list{width:min(92vw,620px);display:grid;gap:14px}
+.an-h{font:900 clamp(22px,4vw,34px) var(--font-sf,system-ui);letter-spacing:.3em;color:#e9dcff;text-align:center;text-shadow:0 0 18px #9b5cff}
+.an-h small{display:block;font:700 11px var(--font-body,system-ui);letter-spacing:.2em;color:#a58bd6;margin-top:6px}
+.an-ep{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;border:1px solid rgba(190,150,255,.35);background:linear-gradient(120deg,rgba(80,40,140,.35),rgba(20,10,40,.6));color:#fff;text-align:left;cursor:pointer}
+.an-ep img{width:74px;height:74px;border-radius:12px;object-fit:cover;flex:none}
+.an-ep b{display:block;font:900 15px var(--font-sf,system-ui);letter-spacing:.18em}
+.an-ep small{display:block;font:600 12px var(--font-body,system-ui);color:#c9b5ef;margin-top:4px}
+.an-ep.lock{opacity:.4;cursor:default}
+.an-ep.lock i{width:74px;height:74px;border-radius:12px;background:#140c24;display:grid;place-items:center;font:900 22px var(--font-sf,system-ui);color:#6b5a8c;flex:none;font-style:normal}
+.an-close{justify-self:center;margin-top:6px;padding:10px 26px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:800 13px var(--font-body,system-ui);letter-spacing:.2em;cursor:pointer}
+#pro{position:fixed;inset:0;z-index:9001;background:#000;overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none}
+#pro[hidden]{display:none}
+#pro .ly{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+#pro .ly.on{opacity:1}
+.p-cloud{background:radial-gradient(ellipse 60% 40% at 30% 40%,rgba(90,80,110,.35),transparent 70%),radial-gradient(ellipse 70% 45% at 75% 65%,rgba(70,60,95,.4),transparent 70%),radial-gradient(ellipse 50% 30% at 50% 20%,rgba(60,55,80,.3),transparent 70%),#07060c;background-size:160% 160%;animation:pCloud 24s linear infinite alternate}
+@keyframes pCloud{to{background-position:100% 60%,0% 30%,40% 100%,0 0}}
+.p-noise{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);mix-blend-mode:screen;animation:pNz .18s steps(2) infinite}
+@keyframes pNz{50%{transform:translateY(1px)}}
+.p-zero{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:900 clamp(40px,9vw,120px)/1 var(--font-sf,system-ui);letter-spacing:.24em;color:#f2ecff;white-space:nowrap;opacity:0}
+.p-zero.go{animation:pZero 4.2s ease forwards}
+@keyframes pZero{0%{opacity:0;filter:blur(8px);letter-spacing:.6em}20%{opacity:1;filter:none;letter-spacing:.24em;text-shadow:-3px 0 #ff2a6d,3px 0 #2af5ff}24%{text-shadow:none;transform:translate(-50%,-50%) skewX(-12deg)}26%{transform:translate(-50%,-50%)}70%{opacity:1}100%{opacity:0;letter-spacing:.34em}}
+.p-nar{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:600 clamp(15px,2.4vw,22px)/1.9 "Noto Serif JP","Yu Mincho",serif;letter-spacing:.2em;color:#efe8ff;text-shadow:0 0 12px rgba(0,0,0,.9);padding:0 20px;opacity:0;transition:opacity .9s ease}
+.p-nar.on{opacity:1}
+.p-emb{position:absolute;left:50%;top:46%;width:min(54vh,62vw);aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity 2s ease,transform 6s cubic-bezier(.2,.7,.2,1)}
+.p-emb.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.p-emb svg{width:100%;height:100%;overflow:visible}
+.p-emb .ring{transform-origin:50% 50%;animation:pSpin 40s linear infinite}
+.p-emb .ring2{transform-origin:50% 50%;animation:pSpin 70s linear infinite reverse}
+.p-emb .star{transform-origin:50% 50%;animation:pSpin 120s linear infinite}
+@keyframes pSpin{to{transform:rotate(360deg)}}
+.p-kj{position:absolute;font:900 clamp(56px,13vh,150px)/1 "Noto Serif JP","Yu Mincho",serif;color:#f4f0ff;text-shadow:0 0 22px rgba(170,120,255,.7),4px 4px 0 rgba(0,0,0,.6);opacity:0;transform:scale(1.8);transition:opacity .35s ease,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.p-kj.on{opacity:1;transform:scale(1)}
+.p-kj.out{opacity:0;transform:scale(.9);transition:opacity 1.4s ease,transform 1.4s ease}
+.p-white{background:#fff}
+.p-wake{background:#000}
+.p-wake img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;transform:scale(1.5);transform-origin:50% 80%;filter:blur(10px) brightness(.35) saturate(.6);transition:object-position 9s cubic-bezier(.4,.05,.2,1),transform 9s cubic-bezier(.4,.05,.2,1),filter 3s ease}
+.p-wake.s1 img{transform:scale(1.35);filter:blur(3px) brightness(.6) saturate(.8)}
+.p-wake.s2 img{object-position:50% 22%;transform:scale(1.05);transform-origin:50% 30%;filter:blur(0) brightness(.85) saturate(1)}
+.p-wake.s3 img{object-position:50% 24%;transform:scale(1.3);transform-origin:56% 28%;filter:brightness(.7) saturate(1.1);transition:transform 4s ease,filter 4s ease}
+.p-vig{background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.92) 100%)}
+.p-lid{background:linear-gradient(#000 0 0) top/100% var(--lid,50%) no-repeat,linear-gradient(#000 0 0) bottom/100% var(--lid,50%) no-repeat;transition:--lid 2s}
+.p-ohayo{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);font:500 clamp(14px,2vw,19px) var(--font-body,system-ui);letter-spacing:.5em;color:#e8deff;opacity:0;white-space:nowrap}
+.p-ohayo.on{animation:pOh 5.5s ease forwards}
+@keyframes pOh{0%{opacity:0}18%{opacity:.95}62%{opacity:.95;filter:none}66%{opacity:.4;filter:blur(1px);transform:translateX(calc(-50% + 3px))}68%{opacity:.95;transform:translateX(-50%)}100%{opacity:0}}
+.p-talk{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:min(92vw,760px);min-height:96px;padding:16px 22px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(28,16,52,.88),rgba(10,6,20,.92));border:1px solid rgba(180,130,255,.35);box-shadow:0 0 30px rgba(120,60,255,.25)}
+.p-talk b{display:block;font:900 13px var(--font-sf,system-ui);letter-spacing:.22em;color:#c79bff;margin-bottom:6px;min-height:1em}
+.p-talk p{margin:0;font:600 clamp(14px,2.2vw,18px)/1.75 var(--font-body,system-ui);letter-spacing:.06em;white-space:pre-wrap}
+.p-talk.mono p{color:#a99bc6;font-style:italic}
+.p-face{position:absolute;right:max(4vw,16px);bottom:calc(6% + 110px);width:min(26vh,170px);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid rgba(200,160,255,.5);box-shadow:0 0 30px rgba(140,80,255,.35);opacity:0;transition:opacity .5s}
+.p-face.on{opacity:1}
+.p-logo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:900 clamp(44px,10vw,132px)/1 "Times New Roman",Georgia,serif;letter-spacing:.04em;white-space:nowrap;background:linear-gradient(90deg,#ff5fd2,#ffb35f 30%,#f4ff7a 50%,#5fffc8 75%,#5fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);filter:drop-shadow(0 0 18px rgba(200,120,255,.6));opacity:0;transition:opacity 1.6s ease,letter-spacing 5s ease}
+.p-logo.on{opacity:1;letter-spacing:.1em}
+.p-city{background:#000}
+.p-city img{position:absolute;left:50%;top:50%;width:max(100vw,178vh);transform:translate(-50%,-50%) scale(1.15);transform-origin:26% 16%;transition:transform 9s cubic-bezier(.4,0,.2,1),filter 2s;filter:brightness(.8)}
+.p-city.zoom img{transform:translate(-50%,-50%) scale(2.6);filter:brightness(1)}
+.p-shard{position:absolute;inset:0;background:inherit;pointer-events:none}
+.p-glass{background:transparent}
+.p-glass i{position:absolute;inset:0;background:#000 url() center/cover;transition:transform 1.3s cubic-bezier(.5,0,.8,.6),opacity 1.3s}
+.p-glass.go i{opacity:0}
+.p-cap{position:absolute;left:6vw;top:calc(14% + env(safe-area-inset-top,0px));opacity:0;transition:opacity 1.2s ease,transform 1.2s ease;transform:translateY(12px)}
+.p-cap.on{opacity:1;transform:none}
+.p-cap small{display:block;font:800 12px var(--font-sf,system-ui);letter-spacing:.4em;color:#8fb4ff}
+.p-cap b{display:block;font:900 clamp(28px,5vw,56px)/1.1 var(--font-sf,system-ui);letter-spacing:.12em;text-shadow:0 0 24px rgba(80,120,255,.8)}
+.p-cap span{display:block;font:700 clamp(13px,1.8vw,16px) var(--font-body,system-ui);letter-spacing:.3em;color:#cfd9ff;margin-top:6px}
+.p-skip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:5;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:#ddd;font:800 11px var(--font-sf,system-ui);letter-spacing:.3em;cursor:pointer}
+.p-tapn{position:absolute;right:calc(4vw + 6px);bottom:calc(6% + 8px);font-size:12px;color:#c79bff;animation:pBl 1s steps(2) infinite}
+@keyframes pBl{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.p-cloud,.p-noise,.p-emb .ring,.p-emb .ring2,.p-emb .star{animation:none}}
+`;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  const $ = s => document.querySelector(s);
+  const wait = ms => new Promise(r => { P.timers.push(setTimeout(r, ms)); });
+  const P = { timers: [], run: 0, audio: [], tap: null };
+  const SINS = [["SLOTH", "怠惰"], ["GLUTTONY", "暴食"], ["GREED", "強欲"], ["ENVY", "嫉妬"], ["LUST", "色欲"], ["WRATH", "憤怒"], ["PRIDE", "傲慢"]];
+
+  // ---------- 音（既存の音源のみ。他画面と被りにくいものを選ぶ）
+  const snd = () => { try { return (window.__selAudio && window.__selAudio()) || { on: true, vol: .7 }; } catch { return { on: true, vol: .7 }; } };
+  function play(src, vol = 1, loop = false) {
+    const s = snd(); if (!s.on) return null;
+    try { const a = new Audio(src); a.volume = Math.min(1, vol * s.vol); a.loop = loop; const p = a.play(); if (p && p.catch) p.catch(() => {}); P.audio.push(a); return a; } catch { return null; }
+  }
+  function fadeOut(a, ms = 1500) { if (!a) return; const v0 = a.volume, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else a.pause(); }; f(); }
+
+  // ---------- 画面
+  function build() {
+    if ($("#pro")) return;
+    const d = document.createElement("div"); d.id = "pro"; d.hidden = true;
+    d.innerHTML = `
+<div class="ly p-cloud" id="pCloud"></div>
+<div class="ly p-emb-w" id="pEmbW"><div class="p-emb" id="pEmb">${emblem()}</div></div>
+<div class="ly" id="pKj"></div>
+<div class="ly p-wake" id="pWake"><img src="img/pro_wake.webp" alt=""><div class="p-ohayo" id="pOh">おはよう</div></div>
+<div class="ly p-city" id="pCity"><img src="img/pro_city.webp" alt=""><div class="p-cap" id="pCap"><small>SECTOR 01</small><b>SLEEP BED</b><span>怠惰の街</span></div></div>
+<div class="ly" id="pLogoW"><div class="p-logo" id="pLogo">SELECTEAR</div></div>
+<div class="ly p-noise on"></div>
+<div class="ly p-vig on"></div>
+<div class="p-zero" id="pZero">ZERO DAY</div>
+<div class="p-nar" id="pNar"></div>
+<img class="p-face" id="pFace" alt="">
+<div class="p-talk" id="pTalk" hidden><b id="pWho"></b><p id="pTx"></p><span class="p-tapn">▼</span></div>
+<div class="ly p-white" id="pWhite" style="transition:opacity .25s"></div>
+<button class="p-skip" type="button" id="pSkip">SKIP ▶▶</button>`;
+    document.body.appendChild(d);
+    $("#pSkip").addEventListener("click", e => { e.stopPropagation(); end(); });
+    d.addEventListener("click", () => { if (P.tap) { const f = P.tap; P.tap = null; f(); } });
+  }
+  function emblem() {
+    const c = 200, pts = [];
+    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 7; pts.push([c + 150 * Math.cos(a), c + 150 * Math.sin(a)]); }
+    const star = [0, 3, 6, 2, 5, 1, 4].map(i => pts[i].map(v => v.toFixed(1)).join(",")).join(" ");
+    const inner = []; for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i + .5) * 2 * Math.PI / 7; inner.push(`${(c + 46 * Math.cos(a)).toFixed(1)},${(c + 46 * Math.sin(a)).toFixed(1)}`); }
+    const words = SINS.map(s => s[0]).join(" ✦ ") + " ✦ ";
+    const kana = SINS.map(s => s[1]).join("　・　") + "　・　";
+    const dots = pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7" fill="#05030b" stroke="#d9c6ff" stroke-width="2"/>`).join("");
+    return `<svg viewBox="0 0 400 400"><defs>
+<path id="pr1" d="M200,200 m-182,0 a182,182 0 1,1 364,0 a182,182 0 1,1 -364,0"/>
+<path id="pr2" d="M200,200 m-160,0 a160,160 0 1,1 320,0 a160,160 0 1,1 -320,0"/>
+<radialGradient id="pg"><stop offset="0" stop-color="#b98cff" stop-opacity=".45"/><stop offset="1" stop-color="#b98cff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="200" cy="200" r="190" fill="url(#pg)"/>
+<g class="ring"><circle cx="200" cy="200" r="196" fill="none" stroke="rgba(220,200,255,.35)" stroke-width="1"/>
+<text font-size="13" fill="#e8dcff" letter-spacing="3" font-family="Times New Roman,serif"><textPath href="#pr1">${words}${words}</textPath></text></g>
+<g class="ring2"><text font-size="12" fill="#b9a2e6" letter-spacing="2"><textPath href="#pr2">${kana}${kana}</textPath></text></g>
+<g class="star"><polygon points="${star}" fill="none" stroke="#efe6ff" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="${inner.join(" ")}" fill="rgba(20,10,40,.9)" stroke="#d9c6ff" stroke-width="2"/>${dots}</g>
+<circle cx="200" cy="200" r="16" fill="#efe6ff"/><circle cx="200" cy="200" r="6" fill="#05030b"/></svg>`;
+  }
+  const on = (id, v = true) => $(id).classList.toggle("on", v);
+  function nar(t, ms) { const n = $("#pNar"); n.classList.remove("on"); return wait(400).then(() => { n.textContent = t; n.classList.add("on"); return wait(ms); }).then(() => { n.classList.remove("on"); return wait(700); }); }
+  function kanji(chars, spots) {
+    const box = $("#pKj"); box.innerHTML = ""; box.classList.add("on");
+    return chars.reduce((pr, ch, i) => pr.then(() => {
+      const k = document.createElement("div"); k.className = "p-kj"; k.textContent = ch; k.style.left = spots[i][0]; k.style.top = spots[i][1];
+      box.appendChild(k); void k.offsetWidth; k.classList.add("on"); return wait(520);
+    }), Promise.resolve());
+  }
+  function clearKanji() { document.querySelectorAll("#pKj .p-kj").forEach(k => k.classList.add("out")); }
+
+  // 会話（タップで送る）
+  const FACE = { normal: "img/face_annai_smug.webp", smug: "img/face_annai_smug.webp", happy: "img/face_annai_happy.webp", trouble: "img/face_annai_trouble.webp", cry: "img/face_annai_cry.webp" };
+  function say(who, text, o = {}) {
+    return new Promise(res => {
+      const box = $("#pTalk"), tx = $("#pTx"); box.hidden = false; box.classList.toggle("mono", !!o.mono);
+      $("#pWho").textContent = who || "";
+      const f = $("#pFace"); if (o.face) { f.src = FACE[o.face]; f.classList.add("on"); } else f.classList.remove("on");
+      let i = 0, done = false; tx.textContent = "";
+      const step = () => { if (done) return; i++; tx.textContent = text.slice(0, i); if (i < text.length) P.timers.push(setTimeout(step, 38)); else finish(); };
+      const finish = () => { done = true; tx.textContent = text; P.tap = () => res(); };
+      P.tap = () => { finish(); }; step();
+    });
+  }
+  function hideTalk() { $("#pTalk").hidden = true; $("#pFace").classList.remove("on"); }
+
+  // ---------- 本編
+  async function run(id) {
+    const alive = () => P.run === id;
+    const bgm = play("bgm_tsukikage.mp3", .55, true); P.bgm = bgm;
+    // 1. ゼロ・デイ
+    on("#pCloud"); await wait(1600); if (!alive()) return;
+    play("sg_glitch.mp3", .7); const z = $("#pZero"); z.classList.add("go"); await wait(3600); if (!alive()) return;
+    await nar("その日、世界は七つに割れた。", 2600); if (!alive()) return;
+    // 2. 神器
+    play("sg_dark.mp3", .6); on("#pEmbW"); on("#pEmb"); await wait(2400); if (!alive()) return;
+    await kanji(["神", "器"], [["14%", "16%"], ["66%", "58%"]]); await wait(900); if (!alive()) return;
+    await nar("七つの罪を閉じこめた、人の手による兵器。", 2800); if (!alive()) return;
+    clearKanji(); await wait(600);
+    await kanji(["禁", "忌"], [["70%", "12%"], ["12%", "60%"]]); await wait(700); if (!alive()) return;
+    await nar("人はそれを、禁忌と呼んだ。", 2400); if (!alive()) return;
+    clearKanji();
+    await nar("――そして、誰かがそれを使った。", 2600); if (!alive()) return;
+    play("sg_break.mp3", .8); on("#pWhite"); await wait(900); on("#pCloud", false); on("#pEmbW", false); on("#pKj", false);
+    fadeOut(bgm, 1200);
+    // 3. 目覚め（無音→おはよう）
+    $("#pWhite").style.transition = "opacity 2.4s ease"; on("#pWhite", false); await wait(400);
+    on("#pWake"); await wait(2600); if (!alive()) return;
+    $("#pWake").classList.add("s1"); await wait(2600); if (!alive()) return;
+    $("#pWake").classList.add("s2"); await wait(7600); if (!alive()) return;
+    play("se_mixer_voice.mp3", .35); $("#pOh").classList.add("on"); await wait(3600); if (!alive()) return;
+    $("#pWake").classList.add("s3"); await wait(2200); if (!alive()) return;
+    $("#pWhite").style.transition = "none"; $("#pWake").classList.remove("on"); $("#pWake").style.transition = "none"; $("#pWake").style.opacity = 0; await wait(1400); if (!alive()) return;
+    $("#pWake").style.cssText = "";
+    // 4. 会話（暗いまま）
+    const bgm2 = play("bgm_naraku.mp3", .45, true); P.bgm = bgm2;
+    await say("", "……ここは、どこ？", { mono: true }); if (!alive()) return;
+    await say("案内人", "ゼロ・デイから、壊れたままの街。", { face: "normal" }); if (!alive()) return;
+    await say("案内人", "七つの街を、神器を持った連中が仕切ってる。", { face: "trouble" }); if (!alive()) return;
+    await say("", "何も……思い出せない。", { mono: true }); if (!alive()) return;
+    await say("案内人", "うん、知ってる。", { face: "normal" }); if (!alive()) return;
+    await say("案内人", "神器を取り戻せば、たぶん戻るよ。きみの記憶。", { face: "happy" }); if (!alive()) return;
+    await say("", "……どうして分かるの。", { mono: true }); if (!alive()) return;
+    await say("案内人", "勘！", { face: "happy" }); if (!alive()) return;
+    await say("案内人", "（……全部思い出しても、きみはここにいてくれるかな）", { mono: true }); if (!alive()) return;
+    hideTalk();
+    // 5. ロゴ
+    play("sg_rise.mp3", .6); on("#pLogoW"); on("#pLogo"); await wait(4200); if (!alive()) return;
+    on("#pLogo", false); await wait(1200); on("#pLogoW", false);
+    // 6. 街 → 怠惰
+    on("#pCity"); await wait(1800); if (!alive()) return;
+    $("#pCity").classList.add("zoom"); await wait(6000); if (!alive()) return;
+    on("#pCap"); play("se_flash_dry.mp3", .5); await wait(1600); if (!alive()) return;
+    await say("案内人", "まずは怠惰の街。眠ったままの街を、起こしに行こう。", { face: "smug" }); if (!alive()) return;
+    hideTalk(); fadeOut(bgm2, 2200);
+    $("#pWhite").style.cssText = "background:#000;transition:opacity 2s ease"; on("#pWhite"); await wait(2400);
+    if (alive()) end(true);
+  }
+  function reset() {
+    const d = $("#pro"); if (!d) return;
+    d.querySelectorAll(".on,.go,.s1,.s2,.s3,.zoom").forEach(e => e.classList.remove("on", "go", "s1", "s2", "s3", "zoom"));
+    d.querySelectorAll(".p-noise,.p-vig").forEach(e => e.classList.add("on"));
+    $("#pWhite").style.cssText = "transition:opacity .25s"; $("#pKj").innerHTML = ""; hideTalk(); $("#pNar").textContent = "";
+  }
+  function end(finished) {
+    P.run++; P.timers.forEach(clearTimeout); P.timers = []; P.tap = null;
+    P.audio.forEach(a => { try { a.pause(); } catch {} }); P.audio = [];
+    reset(); $("#pro").hidden = true;
+    try { localStorage.setItem("selectearPrologue", finished ? "done" : (localStorage.getItem("selectearPrologue") || "seen")); } catch {}
+    try { window.__bgmPlay && window.__bgmPlay(); } catch {}
+    if (P.after) { const f = P.after; P.after = null; f(); }
+  }
+  window.playPrologue = function (after) {
+    build(); reset(); P.after = after || null;
+    try { window.__bgm && window.__bgm.pause(); } catch {}
+    $("#pro").hidden = false; const id = ++P.run; run(id);
+  };
+
+  // ---------- ANIME 一覧
+  window.openAnime = function () {
+    let a = $("#anime");
+    if (!a) {
+      a = document.createElement("div"); a.id = "anime";
+      a.innerHTML = `<div class="an-list"><div class="an-h">ANIME<small>アニメ ・ 物語の記録</small></div>
+<button class="an-ep" type="button" data-ep="prologue"><img src="img/pro_thumb.webp" alt=""><span><b>PROLOGUE</b><small>ZERO DAY ― 目覚め</small></span></button>
+<div class="an-ep lock"><i>01</i><span><b>CHAPTER 01</b><small>怠惰の街 スリープ・ベッド（準備中）</small></span></div>
+<button class="an-close" type="button" id="anClose">もどる</button></div>`;
+      document.body.appendChild(a);
+      a.querySelector("[data-ep=prologue]").addEventListener("click", () => window.playPrologue());
+      a.querySelector("#anClose").addEventListener("click", () => { a.hidden = true; });
+    }
+    a.hidden = false;
+  };
+})();

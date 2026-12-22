@@ -579,14 +579,14 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 .ic-chip { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.22em; border-radius: 50%; background: url(img/chip.webp) center / cover; }
 /* town */
 .town-row { position: absolute; inset: 110px 20px 60px; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 5vw, 70px); }
-.fac { position: relative; width: min(27vw, 280px); aspect-ratio: 3 / 3.4; border: 0; padding: 0; cursor: pointer; background: none; display: grid; place-items: end center; }
+.fac { position: relative; width: min(21vw, 250px); aspect-ratio: 3 / 3.4; border: 0; padding: 0; cursor: pointer; background: none; display: grid; place-items: end center; }
 .fac .glass { position: absolute; inset: 8% 10% 22%; border-radius: 22px 22px 8px 8px; background: linear-gradient(180deg, rgba(95, 243, 255, .1), rgba(180, 140, 255, .14)); border: 1px solid color-mix(in srgb, var(--fc) 70%, transparent); box-shadow: 0 0 30px color-mix(in srgb, var(--fc) 35%, transparent), inset 0 0 40px color-mix(in srgb, var(--fc) 20%, transparent); overflow: hidden; }
 .fac .glass::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .08) 0 1px, transparent 1px 4px), linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .22) 45%, transparent 55%); background-size: 100% 100%, 300% 100%; animation: facShine 4.5s ease-in-out infinite; }
 @keyframes facShine { 0% { background-position: 0 0, 120% 0; } 60%, 100% { background-position: 0 0, -120% 0; } }
 .fac .ico { position: absolute; left: 50%; top: 22%; width: 52%; transform: translateX(-50%); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--fc) 80%, transparent)); animation: holoFloat 4s ease-in-out infinite; }
 .fac .ico.big { font: 900 clamp(40px, 9vw, 86px)/1 var(--font-sf); color: var(--fc); text-align: center; width: auto; }
 .fac .base { position: absolute; left: 6%; right: 6%; bottom: 6%; height: 18%; border-radius: 12px; background: linear-gradient(180deg, #1c2340, #0a0d1c); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 -2px 0 color-mix(in srgb, var(--fc) 70%, transparent) inset; display: grid; place-items: center; text-align: center; }
-.fac .base b { font: 900 clamp(14px, 2.4vw, 20px) var(--font-sf); letter-spacing: .22em; color: #fff; text-shadow: 0 0 12px var(--fc); }
+.fac .base b { font: 900 clamp(12px, 1.9vw, 20px) var(--font-sf); letter-spacing: .22em; color: #fff; text-shadow: 0 0 12px var(--fc); }
 .fac .base small { display: block; font: 700 11px var(--font-body); color: var(--fc); letter-spacing: .12em; }
 .fac:hover .glass { box-shadow: 0 0 50px color-mix(in srgb, var(--fc) 60%, transparent), inset 0 0 50px color-mix(in srgb, var(--fc) 30%, transparent); }
 .fac:active { transform: scale(.97); }
@@ -1116,7 +1116,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 <section class="scene" id="town" aria-label="タウン">
   <div class="topbar">
     <div class="tb-l"><button class="btn-s" type="button" id="townBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><button class="pfb" type="button" data-pf aria-label="プロフィール"><i></i>PROFILE</button></div>
-    <div class="place"><b>TOWN</b><small>ショップ ・ アジト ・ ゲームコーナー</small></div>
+    <div class="place"><b>TOWN</b><small>ショップ ・ アジト ・ アニメ ・ ゲームコーナー</small></div>
     <span style="width:74px"></span>
   </div>
   <div class="chipbal" data-chipbal><img src="img/chip.webp" alt=""><b>0</b><small>CHIP</small></div>
@@ -1124,6 +1124,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   <div class="town-row">
     <button class="fac" type="button" id="facShop" style="--fc:#5ff3ff"><span class="glass"></span><img class="ico" src="img/chip_l.webp" alt=""><span class="base"><span><b>ELIX</b><small>ショップ ・ エリクス</small></span></span></button>
     <button class="fac" type="button" id="facAjito" style="--fc:#ff7ab8"><span class="glass"></span><img class="ico" src="img/null_chibi.webp" alt="" style="width:auto;height:58%;top:14%"><span class="base"><span><b>AJITO</b><small>アジト ・ 仲間の部屋</small></span></span></button>
+    <button class="fac" type="button" id="facAnime" style="--fc:#b48cff"><span class="glass"></span><img class="ico" src="img/pro_thumb.webp" alt="" style="width:46%;border-radius:16px;top:18%"><span class="base"><span><b>ANIME</b><small>アニメ ・ 物語</small></span></span></button>
     <button class="fac lock" type="button" id="facGame" style="--fc:#ff7ad9"><span class="glass"></span><span class="ico big">GAME</span><span class="soon">COMING SOON</span><span class="base"><span><b>GAME CORNER</b><small>ゲームコーナー（準備中）</small></span></span></button>
   </div>
   <p class="town-hint">行きたい施設をタップ</p>
@@ -1343,6 +1344,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
 <script src="shop_data.js"></script>
 <script src="shop_null.js"></script>
 <script src="ajito_data.js"></script>
+<script src="prologue.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1796,7 +1798,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const TRACKS_ALL = [["saigo", "最後の鼓動", "bgm_saigo.mp3"], ["moonlight", "moonlight", "bgm_moonlight.mp3"], ["kurukuru", "Kuru kuru world", "bgm_kurukuru.mp3"], ["strife", "Unwanted strife", "bgm_strife.mp3"], ["ordeal", "Graceful Ordeal", "bgm_ordeal.mp3"], ["nemesis", "Nemesis", "bgm_nemesis.mp3"], ["luna", "Luna Witch Parade", "bgm_luna.mp3"], ["wings", "Wings of Victory", "bgm_wings.mp3"], ["theophilos", "Case Theophilos", "bgm_theophilos.mp3"], ["responsibility", "Responsibility", "bgm_responsibility.mp3"], ["tsushin", "通信障害", "bgm_tsushin.mp3"], ["dev", "Hologram Dialogue", "bgm_dev.mp3"], ["nichijou", "ドラえもんの開幕", "bgm_nichijou.mp3"], ["hoshi", "星の降る夜", "bgm_hoshi.mp3"], ["gambling", "gambling", "bgm_gambling.mp3"]];
   const trackList = () => store.get("selectearSlot", "") === "001" ? TRACKS.concat(TRACKS_ALL) : TRACKS;
   const trackOf = id => trackList().find(t => t[0] === id) || TRACKS[0];
-  const BGM = new Audio(A(trackOf(gb.track)[2])); BGM.loop = true; BGM.preload = "auto"; window.__bgm = BGM;
+  const BGM = new Audio(A(trackOf(gb.track)[2])); BGM.loop = true; BGM.preload = "auto"; window.__bgm = BGM; window.__bgmPlay = () => bgmPlay(); window.__selAudio = () => ({ on: !!st.sound, vol: Math.min(1, st.vol / 100) });
   let inBattle = false, duck = false;
   function bgmVol() { BGM.volume = Math.max(0, Math.min(1, gb.level / 100 * .65 * (duck ? .3 : 1))); }
   function bgmPlay() { if (!st.sound || inBattle || !gb.on) return; bgmVol(); if (BGM.paused) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } }
@@ -2410,6 +2412,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   $("ajBack").addEventListener("click", () => { se("tap"); if (!$("rmRoom").hidden) return rmClose(true); if (ajView.v === "list") return ajView("map"); rmClose(true); openTown(); });
   $("facAjito").addEventListener("click", () => { se("decide"); flash(); openAjito(); });
   $("facShop").addEventListener("click", () => { se("decide"); flash(); openShop(); });
+  $("facAnime").addEventListener("click", () => { se("decide"); flash(); openAnime(); });
   $("facGame").addEventListener("click", () => { se("tap"); toast("ゲームコーナーは準備中です"); });
   $("townBack").addEventListener("click", () => { se("tap"); show("holo"); });
   let leaving = 0;
