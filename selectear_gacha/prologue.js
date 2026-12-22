@@ -75,6 +75,27 @@
 @keyframes pBl{50%{opacity:0}}
 .p-mem{background:linear-gradient(rgba(10,10,14,.35),rgba(10,10,14,.75)),url(img/mem_bg_sloth.webp) center/cover,#121116}
 .p-mem::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85));pointer-events:none}
+.p-press{background:#000;overflow:hidden}
+.p-press>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.04);transition:transform 18s linear,filter 1s}
+.p-press.on>img{transform:scale(1.16)}
+.p-press.tense>img{filter:saturate(.5) contrast(1.15)}
+.p-press.zoom>img{transform:scale(1.5);transform-origin:50% 30%;transition:transform 1.6s cubic-bezier(.7,0,.3,1)}
+.p-live{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:center;font:900 12px var(--font-sf,system-ui);letter-spacing:.2em}
+.p-live i{background:#e3173b;color:#fff;padding:4px 8px;border-radius:4px;font-style:normal;animation:pBl 1.2s steps(2) infinite}
+.p-live span{background:rgba(0,0,0,.6);padding:4px 10px;border-radius:4px}
+.p-fl{position:absolute;width:26vmin;height:26vmin;margin:-13vmin;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.7) 12%,transparent 60%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.p-fl.go{animation:pFl .35s ease-out forwards}
+@keyframes pFl{0%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+.p-eq{background:radial-gradient(circle at 50% 45%,#5a0614,#120006 70%);overflow:hidden}
+.p-eq::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,40,70,.16) 0 6deg,transparent 6deg 18deg);animation:pSpin 30s linear infinite}
+.p-eq img{position:absolute;left:50%;top:50%;height:min(86vh,700px);transform:translate(-50%,-50%) scale(2.4) rotate(-8deg);opacity:0;border-radius:14px;box-shadow:0 0 60px rgba(255,40,70,.8);transition:transform 1s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+.p-eq.on img{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
+.p-eqt{position:absolute;left:0;right:0;bottom:7%;text-align:center;opacity:0;transition:opacity .8s .8s}
+.p-eq.on .p-eqt{opacity:1}
+.p-eqt small{display:block;font:900 12px var(--font-sf,system-ui);letter-spacing:.5em;color:#ff8da0}
+.p-eqt b{display:inline-block;margin-top:6px;padding:4px 18px;font:900 clamp(20px,3.4vw,30px) var(--font-sf,system-ui);letter-spacing:.2em;background:rgba(0,0,0,.6);border:1px solid rgba(255,90,110,.6);border-radius:8px;text-shadow:0 0 14px #ff2a50}
+.p-big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) scale(1.6);text-align:center;font:900 clamp(34px,7.5vw,92px)/1.1 "Noto Serif JP","Yu Mincho",serif;letter-spacing:.08em;color:#fff;text-shadow:0 0 30px rgba(255,40,70,.9),4px 4px 0 #000;opacity:0;z-index:4;pointer-events:none;transition:opacity .25s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+.p-big.on{opacity:1;transform:translateY(-50%) scale(1)}
 .p-mem{isolation:isolate}.p-mem>*{z-index:1}
 #pro .p-talk,#pro .p-nar,#pro .p-face,#pro .p-card{z-index:4}
 .p-mem::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/64px 64px,radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 20px 30px/90px 90px;animation:pDust 30s linear infinite}
@@ -118,6 +139,9 @@
 <div class="ly p-city" id="pCity"><img src="img/pro_city.webp" alt=""><div class="p-cap" id="pCap"><small>SECTOR 01</small><b>SLEEP BED</b><span>怠惰の街</span></div></div>
 <div class="ly p-mem" id="pMem"><img class="p-st l" id="pBoy" alt=""><img class="p-st r" id="pGirl" src="img/mem_girl.webp" alt=""></div>
 <div class="p-card" id="pCard"><small>MEMORY OF SLOTH</small><b>怠惰の記憶［運命］</b><p>意味は、最初から持っているものじゃない。<br>眠る前に数えたものが、あとから意味になる。</p></div>
+<div class="ly p-press" id="pPress"><img src="img/eq_press.webp" alt=""><div id="pFls"></div><div class="p-live"><i>● LIVE</i><span>緊急記者会見 ― 昨夜の赤い機影について</span></div></div>
+<div class="ly p-eq" id="pEq"><img src="img/eq_inmu.webp" alt=""><div class="p-eqt"><small>EQUIPPED</small><b>インムマン ／ 酒寄 将龍</b></div></div>
+<div class="p-big" id="pBig"></div>
 <div class="ly" id="pLogoW"><div class="p-logo" id="pLogo">SELECTEAR</div></div>
 <div class="ly p-noise on"></div>
 <div class="ly p-vig on"></div>
@@ -284,11 +308,52 @@
     $("#pGirl").classList.remove("gone", "dim"); $("#pBoy").classList.remove("dim");
     $("#pro").hidden = false; const id = ++P.run; runMem(id);
   };
+  // ---------- 装備アニメ：インムマン（酒寄）
+  async function runEquip(id) {
+    const alive = () => P.run === id;
+    const fls = $("#pFls"); let fi = 0;
+    const flash = (n = 1) => { for (let i = 0; i < n; i++) P.timers.push(setTimeout(() => {
+      const f = document.createElement("i"); f.className = "p-fl"; f.style.left = (5 + Math.random() * 90) + "%"; f.style.top = (45 + Math.random() * 50) + "%";
+      fls.appendChild(f); void f.offsetWidth; f.classList.add("go"); P.timers.push(setTimeout(() => f.remove(), 400));
+      if (i === 0) play("se/ol_flash16_" + (1 + (fi++ % 3)) + ".mp3", .35);
+    }, i * 140 + Math.random() * 90)); };
+    const storm = setInterval(() => { if (P.run !== id) return clearInterval(storm); if (!P.calm) flash(1 + (Math.random() * 3 | 0)); }, 1300); P.timers.push(storm);
+    const bgm = play("bgm_strategy2.mp3", .5, true);
+    P.calm = false; on("#pPress"); flash(4); await wait(2200); if (!alive()) return;
+    const L = [
+      ["記者", "昨夜、街を救った赤い機影。中身はあなただという噂がありますが？"],
+      ["酒寄", "……噂は噂です。"],
+      ["記者", "目撃者は『あなたと同じマスクをしていた』と証言しています。"],
+      ["酒寄", "マスクなんて、今どき誰でもしてるでしょう。"],
+      ["", "（落ち着け。用意された原稿どおりに読めばいい）", "mono"],
+      ["記者", "では、あなたはヒーローではないと？"],
+      ["酒寄", "ヒーロー？　僕は遅刻もするし、約束も破る。\nそんな立派な人間じゃない。"],
+      ["酒寄", "ですから本日は、はっきり否定しに――"]
+    ];
+    for (const [n, t, x] of L) { await say(n, t, { mono: x === "mono" }); if (!alive()) return; if (n === "記者") flash(3); }
+    hideTalk(); P.calm = true; $("#pPress").classList.add("tense"); if (bgm) fadeOut(bgm, 900); await wait(1800); if (!alive()) return;
+    await say("酒寄", "……。"); if (!alive()) return;
+    await say("酒寄", "――いや、やめた。"); if (!alive()) return;
+    $("#pPress").classList.add("zoom"); await say("酒寄", "真実は……"); if (!alive()) return;
+    hideTalk(); await wait(500);
+    const big = $("#pBig"); big.textContent = "私がインムマンだ"; play("se/ol_impact20_2.mp3", .7); big.classList.add("on"); flash(8); await wait(2600); if (!alive()) return;
+    play("sg_boom.mp3", .7); on("#pWhite"); await wait(500); big.classList.remove("on"); on("#pPress", false);
+    on("#pEq"); $("#pWhite").style.transition = "opacity 1s"; on("#pWhite", false); play("se_b_power.mp3", .7);
+    const b2 = play("bgm_strategy2.mp3", .55, true);
+    await new Promise(r => { P.tap = r; P.timers.push(setTimeout(r, 7000)); }); if (!alive()) return;
+    fadeOut(b2, 1500); $("#pWhite").style.cssText = "background:#000;transition:opacity 1.4s ease"; on("#pWhite"); await wait(1600);
+    if (alive()) end(true);
+  }
+  window.playEquipInmu = function () {
+    build(); reset(); P.after = null; P.mem = true; P.calm = false;
+    window.__animeOn = true; try { window.__bgm && window.__bgm.pause(); } catch {}
+    $("#pro").hidden = false; const id = ++P.run; runEquip(id);
+  };
   function reset() {
     const d = $("#pro"); if (!d) return;
     d.querySelectorAll(".on,.go,.s1,.s2,.s3,.zoom").forEach(e => e.classList.remove("on", "go", "s1", "s2", "s3", "zoom"));
     d.querySelectorAll(".p-noise,.p-vig").forEach(e => e.classList.add("on"));
-    $("#pWhite").style.cssText = "transition:opacity .25s"; $("#pKj").innerHTML = ""; hideTalk(); $("#pNar").textContent = "";
+    $("#pWhite").style.cssText = "transition:opacity .25s"; const fl = $("#pFls"); if (fl) fl.innerHTML = ""; const bg = $("#pBig"); if (bg) bg.classList.remove("on"); const pr = $("#pPress"); if (pr) pr.classList.remove("tense", "zoom"); $("#pKj").innerHTML = ""; hideTalk(); $("#pNar").textContent = "";
   }
   function end(finished) {
     P.run++; P.timers.forEach(clearTimeout); P.timers = []; P.tap = null;
@@ -314,11 +379,13 @@
       a.innerHTML = `<div class="an-list"><div class="an-h">ANIME<small>アニメ ・ 物語の記録</small></div>
 <button class="an-ep" type="button" data-ep="prologue"><img src="img/pro_thumb.webp" alt=""><span><b>PROLOGUE</b><small>ZERO DAY ― 目覚め</small></span></button>
 <button class="an-ep" type="button" data-ep="memsloth"><img src="img/mem_boy_sulk.webp" alt="" style="background:#2a2a30;object-fit:cover;object-position:50% 20%"><span><b>怠惰の記憶［運命］</b><small>スリープ・ベッド攻略報酬（試作・今は誰でも見られます）</small></span></button>
+<button class="an-ep" type="button" data-ep="inmu"><img src="img/eq_thumb.webp" alt=""><span><b>装備：インムマン</b><small>酒寄 将龍 ― 緊急記者会見</small></span></button>
 <div class="an-ep lock"><i>01</i><span><b>CHAPTER 01</b><small>怠惰の街 スリープ・ベッド（準備中）</small></span></div>
 <button class="an-close" type="button" id="anClose">もどる</button></div>`;
       document.body.appendChild(a);
       a.querySelector("[data-ep=prologue]").addEventListener("click", () => window.playPrologue());
       a.querySelector("[data-ep=memsloth]").addEventListener("click", () => window.playMemSloth());
+      a.querySelector("[data-ep=inmu]").addEventListener("click", () => window.playEquipInmu());
       a.querySelector("#anClose").addEventListener("click", () => { a.hidden = true; });
     }
     a.hidden = false;
