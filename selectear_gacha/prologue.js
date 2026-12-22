@@ -75,7 +75,8 @@
 @keyframes pBl{50%{opacity:0}}
 .p-mem{background:linear-gradient(rgba(10,10,14,.35),rgba(10,10,14,.75)),url(img/mem_bg_sloth.webp) center/cover,#121116}
 .p-mem::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85));pointer-events:none}
-.p-mem>*{z-index:1}
+.p-mem{isolation:isolate}.p-mem>*{z-index:1}
+#pro .p-talk,#pro .p-nar,#pro .p-face,#pro .p-card{z-index:4}
 .p-mem::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/64px 64px,radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 20px 30px/90px 90px;animation:pDust 30s linear infinite}
 @keyframes pDust{to{transform:translateY(25%)}}
 .p-st{position:absolute;bottom:0;height:min(78vh,560px);max-width:46vw;object-fit:contain;object-position:bottom;opacity:0;transition:opacity .8s ease,transform .8s ease,filter .6s}
