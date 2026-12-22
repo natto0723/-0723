@@ -5,7 +5,8 @@
   const css = `
 #anime{position:fixed;inset:0;z-index:9000;background:#05030b;display:grid;place-items:center;font-family:var(--font-body,system-ui)}
 #anime[hidden]{display:none}
-.an-list{width:min(92vw,620px);display:grid;gap:14px}
+.an-list{width:min(92vw,620px);display:grid;gap:12px;padding:20px 0;margin:auto}
+#anime{overflow-y:auto}
 .an-h{font:900 clamp(22px,4vw,34px) var(--font-sf,system-ui);letter-spacing:.3em;color:#e9dcff;text-align:center;text-shadow:0 0 18px #9b5cff}
 .an-h small{display:block;font:700 11px var(--font-body,system-ui);letter-spacing:.2em;color:#a58bd6;margin-top:6px}
 .an-ep{display:flex;gap:14px;align-items:center;padding:12px;border-radius:16px;border:1px solid rgba(190,150,255,.35);background:linear-gradient(120deg,rgba(80,40,140,.35),rgba(20,10,40,.6));color:#fff;text-align:left;cursor:pointer}
@@ -72,6 +73,19 @@
 .p-skip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:5;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:#ddd;font:800 11px var(--font-sf,system-ui);letter-spacing:.3em;cursor:pointer}
 .p-tapn{position:absolute;right:calc(4vw + 6px);bottom:calc(6% + 8px);font-size:12px;color:#c79bff;animation:pBl 1s steps(2) infinite}
 @keyframes pBl{50%{opacity:0}}
+.p-mem{background:radial-gradient(ellipse at 50% 40%,#3a3840,#121116 75%);filter:grayscale(1)}
+.p-mem::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/64px 64px,radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 20px 30px/90px 90px;animation:pDust 30s linear infinite}
+@keyframes pDust{to{transform:translateY(25%)}}
+.p-st{position:absolute;bottom:0;height:min(78vh,560px);max-width:46vw;object-fit:contain;object-position:bottom;opacity:0;transition:opacity .8s ease,transform .8s ease,filter .6s}
+.p-st.l{left:3vw;transform:translateX(-30px)}.p-st.r{right:3vw;transform:translateX(30px)}
+.p-st.on{opacity:1;transform:none}
+.p-st.dim{filter:brightness(.45)}
+.p-st.gone{opacity:0;filter:blur(6px) brightness(2);transition:opacity 2.6s ease,filter 2.6s ease}
+.p-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,560px);padding:26px 26px 22px;border-radius:16px;text-align:center;background:linear-gradient(180deg,rgba(40,40,52,.92),rgba(14,14,20,.95));border:1px solid rgba(255,255,255,.3);opacity:0;transition:opacity 1.2s}
+.p-card.on{opacity:1}
+.p-card small{display:block;font:800 11px var(--font-sf,system-ui);letter-spacing:.4em;color:#aab}
+.p-card b{display:block;margin:10px 0 14px;font:900 clamp(22px,4vw,32px) "Noto Serif JP","Yu Mincho",serif;letter-spacing:.14em}
+.p-card p{margin:0;font:600 14px/1.9 "Noto Serif JP","Yu Mincho",serif;color:#dde;letter-spacing:.08em}
 @media (prefers-reduced-motion:reduce){.p-cloud,.p-noise,.p-emb .ring,.p-emb .ring2,.p-emb .star{animation:none}}
 `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -99,6 +113,8 @@
 <div class="ly" id="pKj"></div>
 <div class="ly p-wake" id="pWake"><img src="img/pro_wake.webp" alt=""><div class="p-ohayo" id="pOh">おはよう</div></div>
 <div class="ly p-city" id="pCity"><img src="img/pro_city.webp" alt=""><div class="p-cap" id="pCap"><small>SECTOR 01</small><b>SLEEP BED</b><span>怠惰の街</span></div></div>
+<div class="ly p-mem" id="pMem"><img class="p-st l" id="pBoy" alt=""><img class="p-st r" id="pGirl" src="img/mem_girl.webp" alt=""></div>
+<div class="p-card" id="pCard"><small>MEMORY OF SLOTH</small><b>怠惰の記憶［運命］</b><p>意味は、最初から持っているものじゃない。<br>眠る前に数えたものが、あとから意味になる。</p></div>
 <div class="ly" id="pLogoW"><div class="p-logo" id="pLogo">SELECTEAR</div></div>
 <div class="ly p-noise on"></div>
 <div class="ly p-vig on"></div>
@@ -210,6 +226,61 @@
     $("#pWhite").style.cssText = "background:#000;transition:opacity 2s ease"; on("#pWhite"); await wait(2400);
     if (alive()) end(true);
   }
+  // ---------- 怠惰の記憶［運命］（スリープ・ベッド攻略報酬）
+  const BOY = { sulk: "img/mem_boy_sulk.webp", smile: "img/mem_boy_smile.webp", cry: "img/mem_boy_cry.webp" };
+  async function runMem(id) {
+    const alive = () => P.run === id;
+    const boy = $("#pBoy"), girl = $("#pGirl");
+    const who = w => { boy.classList.toggle("dim", w === "girl"); girl.classList.toggle("dim", w === "boy"); };
+    const bgm = play("bgm_sloth_mem.mp3", .55, true);
+    on("#pMem"); await wait(1800); if (!alive()) return;
+    await nar("眠りの街には、目覚まし時計がひとつもない。", 2800); if (!alive()) return;
+    boy.src = BOY.sulk; on("#pBoy"); who("boy"); await wait(900);
+    const L = [
+      ["girl", "少女", "わっ！　……起きてたんだ。", "in"],
+      ["boy", "少年", "起きてても寝てても、同じだろ。"],
+      ["boy", "少年", "どうせ全部、決まってるんだから。"],
+      ["girl", "少女", "決まってるって、なにが？"],
+      ["boy", "少年", "生まれる場所も、終わる日も。運命ってやつ。\nだったら、頑張る意味なんてない。"],
+      ["girl", "少女", "じゃあ、きみが今日ここにいるのも、決まってたの？"],
+      ["boy", "少年", "……そうなんじゃない。"],
+      ["girl", "少女", "ふーん。じゃあ、わたしがきみに会いに来たのも運命だね。"],
+      ["girl", "少女", "それ、ちょっと嬉しくない？"],
+      ["boy", "少年", "……バカじゃないの。", "smile"],
+      ["", "", "（決まっているなら、意味はいらない。\n　あの頃の私は、本気でそう思っていた）", "mono"],
+      ["girl", "少女", "ねえ。生きる意味って、最初から持ってなきゃだめなのかな。"],
+      ["girl", "少女", "わたしはね、寝る前に『今日よかったこと』をひとつ数えるの。\nそれだけ。"],
+      ["boy", "少年", "それが、意味？", "sulk"],
+      ["girl", "少女", "わかんない。でも、数えた日はちゃんと眠れるよ。"],
+      ["girl", "少女", "だから明日も来るね。……おやすみ。"]
+    ];
+    for (const [w, n, t, x] of L) {
+      if (x === "in") { on("#pGirl"); await wait(500); }
+      if (x && BOY[x]) boy.src = BOY[x];
+      who(w); await say(n, t, { mono: x === "mono" }); if (!alive()) return;
+    }
+    hideTalk(); play("sg_glitch.mp3", .5); girl.classList.add("gone"); await wait(3000); if (!alive()) return;
+    await nar("――少女は、二度と来なかった。", 2600); if (!alive()) return;
+    boy.src = BOY.cry; who("boy");
+    await say("少年", "……なんで。\n運命なら、こんな終わり方も決まってたってことかよ。"); if (!alive()) return;
+    hideTalk(); on("#pBoy", false); await wait(1400);
+    await say("", "（運命は、終わりを決めることはできても――）", { mono: true }); if (!alive()) return;
+    await say("", "（何を数えて眠るかまでは、決められなかった）", { mono: true }); if (!alive()) return;
+    hideTalk(); on("#pMem", false); await wait(1400); if (!alive()) return;
+    await say("案内人", "……今日よかったこと。きみと、この街を起こせたこと。", { face: "trouble" }); if (!alive()) return;
+    await say("案内人", "ひとつ、数えとこ。", { face: "happy" }); if (!alive()) return;
+    hideTalk(); play("se_reveal.mp3", .5); on("#pCard"); await wait(800);
+    await new Promise(r => { P.tap = r; P.timers.push(setTimeout(r, 9000)); }); if (!alive()) return;
+    on("#pCard", false); fadeOut(bgm, 1800); await wait(1800);
+    try { localStorage.setItem("selectearMemSloth", "1"); } catch {}
+    if (alive()) end(true);
+  }
+  window.playMemSloth = function () {
+    build(); reset(); P.after = null; P.mem = true;
+    try { window.__bgm && window.__bgm.pause(); } catch {}
+    $("#pGirl").classList.remove("gone", "dim"); $("#pBoy").classList.remove("dim");
+    $("#pro").hidden = false; const id = ++P.run; runMem(id);
+  };
   function reset() {
     const d = $("#pro"); if (!d) return;
     d.querySelectorAll(".on,.go,.s1,.s2,.s3,.zoom").forEach(e => e.classList.remove("on", "go", "s1", "s2", "s3", "zoom"));
@@ -220,7 +291,8 @@
     P.run++; P.timers.forEach(clearTimeout); P.timers = []; P.tap = null;
     P.audio.forEach(a => { try { a.pause(); } catch {} }); P.audio = [];
     reset(); $("#pro").hidden = true;
-    try { localStorage.setItem("selectearPrologue", finished ? "done" : (localStorage.getItem("selectearPrologue") || "seen")); } catch {}
+    const wasMem = P.mem; P.mem = false;
+    if (!wasMem) try { localStorage.setItem("selectearPrologue", finished ? "done" : (localStorage.getItem("selectearPrologue") || "seen")); } catch {}
     try { window.__bgmPlay && window.__bgmPlay(); } catch {}
     if (P.after) { const f = P.after; P.after = null; f(); }
   }
@@ -237,10 +309,12 @@
       a = document.createElement("div"); a.id = "anime";
       a.innerHTML = `<div class="an-list"><div class="an-h">ANIME<small>アニメ ・ 物語の記録</small></div>
 <button class="an-ep" type="button" data-ep="prologue"><img src="img/pro_thumb.webp" alt=""><span><b>PROLOGUE</b><small>ZERO DAY ― 目覚め</small></span></button>
+<button class="an-ep" type="button" data-ep="memsloth"><img src="img/mem_boy_sulk.webp" alt="" style="background:#2a2a30;object-fit:cover;object-position:50% 20%"><span><b>怠惰の記憶［運命］</b><small>スリープ・ベッド攻略報酬（試作・今は誰でも見られます）</small></span></button>
 <div class="an-ep lock"><i>01</i><span><b>CHAPTER 01</b><small>怠惰の街 スリープ・ベッド（準備中）</small></span></div>
 <button class="an-close" type="button" id="anClose">もどる</button></div>`;
       document.body.appendChild(a);
       a.querySelector("[data-ep=prologue]").addEventListener("click", () => window.playPrologue());
+      a.querySelector("[data-ep=memsloth]").addEventListener("click", () => window.playMemSloth());
       a.querySelector("#anClose").addEventListener("click", () => { a.hidden = true; });
     }
     a.hidden = false;
