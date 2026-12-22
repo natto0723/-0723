@@ -1801,7 +1801,7 @@ body.inbattle .scene { visibility: hidden; } body.inbattle .scene * { animation-
   const BGM = new Audio(A(trackOf(gb.track)[2])); BGM.loop = true; BGM.preload = "auto"; window.__bgm = BGM; window.__bgmPlay = () => bgmPlay(); window.__selAudio = () => ({ on: !!st.sound, vol: Math.min(1, st.vol / 100) });
   let inBattle = false, duck = false;
   function bgmVol() { BGM.volume = Math.max(0, Math.min(1, gb.level / 100 * .65 * (duck ? .3 : 1))); }
-  function bgmPlay() { if (!st.sound || inBattle || !gb.on) return; bgmVol(); if (BGM.paused) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } }
+  function bgmPlay() { if (!st.sound || inBattle || !gb.on || window.__animeOn) return; bgmVol(); if (BGM.paused) { const p = BGM.play(); if (p && p.catch) p.catch(() => {}); } }
   // iPhone は pointerdown では音を出せない：指を離した時・クリックでも開始する（AudioContext もここで起こす）
   const unlock = () => { try { audio(); } catch {} bgmPlay(); };
   for (const ev of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) document.addEventListener(ev, unlock, { capture: true });

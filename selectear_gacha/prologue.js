@@ -73,7 +73,9 @@
 .p-skip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:5;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:#ddd;font:800 11px var(--font-sf,system-ui);letter-spacing:.3em;cursor:pointer}
 .p-tapn{position:absolute;right:calc(4vw + 6px);bottom:calc(6% + 8px);font-size:12px;color:#c79bff;animation:pBl 1s steps(2) infinite}
 @keyframes pBl{50%{opacity:0}}
-.p-mem{background:radial-gradient(ellipse at 50% 40%,#3a3840,#121116 75%);filter:grayscale(1)}
+.p-mem{background:linear-gradient(rgba(10,10,14,.35),rgba(10,10,14,.75)),url(img/mem_bg_sloth.webp) center/cover,#121116}
+.p-mem::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85));pointer-events:none}
+.p-mem>*{z-index:1}
 .p-mem::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle,rgba(255,255,255,.5) 0 1.5px,transparent 2px) 0 0/64px 64px,radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 20px 30px/90px 90px;animation:pDust 30s linear infinite}
 @keyframes pDust{to{transform:translateY(25%)}}
 .p-st{position:absolute;bottom:0;height:min(78vh,560px);max-width:46vw;object-fit:contain;object-position:bottom;opacity:0;transition:opacity .8s ease,transform .8s ease,filter .6s}
@@ -277,7 +279,7 @@
   }
   window.playMemSloth = function () {
     build(); reset(); P.after = null; P.mem = true;
-    try { window.__bgm && window.__bgm.pause(); } catch {}
+    window.__animeOn = true; try { window.__bgm && window.__bgm.pause(); } catch {}
     $("#pGirl").classList.remove("gone", "dim"); $("#pBoy").classList.remove("dim");
     $("#pro").hidden = false; const id = ++P.run; runMem(id);
   };
@@ -293,12 +295,13 @@
     reset(); $("#pro").hidden = true;
     const wasMem = P.mem; P.mem = false;
     if (!wasMem) try { localStorage.setItem("selectearPrologue", finished ? "done" : (localStorage.getItem("selectearPrologue") || "seen")); } catch {}
+    window.__animeOn = false;
     try { window.__bgmPlay && window.__bgmPlay(); } catch {}
     if (P.after) { const f = P.after; P.after = null; f(); }
   }
   window.playPrologue = function (after) {
     build(); reset(); P.after = after || null;
-    try { window.__bgm && window.__bgm.pause(); } catch {}
+    window.__animeOn = true; try { window.__bgm && window.__bgm.pause(); } catch {}
     $("#pro").hidden = false; const id = ++P.run; run(id);
   };
 
