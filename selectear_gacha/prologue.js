@@ -87,9 +87,11 @@
 .p-fl.go{animation:pFl .35s ease-out forwards}
 @keyframes pFl{0%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
 .p-eq{background:radial-gradient(circle at 50% 45%,#5a0614,#120006 70%);overflow:hidden}
-.p-eq::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,40,70,.16) 0 6deg,transparent 6deg 18deg);animation:pSpin 30s linear infinite}
-.p-eq img{position:absolute;left:50%;top:50%;height:min(86vh,700px);transform:translate(-50%,-50%) scale(2.4) rotate(-8deg);opacity:0;border-radius:14px;box-shadow:0 0 60px rgba(255,40,70,.8);transition:transform 1s cubic-bezier(.2,1.3,.4,1),opacity .4s}
-.p-eq.on img{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
+.p-eq img.card{position:absolute;left:50%;top:50%;height:min(86vh,700px);transform:translate(-50%,-50%) scale(2.4);opacity:0;border-radius:14px;box-shadow:0 0 60px rgba(255,40,70,.8);transition:transform 1s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+.p-eq.on img.card{transform:translate(-50%,-50%) scale(1);opacity:1}
+.p-eqlogo{position:absolute;left:50%;bottom:3%;width:min(56vw,500px);transform:translate(-50%,0) scale(3);opacity:0;filter:drop-shadow(0 0 18px rgba(255,30,60,.8));transition:transform .5s cubic-bezier(.2,1.4,.4,1) .9s,opacity .2s .9s;pointer-events:none}
+.p-eq.on .p-eqlogo{transform:translate(-50%,0) scale(1);opacity:1}
+.p-bgm{right:calc(130px + env(safe-area-inset-right,0px))}
 .p-eqt{position:absolute;left:0;right:0;bottom:7%;text-align:center;opacity:0;transition:opacity .8s .8s}
 .p-eq.on .p-eqt{opacity:1}
 .p-eqt small{display:block;font:900 12px var(--font-sf,system-ui);letter-spacing:.5em;color:#ff8da0}
@@ -123,8 +125,11 @@
   const snd = () => { try { return (window.__selAudio && window.__selAudio()) || { on: true, vol: .7 }; } catch { return { on: true, vol: .7 }; } };
   function play(src, vol = 1, loop = false) {
     const s = snd(); if (!s.on) return null;
-    try { const a = new Audio(src); a.volume = Math.min(1, vol * s.vol); a.loop = loop; const p = a.play(); if (p && p.catch) p.catch(() => {}); P.audio.push(a); return a; } catch { return null; }
+    try { const a = new Audio(src); a.volume = Math.min(1, vol * s.vol); a.loop = loop; if (loop) { a.muted = !bgmOn(); a._bgm = 1; } const p = a.play(); if (p && p.catch) p.catch(() => {}); P.audio.push(a); return a; } catch { return null; }
   }
+  function bgmOn() { try { return localStorage.getItem("selectearAnimeBgm") !== "off"; } catch { return true; } }
+  function paintBgm() { const b = $("#pBgm"); if (b) b.textContent = bgmOn() ? "BGM ON" : "BGM OFF"; }
+  function setBgm(v) { try { localStorage.setItem("selectearAnimeBgm", v ? "on" : "off"); } catch {} P.audio.forEach(a => { if (a._bgm) a.muted = !v; }); paintBgm(); }
   function fadeOut(a, ms = 1500) { if (!a) return; const v0 = a.volume, t0 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else a.pause(); }; f(); }
 
   // ---------- 画面
@@ -140,7 +145,7 @@
 <div class="ly p-mem" id="pMem"><img class="p-st l" id="pBoy" alt=""><img class="p-st r" id="pGirl" src="img/mem_girl.webp" alt=""></div>
 <div class="p-card" id="pCard"><small>MEMORY OF SLOTH</small><b>怠惰の記憶［運命］</b><p>意味は、最初から持っているものじゃない。<br>眠る前に数えたものが、あとから意味になる。</p></div>
 <div class="ly p-press" id="pPress"><img src="img/eq_press.webp" alt=""><div id="pFls"></div><div class="p-live"><i>● LIVE</i><span>緊急記者会見 ― 昨夜の赤い機影について</span></div></div>
-<div class="ly p-eq" id="pEq"><img src="img/eq_inmu.webp" alt=""><div class="p-eqt"><small>EQUIPPED</small><b>インムマン ／ 酒寄 将龍</b></div></div>
+<div class="ly p-eq" id="pEq"><img class="card" src="img/eq_inmu.webp" alt=""><div class="p-eqt" style="top:5%;bottom:auto"><small>EQUIPPED ― 酒寄 将龍</small></div><img class="p-eqlogo" src="img/eq_logo.webp" alt="インムマン"></div>
 <div class="p-big" id="pBig"></div>
 <div class="ly" id="pLogoW"><div class="p-logo" id="pLogo">SELECTEAR</div></div>
 <div class="ly p-noise on"></div>
@@ -150,9 +155,10 @@
 <img class="p-face" id="pFace" alt="">
 <div class="p-talk" id="pTalk" hidden><b id="pWho"></b><p id="pTx"></p><span class="p-tapn">▼</span></div>
 <div class="ly p-white" id="pWhite" style="transition:opacity .25s"></div>
-<button class="p-skip" type="button" id="pSkip">SKIP ▶▶</button>`;
+<button class="p-skip p-bgm" type="button" id="pBgm">BGM ON</button><button class="p-skip" type="button" id="pSkip">SKIP ▶▶</button>`;
     document.body.appendChild(d);
     $("#pSkip").addEventListener("click", e => { e.stopPropagation(); end(); });
+    $("#pBgm").addEventListener("click", e => { e.stopPropagation(); setBgm(!bgmOn()); });
     d.addEventListener("click", () => { if (P.tap) { const f = P.tap; P.tap = null; f(); } });
   }
   function emblem() {
@@ -309,13 +315,14 @@
     $("#pro").hidden = false; const id = ++P.run; runMem(id);
   };
   // ---------- 装備アニメ：インムマン（酒寄）
+  const CAM = ["se/cam01_1.mp3", "se/cam03_1.mp3", "se/cam01_2.mp3", "se/cam03_2.mp3", "se/cam01_4.mp3", "se/cam03_3.mp3", "se/cam01_3.mp3", "se/cam03_4.mp3"];
   async function runEquip(id) {
     const alive = () => P.run === id;
     const fls = $("#pFls"); let fi = 0;
     const flash = (n = 1) => { for (let i = 0; i < n; i++) P.timers.push(setTimeout(() => {
       const f = document.createElement("i"); f.className = "p-fl"; f.style.left = (5 + Math.random() * 90) + "%"; f.style.top = (45 + Math.random() * 50) + "%";
       fls.appendChild(f); void f.offsetWidth; f.classList.add("go"); P.timers.push(setTimeout(() => f.remove(), 400));
-      if (i === 0) play("se/ol_flash16_" + (1 + (fi++ % 3)) + ".mp3", .35);
+      if (i === 0) play(CAM[fi++ % CAM.length], .55);
     }, i * 140 + Math.random() * 90)); };
     const storm = setInterval(() => { if (P.run !== id) return clearInterval(storm); if (!P.calm) flash(1 + (Math.random() * 3 | 0)); }, 1300); P.timers.push(storm);
     const bgm = play("bgm_strategy2.mp3", .5, true);
@@ -327,7 +334,7 @@
       ["酒寄", "マスクなんて、今どき誰でもしてるでしょう。"],
       ["", "（落ち着け。用意された原稿どおりに読めばいい）", "mono"],
       ["記者", "では、あなたはヒーローではないと？"],
-      ["酒寄", "ヒーロー？　僕は遅刻もするし、約束も破る。\nそんな立派な人間じゃない。"],
+      ["酒寄", "ヒーロー？　僕はパンツすら履かない。\nそんな立派な人間じゃない。"],
       ["酒寄", "ですから本日は、はっきり否定しに――"]
     ];
     for (const [n, t, x] of L) { await say(n, t, { mono: x === "mono" }); if (!alive()) return; if (n === "記者") flash(3); }
@@ -336,9 +343,9 @@
     await say("酒寄", "――いや、やめた。"); if (!alive()) return;
     $("#pPress").classList.add("zoom"); await say("酒寄", "真実は……"); if (!alive()) return;
     hideTalk(); await wait(500);
-    const big = $("#pBig"); big.textContent = "私がインムマンだ"; play("se/ol_impact20_2.mp3", .7); big.classList.add("on"); flash(8); await wait(2600); if (!alive()) return;
+    const big = $("#pBig"); big.textContent = "私がインムマンだ"; play("se/ol_impact20_2.mp3", .8); play("se/cam01_5.mp3", .7); P.timers.push(setTimeout(() => play("se/cam03_5.mp3", .6), 350)); P.timers.push(setTimeout(() => play("se/cam01_6.mp3", .5), 900)); big.classList.add("on"); flash(8); await wait(2600); if (!alive()) return;
     play("sg_boom.mp3", .7); on("#pWhite"); await wait(500); big.classList.remove("on"); on("#pPress", false);
-    on("#pEq"); $("#pWhite").style.transition = "opacity 1s"; on("#pWhite", false); play("se_b_power.mp3", .7);
+    on("#pEq"); $("#pWhite").style.transition = "opacity 1s"; on("#pWhite", false); play("se_b_power.mp3", .7); P.timers.push(setTimeout(() => { play("se/ol_impact19_3.mp3", .8); play("se_b_shatter.mp3", .5); }, 900));
     const b2 = play("bgm_strategy2.mp3", .55, true);
     await new Promise(r => { P.tap = r; P.timers.push(setTimeout(r, 7000)); }); if (!alive()) return;
     fadeOut(b2, 1500); $("#pWhite").style.cssText = "background:#000;transition:opacity 1.4s ease"; on("#pWhite"); await wait(1600);
@@ -350,7 +357,7 @@
     $("#pro").hidden = false; const id = ++P.run; runEquip(id);
   };
   function reset() {
-    const d = $("#pro"); if (!d) return;
+    const d = $("#pro"); if (!d) return; paintBgm();
     d.querySelectorAll(".on,.go,.s1,.s2,.s3,.zoom").forEach(e => e.classList.remove("on", "go", "s1", "s2", "s3", "zoom"));
     d.querySelectorAll(".p-noise,.p-vig").forEach(e => e.classList.add("on"));
     $("#pWhite").style.cssText = "transition:opacity .25s"; const fl = $("#pFls"); if (fl) fl.innerHTML = ""; const bg = $("#pBig"); if (bg) bg.classList.remove("on"); const pr = $("#pPress"); if (pr) pr.classList.remove("tense", "zoom"); $("#pKj").innerHTML = ""; hideTalk(); $("#pNar").textContent = "";
